@@ -4,6 +4,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from state_space_practice.place_field_model import build_2d_spline_basis
+from state_space_practice.utils import validate_int, validate_scalar
 
 
 class EdenBrownJumpSimulation(NamedTuple):
@@ -148,6 +149,198 @@ def simulate_eden_brown_2004_linear(
     return EdenBrownLinearSimulation(time, position, spike_indicator, dt, true_params)
 
 
+def _lawnmower_trajectory(
+    n_time: int, dt: float, arena_size: float, speed: float, rng: np.random.Generator
+) -> np.ndarray:
+    """Sweeping trajectory with the original single jitter draw and draw order."""
+    step_size = speed * dt
+    steps_per_row = int(np.ceil(arena_size / step_size))
+    row_spacing = 5.0
+    n_rows = int(np.ceil(arena_size / row_spacing))
+    y_levels = np.linspace(0, arena_size, n_rows)
+    x_forward = np.linspace(0, arena_size, steps_per_row)
+    x_reverse = x_forward[::-1]
+    row_indices = np.arange(n_rows)
+    all_x = np.where(
+        (row_indices % 2 == 0)[:, None], x_forward[None, :], x_reverse[None, :]
+    ).ravel()
+    all_y = np.repeat(y_levels, steps_per_row)
+    n_sweep = len(all_x)
+    n_tiles = int(np.ceil(n_time / n_sweep))
+    tiled_x = np.tile(all_x, n_tiles)[:n_time]
+    tiled_y = np.tile(all_y, n_tiles)[:n_time]
+    noise = rng.normal(0, step_size * 0.5, (n_time, 2))
+    position = np.column_stack([tiled_x, tiled_y]) + noise
+    return np.clip(position, 0, arena_size)
+
+
+def gaussian_place_field_rate(
+    position: np.ndarray,
+    centers: np.ndarray,
+    peak_rate: float,
+    background_rate: float,
+    place_field_sigma: float,
+) -> np.ndarray:
+    """Gaussian rates in Hz, shape (n_points,n_neurons); coordinates are (x,y)."""
+    position, centers = (
+        np.asarray(position, dtype=float),
+        np.asarray(centers, dtype=float),
+    )
+    peak_rate = validate_scalar(peak_rate, "peak_rate", positive=True)
+    background_rate = validate_scalar(
+        background_rate, "background_rate", nonnegative=True
+    )
+    place_field_sigma = validate_scalar(
+        place_field_sigma, "place_field_sigma", positive=True
+    )
+    if (
+        position.ndim != 2
+        or centers.ndim != 2
+        or position.shape[1] != 2
+        or centers.shape[1] != 2
+    ):
+        raise ValueError("position and centers must have shapes (T,2) and (N,2)")
+    if (
+        not np.all(np.isfinite(position))
+        or not np.all(np.isfinite(centers))
+        or peak_rate < background_rate
+    ):
+        raise ValueError("Coordinates must be finite and peak_rate >= background_rate")
+    distances = np.sum((position[:, None] - centers[None]) ** 2, axis=-1)
+    result: np.ndarray = background_rate + (peak_rate - background_rate) * np.exp(
+        -distances / (2 * place_field_sigma**2)
+    )
+    return result
+
+
+def simulate_multi_map_session(
+    n_neurons: int = 8,
+    n_maps: int = 2,
+    total_time: float = 300.0,
+    dt: float = 0.02,
+    arena_size: float = 80.0,
+    speed: float = 20.0,
+    peak_rate: float = 30.0,
+    background_rate: float = 1.0,
+    place_field_sigma: float = 10.0,
+    dwell_time: float = 20.0,
+    map_separation: float = 1.0,
+    n_interior_knots: int = 4,
+    transition_covariate: np.ndarray | None = None,
+    transition_gain: float = 0.0,
+    rng: np.random.Generator | None = None,
+) -> dict[str, Any]:
+    """Population spikes from Gaussian fields selected by a shared Markov map.
+
+    Map 0 centers are uniform in the arena. Other centers interpolate toward
+    independent centers by map_separation in [0,1]; zero makes maps identical.
+    A transition into bin t switches uniformly to another map with hazard
+    min(dt/dwell_time * exp(transition_gain * covariate[t]),0.5). The caller
+    standardizes the optional covariate (T,). K=1 never switches.
+
+    Returns time (T,), position (T,2), spikes (T,N), states (T,), true_rate
+    (T,N) in Hz, centers (N,2,K), transition_matrix (K,K) at zero covariate,
+    transition_hazard (T,), transition_matrix_is_constant, design_matrix
+    (T,B), basis_info, and dt. States, centers and true_rate are evaluator
+    truth; pass only design_matrix and spikes to fitting. The full-session
+    spline design is a convenience fixture; build a training-only basis for
+    held-out benchmarks. This simple arena differs from the graph scenarios
+    in simulate.multi_map, whose observations and truth are separate objects.
+    """
+    n_neurons = validate_int(n_neurons, "n_neurons", positive=True)
+    n_maps = validate_int(n_maps, "n_maps", positive=True)
+    n_interior_knots = validate_int(n_interior_knots, "n_interior_knots", positive=True)
+    dt = validate_scalar(dt, "dt", positive=True)
+    total_time = validate_scalar(total_time, "total_time", positive=True)
+    arena_size = validate_scalar(arena_size, "arena_size", positive=True)
+    speed = validate_scalar(speed, "speed", positive=True)
+    dwell_time = validate_scalar(dwell_time, "dwell_time", positive=True)
+    place_field_sigma = validate_scalar(
+        place_field_sigma, "place_field_sigma", positive=True
+    )
+    peak_rate = validate_scalar(peak_rate, "peak_rate", positive=True)
+    background_rate = validate_scalar(
+        background_rate, "background_rate", nonnegative=True
+    )
+    map_separation = validate_scalar(map_separation, "map_separation", nonnegative=True)
+    transition_gain = validate_scalar(transition_gain, "transition_gain")
+    n_time = int(total_time / dt)
+    if (
+        n_time < 2
+        or map_separation > 1
+        or arena_size <= 2 * place_field_sigma
+        or peak_rate < background_rate
+    ):
+        raise ValueError(
+            "Require at least two bins, separation <= 1, arena > 2*sigma, and peak >= background"
+        )
+    covariate = (
+        np.zeros(n_time)
+        if transition_covariate is None
+        else np.asarray(transition_covariate, dtype=float)
+    )
+    if covariate.shape != (n_time,) or not np.all(np.isfinite(covariate)):
+        raise ValueError("transition_covariate must be finite with shape (T,)")
+    rng = np.random.default_rng(42) if rng is None else rng
+    position = _lawnmower_trajectory(n_time, dt, arena_size, speed, rng)
+    base = rng.uniform(
+        place_field_sigma, arena_size - place_field_sigma, (n_neurons, 2)
+    )
+    alternate = rng.uniform(
+        place_field_sigma, arena_size - place_field_sigma, (n_neurons, 2, n_maps)
+    )
+    centers = base[:, :, None] + map_separation * (alternate - base[:, :, None])
+    centers[:, :, 0] = base
+    # Work in log hazard to avoid overflow under extreme supplied covariates.
+    hazard = np.exp(
+        np.minimum(np.log(dt / dwell_time) + transition_gain * covariate, np.log(0.5))
+    )
+    if n_maps == 1:
+        hazard[:] = 0
+    states = np.empty(n_time, dtype=int)
+    states[0] = rng.integers(n_maps)
+    switch = rng.random(n_time) < hazard
+    offsets = rng.integers(1, max(n_maps, 2), n_time)
+    for t in range(1, n_time):
+        states[t] = (
+            (states[t - 1] + offsets[t]) % n_maps if switch[t] else states[t - 1]
+        )
+    true_rate = np.empty((n_time, n_neurons))
+    for k in range(n_maps):
+        selected = states == k
+        true_rate[selected] = gaussian_place_field_rate(
+            position[selected],
+            centers[:, :, k],
+            peak_rate,
+            background_rate,
+            place_field_sigma,
+        )
+    spikes = rng.poisson(true_rate * dt)
+    design, basis_info = build_2d_spline_basis(position, n_interior_knots)
+    h = min(dt / dwell_time, 0.5)
+    transitions = (
+        np.ones((1, 1)) if n_maps == 1 else np.full((n_maps, n_maps), h / (n_maps - 1))
+    )
+    if n_maps > 1:
+        np.fill_diagonal(transitions, 1 - h)
+    return {
+        "time": np.arange(n_time) * dt,
+        "position": position,
+        "spikes": spikes,
+        "states": states,
+        "true_rate": true_rate,
+        "centers": centers,
+        "transition_matrix": transitions,
+        "transition_hazard": hazard,
+        "transition_matrix_is_constant": transition_covariate is None
+        or transition_gain == 0
+        or n_maps == 1,
+        "design_matrix": design,
+        "basis_info": basis_info,
+        "dt": dt,
+    }
+
+
 def simulate_2d_moving_place_field(
     total_time: float = 600.0,
     dt: float = 0.004,
@@ -209,35 +402,7 @@ def simulate_2d_moving_place_field(
     n_time = int(total_time / dt)
     time = np.arange(n_time) * dt
 
-    # --- Simulate 2D trajectory with uniform coverage ---
-    # Lawnmower pattern: sweep x at each y level, alternating direction.
-    # Fully vectorized — no loops.
-    step_size = speed * dt
-    steps_per_row = int(np.ceil(arena_size / step_size))
-    row_spacing = 5.0  # cm between rows
-    n_rows = int(np.ceil(arena_size / row_spacing))
-    y_levels = np.linspace(0, arena_size, n_rows)
-
-    # Build x positions: even rows go 0→arena, odd rows go arena→0
-    x_forward = np.linspace(0, arena_size, steps_per_row)
-    x_reverse = x_forward[::-1]
-    # Stack all rows: (n_rows, steps_per_row)
-    row_indices = np.arange(n_rows)
-    all_x = np.where(
-        (row_indices % 2 == 0)[:, None],
-        x_forward[None, :],
-        x_reverse[None, :],
-    ).ravel()
-    all_y = np.repeat(y_levels, steps_per_row)
-
-    # Tile to fill session, add jitter
-    n_sweep = len(all_x)
-    n_tiles = int(np.ceil(n_time / n_sweep))
-    tiled_x = np.tile(all_x, n_tiles)[:n_time]
-    tiled_y = np.tile(all_y, n_tiles)[:n_time]
-    noise = rng.normal(0, step_size * 0.5, (n_time, 2))
-    position = np.column_stack([tiled_x, tiled_y]) + noise
-    position = np.clip(position, 0, arena_size)
+    position = _lawnmower_trajectory(n_time, dt, arena_size, speed, rng)
 
     # --- Drifting place field center ---
     total_drift = drift_speed * total_time
