@@ -1,0 +1,38 @@
+{
+  "new_numerical_and_simulation_tests": {
+    "passed": 25
+  },
+  "final_focused_with_exports": {
+    "passed": 52,
+    "seconds": 12.13
+  },
+  "broad_fast_suite": {
+    "passed": 2620,
+    "skipped": 1,
+    "slow_deselected": 1040,
+    "seconds": 428.79,
+    "scope": "broad run collected before final three focused tests were added; final focused suite covers those additions",
+    "historical_under_one_minute_target_met": false
+  },
+  "mypy": {
+    "modules": 51,
+    "success": true
+  },
+  "ruff_check_src": true,
+  "ruff_format_check_src_notebooks_scripts": true,
+  "git_diff_check": true,
+  "commands": [
+    "uv run --no-sync pytest src/state_space_practice/tests/test_multi_map_place_field.py src/state_space_practice/tests/test_simulate_multi_map.py src/state_space_practice/tests/test_package.py -q",
+    "uv run --no-sync pytest -m 'not slow' -q",
+    "uv run --no-sync mypy",
+    "uv run --no-sync ruff check src/",
+    "uv run --no-sync ruff format --check src/ notebooks/ scripts/",
+    "git diff --check"
+  ],
+  "environment_overrides": {
+    "UV_CACHE_DIR": "/private/tmp/ssp-uv-cache",
+    "MPLCONFIGDIR": "/private/tmp/ssp-mpl",
+    "LOKY_MAX_CPU_COUNT": "8"
+  },
+  "review": "Self-review against requested slice and shared contracts. Corrected field ordering, ArrayLike conversion, public initialization validation, and figure legend consistency; regression checks and source-hash verification passed."
+}

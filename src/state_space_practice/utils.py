@@ -5,13 +5,14 @@ import logging
 import operator
 import warnings
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar, cast
+from typing import TYPE_CHECKING, Any, NamedTuple, ParamSpec, TypeVar, cast
 
 import jax
 import jax.numpy as jnp
 import jax.scipy.linalg
 import numpy as np
 from jax import Array
+from jax.scipy.special import logsumexp
 from jax.typing import ArrayLike, DTypeLike
 
 from state_space_practice.exceptions import StateSpaceWarning
@@ -1905,6 +1906,104 @@ def hmm_viterbi(
     _, states = jax.lax.scan(_forward_step, first_state, best_next_states)
 
     return jnp.concatenate([jnp.array([first_state]), states])
+
+
+class HMMPosterior(NamedTuple):
+    """Exact HMM inference conditional on the supplied emission likelihoods.
+
+    ``smoothed_prob`` and ``filtered_prob`` have shape ``(T, K)``;
+    ``pairwise_prob[t, i, j]`` is ``P(s_t=i, s_{t+1}=j | y)`` and has
+    shape ``(T-1, K, K)``. ``log_likelihood`` is the scalar log evidence.
+    """
+
+    smoothed_prob: Array
+    pairwise_prob: Array
+    filtered_prob: Array
+    log_likelihood: Array
+
+
+def _hmm_logsumexp(x: Array, axis: int) -> Array:
+    """Keep impossible messages at -inf with zero derivative, avoiding 0/0."""
+    impossible = jnp.all(jnp.isneginf(x), axis=axis, keepdims=True)
+    value = logsumexp(jnp.where(impossible, 0.0, x), axis=axis)
+    return jnp.where(jnp.squeeze(impossible, axis=axis), -jnp.inf, value)
+
+
+def _log_transition_stack(transition_matrix: ArrayLike, n_time: int, k: int) -> Array:
+    transition = jnp.asarray(transition_matrix)
+    if transition.shape == (k, k):
+        transition = jnp.broadcast_to(transition, (n_time - 1, k, k))
+    elif transition.shape != (n_time - 1, k, k):
+        raise ValueError("transition_matrix must have shape (K,K) or (T-1,K,K)")
+    return zero_preserving_log(transition)
+
+
+def _hmm_forward(
+    initial_probs: ArrayLike, transition_matrix: ArrayLike, log_likelihoods: ArrayLike
+) -> tuple[Array, Array]:
+    ll = jnp.asarray(log_likelihoods)
+    if ll.ndim != 2 or min(ll.shape) < 1:
+        raise ValueError("log_likelihoods must have nonempty shape (T,K)")
+    if jnp.asarray(initial_probs).shape != (ll.shape[1],):
+        raise ValueError("initial_probs must have shape (K,)")
+    log_trans = _log_transition_stack(transition_matrix, ll.shape[0], ll.shape[1])
+    first = zero_preserving_log(jnp.asarray(initial_probs)) + ll[0]
+    first_norm = _hmm_logsumexp(first, 0)
+    first = first - first_norm
+
+    def step(
+        prev: Array, inputs: tuple[Array, Array]
+    ) -> tuple[Array, tuple[Array, Array]]:
+        transition, emission = inputs
+        joint = _hmm_logsumexp(prev[:, None] + transition, 0) + emission
+        norm = _hmm_logsumexp(joint, 0)
+        alpha = joint - norm
+        return alpha, (alpha, norm)
+
+    _, (rest, norms) = jax.lax.scan(step, first, (log_trans, ll[1:]))
+    return jnp.concatenate((first[None], rest)), first_norm + norms.sum()
+
+
+@typed_jit
+def hmm_filter(
+    initial_probs: ArrayLike, transition_matrix: ArrayLike, log_likelihoods: ArrayLike
+) -> tuple[Array, Array]:
+    """Log-space filtering: probabilities ``(T,K)`` and scalar log evidence.
+
+    Inputs are ``initial_probs: (K,)``, row-stochastic transitions ``(K,K)``
+    or ``(T-1,K,K)``, and normalized log emissions ``(T,K)``. Stack entry
+    ``t`` moves bin ``t`` to ``t+1``. Structural zeros remain zero. Impossible
+    observations yield NaN posteriors; no dynamics fallback is substituted.
+    Positive probabilities and finite log emissions support differentiation.
+    Probability validation belongs at the caller's public boundary.
+    """
+    alpha, evidence = _hmm_forward(initial_probs, transition_matrix, log_likelihoods)
+    return jnp.exp(alpha), evidence
+
+
+@typed_jit
+def hmm_forward_backward(
+    initial_probs: ArrayLike, transition_matrix: ArrayLike, log_likelihoods: ArrayLike
+) -> HMMPosterior:
+    """Exact smoothing with the inputs and edge indexing of :func:`hmm_filter`."""
+    ll = jnp.asarray(log_likelihoods)
+    alpha, evidence = _hmm_forward(initial_probs, transition_matrix, ll)
+    log_trans = _log_transition_stack(transition_matrix, ll.shape[0], ll.shape[1])
+
+    def backward(beta: Array, inputs: tuple[Array, Array]) -> tuple[Array, Array]:
+        transition, emission = inputs
+        message = _hmm_logsumexp(transition + (emission + beta)[None], 1)
+        message = message - _hmm_logsumexp(message, 0)
+        return message, message
+
+    last = jnp.zeros_like(alpha[0])
+    _, rest = jax.lax.scan(backward, last, (log_trans, ll[1:]), reverse=True)
+    beta = jnp.concatenate((rest, last[None]))
+    log_post = alpha + beta
+    smooth = jnp.exp(log_post - logsumexp(log_post, axis=1, keepdims=True))
+    log_pair = alpha[:-1, :, None] + log_trans + (ll[1:] + beta[1:])[:, None, :]
+    pair = jnp.exp(log_pair - logsumexp(log_pair, axis=(1, 2), keepdims=True))
+    return HMMPosterior(smooth, pair, jnp.exp(alpha), evidence)
 
 
 def zero_preserving_log(probabilities: ArrayLike) -> Array:

@@ -14,6 +14,15 @@ authoritative for phase 2's out-of-core execution and phase 3's geometry/scale g
 The dense posterior attributes and whole-recording initialization shown here are
 small-data references, not the intended chronic thousand-unit storage architecture.
 
+**Executable reference, 2026-10-12:** sections B/C below are historical sketches.
+Their clipped expected counts and unclipped derivatives do not define one coherent
+objective. The first implementation uses the exact, unclipped Poisson objective,
+direct log counts, and line search that rejects overflow trials. No
+`max_log_count`/rate-ceiling argument is provided by that implementation, and no
+tail-objective parity with the legacy clipped GLM is claimed. See the
+[numerical report](../../validation/multi-map-place-fields/README.md) and actual
+`multi_map_place_field.py` interfaces before reusing these sketches.
+
 Sections:
 
 - [A. Exact HMM forward–backward in log space](#a-exact-hmm-forwardbackward-in-log-space) (`utils.hmm_filter`, `utils.hmm_forward_backward`)

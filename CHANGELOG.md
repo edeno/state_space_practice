@@ -7,6 +7,14 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Fixed-K population place fields** with `MultiMapPlaceFieldModel`: exact
+  conditional HMM inference, penalized Poisson GLM EM updates, chronological
+  predictive scoring, and bounded time/neuron likelihood batches. A reproducible
+  complex-graph simulation report compares K=1 and K=2 on stable coverage,
+  A–B–A returns, continuous drift, and asynchronous local changes. Fields are MAP
+  estimates; drift discrimination and chronic GPU fitting remain pending.
+- **Reusable log-space HMM filtering and forward–backward smoothing** in `utils`,
+  including edge-indexed time-varying transitions and preserved structural zeros.
 - **Graph-field mathematical validation** against dense graph matrix functions,
   independent Gaussian conditioning and EM optimization, finite-difference SGD
   gradients, and converged scalar posterior integration. A reproducible study

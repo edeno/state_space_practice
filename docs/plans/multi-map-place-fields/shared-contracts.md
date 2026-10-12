@@ -53,10 +53,11 @@ bit-identical. Reject a stack with the wrong leading length.
 ## Model attributes
 
 `state_space_practice.multi_map_place_field.MultiMapPlaceFieldModel`, after `fit` /
-`fit_sgd` (map axis trails everywhere). Accessing any of these before a fit raises
-`NotFittedError` through `_check_fitted` for the methods; the attributes themselves are
-`None`. `from_parameters(...)` sets the parameter block and leaves the posterior block
-`None`.
+`fit_sgd` (map axis trails everywhere). Fitted outputs use the repository's typed
+`FittedAttribute` convention: reading an unset attribute raises `NotFittedError`.
+Methods check fitted state explicitly. `from_parameters(...)` sets the parameter
+block and leaves the training-posterior block unset. The first reference slice
+implements `fit`, not `fit_sgd`; the table describes the eventual phase-1 surface.
 
 | Attribute | Shape / type | Meaning |
 | --- | --- | --- |

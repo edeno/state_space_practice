@@ -1,0 +1,77 @@
+{
+  "dimensions": {
+    "T": 2048,
+    "N": 3000,
+    "B": 32,
+    "K": 2
+  },
+  "precision": "float64",
+  "backend": "cpu",
+  "device": "cpu:0",
+  "provenance": {
+    "git_head": "e16166b5c4e2f4efbf33692e52eed5adfc7f356b",
+    "source_sha256": {
+      "src/state_space_practice/multi_map_place_field.py": "020975023365c520ea65aa1ba8bc8494495c92af733dcbc4a46d7667604b9987",
+      "src/state_space_practice/utils.py": "a310799f94b2ed5ecdadb2e7beaa1b2b68a89522c99fc77b386f6ec95ac7ad4b",
+      "src/state_space_practice/simulate/multi_map.py": "7f9c1d4d89ca88fe0eea957f2ac8d4cb4e6739ab26c73bf80d76ff6638a21ede",
+      "notebooks/multi_map_place_field_validation.py": "48504a819cdd62e15028c66ad350bb6befb58f2a297a9eafa1d9834d89b8dec9"
+    },
+    "python": "3.11.15 (main, May 10 2026, 19:23:07) [Clang 22.1.3 ]",
+    "jax": "0.10.2",
+    "numpy": "2.4.6",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "devices": [
+      "cpu:0"
+    ],
+    "precision": "float64",
+    "thread_topology_limit": "8",
+    "memory": "process-wide high-water host RSS, includes compilation; per-fit values are cumulative"
+  },
+  "operations": {
+    "likelihood": {
+      "compile_seconds": 0.06054179184138775,
+      "execution_seconds": [
+        0.11682258290238678,
+        0.10732516716234386,
+        0.10661804093979299
+      ],
+      "median_execution_seconds": 0.10732516716234386,
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 51212296,
+        "output_size_in_bytes": 32768,
+        "temp_size_in_bytes": 54203768,
+        "alias_size_in_bytes": 0
+      },
+      "process_peak_rss_mb": 537.5625,
+      "batch_settings": {
+        "batch_size": 128,
+        "neuron_batch_size": 32
+      }
+    },
+    "glm_5_steps": {
+      "compile_seconds": 0.19682466611266136,
+      "execution_seconds": [
+        5.669957875041291,
+        5.501176999881864,
+        6.6105182089377195
+      ],
+      "median_execution_seconds": 5.669957875041291,
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 51253256,
+        "output_size_in_bytes": 1596032,
+        "temp_size_in_bytes": 54209592,
+        "alias_size_in_bytes": 0
+      },
+      "process_peak_rss_mb": 546.359375,
+      "batch_settings": {
+        "max_iter": 5,
+        "neuron_batch_size": 8
+      },
+      "converged_fraction": 1.0,
+      "stalled_solves": 0
+    }
+  },
+  "gpu_24gb": "unmeasured",
+  "a100": "unmeasured",
+  "scope": "microbenchmark; dense inputs; not full chronic fitting"
+}

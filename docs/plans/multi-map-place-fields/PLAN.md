@@ -1,6 +1,9 @@
 # Multi-Map Place Fields Implementation Plan
 
-**Status:** Not started. Scope updated 2026-10-12 for complex environments,
+**Status:** First fixed-K reference slice implemented; full phase 1 remains partial.
+The [executable report](../../validation/multi-map-place-fields/README.md) records
+delivered APIs, numerical evidence, four simulation scenarios, CPU profiles, and
+remaining work. Scope updated 2026-10-12 for complex environments,
 Neuropixels-scale chronic recordings, directional fields, recurrence versus drift,
 and an unknown/changing observed map repertoire.
 

@@ -61,10 +61,15 @@ Importing `state_space_practice` with x64 disabled emits a
 
 `import state_space_practice` is cheap: the main entry points
 (`kalman_filter`, `kalman_smoother`, `switching_kalman_filter`,
-`switching_kalman_smoother`, `run_em`, `PlaceFieldModel`, `PointProcessModel`,
+`switching_kalman_smoother`, `run_em`, `PlaceFieldModel`, `MultiMapPlaceFieldModel`, `PointProcessModel`,
 `PositionDecoder`, the oscillator and choice models, `SmithLearningModel`) are
 loaded on first access. Everything else lives in the submodules
 (`state_space_practice.kalman`, `.point_process_kalman`, ...).
+
+The [multi-map reference and simulation report](docs/validation/multi-map-place-fields/README.md)
+documents fixed-K fitting, numerical checks, complex-graph benchmarks, and measured
+CPU costs. Run the full reproducible pilot with
+`uv run --no-sync python notebooks/multi_map_place_field_validation.py --stage all`.
 
 ## Development
 

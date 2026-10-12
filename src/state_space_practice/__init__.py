@@ -44,6 +44,7 @@ _LAZY_API: dict[str, str] = {
     "run_em": "em_driver",
     "PointProcessModel": "point_process_kalman",
     "PlaceFieldModel": "place_field_model",
+    "MultiMapPlaceFieldModel": "multi_map_place_field",
     "PositionDecoder": "position_decoder",
     "CommonOscillatorModel": "oscillator_models",
     "CorrelatedNoiseModel": "oscillator_models",
@@ -68,6 +69,7 @@ __all__ = [
     "run_em",
     "PointProcessModel",
     "PlaceFieldModel",
+    "MultiMapPlaceFieldModel",
     "PositionDecoder",
     "CommonOscillatorModel",
     "CorrelatedNoiseModel",
@@ -85,6 +87,7 @@ if TYPE_CHECKING:
     from state_space_practice.covariate_choice import CovariateChoiceModel
     from state_space_practice.em_driver import run_em
     from state_space_practice.kalman import kalman_filter, kalman_smoother
+    from state_space_practice.multi_map_place_field import MultiMapPlaceFieldModel
     from state_space_practice.multinomial_choice import MultinomialChoiceModel
     from state_space_practice.oscillator_models import (
         CommonOscillatorModel,

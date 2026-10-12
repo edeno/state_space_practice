@@ -842,3 +842,46 @@ def random_spd_matrix(
     eigs = scale * (min_eig + rng.uniform(0.0, 2.0, size=n))
     S = (U * eigs) @ U.T
     return 0.5 * (S + S.T)
+
+
+def enumerate_hmm_posterior(initial_probs, transition_matrix, log_likelihoods):
+    """Independent exponential-cost NumPy path enumeration (tiny HMMs only)."""
+    from scipy.special import logsumexp
+
+    pi, trans, ll = map(np.asarray, (initial_probs, transition_matrix, log_likelihoods))
+    nt, nk = ll.shape
+    if trans.ndim == 2:
+        trans = np.broadcast_to(trans, (nt - 1, nk, nk))
+
+    def paths_for(length):
+        paths = np.asarray(list(itertools.product(range(nk), repeat=length)))
+        scores = np.empty(len(paths))
+        for index, path in enumerate(paths):
+            probability = pi[path[0]]
+            for t in range(length - 1):
+                probability *= trans[t, path[t], path[t + 1]]
+            scores[index] = np.log(probability) if probability > 0 else -np.inf
+            scores[index] += sum(ll[t, path[t]] for t in range(length))
+        norm = logsumexp(scores)
+        return paths, np.exp(scores - norm), norm, scores
+
+    paths, mass, evidence, scores = paths_for(nt)
+    smoothed = np.zeros((nt, nk))
+    pairwise = np.zeros((nt - 1, nk, nk))
+    filtered = np.zeros((nt, nk))
+    for path, probability in zip(paths, mass):
+        for t, state in enumerate(path):
+            smoothed[t, state] += probability
+        for t in range(nt - 1):
+            pairwise[t, path[t], path[t + 1]] += probability
+    for t in range(nt):
+        prefixes, probabilities, _, _ = paths_for(t + 1)
+        for prefix, probability in zip(prefixes, probabilities):
+            filtered[t, prefix[-1]] += probability
+    return dict(
+        smoothed_prob=smoothed,
+        pairwise_prob=pairwise,
+        filtered_prob=filtered,
+        log_likelihood=evidence,
+        viterbi=paths[np.argmax(scores)],
+    )
