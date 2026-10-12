@@ -1,0 +1,82 @@
+{
+  "date": "2026-10-12",
+  "base_commit": "11647f9",
+  "focused": {
+    "passed": 85,
+    "seconds": 21.51,
+    "includes_affected_slow_fitting_tests": true
+  },
+  "broad_fast": {
+    "passed": 2647,
+    "skipped": 1,
+    "deselected_slow": 1049,
+    "seconds": 396.07,
+    "historical_one_minute_target_met": false
+  },
+  "mypy": {
+    "modules": 52,
+    "success": true
+  },
+  "ruff_check_src": true,
+  "ruff_format_check_src_notebooks_scripts": true,
+  "git_diff_check": true,
+  "untracked_file_whitespace_checked": true,
+  "simulator_compatibility": {
+    "fixture_and_defaults_byte_identical": true,
+    "checked_fields": [
+      "position",
+      "spikes",
+      "true_center"
+    ],
+    "fixture_spike_total": 155,
+    "default_spike_total": 2171,
+    "baseline_directory": "/private/tmp/multi-map-phase1-baseline"
+  },
+  "cold_sgd_acceptance": {
+    "default_optimizer": true,
+    "neurons": 4,
+    "duration_seconds": 60,
+    "steps": 300,
+    "relative_em_objective_tolerance": 0.001,
+    "passed": true,
+    "warm_start_relative_decrease_tolerance": 1e-06
+  },
+  "real_data": {
+    "summary": "real_data_smoke.json",
+    "source_hashes_verified": true,
+    "input_hash_unchanged": true,
+    "paper_repository_status_unchanged": true,
+    "paper_repository_code_imported": false
+  },
+  "source_sha256": {
+    "src/state_space_practice/multi_map_place_field.py": "627b2249ce23955bd8effa30cc3f0f5aa2998fb1ba2ff059f544b445125a462b",
+    "src/state_space_practice/simulate_data.py": "faaa808ba05d60a047676ff14916d01aac5d6dbfcc10fd8525909fb43271020c",
+    "src/state_space_practice/utils.py": "a310799f94b2ed5ecdadb2e7beaa1b2b68a89522c99fc77b386f6ec95ac7ad4b",
+    "src/state_space_practice/em_driver.py": "dcc2a2dd762e0997d2c0fca66a257fe054d7292dee9b3b37c4467390a57bf35a",
+    "src/state_space_practice/switching_point_process.py": "3331565a1e675be4a07e2fd2e65948f994b36d9d7bac00a515bc068ba6d1d826",
+    "src/state_space_practice/sgd_fitting.py": "ee480bc3354aa371775c4a998488fe654b445d0cebe0a79dd00e1ebc88d17a06",
+    "src/state_space_practice/parameter_transforms.py": "eb3fa5efe6b9fbdf4fa7a0eda717a255b78bc2b9da135564a1408cc9242fc361",
+    "src/state_space_practice/place_field_model.py": "27512b436e96952306c28ab5a97a618421e79deaf2dd7926897567f3891768b0",
+    "src/state_space_practice/preprocessing.py": "e0c53542ca0ca28e54bd1065c18dde703d1dfc70d8022054bb034089907cd233",
+    "src/state_space_practice/tests/test_multi_map_api.py": "ce48b2fb6b3a2c6cd8b458f71bd908ddfdb3f7ea28419084fd56ff2fdd2961ac",
+    "src/state_space_practice/tests/test_multi_map_ca1_smoke.py": "0557ac2c48661da4f79dbe2e4174e3fa3da0b7b96edbf0a7723ec95acd96fee1",
+    "src/state_space_practice/tests/test_multi_map_simulator_api.py": "569026e5252b094eb570863418b9bd5a067acbefb59261efc598ab5140fe57a1",
+    "notebooks/multi_map_ca1_smoke.py": "4992024f8a552d148070ad852178304b0714b5a90577f1e282bfcf511301dec4",
+    "uv.lock": "5dde78b2ea8244b6f73513cca066440019b2291593776dc34ef914780a920e5b"
+  },
+  "commands": [
+    "uv run --no-sync pytest src/state_space_practice/tests/test_multi_map_api.py src/state_space_practice/tests/test_multi_map_ca1_smoke.py src/state_space_practice/tests/test_multi_map_simulator_api.py src/state_space_practice/tests/test_multi_map_place_field.py src/state_space_practice/tests/test_simulate_multi_map.py src/state_space_practice/tests/test_multi_map_evaluation.py src/state_space_practice/tests/test_graph_basis_sparse.py src/state_space_practice/tests/test_package.py -q",
+    "uv run --no-sync pytest -m 'not slow' -q",
+    "uv run --no-sync mypy",
+    "uv run --no-sync ruff check src/",
+    "uv run --no-sync ruff format --check src/ notebooks/ scripts/",
+    "git diff --check",
+    "uv run --no-sync python notebooks/multi_map_ca1_smoke.py --input /path/to/statespacecheck-paper/data/j1620210710_02_r1_figure04_inputs.npz --duration 600 --max-units 16 --seeds 0 1 2 --max-iter 50"
+  ],
+  "environment_overrides": {
+    "UV_CACHE_DIR": "/private/tmp/ssp-uv-cache",
+    "MPLCONFIGDIR": "/private/tmp/ssp-mpl",
+    "LOKY_MAX_CPU_COUNT": "8"
+  },
+  "review": "Self-review of objective/prior equality, structural-zero transforms, cold initialization rollback, fit-output lifecycle, data and seed leakage, support and edge alignment, nominal information criteria, exact simulator RNG order, real-data provenance, and unresolved scientific/resource gates."
+}
