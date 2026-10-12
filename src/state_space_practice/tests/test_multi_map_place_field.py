@@ -405,3 +405,109 @@ def test_low_occupancy_and_transition_prior(glm_problem, caplog):
     assert np.all(np.diag(model.transition_matrix_) > 0)
     assert np.all(np.isfinite(model.weights_))
     assert np.min(np.diff(model.log_likelihood_history_)) > -1e-8
+
+
+def test_indexed_emissions_match_dense_and_scipy_with_batch_remainders():
+    from state_space_practice.multi_map_place_field import (
+        indexed_per_map_log_likelihoods,
+    )
+
+    rng = np.random.default_rng(93)
+    grid = rng.normal(size=(6, 3))
+    indices = np.array([0, 3, 2, 5, 3, 1, 0, 1, 4, 5, 1, 2, 0, 3, 3, 0, 5])
+    weights = rng.normal(size=(7, 3, 2))
+    counts = rng.poisson(0.3, size=(len(indices), 7))
+    expected = poisson.logpmf(
+        counts[:, :, None],
+        np.exp(np.einsum("tb,nbk->tnk", grid[indices], weights)) * 0.02,
+    ).sum(1)
+    for time_batch, neuron_batch in ((1, 1), (5, 3), (64, 64)):
+        actual = indexed_per_map_log_likelihoods(
+            grid,
+            indices,
+            counts,
+            weights,
+            0.02,
+            batch_size=time_batch,
+            neuron_batch_size=neuron_batch,
+        )
+        dense = per_map_log_likelihoods(
+            grid[indices],
+            counts,
+            weights,
+            0.02,
+            batch_size=time_batch,
+            neuron_batch_size=neuron_batch,
+        )
+        assert_allclose(actual, expected, atol=1e-12, rtol=1e-12)
+        assert_allclose(actual, dense, atol=1e-12, rtol=1e-12)
+
+
+def test_indexed_emissions_ignore_unvisited_rates_and_have_correct_gradients():
+    from state_space_practice.multi_map_place_field import (
+        indexed_per_map_log_likelihoods,
+    )
+
+    grid = jnp.array([[1.0, 0.0], [1.0, 1000.0], [1.0, 0.2]])
+    indices = jnp.array([0, 2, 0, 2])
+    y = jnp.array([[1.0], [0.0], [0.0], [2.0]])
+    w = jnp.array([[[1.0], [1.0]]])
+
+    def indexed(weights):
+        return indexed_per_map_log_likelihoods(grid, indices, y, weights, 0.02).sum()
+
+    def dense(weights):
+        return per_map_log_likelihoods(grid[indices], y, weights, 0.02).sum()
+
+    assert_allclose(indexed(w), dense(w), atol=1e-12)
+    assert_allclose(jax.grad(indexed)(w), jax.grad(dense)(w), atol=1e-12)
+    assert_allclose(jax.hessian(indexed)(w), jax.hessian(dense)(w), atol=1e-12)
+    assert_allclose(
+        indexed_per_map_log_likelihoods(
+            jnp.ones((1, 1)),
+            jnp.array([0]),
+            jnp.array([[2]]),
+            jnp.array([[[-800.0]]]),
+            1.0,
+        ),
+        [[-1600 - np.log(2)]],
+    )
+    with pytest.raises(ValueError):
+        indexed_per_map_log_likelihoods(grid, indices.astype(float), y, w, 0.02)
+    # Invalid IDs must fail loudly instead of JAX's usual clamped gather.
+    assert not np.isfinite(
+        indexed_per_map_log_likelihoods(grid, jnp.array([0, -1, 0, 2]), y, w, 0.02)
+    ).all()
+
+
+@pytest.mark.slow
+def test_cached_em_parity_and_refit_refresh():
+    rng = np.random.default_rng(94)
+    z = np.tile(np.eye(3), (100, 1))
+    y = rng.poisson(0.2, size=(300, 2))
+    gamma = np.tile([[0.8, 0.2], [0.3, 0.7], [0.6, 0.4]], (100, 1))
+    cached = MultiMapPlaceFieldModel(
+        2, 0.1, penalty=0.2, cache_spatial_design=True
+    ).fit(z, y, initial_responsibilities=gamma, max_iter=4)
+    dense = MultiMapPlaceFieldModel(
+        2, 0.1, penalty=0.2, cache_spatial_design=False
+    ).fit(z, y, initial_responsibilities=gamma, max_iter=4)
+    assert_allclose(cached.weights_, dense.weights_, atol=1e-8)
+    assert_allclose(
+        cached.log_likelihood_history_, dense.log_likelihood_history_, atol=1e-8
+    )
+    assert_allclose(cached.smoothed_map_prob_, dense.smoothed_map_prob_, atol=1e-8)
+    before = cached.score(z, y)
+    cached.fit(z, y + 2, initial_responsibilities=gamma, max_iter=4)
+    assert abs(before - cached.score(z, y)) > 1.0
+    assert_allclose(cached.score(z, y), per_map_score(cached, z, y), atol=1e-10)
+
+
+def per_map_score(model, z, y):
+    return float(
+        hmm_filter(
+            model.init_map_prob_,
+            model.transition_matrix_,
+            per_map_log_likelihoods(z, y, model.weights_, model.dt),
+        )[1]
+    )

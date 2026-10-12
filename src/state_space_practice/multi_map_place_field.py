@@ -107,7 +107,9 @@ def per_map_log_likelihoods(
             wb = jax.lax.dynamic_slice_in_dim(ww, index * cn, cn, axis=0)
             counts = jax.lax.dynamic_slice_in_dim(yb, index * cn, cn, axis=1)
             valid = jax.lax.dynamic_slice_in_dim(valid_neuron, index * cn, cn)
-            eta = jnp.einsum("tb,nbk->tnk", zb, wb) + jnp.log(dt)
+            eta = jnp.einsum(
+                "tb,nbk->tnk", zb, wb, precision=jax.lax.Precision.HIGHEST
+            ) + jnp.log(dt)
             terms = (
                 counts[:, :, None] * eta
                 - jnp.exp(eta)
@@ -123,6 +125,106 @@ def per_map_log_likelihoods(
         )
 
     return cast(Array, jax.lax.map(block, (zz, yy)).reshape(-1, w.shape[2])[:nt])
+
+
+@partial(typed_jit, static_argnames=("batch_size", "neuron_batch_size"))
+def indexed_per_map_log_likelihoods(
+    design_grid: ArrayLike,
+    row_indices: ArrayLike,
+    spikes: ArrayLike,
+    weights: ArrayLike,
+    dt: float,
+    *,
+    batch_size: int = 256,
+    neuron_batch_size: int = 32,
+) -> Array:
+    """Exact Poisson emissions from repeated design rows, shape ``(T,K)``.
+
+    Inputs are ``grid:(G,B), indices:(T,), y:(T,N), W:(N,B,K)``. Each
+    neuron batch computes its ``(G,N_batch,K)`` log-count table once, then
+    gathers measured rows in time blocks. Tables are local to this call;
+    new weights always produce new tables. No positions are discretized here.
+    Unreferenced grid rows have no exposure, even if their rates overflow.
+    Out-of-range indices yield NaN rather than clamped spatial observations.
+    Includes factorial constants; the rate model is unchanged and unclipped.
+    """
+    grid = jnp.asarray(design_grid, dtype=jnp.result_type(design_grid, 1.0))
+    indices = jnp.asarray(row_indices)
+    y = jnp.asarray(spikes, dtype=grid.dtype)
+    w = jnp.asarray(weights, dtype=grid.dtype)
+    if grid.ndim != 2 or indices.ndim != 1 or y.ndim != 2 or w.ndim != 3:
+        raise ValueError(
+            "Expected grid (G,B), indices (T,), spikes (T,N), weights (N,B,K)"
+        )
+    if not jnp.issubdtype(indices.dtype, jnp.integer):
+        raise ValueError("row_indices must contain integer design-row IDs")
+    if len(indices) != len(y) or w.shape[:2] != (y.shape[1], grid.shape[1]):
+        raise ValueError("Incompatible grid, indices, spikes, and weights")
+    if (
+        batch_size < 1
+        or neuron_batch_size < 1
+        or min(*grid.shape, *y.shape, w.shape[2]) < 1
+    ):
+        raise ValueError("Array dimensions and batch sizes must be positive")
+    nt, nn, nk = y.shape[0], y.shape[1], w.shape[2]
+    ct, cn = min(batch_size, nt), min(neuron_batch_size, nn)
+    pt, pn = (-nt) % ct, (-nn) % cn
+    counts = jnp.pad(y, ((0, pt), (0, pn)))
+    row_ids = jnp.pad(indices, (0, pt))
+    ww = jnp.pad(w, ((0, pn), (0, 0), (0, 0)))
+    valid_neuron = jnp.arange(nn + pn) < nn
+    # Mask before exp so an unused overflowing row also has zero derivative.
+    visited = jax.ops.segment_sum(jnp.ones(nt), indices, num_segments=len(grid)) > 0
+
+    def neurons(index: int, output: Array) -> Array:
+        wb = jax.lax.dynamic_slice_in_dim(ww, index * cn, cn, axis=0)
+        valid = jax.lax.dynamic_slice_in_dim(valid_neuron, index * cn, cn)
+        eta = jnp.einsum(
+            "gb,nbk->gnk", grid, wb, precision=jax.lax.Precision.HIGHEST
+        ) + jnp.log(dt)
+        eta = jnp.where(visited[:, None, None], eta, 0.0)
+        population_count = jnp.sum(
+            jnp.where(valid[None, :, None], jnp.exp(eta), 0.0), axis=1
+        )
+
+        def times(block: int, total: Array) -> Array:
+            first = block * ct
+            ids = jax.lax.dynamic_slice_in_dim(row_ids, first, ct)
+            yy = jax.lax.dynamic_slice(counts, (first, index * cn), (ct, cn))
+            safe_ids = jnp.clip(ids, 0, len(grid) - 1)
+            events = jnp.sum(
+                jnp.where(valid[None, :, None], yy[:, :, None] * eta[safe_ids], 0.0),
+                axis=1,
+            )
+            factorial = jnp.sum(jnp.where(valid[None, :], gammaln(yy + 1), 0.0), axis=1)
+            emission = events - population_count[safe_ids] - factorial[:, None]
+            emission = jnp.where(
+                ((ids >= 0) & (ids < len(grid)))[:, None], emission, jnp.nan
+            )
+            previous = jax.lax.dynamic_slice_in_dim(total, first, ct)
+            return jax.lax.dynamic_update_slice_in_dim(
+                total, previous + emission, first, axis=0
+            )
+
+        return cast(Array, jax.lax.fori_loop(0, (nt + pt) // ct, times, output))
+
+    output = jax.lax.fori_loop(
+        0, (nn + pn) // cn, neurons, jnp.zeros((nt + pt, nk), grid.dtype)
+    )
+    return cast(Array, output[:nt])
+
+
+class _SpatialDesignIndex(NamedTuple):
+    design_grid: Array
+    row_indices: Array
+
+
+def _repeated_design_index(design: Array) -> _SpatialDesignIndex | None:
+    """Index exact observed design rows; arbitrary continuous designs stay dense."""
+    grid, indices = np.unique(np.asarray(design), axis=0, return_inverse=True)
+    if len(grid) >= len(design) // 2:
+        return None
+    return _SpatialDesignIndex(jnp.asarray(grid), jnp.asarray(indices))
 
 
 @typed_jit
@@ -402,6 +504,7 @@ class MultiMapPlaceFieldModel:
         batch_size: int = 256,
         neuron_batch_size: int = 8,
         transition_pseudocount: float = 0.0,
+        cache_spatial_design: bool = True,
     ) -> None:
         self.n_maps = validate_int(n_maps, "n_maps", positive=True)
         self.dt = validate_scalar(dt, "dt", positive=True)
@@ -422,6 +525,9 @@ class MultiMapPlaceFieldModel:
         self.transition_pseudocount = validate_scalar(
             transition_pseudocount, "transition_pseudocount", nonnegative=True
         )
+        if not isinstance(cache_spatial_design, (bool, np.bool_)):
+            raise ValueError("cache_spatial_design must be boolean")
+        self.cache_spatial_design = bool(cache_spatial_design)
 
     def _validate_data(
         self, design_matrix: ArrayLike, spikes: ArrayLike
@@ -459,7 +565,27 @@ class MultiMapPlaceFieldModel:
                 f"Call model.fit(design_matrix, spikes) before {operation}()"
             )
 
-    def _emissions(self, z: Array, y: Array) -> Array:
+    def _emissions(
+        self,
+        z: Array,
+        y: Array,
+        spatial_index: _SpatialDesignIndex | None = None,
+        *,
+        prepare_index: bool = True,
+    ) -> Array:
+        if self.cache_spatial_design:
+            if spatial_index is None and prepare_index:
+                spatial_index = _repeated_design_index(z)
+            if spatial_index is not None:
+                return indexed_per_map_log_likelihoods(
+                    spatial_index.design_grid,
+                    spatial_index.row_indices,
+                    y,
+                    self.weights_,
+                    self.dt,
+                    batch_size=self.batch_size,
+                    neuron_batch_size=self.neuron_batch_size,
+                )
         return per_map_log_likelihoods(
             z,
             y,
@@ -527,6 +653,9 @@ class MultiMapPlaceFieldModel:
         aggregate = len(unique_rows) < len(z) // 2
         row_ids = jnp.asarray(inverse)
         unique_design = jnp.asarray(unique_rows)
+        spatial_index = (
+            _SpatialDesignIndex(unique_design, row_ids) if aggregate else None
+        )
         try:
             self.n_neurons_, self.n_basis_ = y.shape[1], z.shape[1]
             direction = jnp.linalg.lstsq(z, jnp.ones(len(z)), rcond=None)[0]
@@ -606,7 +735,9 @@ class MultiMapPlaceFieldModel:
             update_weights(gamma)
 
             def e_step() -> float:
-                self._training_log_emissions = self._emissions(z, y)
+                self._training_log_emissions = self._emissions(
+                    z, y, spatial_index, prepare_index=False
+                )
                 posterior = hmm_forward_backward(
                     self.init_map_prob_,
                     self.transition_matrix_,
