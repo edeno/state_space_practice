@@ -32,6 +32,17 @@ spatial resolution choice. The validation benchmark uses rank 4 on small linear
 tracks and rank 8 on branching and analytic-field tracks. It does not establish
 adequate performance for every rank or geometry.
 
+`build_graph_basis` uses sparse component-local eigensolvers for larger low-rank
+requests (`eigensolver="auto"`), while small/full systems retain the dense
+reference. Explicit `dense` and `sparse` modes support numerical comparisons.
+Each disconnected component retains its constant mode; caches use the operator
+fingerprint. Compare physical fields or projectors when eigenvectors have sign
+or degenerate-subspace ambiguity, and keep the fitted basis fixed.
+The [multi-map inspection follow-up](validation/multi-map-place-fields/inspection-followup/README.md)
+records a measured 10,000-node basis setup. Heat-kernel `sigma` depends on the
+chosen Laplacian convention; physical Gaussian bandwidth interpretation requires
+a resolution study rather than transferring parameters between edge weightings.
+
 For a supplied scale, use
 `GraphPlaceFieldModel(env, dt, update_drift_scale=False, init_drift_scale=q)`.
 `q=0` gives a reduced static-state solve with compatible evidence constants.

@@ -399,6 +399,80 @@ def _full_eigensystem(
     return eigvals[order], eigvecs[:, order]
 
 
+def _truncated_component_modes(
+    laplacian: sp.csr_matrix, rank: int
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Lowest component-local modes with a deterministic sparse solve.
+
+    The analytic constant mode is retained exactly. ARPACK failure is explicit;
+    a failed truncated request never silently allocates a full large matrix.
+    """
+    n_nodes = laplacian.shape[0]
+    if rank == 1:
+        return np.zeros(1), np.ones((n_nodes, 1)) / np.sqrt(n_nodes)
+    if rank >= n_nodes:
+        values, vectors = scipy.linalg.eigh(laplacian.toarray())
+    else:
+        scale = max(float(np.max(laplacian.diagonal())), np.finfo(float).tiny)
+        try:
+            values, vectors = sp.linalg.eigsh(
+                laplacian,
+                k=rank,
+                sigma=-1e-6 * scale,
+                which="LM",
+                v0=np.random.default_rng(0).standard_normal(n_nodes),
+                tol=1e-12,
+            )
+        except (RuntimeError, sp.linalg.ArpackError) as error:
+            raise ValueError(
+                "The sparse eigensolver failed; retry with a feasible explicit "
+                "dense reference or adjust the requested rank."
+            ) from error
+    order = np.argsort(values, kind="stable")
+    values = np.clip(values[order][:rank], 0.0, None)
+    vectors = np.array(vectors[:, order][:, :rank], dtype=float)
+    constant = np.ones(n_nodes) / np.sqrt(n_nodes)
+    values[0], vectors[:, 0] = 0.0, constant
+    vectors[:, 1:] -= constant[:, None] * (constant @ vectors[:, 1:])[None, :]
+    vectors[:, 1:] /= np.linalg.norm(vectors[:, 1:], axis=0)
+    pivots = np.argmax(np.abs(vectors), axis=0)
+    vectors *= np.where(vectors[pivots, np.arange(rank)] < 0, -1.0, 1.0)
+    return values, vectors
+
+
+def _sparse_eigensystem(
+    laplacian: sp.csr_matrix,
+    labels: NDArray[np.int_],
+    n_components: int,
+    rank: int,
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Merge component-local modes with O(n_bins * rank) retained mode storage.
+
+    Sparse factorization and ARPACK workspace have additional graph-dependent cost.
+    """
+    per_component = rank - n_components + 1
+    parts: list[tuple[NDArray[np.int_], NDArray[np.float64], NDArray[np.float64]]] = []
+    for component in range(n_components):
+        indices = np.flatnonzero(labels == component)
+        block = laplacian[indices][:, indices].tocsr()
+        values, vectors = _truncated_component_modes(
+            block, min(per_component, len(indices))
+        )
+        parts.append((indices, values, vectors))
+    all_values = np.concatenate([part[1] for part in parts])
+    all_components = np.concatenate(
+        [np.full(len(part[1]), i, dtype=int) for i, part in enumerate(parts)]
+    )
+    all_modes = np.concatenate([np.arange(len(part[1])) for part in parts])
+    order = np.argsort(all_values, kind="stable")[:rank]
+    # Pad only the retained global columns, not every candidate component mode.
+    vectors = np.zeros((laplacian.shape[0], rank))
+    for column, index in enumerate(order):
+        indices, _, modes = parts[all_components[index]]
+        vectors[indices, column] = modes[:, all_modes[index]]
+    return all_values[order], vectors
+
+
 def build_graph_basis(
     env: Environment,
     rank: int | None = None,
@@ -406,6 +480,7 @@ def build_graph_basis(
     sigma: float | None = None,
     tol: float = 1e-6,
     laplacian_convention: LaplacianConvention = "distance",
+    eigensolver: Literal["auto", "dense", "sparse"] = "auto",
 ) -> GraphBasis:
     """Build (and cache) the truncated graph-Laplacian eigenbasis for ``env``.
 
@@ -424,44 +499,109 @@ def build_graph_basis(
         ``sigma`` is given. An explicit ``rank`` below the number of connected
         components raises. ``rank`` is capped at ``env.n_bins``.
     sigma : float or None, optional
-        Smoothing bandwidth (coordinate units). When ``rank is None`` and ``sigma`` is
-        set, the rank is chosen so every mode with heat-kernel weight
+        Heat-kernel scale in the selected operator convention. It is not
+        automatically a Gaussian width in physical coordinates. When
+        ``rank is None`` and ``sigma`` is set, every mode with heat-kernel weight
         ``exp(-(sigma**2/2) * lambda) >= tol`` is kept (floored at ``n_components``).
     tol : float, optional
         Heat-kernel weight cutoff for bandwidth-driven truncation, by default 1e-6.
     laplacian_convention : {"distance", "inverse_distance"}, optional
         Explicit edge-weight convention. The default ``"distance"`` preserves
         the original ``Environment.get_differential_operator()`` behavior.
+    eigensolver : {"auto", "dense", "sparse"}, optional
+        ``auto`` uses sparse truncated component solves for graphs above 256
+        bins when fewer than half the modes are requested. Small/full systems
+        retain the dense reference. ``sparse`` requests truncated solves even
+        on small graphs; a full-rank request still needs a dense decomposition.
+        Bandwidth selection probes low modes until it brackets the cutoff.
+        Cache entries retain the requested modes, not a mandatory full basis.
+        Degenerate eigenvectors can rotate when rank changes; compare fields
+        or subspaces rather than transferring raw coefficients between bases.
 
     Returns
     -------
     GraphBasis
         The truncated eigenbasis; arrays are read-only and cached on ``env``.
     """
+    if eigensolver not in ("auto", "dense", "sparse"):
+        raise ValueError("eigensolver must be auto, dense, or sparse")
+    if rank is not None:
+        rank = validate_int(rank, "rank", positive=True)
+    elif sigma is not None:
+        sigma = validate_scalar(sigma, "sigma", positive=True)
+        if not 0 < tol < 1:
+            raise ValueError("tol must lie in (0, 1)")
     laplacian_convention = _validate_laplacian_convention(laplacian_convention)
     laplacian = build_graph_laplacian(env, laplacian_convention)
     n_components, labels = connected_components(laplacian, directed=False)
 
-    # Cache the full sorted eigensystem under the canonical sparse-matrix fingerprint;
-    # a cached full basis serves any smaller rank by slicing.
+    # Fingerprinting preserves geometry invalidation. Exact requests are cached;
+    # a larger available system can serve a smaller request without another solve.
     cache = getattr(env, _CACHE_ATTR, None)
     key = _laplacian_key(laplacian, laplacian_convention)
     if cache is None or cache.get("key") != key:
-        eigvals, eigvecs = _full_eigensystem(laplacian, labels, int(n_components))
-        cache = {"key": key, "eigvals": eigvals, "eigvecs": eigvecs, "labels": labels}
+        cache = {"key": key, "systems": {}, "labels": labels}
         # An environment that forbids attribute assignment simply skips caching.
         with contextlib.suppress(AttributeError):
             setattr(env, _CACHE_ATTR, cache)
 
-    eigvals_full = cache["eigvals"]
-    keep = _resolve_rank(eigvals_full, int(n_components), rank, sigma, tol)
+    # Accept an old full-basis cache carried by a pickled Environment.
+    if "systems" not in cache:
+        cache["systems"] = {
+            (eigensolver, env.n_bins): (cache["eigvals"], cache["eigvecs"])
+        }
+
+    def system(count: int) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+        systems = cache["systems"]
+        candidates = sorted(
+            c for solver, c in systems if solver == eigensolver and c >= count
+        )
+        if candidates:
+            values, vectors = systems[eigensolver, candidates[0]]
+            return values[:count], vectors[:, :count]
+        dense = (
+            eigensolver == "dense"
+            or count == env.n_bins
+            or (
+                eigensolver == "auto"
+                and (env.n_bins <= 256 or count >= env.n_bins // 2)
+            )
+        )
+        if dense:
+            values, vectors = _full_eigensystem(laplacian, labels, int(n_components))
+            stored_count = env.n_bins
+        else:
+            values, vectors = _sparse_eigensystem(
+                laplacian, labels, int(n_components), count
+            )
+            stored_count = count
+        values.setflags(write=False)
+        vectors.setflags(write=False)
+        systems[eigensolver, stored_count] = values, vectors
+        return values[:count], vectors[:, :count]
+
+    if rank is not None:
+        keep = _resolve_rank(np.empty(env.n_bins), int(n_components), rank, None, tol)
+        eigvals, eigvecs = system(keep)
+    elif sigma is None:
+        eigvals, eigvecs = system(env.n_bins)
+    else:
+        cutoff = -np.log(tol) / (sigma**2 / 2)
+        probe = min(env.n_bins, max(32, int(n_components) + 1))
+        while True:
+            values, vectors = system(probe)
+            if probe == env.n_bins or values[-1] > cutoff:
+                keep = _resolve_rank(values, int(n_components), None, sigma, tol)
+                eigvals, eigvecs = values[:keep], vectors[:, :keep]
+                break
+            probe = min(env.n_bins, 2 * probe)
 
     # np.array (a copy), not np.asarray: freezing below must not make the
     # environment's own borrowed bin_sizes array read-only.
     bin_sizes = np.array(env.bin_sizes, dtype=float)
     basis = GraphBasis(
-        eigvecs=cache["eigvecs"][:, :keep],
-        eigvals=eigvals_full[:keep],
+        eigvecs=eigvecs,
+        eigvals=eigvals,
         component_labels=np.asarray(cache["labels"]),
         bin_sizes=bin_sizes,
         n_components=int(n_components),
