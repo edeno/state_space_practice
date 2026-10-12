@@ -8,6 +8,8 @@
 # Inputs are read only. Outputs go under this repository's output/ and docs/.
 # This is an API smoke check. Selecting K and reporting its held-out score on
 # the same segment supplies no final scientific test of recurrence versus drift.
+# Default units pass a provisional 0.1-10 Hz training-rate screen; cell types
+# are unclassified. A fixed-seed uniform cap replaces highest-rate ranking.
 
 # %%
 from __future__ import annotations
@@ -49,6 +51,7 @@ from state_space_practice.preprocessing import (
     interpolate_to_new_times,
     select_units,
 )
+from state_space_practice.utils import validate_int, validate_scalar
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -116,8 +119,24 @@ def contiguous_interval(times, position, speed, max_gap):
 
 
 def prepare_observations(
-    recording, *, dt, duration, max_gap, min_rate, max_rate, max_units
+    recording,
+    *,
+    dt,
+    duration,
+    max_gap,
+    min_rate,
+    max_rate,
+    max_units,
+    unit_selection_seed=0,
 ):
+    min_rate = validate_scalar(min_rate, "min_rate", nonnegative=True)
+    max_rate = validate_scalar(max_rate, "max_rate", nonnegative=True)
+    max_units = validate_int(max_units, "max_units", positive=True)
+    unit_selection_seed = validate_int(
+        unit_selection_seed, "unit_selection_seed", nonnegative=True
+    )
+    if min_rate > max_rate or max_units < 2:
+        raise ValueError("Use an ordered rate range and a cap of at least two units")
     times, position, speed = (
         recording["time"],
         recording["position"],
@@ -146,7 +165,11 @@ def prepare_observations(
         spikes, start_time=edges[0], end_time=training_stop
     )
     qualifying = len(selected)
-    selected = selected[np.argsort(-train_rates[selected], kind="stable")][:max_units]
+    if qualifying > max_units:
+        selected = np.random.default_rng(unit_selection_seed).choice(
+            selected, size=max_units, replace=False
+        )
+    selected = np.sort(selected)
     if len(selected) < 2:
         raise ValueError("Need at least two training-selected units")
     closing_edge = edges[-1] + dt
@@ -172,7 +195,12 @@ def prepare_observations(
             "units_qualifying_on_training_rate": qualifying,
             "selected_units": selected.tolist(),
             "unit_cap": max_units,
-            "unit_selection": "descending training rate among units in the requested training-rate range",
+            "unit_selection": "training-rate screen, then fixed-seed uniform sampling without replacement; original unit-ID order",
+            "unit_selection_seed": unit_selection_seed,
+            "selected_unit_training_rates_hz": train_rates[selected].tolist(),
+            "cell_type_status": "unclassified; firing-rate screen only",
+            "units_below_training_rate_screen": int(np.sum(train_rates < min_rate)),
+            "units_above_training_rate_screen": int(np.sum(train_rates > max_rate)),
             "min_training_rate_hz": min_rate,
             "max_training_rate_hz": max_rate,
             "outside_chosen_interval_seconds": float(
@@ -187,7 +215,39 @@ def prepare_observations(
     return edges, sampled_position, sampled_speed, y, split, selected, exclusions
 
 
-def save_plots(model, basis, position, speed, edges, output):
+def switching_diagnostics(model):
+    """Posterior edge counts and path dwell, omitting censored endpoint runs."""
+    path = np.asarray(model.viterbi_path())
+    probability = np.asarray(model.switch_probability_)
+    changes = np.flatnonzero(np.diff(path) != 0) + 1
+    lengths = np.diff(np.r_[0, changes, len(path)])
+    interior = lengths[1:-1]
+    duration = len(path) * model.dt
+    diagonal = np.diag(np.asarray(model.transition_matrix_))
+    return {
+        "transition_matrix": np.asarray(model.transition_matrix_).tolist(),
+        "implied_geometric_dwell_seconds": [
+            float(model.dt / (1 - p)) if p < 1 else None for p in diagonal
+        ],
+        "absorbing_state_dwell_is_unbounded": (diagonal == 1).tolist(),
+        "posterior_expected_switches": float(probability.sum()),
+        "posterior_expected_switches_per_second": float(probability.sum() / duration),
+        "viterbi_switches": len(changes),
+        "viterbi_switches_per_second": len(changes) / duration,
+        "interior_viterbi_runs": len(interior),
+        "median_interior_viterbi_dwell_seconds": float(np.median(interior) * model.dt)
+        if len(interior)
+        else None,
+        "fraction_interior_runs_at_most_100ms": float(
+            np.mean(interior * model.dt <= 0.1)
+        )
+        if len(interior)
+        else None,
+        "boundary_convention": "Duration includes all training bins; first/last path runs are censored and excluded from dwell statistics",
+    }
+
+
+def save_plots(model, basis, position, speed, edges, output, unit_ids):
     n_plot = min(len(speed), int(300 / model.dt))
     elapsed = edges[:n_plot] - edges[0]
     fig, axes = plt.subplots(2, 1, figsize=(12, 5), sharex=True)
@@ -216,7 +276,7 @@ def save_plots(model, basis, position, speed, edges, output):
                 vmin=0,
                 vmax=rates[:, n, :].max(),
             )
-            axes[k, n].set_title(f"Unit rank {n + 1}, map {k}")
+            axes[k, n].set_title(f"Unit {unit_ids[n]}, map {k}")
             axes[k, n].scatter(
                 position[::50, 0], position[::50, 1], s=1, c="white", alpha=0.2
             )
@@ -238,20 +298,21 @@ def main():
     parser.add_argument("--dt", type=float, default=0.02)
     parser.add_argument("--max-tracking-gap", type=float, default=0.02)
     parser.add_argument("--max-units", type=int, default=32)
-    parser.add_argument("--min-rate", type=float, default=1)
-    parser.add_argument("--max-rate", type=float, default=100)
+    parser.add_argument("--min-rate", type=float, default=0.1)
+    parser.add_argument("--max-rate", type=float, default=10)
+    parser.add_argument("--unit-selection-seed", type=int, default=0)
     parser.add_argument("--n-interior-knots", type=int, default=6)
     parser.add_argument("--max-iter", type=int, default=50)
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=ROOT / "output/multi-map-place-fields/phase-1-completion",
+        default=ROOT / "output/multi-map-place-fields/rate-screened-smoke",
     )
     parser.add_argument(
         "--report-dir",
         type=Path,
-        default=ROOT / "docs/validation/multi-map-place-fields/phase-1-completion",
+        default=ROOT / "docs/validation/multi-map-place-fields/rate-screened-smoke",
     )
     args = parser.parse_args()
     if (
@@ -278,6 +339,7 @@ def main():
         min_rate=args.min_rate,
         max_rate=args.max_rate,
         max_units=args.max_units,
+        unit_selection_seed=args.unit_selection_seed,
     )
     training = position[:split]
     # Quantiles use training only. Bounds use recorded geometry plus 30 cm for
@@ -327,7 +389,13 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     args.report_dir.mkdir(parents=True, exist_ok=True)
     save_plots(
-        model, basis, position[:split], speed[:split], edges[:split], args.output_dir
+        model,
+        basis,
+        position[:split],
+        speed[:split],
+        edges[:split],
+        args.output_dir,
+        selected,
     )
     source_files = [
         Path(__file__).resolve(),
@@ -349,6 +417,9 @@ def main():
             "n_interior_knots": args.n_interior_knots,
             "max_iter": args.max_iter,
             "seeds": args.seeds,
+            "unit_selection_seed": args.unit_selection_seed,
+            "cell_selection_interpretation": "Provisional rate screen; no pyramidal/interneuron labels or place-cell classification",
+            "transition_pseudocount": 0.0,
             "penalty": "0.1*I+0.5*second-difference tensor penalty",
         },
         "dimensions": {
@@ -368,6 +439,7 @@ def main():
                 "minimum_occupancy_bins": float(
                     np.min(row["model"].smoothed_map_prob_.sum(0))
                 ),
+                "switching": switching_diagnostics(row["model"]),
             }
             for row in rows
         ],
