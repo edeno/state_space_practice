@@ -1,0 +1,5668 @@
+{
+  "protocol": {
+    "version": 2,
+    "baseline_commit": "38b64f7",
+    "development_seeds": [
+      0,
+      1
+    ],
+    "evaluation_seeds": [
+      200,
+      201,
+      202,
+      203,
+      204,
+      205
+    ],
+    "initialization_seeds": [
+      11,
+      22,
+      33
+    ],
+    "n_neurons": 32,
+    "n_time": 12000,
+    "dt_seconds": 0.02,
+    "rank": 24,
+    "split_fractions": [
+      0.55,
+      0.7
+    ],
+    "penalty_candidates": [
+      0.1
+    ],
+    "penalty_policy": "0.10 frozen from v1 development; development seeds now check implementation, not retune the method",
+    "negative_controls": "post-fit neuron reassignment and binary probability inversion with fixed training labels; never used for fit or selection",
+    "penalty": "lambda * I + 0.5 * diag(graph eigenvalues)",
+    "max_em_iterations": 40,
+    "em_tolerance": 1e-07,
+    "max_newton_iterations": 40,
+    "initial_window_bins": 500,
+    "event_matching_tolerance_bins": 25,
+    "selection": "initialization: largest training penalized objective; K: validation predictive score",
+    "score": "nats per observed bin-neuron; forward sequence prediction conditioned on earlier neural bins",
+    "rate_metric": "NRMSE on equal-weight physical 10 cm nodes, at final-test midpoint; conditional reconstruction",
+    "support": "training pooled exposure >=1 second; sparse: (0,1); unsupported: 0",
+    "state_metric": "single descriptive label permutation chosen from training truth, never supplied to fit/selection",
+    "uncertainty": "Student t 95% intervals across six independent recordings; bins are not replicates",
+    "pending_competitors": [
+      "continuous drift",
+      "local field change",
+      "directional learning",
+      "switching plus drift"
+    ],
+    "field_uncertainty": "unavailable: MAP fields, conditional state uncertainty only",
+    "held_out_neuron_score": "offline conditional sequence log p(odd neurons | even neurons); exact joint minus conditioning log evidence, normalized per target entry",
+    "ambiguity_tolerance_nats": 1.0
+  },
+  "provenance": {
+    "git_head": "38b64f741bfc943e8082156bc6211c96fced5f59",
+    "source_sha256": {
+      "src/state_space_practice/multi_map_place_field.py": "590198ac72a51afb5692cdb3a638888b507603e8512e70750cde5a7d546adafa",
+      "src/state_space_practice/utils.py": "a310799f94b2ed5ecdadb2e7beaa1b2b68a89522c99fc77b386f6ec95ac7ad4b",
+      "src/state_space_practice/simulate/multi_map.py": "7f9c1d4d89ca88fe0eea957f2ac8d4cb4e6739ab26c73bf80d76ff6638a21ede",
+      "notebooks/multi_map_place_field_validation.py": "77f3d8b3357bc4fc55c0512e41779de751c4e0073fbb718566a27c9e07c25f8e",
+      "src/state_space_practice/graph_place_field.py": "ca24749f9f0fe47a3cb0ca95fb66d56b851aedc584f3b4555c5e9fedcb36ad89",
+      "src/state_space_practice/simulate/multi_map_evaluation.py": "4979135f523556505893217867fcb7f7171bff836a4fdbbbc2ac4ba51ca2f571",
+      "src/state_space_practice/em_driver.py": "dcc2a2dd762e0997d2c0fca66a257fe054d7292dee9b3b37c4467390a57bf35a",
+      "src/state_space_practice/switching_point_process.py": "3331565a1e675be4a07e2fd2e65948f994b36d9d7bac00a515bc068ba6d1d826",
+      "src/state_space_practice/tests/oracles.py": "b9a336f1ce1f924c9a5a7ba906bd897f255ae09b4f13778ebd0da75e854f62f8"
+    },
+    "python": "3.11.15 (main, May 10 2026, 19:23:07) [Clang 22.1.3 ]",
+    "jax": "0.10.2",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "devices": [
+      "cpu:0"
+    ],
+    "precision": "float64",
+    "thread_topology_limit": "8",
+    "memory": "process-wide high-water host RSS, includes compilation; per-fit values are cumulative"
+  },
+  "records": [
+    {
+      "scenario": "stable_coverage",
+      "seed": 0,
+      "stage": "development",
+      "config": {
+        "scenario": "stable_coverage",
+        "seed": 0,
+        "n_neurons": 32,
+        "n_time": 12000,
+        "dt": 0.02,
+        "rank": 24,
+        "field_width_cm": 18.0,
+        "peak_rate_hz": 22.0,
+        "map_separation": 1.0,
+        "move_every": 10
+      },
+      "penalty_scale": 0.1,
+      "selected_k_validation": 1,
+      "validation_k_ambiguous": false,
+      "generation_seconds": 0.011524250032380223,
+      "observations_sha256": "ca393f638d77f3412f271b7c1a4fba9fc9cc2a745c5ea301c9cc111ad6cbd575",
+      "observation_file": "output/multi-map-place-fields/inspection-followup/development_stable_coverage_0.npz",
+      "observation_file_bytes": 150233,
+      "support": {
+        "geometry": "loop_wall_branches_v1",
+        "grid_spacing_cm": 10.0,
+        "coordinates_cm": [
+          [
+            5.0,
+            25.0
+          ],
+          [
+            15.0,
+            25.0
+          ],
+          [
+            25.0,
+            25.0
+          ],
+          [
+            25.0,
+            35.0
+          ],
+          [
+            25.0,
+            45.0
+          ],
+          [
+            35.0,
+            25.0
+          ],
+          [
+            35.0,
+            45.0
+          ],
+          [
+            45.0,
+            25.0
+          ],
+          [
+            45.0,
+            45.0
+          ],
+          [
+            55.0,
+            25.0
+          ],
+          [
+            55.0,
+            45.0
+          ],
+          [
+            65.0,
+            25.0
+          ],
+          [
+            65.0,
+            45.0
+          ],
+          [
+            65.0,
+            55.0
+          ],
+          [
+            65.0,
+            65.0
+          ],
+          [
+            65.0,
+            75.0
+          ],
+          [
+            65.0,
+            85.0
+          ],
+          [
+            75.0,
+            25.0
+          ],
+          [
+            75.0,
+            45.0
+          ],
+          [
+            85.0,
+            25.0
+          ],
+          [
+            85.0,
+            45.0
+          ],
+          [
+            95.0,
+            25.0
+          ],
+          [
+            95.0,
+            45.0
+          ],
+          [
+            105.0,
+            25.0
+          ],
+          [
+            105.0,
+            35.0
+          ],
+          [
+            105.0,
+            45.0
+          ],
+          [
+            115.0,
+            45.0
+          ],
+          [
+            125.0,
+            45.0
+          ],
+          [
+            135.0,
+            45.0
+          ],
+          [
+            145.0,
+            45.0
+          ]
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            11,
+            17
+          ],
+          [
+            12,
+            18
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            15,
+            16
+          ],
+          [
+            17,
+            19
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            19,
+            21
+          ],
+          [
+            20,
+            22
+          ],
+          [
+            21,
+            23
+          ],
+          [
+            22,
+            25
+          ],
+          [
+            23,
+            24
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            25,
+            26
+          ],
+          [
+            26,
+            27
+          ],
+          [
+            27,
+            28
+          ],
+          [
+            28,
+            29
+          ]
+        ],
+        "wall_pair": [
+          11,
+          12
+        ],
+        "wall_euclidean_cm": 20.0,
+        "wall_geodesic_cm": 100.0,
+        "exposure_seconds": [
+          3.2,
+          8.6,
+          14.0,
+          4.2,
+          7.0,
+          14.6,
+          11.4,
+          15.4,
+          15.8,
+          14.8,
+          17.2,
+          13.6,
+          17.6,
+          1.2,
+          0.8,
+          0.6,
+          0.2,
+          12.4,
+          15.200000000000001,
+          9.4,
+          12.8,
+          7.2,
+          9.8,
+          4.4,
+          2.6,
+          5.4,
+          0.4,
+          0.2,
+          0.0,
+          0.0
+        ],
+        "unvisited_nodes": [
+          28,
+          29
+        ],
+        "rare_arm_nodes": [
+          26,
+          27,
+          28,
+          29
+        ],
+        "observed_zero_count_entries": 354897,
+        "shared_state_defined": true
+      },
+      "fits": [
+        {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.8867302499711514,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -43769.66906407369,
+          "log_likelihood": -43645.445814582185,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 725.09375,
+          "failure": null,
+          "validation_nats_per_entry": -0.2692772010468189,
+          "test_nats_per_entry": -0.26858882114835225
+        },
+        {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.8319204591680318,
+          "converged": true,
+          "em_iterations": 6,
+          "objective": -43615.161548813114,
+          "log_likelihood": -43365.19503094323,
+          "objective_min_increment": 0.003952924547775183,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 853.609375,
+          "failure": null,
+          "validation_nats_per_entry": -0.26973884292745054,
+          "test_nats_per_entry": -0.2692326532103164
+        },
+        {
+          "k": 2,
+          "init_seed": 22,
+          "runtime_seconds": 0.05967508419416845,
+          "converged": true,
+          "em_iterations": 6,
+          "objective": -43615.161548813114,
+          "log_likelihood": -43365.19503094323,
+          "objective_min_increment": 0.003952924547775183,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 899.84375,
+          "failure": null,
+          "validation_nats_per_entry": -0.26973884292745054,
+          "test_nats_per_entry": -0.2692326532103164
+        },
+        {
+          "k": 2,
+          "init_seed": 33,
+          "runtime_seconds": 0.1004601251333952,
+          "converged": true,
+          "em_iterations": 14,
+          "objective": -43635.622074408064,
+          "log_likelihood": -43400.8739009755,
+          "objective_min_increment": 0.0013854137287125923,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 902.171875,
+          "failure": null,
+          "validation_nats_per_entry": -0.26996034406419367,
+          "test_nats_per_entry": -0.26910936120189854
+        }
+      ],
+      "models": {
+        "1": {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.8867302499711514,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -43769.66906407369,
+          "log_likelihood": -43645.445814582185,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 725.09375,
+          "failure": null,
+          "validation_nats_per_entry": -0.2692772010468189,
+          "test_nats_per_entry": -0.26858882114835225,
+          "rate_nrmse_supported": 0.1446619691567287,
+          "rate_nrmse_sparse": 0.33892259026589655,
+          "rate_nrmse_unsupported": 0.8304964915957592,
+          "test_state_entropy": 0.0,
+          "train_map_occupancy": [
+            1.0
+          ],
+          "train_map_exposure_seconds": [
+            [
+              3.000000000000002
+            ],
+            [
+              8.199999999999914
+            ],
+            [
+              11.399999999999846
+            ],
+            [
+              1.4000000000000008
+            ],
+            [
+              1.600000000000001
+            ],
+            [
+              12.799999999999816
+            ],
+            [
+              1.8000000000000012
+            ],
+            [
+              13.799999999999795
+            ],
+            [
+              2.4000000000000017
+            ],
+            [
+              13.599999999999799
+            ],
+            [
+              2.800000000000002
+            ],
+            [
+              12.799999999999816
+            ],
+            [
+              3.4000000000000026
+            ],
+            [
+              0.4000000000000001
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              11.599999999999842
+            ],
+            [
+              2.600000000000002
+            ],
+            [
+              8.799999999999901
+            ],
+            [
+              2.4000000000000017
+            ],
+            [
+              6.799999999999943
+            ],
+            [
+              2.4000000000000017
+            ],
+            [
+              3.800000000000003
+            ],
+            [
+              1.600000000000001
+            ],
+            [
+              2.0000000000000013
+            ],
+            [
+              0.4000000000000001
+            ],
+            [
+              0.19999999999999998
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": null,
+          "state_accuracy": 1.0,
+          "training_state_accuracy": 1.0,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": 0.0,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": true,
+          "true_number_of_maps": 1,
+          "held_out_neuron_conditional_nats_per_entry": -0.2795930818339789,
+          "negative_controls": {
+            "rate_nrmse": 0.1446619691567287,
+            "neuron_reassigned_rate_nrmse": 1.2124650210076926,
+            "neuron_reassigned_predictive_nats_per_entry": -0.4950952982372781,
+            "neuron_reassigned_predictive_score_change": -0.22650647708892582
+          },
+          "oracle_log_rate_projection_nrmse": 0.034738404070767843,
+          "initialization_objective_range": 0.0,
+          "initialization_test_score_range": 0.0
+        },
+        "2": {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.8319204591680318,
+          "converged": true,
+          "em_iterations": 6,
+          "objective": -43615.161548813114,
+          "log_likelihood": -43365.19503094323,
+          "objective_min_increment": 0.003952924547775183,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 853.609375,
+          "failure": null,
+          "validation_nats_per_entry": -0.26973884292745054,
+          "test_nats_per_entry": -0.2692326532103164,
+          "rate_nrmse_supported": 0.16601705447822923,
+          "rate_nrmse_sparse": 0.3623905636489641,
+          "rate_nrmse_unsupported": 0.824756692506934,
+          "test_state_entropy": 0.022702058424735196,
+          "train_map_occupancy": [
+            0.8229232242600167,
+            0.1770767757399833
+          ],
+          "train_map_exposure_seconds": [
+            [
+              2.599935456578391,
+              0.4000645434216111
+            ],
+            [
+              6.798233882352963,
+              1.4017661176470386
+            ],
+            [
+              9.18326841025801,
+              2.216731589741991
+            ],
+            [
+              0.9998476297152588,
+              0.400152370284741
+            ],
+            [
+              1.1999605040515418,
+              0.40003949594845856
+            ],
+            [
+              10.53653288032191,
+              2.2634671196780785
+            ],
+            [
+              1.3999527151865938,
+              0.4000472848134067
+            ],
+            [
+              11.324704499049583,
+              2.475295500950426
+            ],
+            [
+              1.999799980523411,
+              0.4002000194765903
+            ],
+            [
+              11.061093098977608,
+              2.538906901022394
+            ],
+            [
+              2.3998778842551443,
+              0.4001221157448583
+            ],
+            [
+              10.396609287746628,
+              2.4033907122533726
+            ],
+            [
+              2.7999590682761206,
+              0.6000409317238805
+            ],
+            [
+              0.19999952462479903,
+              0.200000475375201
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              9.716775218759809,
+              1.883224781240194
+            ],
+            [
+              2.199977667252098,
+              0.40002233274790217
+            ],
+            [
+              7.212672669050176,
+              1.5873273309498266
+            ],
+            [
+              1.9999822025361707,
+              0.40001779746382987
+            ],
+            [
+              5.797298122144727,
+              1.0027018778552725
+            ],
+            [
+              1.9999902414331463,
+              0.40000975856685356
+            ],
+            [
+              3.399449731015644,
+              0.4005502689843548
+            ],
+            [
+              1.1999681966206819,
+              0.4000318033793185
+            ],
+            [
+              1.599977352130126,
+              0.4000226478698733
+            ],
+            [
+              0.39999940959454405,
+              5.904054559749584e-07
+            ],
+            [
+              0.19999996986714388,
+              3.013285611844309e-08
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": 0.5849021933353898,
+          "state_accuracy": 1.0,
+          "training_state_accuracy": 0.8227272727272728,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": 0.0015669336303157893,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": true,
+          "true_number_of_maps": 1,
+          "held_out_neuron_conditional_nats_per_entry": -0.2801612293597765,
+          "negative_controls": {
+            "rate_nrmse": 0.16601705447822923,
+            "neuron_reassigned_rate_nrmse": 1.2177141179087891,
+            "neuron_reassigned_predictive_nats_per_entry": -0.4913583563253501,
+            "neuron_reassigned_predictive_score_change": -0.22212570311503366
+          },
+          "oracle_log_rate_projection_nrmse": 0.034738404070767843,
+          "initialization_objective_range": 20.460525594950013,
+          "initialization_test_score_range": 0.00012329200841787458
+        }
+      }
+    },
+    {
+      "scenario": "stable_coverage",
+      "seed": 1,
+      "stage": "development",
+      "config": {
+        "scenario": "stable_coverage",
+        "seed": 1,
+        "n_neurons": 32,
+        "n_time": 12000,
+        "dt": 0.02,
+        "rank": 24,
+        "field_width_cm": 18.0,
+        "peak_rate_hz": 22.0,
+        "map_separation": 1.0,
+        "move_every": 10
+      },
+      "penalty_scale": 0.1,
+      "selected_k_validation": 1,
+      "validation_k_ambiguous": false,
+      "generation_seconds": 0.011386750033125281,
+      "observations_sha256": "f863b26e49f443b00f9ebf1afa1ecf5ae05703832042840754c6d4f658e243a7",
+      "observation_file": "output/multi-map-place-fields/inspection-followup/development_stable_coverage_1.npz",
+      "observation_file_bytes": 159829,
+      "support": {
+        "geometry": "loop_wall_branches_v1",
+        "grid_spacing_cm": 10.0,
+        "coordinates_cm": [
+          [
+            5.0,
+            25.0
+          ],
+          [
+            15.0,
+            25.0
+          ],
+          [
+            25.0,
+            25.0
+          ],
+          [
+            25.0,
+            35.0
+          ],
+          [
+            25.0,
+            45.0
+          ],
+          [
+            35.0,
+            25.0
+          ],
+          [
+            35.0,
+            45.0
+          ],
+          [
+            45.0,
+            25.0
+          ],
+          [
+            45.0,
+            45.0
+          ],
+          [
+            55.0,
+            25.0
+          ],
+          [
+            55.0,
+            45.0
+          ],
+          [
+            65.0,
+            25.0
+          ],
+          [
+            65.0,
+            45.0
+          ],
+          [
+            65.0,
+            55.0
+          ],
+          [
+            65.0,
+            65.0
+          ],
+          [
+            65.0,
+            75.0
+          ],
+          [
+            65.0,
+            85.0
+          ],
+          [
+            75.0,
+            25.0
+          ],
+          [
+            75.0,
+            45.0
+          ],
+          [
+            85.0,
+            25.0
+          ],
+          [
+            85.0,
+            45.0
+          ],
+          [
+            95.0,
+            25.0
+          ],
+          [
+            95.0,
+            45.0
+          ],
+          [
+            105.0,
+            25.0
+          ],
+          [
+            105.0,
+            35.0
+          ],
+          [
+            105.0,
+            45.0
+          ],
+          [
+            115.0,
+            45.0
+          ],
+          [
+            125.0,
+            45.0
+          ],
+          [
+            135.0,
+            45.0
+          ],
+          [
+            145.0,
+            45.0
+          ]
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            11,
+            17
+          ],
+          [
+            12,
+            18
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            15,
+            16
+          ],
+          [
+            17,
+            19
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            19,
+            21
+          ],
+          [
+            20,
+            22
+          ],
+          [
+            21,
+            23
+          ],
+          [
+            22,
+            25
+          ],
+          [
+            23,
+            24
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            25,
+            26
+          ],
+          [
+            26,
+            27
+          ],
+          [
+            27,
+            28
+          ],
+          [
+            28,
+            29
+          ]
+        ],
+        "wall_pair": [
+          11,
+          12
+        ],
+        "wall_euclidean_cm": 20.0,
+        "wall_geodesic_cm": 100.0,
+        "exposure_seconds": [
+          2.0,
+          6.8,
+          13.0,
+          4.8,
+          6.4,
+          13.4,
+          9.200000000000001,
+          15.4,
+          13.4,
+          15.0,
+          15.200000000000001,
+          14.4,
+          16.6,
+          1.2,
+          0.8,
+          0.4,
+          0.2,
+          14.6,
+          16.2,
+          12.6,
+          12.8,
+          9.8,
+          9.8,
+          5.8,
+          3.6,
+          6.4,
+          0.2,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unvisited_nodes": [
+          27,
+          28,
+          29
+        ],
+        "rare_arm_nodes": [
+          26,
+          27,
+          28,
+          29
+        ],
+        "observed_zero_count_entries": 351555,
+        "shared_state_defined": true
+      },
+      "fits": [
+        {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.3260737501550466,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -55629.29536277579,
+          "log_likelihood": -55493.16196523133,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1058.265625,
+          "failure": null,
+          "validation_nats_per_entry": -0.24761205130104327,
+          "test_nats_per_entry": -0.24417912757560137
+        },
+        {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.19521900010295212,
+          "converged": true,
+          "em_iterations": 16,
+          "objective": -55515.03135027658,
+          "log_likelihood": -55263.4423612243,
+          "objective_min_increment": 0.004645082364731934,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1062.40625,
+          "failure": null,
+          "validation_nats_per_entry": -0.24870467002833183,
+          "test_nats_per_entry": -0.24508655421310466
+        },
+        {
+          "k": 2,
+          "init_seed": 22,
+          "runtime_seconds": 0.1215065831784159,
+          "converged": true,
+          "em_iterations": 16,
+          "objective": -55515.03135027658,
+          "log_likelihood": -55263.4423612243,
+          "objective_min_increment": 0.004645082364731934,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1065.859375,
+          "failure": null,
+          "validation_nats_per_entry": -0.24870467002833183,
+          "test_nats_per_entry": -0.24508655421310466
+        },
+        {
+          "k": 2,
+          "init_seed": 33,
+          "runtime_seconds": 0.13877862505614758,
+          "converged": true,
+          "em_iterations": 20,
+          "objective": -55465.83367331207,
+          "log_likelihood": -55197.66355988417,
+          "objective_min_increment": 0.005059724346210714,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1065.90625,
+          "failure": null,
+          "validation_nats_per_entry": -0.24891048137043362,
+          "test_nats_per_entry": -0.24522411479071415
+        }
+      ],
+      "models": {
+        "1": {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.3260737501550466,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -55629.29536277579,
+          "log_likelihood": -55493.16196523133,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1058.265625,
+          "failure": null,
+          "validation_nats_per_entry": -0.24761205130104327,
+          "test_nats_per_entry": -0.24417912757560137,
+          "rate_nrmse_supported": 0.12853701419831695,
+          "rate_nrmse_sparse": 0.4491793300452751,
+          "rate_nrmse_unsupported": 0.9068408813292193,
+          "test_state_entropy": 0.0,
+          "train_map_occupancy": [
+            1.0
+          ],
+          "train_map_exposure_seconds": [
+            [
+              1.8000000000000012
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              9.599999999999884
+            ],
+            [
+              1.2000000000000006
+            ],
+            [
+              1.4000000000000008
+            ],
+            [
+              11.19999999999985
+            ],
+            [
+              1.600000000000001
+            ],
+            [
+              13.399999999999803
+            ],
+            [
+              2.2000000000000015
+            ],
+            [
+              13.399999999999803
+            ],
+            [
+              2.600000000000002
+            ],
+            [
+              13.199999999999807
+            ],
+            [
+              3.4000000000000026
+            ],
+            [
+              1.2000000000000006
+            ],
+            [
+              0.8000000000000004
+            ],
+            [
+              0.4000000000000001
+            ],
+            [
+              0.19999999999999998
+            ],
+            [
+              12.999999999999812
+            ],
+            [
+              3.6000000000000028
+            ],
+            [
+              10.599999999999863
+            ],
+            [
+              3.000000000000002
+            ],
+            [
+              7.799999999999922
+            ],
+            [
+              2.4000000000000017
+            ],
+            [
+              4.000000000000003
+            ],
+            [
+              1.8000000000000012
+            ],
+            [
+              1.8000000000000012
+            ],
+            [
+              0.19999999999999998
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": null,
+          "state_accuracy": 1.0,
+          "training_state_accuracy": 1.0,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": 0.0,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": true,
+          "true_number_of_maps": 1,
+          "held_out_neuron_conditional_nats_per_entry": -0.2546652200646281,
+          "negative_controls": {
+            "rate_nrmse": 0.12853701419831695,
+            "neuron_reassigned_rate_nrmse": 1.2022488503958466,
+            "neuron_reassigned_predictive_nats_per_entry": -0.4134082836588276,
+            "neuron_reassigned_predictive_score_change": -0.16922915608322622
+          },
+          "oracle_log_rate_projection_nrmse": 0.029275079873365903,
+          "initialization_objective_range": 0.0,
+          "initialization_test_score_range": 0.0
+        },
+        "2": {
+          "k": 2,
+          "init_seed": 33,
+          "runtime_seconds": 0.13877862505614758,
+          "converged": true,
+          "em_iterations": 20,
+          "objective": -55465.83367331207,
+          "log_likelihood": -55197.66355988417,
+          "objective_min_increment": 0.005059724346210714,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1065.90625,
+          "failure": null,
+          "validation_nats_per_entry": -0.24891048137043362,
+          "test_nats_per_entry": -0.24522411479071415,
+          "rate_nrmse_supported": 0.19896088470073586,
+          "rate_nrmse_sparse": 0.571126018797925,
+          "rate_nrmse_unsupported": 0.9088110021872541,
+          "test_state_entropy": 0.22703921690463094,
+          "train_map_occupancy": [
+            0.6074280565185951,
+            0.3925719434814049
+          ],
+          "train_map_exposure_seconds": [
+            [
+              0.6002866949779196,
+              1.1997133050220803
+            ],
+            [
+              3.0437303640726427,
+              3.1562696359273597
+            ],
+            [
+              4.872496568112334,
+              4.727503431887667
+            ],
+            [
+              2.3800321086684434e-05,
+              1.1999761996789131
+            ],
+            [
+              0.20000978170764488,
+              1.1999902182923547
+            ],
+            [
+              6.841980735296977,
+              4.358019264703027
+            ],
+            [
+              0.40004330686187844,
+              1.1999566931381214
+            ],
+            [
+              8.170303699858286,
+              5.229696300141713
+            ],
+            [
+              1.000017299841502,
+              1.1999827001584982
+            ],
+            [
+              8.856230341773463,
+              4.543769658226539
+            ],
+            [
+              1.3991554515520397,
+              1.2008445484479608
+            ],
+            [
+              9.124939360999432,
+              4.075060639000572
+            ],
+            [
+              1.9993947656829831,
+              1.4006052343170166
+            ],
+            [
+              0.39999323759660893,
+              0.8000067624033911
+            ],
+            [
+              0.39999598636412637,
+              0.40000401363587357
+            ],
+            [
+              0.39998266753811546,
+              1.7332461884550144e-05
+            ],
+            [
+              0.19999583058625056,
+              4.169413749466234e-06
+            ],
+            [
+              9.08434108881001,
+              3.9156589111899787
+            ],
+            [
+              2.799055025195956,
+              0.8009449748040438
+            ],
+            [
+              6.9064655095625564,
+              3.693534490437446
+            ],
+            [
+              2.399464258665458,
+              0.6005357413345417
+            ],
+            [
+              4.627280955704445,
+              3.172719044295553
+            ],
+            [
+              1.9998580712807486,
+              0.40014192871925147
+            ],
+            [
+              2.4412926343317913,
+              1.5587073656682067
+            ],
+            [
+              1.0139517114059364,
+              0.7860482885940638
+            ],
+            [
+              1.0002137411403051,
+              0.799786258859695
+            ],
+            [
+              5.712140614409612e-07,
+              0.1999994287859386
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": 0.4041287441568005,
+          "state_accuracy": 0.5536111111111112,
+          "training_state_accuracy": 0.6090909090909091,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": 0.387203005123048,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": true,
+          "true_number_of_maps": 1,
+          "held_out_neuron_conditional_nats_per_entry": -0.25583314117528244,
+          "negative_controls": {
+            "rate_nrmse": 0.19896088470073586,
+            "neuron_reassigned_rate_nrmse": 1.205720072465002,
+            "neuron_reassigned_predictive_nats_per_entry": -0.40755726583459495,
+            "neuron_reassigned_predictive_score_change": -0.1623331510438808
+          },
+          "oracle_log_rate_projection_nrmse": 0.029275079873365903,
+          "initialization_objective_range": 49.19767696451163,
+          "initialization_test_score_range": 0.0001375605776094968
+        }
+      }
+    },
+    {
+      "scenario": "aba",
+      "seed": 0,
+      "stage": "development",
+      "config": {
+        "scenario": "aba",
+        "seed": 0,
+        "n_neurons": 32,
+        "n_time": 12000,
+        "dt": 0.02,
+        "rank": 24,
+        "field_width_cm": 18.0,
+        "peak_rate_hz": 22.0,
+        "map_separation": 1.0,
+        "move_every": 10
+      },
+      "penalty_scale": 0.1,
+      "selected_k_validation": 2,
+      "validation_k_ambiguous": false,
+      "generation_seconds": 0.010558375157415867,
+      "observations_sha256": "6a39fb091474fd7bb2d61f91a3cd74d7a30ce430cea96259b861389c350f1ae6",
+      "observation_file": "output/multi-map-place-fields/inspection-followup/development_aba_0.npz",
+      "observation_file_bytes": 206707,
+      "support": {
+        "geometry": "loop_wall_branches_v1",
+        "grid_spacing_cm": 10.0,
+        "coordinates_cm": [
+          [
+            5.0,
+            25.0
+          ],
+          [
+            15.0,
+            25.0
+          ],
+          [
+            25.0,
+            25.0
+          ],
+          [
+            25.0,
+            35.0
+          ],
+          [
+            25.0,
+            45.0
+          ],
+          [
+            35.0,
+            25.0
+          ],
+          [
+            35.0,
+            45.0
+          ],
+          [
+            45.0,
+            25.0
+          ],
+          [
+            45.0,
+            45.0
+          ],
+          [
+            55.0,
+            25.0
+          ],
+          [
+            55.0,
+            45.0
+          ],
+          [
+            65.0,
+            25.0
+          ],
+          [
+            65.0,
+            45.0
+          ],
+          [
+            65.0,
+            55.0
+          ],
+          [
+            65.0,
+            65.0
+          ],
+          [
+            65.0,
+            75.0
+          ],
+          [
+            65.0,
+            85.0
+          ],
+          [
+            75.0,
+            25.0
+          ],
+          [
+            75.0,
+            45.0
+          ],
+          [
+            85.0,
+            25.0
+          ],
+          [
+            85.0,
+            45.0
+          ],
+          [
+            95.0,
+            25.0
+          ],
+          [
+            95.0,
+            45.0
+          ],
+          [
+            105.0,
+            25.0
+          ],
+          [
+            105.0,
+            35.0
+          ],
+          [
+            105.0,
+            45.0
+          ],
+          [
+            115.0,
+            45.0
+          ],
+          [
+            125.0,
+            45.0
+          ],
+          [
+            135.0,
+            45.0
+          ],
+          [
+            145.0,
+            45.0
+          ]
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            11,
+            17
+          ],
+          [
+            12,
+            18
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            15,
+            16
+          ],
+          [
+            17,
+            19
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            19,
+            21
+          ],
+          [
+            20,
+            22
+          ],
+          [
+            21,
+            23
+          ],
+          [
+            22,
+            25
+          ],
+          [
+            23,
+            24
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            25,
+            26
+          ],
+          [
+            26,
+            27
+          ],
+          [
+            27,
+            28
+          ],
+          [
+            28,
+            29
+          ]
+        ],
+        "wall_pair": [
+          11,
+          12
+        ],
+        "wall_euclidean_cm": 20.0,
+        "wall_geodesic_cm": 100.0,
+        "exposure_seconds": [
+          2.2,
+          5.4,
+          17.0,
+          13.6,
+          12.8,
+          12.8,
+          13.0,
+          12.0,
+          12.8,
+          10.4,
+          12.6,
+          8.4,
+          17.2,
+          11.4,
+          8.2,
+          4.4,
+          1.2,
+          8.0,
+          8.2,
+          7.0,
+          7.6000000000000005,
+          6.0,
+          7.8,
+          6.0,
+          6.6000000000000005,
+          6.8,
+          0.4,
+          0.2,
+          0.0,
+          0.0
+        ],
+        "unvisited_nodes": [
+          28,
+          29
+        ],
+        "rare_arm_nodes": [
+          26,
+          27,
+          28,
+          29
+        ],
+        "observed_zero_count_entries": 353420,
+        "shared_state_defined": true
+      },
+      "fits": [
+        {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.3111145419534296,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -56938.748628669935,
+          "log_likelihood": -56811.1279989947,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1117.234375,
+          "failure": null,
+          "validation_nats_per_entry": -0.28581633192814987,
+          "test_nats_per_entry": -0.2615925849291319
+        },
+        {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.11705216718837619,
+          "converged": true,
+          "em_iterations": 3,
+          "objective": -51031.14837213439,
+          "log_likelihood": -50757.503035791065,
+          "objective_min_increment": 0.0001231891437782906,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1120.078125,
+          "failure": null,
+          "validation_nats_per_entry": -0.2594125450426505,
+          "test_nats_per_entry": -0.23889910018101268
+        },
+        {
+          "k": 2,
+          "init_seed": 22,
+          "runtime_seconds": 0.04699545819312334,
+          "converged": true,
+          "em_iterations": 3,
+          "objective": -51031.14837213439,
+          "log_likelihood": -50757.503035791065,
+          "objective_min_increment": 0.0001231891437782906,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1123.40625,
+          "failure": null,
+          "validation_nats_per_entry": -0.2594125450426505,
+          "test_nats_per_entry": -0.23889910018101268
+        },
+        {
+          "k": 2,
+          "init_seed": 33,
+          "runtime_seconds": 0.04347595805302262,
+          "converged": true,
+          "em_iterations": 3,
+          "objective": -51031.14837213439,
+          "log_likelihood": -50757.503035791065,
+          "objective_min_increment": 0.0001231891437782906,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1125.0625,
+          "failure": null,
+          "validation_nats_per_entry": -0.2594125450426505,
+          "test_nats_per_entry": -0.23889910018101268
+        }
+      ],
+      "models": {
+        "1": {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.3111145419534296,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -56938.748628669935,
+          "log_likelihood": -56811.1279989947,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1117.234375,
+          "failure": null,
+          "validation_nats_per_entry": -0.28581633192814987,
+          "test_nats_per_entry": -0.2615925849291319,
+          "rate_nrmse_supported": 0.5767845322260058,
+          "rate_nrmse_sparse": 0.5292845691168859,
+          "rate_nrmse_unsupported": 0.8982031066703916,
+          "test_state_entropy": 0.0,
+          "train_map_occupancy": [
+            1.0
+          ],
+          "train_map_exposure_seconds": [
+            [
+              1.8000000000000012
+            ],
+            [
+              4.000000000000003
+            ],
+            [
+              9.79999999999988
+            ],
+            [
+              7.39999999999993
+            ],
+            [
+              7.1999999999999345
+            ],
+            [
+              7.1999999999999345
+            ],
+            [
+              6.999999999999939
+            ],
+            [
+              6.999999999999939
+            ],
+            [
+              6.3999999999999515
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              5.99999999999996
+            ],
+            [
+              4.999999999999981
+            ],
+            [
+              8.799999999999901
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              4.399999999999994
+            ],
+            [
+              2.600000000000002
+            ],
+            [
+              0.8000000000000004
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              4.000000000000003
+            ],
+            [
+              4.399999999999994
+            ],
+            [
+              3.6000000000000028
+            ],
+            [
+              3.800000000000003
+            ],
+            [
+              3.6000000000000028
+            ],
+            [
+              3.6000000000000028
+            ],
+            [
+              3.4000000000000026
+            ],
+            [
+              3.000000000000002
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": null,
+          "state_accuracy": 1.0,
+          "training_state_accuracy": 0.5454545454545454,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": 0.0,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": true,
+          "true_number_of_maps": 2,
+          "held_out_neuron_conditional_nats_per_entry": -0.2734169835126265,
+          "negative_controls": {
+            "rate_nrmse": 0.5767845322260058,
+            "neuron_reassigned_rate_nrmse": 1.066669253269798,
+            "neuron_reassigned_predictive_nats_per_entry": -0.36872833117013387,
+            "neuron_reassigned_predictive_score_change": -0.10713574624100197
+          },
+          "oracle_log_rate_projection_nrmse": 0.034738404070767843,
+          "initialization_objective_range": 0.0,
+          "initialization_test_score_range": 0.0
+        },
+        "2": {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.11705216718837619,
+          "converged": true,
+          "em_iterations": 3,
+          "objective": -51031.14837213439,
+          "log_likelihood": -50757.503035791065,
+          "objective_min_increment": 0.0001231891437782906,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1120.078125,
+          "failure": null,
+          "validation_nats_per_entry": -0.2594125450426505,
+          "test_nats_per_entry": -0.23889910018101268,
+          "rate_nrmse_supported": 0.15065212174389378,
+          "rate_nrmse_sparse": 0.4709878045232228,
+          "rate_nrmse_unsupported": 0.9047995351174993,
+          "test_state_entropy": 5.90480685148463e-07,
+          "train_map_occupancy": [
+            0.5454512562039234,
+            0.4545487437960767
+          ],
+          "train_map_exposure_seconds": [
+            [
+              0.8000000000000008,
+              0.9999999999999997
+            ],
+            [
+              1.6000000000000065,
+              2.399999999999996
+            ],
+            [
+              5.1999999999999185,
+              4.600000000000053
+            ],
+            [
+              4.199999999999961,
+              3.200000000000039
+            ],
+            [
+              4.000000000000008,
+              3.1999999999999966
+            ],
+            [
+              4.000000000000038,
+              3.199999999999963
+            ],
+            [
+              3.799999999999994,
+              3.2000000000000126
+            ],
+            [
+              3.799999999999978,
+              3.2000000000000246
+            ],
+            [
+              3.3999999999999813,
+              3.0000000000000226
+            ],
+            [
+              3.200000000001152,
+              2.99999999999885
+            ],
+            [
+              3.200000000000051,
+              2.799999999999952
+            ],
+            [
+              2.6000000000005175,
+              2.3999999999994874
+            ],
+            [
+              4.9999999999999725,
+              3.8000000000000096
+            ],
+            [
+              3.399530591197018,
+              2.800469408802986
+            ],
+            [
+              2.2000352277192516,
+              2.1999647722807505
+            ],
+            [
+              1.5999999999999985,
+              1.0000000000000024
+            ],
+            [
+              0.5999999999999966,
+              0.2000000000000032
+            ],
+            [
+              2.4000000000000266,
+              2.399999999999978
+            ],
+            [
+              2.4000000000000146,
+              1.5999999999999859
+            ],
+            [
+              2.200000000000004,
+              2.1999999999999984
+            ],
+            [
+              2.3999999999999977,
+              1.2000000000000033
+            ],
+            [
+              1.9999999999999734,
+              1.8000000000000291
+            ],
+            [
+              2.3999999999999946,
+              1.2000000000000084
+            ],
+            [
+              1.8000000000000016,
+              1.8000000000000007
+            ],
+            [
+              1.8000000000000027,
+              1.5999999999999994
+            ],
+            [
+              2.0000000000000058,
+              0.999999999999996
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": 1.1787739975127802,
+          "state_accuracy": 1.0,
+          "training_state_accuracy": 1.0,
+          "return_accuracy": 1.0,
+          "conditioning_neuron_return_accuracy": 1.0,
+          "conditional_state_brier": 1.4225011272910085e-11,
+          "validation_switch_precision": 1.0,
+          "validation_switch_recall": 1.0,
+          "validation_switch_timing_error_bins": 0.0,
+          "validation_state_accuracy": 1.0,
+          "true_shared_state_defined": true,
+          "true_number_of_maps": 2,
+          "held_out_neuron_conditional_nats_per_entry": -0.2523359892192928,
+          "negative_controls": {
+            "rate_nrmse": 0.15065212174389378,
+            "neuron_reassigned_rate_nrmse": 1.2264781742031237,
+            "neuron_reassigned_predictive_nats_per_entry": -0.37880862598088305,
+            "neuron_reassigned_predictive_score_change": -0.13990952579987037,
+            "state_probability_inversion": {
+              "accuracy": 1.0,
+              "brier": 1.4225011272910085e-11,
+              "inverted_accuracy": 0.0,
+              "inverted_brier": 0.9999998742939498
+            }
+          },
+          "oracle_log_rate_projection_nrmse": 0.034738404070767843,
+          "shared_support_map_rate_nrmse": 0.1637230273144787,
+          "shared_support_grid_nodes": 24,
+          "initialization_objective_range": 0.0,
+          "initialization_test_score_range": 0.0
+        }
+      }
+    },
+    {
+      "scenario": "aba",
+      "seed": 1,
+      "stage": "development",
+      "config": {
+        "scenario": "aba",
+        "seed": 1,
+        "n_neurons": 32,
+        "n_time": 12000,
+        "dt": 0.02,
+        "rank": 24,
+        "field_width_cm": 18.0,
+        "peak_rate_hz": 22.0,
+        "map_separation": 1.0,
+        "move_every": 10
+      },
+      "penalty_scale": 0.1,
+      "selected_k_validation": 2,
+      "validation_k_ambiguous": false,
+      "generation_seconds": 0.010987125104293227,
+      "observations_sha256": "aadcaba6465031d0bbb2ca80bd1d3dec717e4673b6533d7ddde14d74a678d8ca",
+      "observation_file": "output/multi-map-place-fields/inspection-followup/development_aba_1.npz",
+      "observation_file_bytes": 209208,
+      "support": {
+        "geometry": "loop_wall_branches_v1",
+        "grid_spacing_cm": 10.0,
+        "coordinates_cm": [
+          [
+            5.0,
+            25.0
+          ],
+          [
+            15.0,
+            25.0
+          ],
+          [
+            25.0,
+            25.0
+          ],
+          [
+            25.0,
+            35.0
+          ],
+          [
+            25.0,
+            45.0
+          ],
+          [
+            35.0,
+            25.0
+          ],
+          [
+            35.0,
+            45.0
+          ],
+          [
+            45.0,
+            25.0
+          ],
+          [
+            45.0,
+            45.0
+          ],
+          [
+            55.0,
+            25.0
+          ],
+          [
+            55.0,
+            45.0
+          ],
+          [
+            65.0,
+            25.0
+          ],
+          [
+            65.0,
+            45.0
+          ],
+          [
+            65.0,
+            55.0
+          ],
+          [
+            65.0,
+            65.0
+          ],
+          [
+            65.0,
+            75.0
+          ],
+          [
+            65.0,
+            85.0
+          ],
+          [
+            75.0,
+            25.0
+          ],
+          [
+            75.0,
+            45.0
+          ],
+          [
+            85.0,
+            25.0
+          ],
+          [
+            85.0,
+            45.0
+          ],
+          [
+            95.0,
+            25.0
+          ],
+          [
+            95.0,
+            45.0
+          ],
+          [
+            105.0,
+            25.0
+          ],
+          [
+            105.0,
+            35.0
+          ],
+          [
+            105.0,
+            45.0
+          ],
+          [
+            115.0,
+            45.0
+          ],
+          [
+            125.0,
+            45.0
+          ],
+          [
+            135.0,
+            45.0
+          ],
+          [
+            145.0,
+            45.0
+          ]
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            11,
+            17
+          ],
+          [
+            12,
+            18
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            15,
+            16
+          ],
+          [
+            17,
+            19
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            19,
+            21
+          ],
+          [
+            20,
+            22
+          ],
+          [
+            21,
+            23
+          ],
+          [
+            22,
+            25
+          ],
+          [
+            23,
+            24
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            25,
+            26
+          ],
+          [
+            26,
+            27
+          ],
+          [
+            27,
+            28
+          ],
+          [
+            28,
+            29
+          ]
+        ],
+        "wall_pair": [
+          11,
+          12
+        ],
+        "wall_euclidean_cm": 20.0,
+        "wall_geodesic_cm": 100.0,
+        "exposure_seconds": [
+          2.2,
+          5.2,
+          14.4,
+          11.6,
+          12.0,
+          10.200000000000001,
+          12.6,
+          9.0,
+          12.8,
+          8.4,
+          12.4,
+          8.0,
+          17.6,
+          8.0,
+          5.2,
+          3.4,
+          1.4000000000000001,
+          8.4,
+          13.0,
+          8.4,
+          11.0,
+          8.6,
+          9.4,
+          9.0,
+          8.6,
+          9.0,
+          0.2,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unvisited_nodes": [
+          27,
+          28,
+          29
+        ],
+        "rare_arm_nodes": [
+          26,
+          27,
+          28,
+          29
+        ],
+        "observed_zero_count_entries": 351278,
+        "shared_state_defined": true
+      },
+      "fits": [
+        {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.020481999963521957,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -60503.60928871509,
+          "log_likelihood": -60370.2743416127,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1135.09375,
+          "failure": null,
+          "validation_nats_per_entry": -0.2867064963161,
+          "test_nats_per_entry": -0.2830970214464023
+        },
+        {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.04406258394010365,
+          "converged": true,
+          "em_iterations": 3,
+          "objective": -53980.84565790016,
+          "log_likelihood": -53706.73382824753,
+          "objective_min_increment": 6.113686686148867e-05,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1137.4375,
+          "failure": null,
+          "validation_nats_per_entry": -0.25417759095714987,
+          "test_nats_per_entry": -0.2562310775104116
+        },
+        {
+          "k": 2,
+          "init_seed": 22,
+          "runtime_seconds": 0.0432975001167506,
+          "converged": true,
+          "em_iterations": 3,
+          "objective": -53980.84565790016,
+          "log_likelihood": -53706.73382824753,
+          "objective_min_increment": 6.113686686148867e-05,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1140.78125,
+          "failure": null,
+          "validation_nats_per_entry": -0.25417759095714987,
+          "test_nats_per_entry": -0.2562310775104116
+        },
+        {
+          "k": 2,
+          "init_seed": 33,
+          "runtime_seconds": 0.047384208999574184,
+          "converged": true,
+          "em_iterations": 3,
+          "objective": -53980.84565790016,
+          "log_likelihood": -53706.73382824753,
+          "objective_min_increment": 6.113686686148867e-05,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1142.484375,
+          "failure": null,
+          "validation_nats_per_entry": -0.25417759095714987,
+          "test_nats_per_entry": -0.2562310775104116
+        }
+      ],
+      "models": {
+        "1": {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.020481999963521957,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -60503.60928871509,
+          "log_likelihood": -60370.2743416127,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1135.09375,
+          "failure": null,
+          "validation_nats_per_entry": -0.2867064963161,
+          "test_nats_per_entry": -0.2830970214464023,
+          "rate_nrmse_supported": 0.5465768866814877,
+          "rate_nrmse_sparse": 1.0293048651097256,
+          "rate_nrmse_unsupported": 1.0577693333444804,
+          "test_state_entropy": 0.0,
+          "train_map_occupancy": [
+            1.0
+          ],
+          "train_map_exposure_seconds": [
+            [
+              1.0000000000000004
+            ],
+            [
+              2.4000000000000017
+            ],
+            [
+              7.799999999999922
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              5.99999999999996
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              5.599999999999969
+            ],
+            [
+              6.599999999999947
+            ],
+            [
+              5.399999999999973
+            ],
+            [
+              6.3999999999999515
+            ],
+            [
+              4.999999999999981
+            ],
+            [
+              9.199999999999893
+            ],
+            [
+              4.000000000000003
+            ],
+            [
+              2.800000000000002
+            ],
+            [
+              2.2000000000000015
+            ],
+            [
+              1.0000000000000004
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              7.39999999999993
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              4.59999999999999
+            ],
+            [
+              5.399999999999973
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              4.59999999999999
+            ],
+            [
+              5.199999999999977
+            ],
+            [
+              0.19999999999999998
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": null,
+          "state_accuracy": 1.0,
+          "training_state_accuracy": 0.5454545454545454,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": 0.0,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": true,
+          "true_number_of_maps": 2,
+          "held_out_neuron_conditional_nats_per_entry": -0.2935121814146175,
+          "negative_controls": {
+            "rate_nrmse": 0.5465768866814877,
+            "neuron_reassigned_rate_nrmse": 1.0542537320199064,
+            "neuron_reassigned_predictive_nats_per_entry": -0.4032891756671263,
+            "neuron_reassigned_predictive_score_change": -0.12019215422072402
+          },
+          "oracle_log_rate_projection_nrmse": 0.029275079873365903,
+          "initialization_objective_range": 0.0,
+          "initialization_test_score_range": 0.0
+        },
+        "2": {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.04406258394010365,
+          "converged": true,
+          "em_iterations": 3,
+          "objective": -53980.84565790016,
+          "log_likelihood": -53706.73382824753,
+          "objective_min_increment": 6.113686686148867e-05,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1137.4375,
+          "failure": null,
+          "validation_nats_per_entry": -0.25417759095714987,
+          "test_nats_per_entry": -0.2562310775104116,
+          "rate_nrmse_supported": 0.15433139855099426,
+          "rate_nrmse_sparse": 0.49645631461455997,
+          "rate_nrmse_unsupported": 0.9205680107778972,
+          "test_state_entropy": 8.002532391846696e-09,
+          "train_map_occupancy": [
+            0.5454531095409516,
+            0.4545468904590485
+          ],
+          "train_map_exposure_seconds": [
+            [
+              1.0,
+              5.361861176382487e-16
+            ],
+            [
+              2.1999999999999997,
+              0.20000000000000173
+            ],
+            [
+              4.799999999999983,
+              3.0000000000000058
+            ],
+            [
+              3.4000000000000035,
+              2.800000000000001
+            ],
+            [
+              3.600000000000002,
+              2.6000000000000028
+            ],
+            [
+              3.5999999999999983,
+              2.4000000000000057
+            ],
+            [
+              3.8000000000000007,
+              2.4000000000000035
+            ],
+            [
+              3.3999999999999964,
+              2.2000000000000077
+            ],
+            [
+              4.000000000000003,
+              2.600000000000001
+            ],
+            [
+              3.199999999999993,
+              2.20000000000001
+            ],
+            [
+              4.000000000000001,
+              2.4000000000000026
+            ],
+            [
+              2.7999999999999963,
+              2.2000000000000064
+            ],
+            [
+              4.599999999999974,
+              4.600000000000008
+            ],
+            [
+              1.400000000000024,
+              2.599999999999979
+            ],
+            [
+              0.8000000000000069,
+              1.9999999999999944
+            ],
+            [
+              0.6000000000000236,
+              1.5999999999999766
+            ],
+            [
+              0.20000000000000165,
+              0.7999999999999984
+            ],
+            [
+              2.799999999999988,
+              2.000000000000016
+            ],
+            [
+              3.200000000000002,
+              4.1999999999999975
+            ],
+            [
+              2.79999999999999,
+              2.000000000000013
+            ],
+            [
+              2.7999999999999954,
+              3.4000000000000092
+            ],
+            [
+              2.799999999999978,
+              1.8000000000000245
+            ],
+            [
+              2.600000207076581,
+              2.7999997929234226
+            ],
+            [
+              2.599999999999999,
+              2.2000000000000046
+            ],
+            [
+              2.400000000000001,
+              2.2000000000000024
+            ],
+            [
+              2.5998102523290645,
+              2.6001897476709397
+            ],
+            [
+              1.888713750219155e-17,
+              0.19999999999999996
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": 1.149885976064036,
+          "state_accuracy": 1.0,
+          "training_state_accuracy": 1.0,
+          "return_accuracy": 1.0,
+          "conditioning_neuron_return_accuracy": 1.0,
+          "conditional_state_brier": 1.1593985723854469e-15,
+          "validation_switch_precision": 1.0,
+          "validation_switch_recall": 1.0,
+          "validation_switch_timing_error_bins": 0.0,
+          "validation_state_accuracy": 1.0,
+          "true_shared_state_defined": true,
+          "true_number_of_maps": 2,
+          "held_out_neuron_conditional_nats_per_entry": -0.2666285037652351,
+          "negative_controls": {
+            "rate_nrmse": 0.15433139855099426,
+            "neuron_reassigned_rate_nrmse": 1.2046515417431929,
+            "neuron_reassigned_predictive_nats_per_entry": -0.41880810710836475,
+            "neuron_reassigned_predictive_score_change": -0.16257702959795317,
+            "state_probability_inversion": {
+              "accuracy": 1.0,
+              "brier": 1.1593985723854469e-15,
+              "inverted_accuracy": 0.0,
+              "inverted_brier": 0.999999998864991
+            }
+          },
+          "oracle_log_rate_projection_nrmse": 0.029275079873365903,
+          "shared_support_map_rate_nrmse": 0.13506743519361702,
+          "shared_support_grid_nodes": 21,
+          "initialization_objective_range": 0.0,
+          "initialization_test_score_range": 0.0
+        }
+      }
+    },
+    {
+      "scenario": "drift",
+      "seed": 0,
+      "stage": "development",
+      "config": {
+        "scenario": "drift",
+        "seed": 0,
+        "n_neurons": 32,
+        "n_time": 12000,
+        "dt": 0.02,
+        "rank": 24,
+        "field_width_cm": 18.0,
+        "peak_rate_hz": 22.0,
+        "map_separation": 1.0,
+        "move_every": 10
+      },
+      "penalty_scale": 0.1,
+      "selected_k_validation": 2,
+      "validation_k_ambiguous": false,
+      "generation_seconds": 0.01102362503297627,
+      "observations_sha256": "b1223f45030879eb8cfdaba53021f2de21ac4d249b21ec86a6cbe1f9a3b28d61",
+      "observation_file": "output/multi-map-place-fields/inspection-followup/development_drift_0.npz",
+      "observation_file_bytes": 199764,
+      "support": {
+        "geometry": "loop_wall_branches_v1",
+        "grid_spacing_cm": 10.0,
+        "coordinates_cm": [
+          [
+            5.0,
+            25.0
+          ],
+          [
+            15.0,
+            25.0
+          ],
+          [
+            25.0,
+            25.0
+          ],
+          [
+            25.0,
+            35.0
+          ],
+          [
+            25.0,
+            45.0
+          ],
+          [
+            35.0,
+            25.0
+          ],
+          [
+            35.0,
+            45.0
+          ],
+          [
+            45.0,
+            25.0
+          ],
+          [
+            45.0,
+            45.0
+          ],
+          [
+            55.0,
+            25.0
+          ],
+          [
+            55.0,
+            45.0
+          ],
+          [
+            65.0,
+            25.0
+          ],
+          [
+            65.0,
+            45.0
+          ],
+          [
+            65.0,
+            55.0
+          ],
+          [
+            65.0,
+            65.0
+          ],
+          [
+            65.0,
+            75.0
+          ],
+          [
+            65.0,
+            85.0
+          ],
+          [
+            75.0,
+            25.0
+          ],
+          [
+            75.0,
+            45.0
+          ],
+          [
+            85.0,
+            25.0
+          ],
+          [
+            85.0,
+            45.0
+          ],
+          [
+            95.0,
+            25.0
+          ],
+          [
+            95.0,
+            45.0
+          ],
+          [
+            105.0,
+            25.0
+          ],
+          [
+            105.0,
+            35.0
+          ],
+          [
+            105.0,
+            45.0
+          ],
+          [
+            115.0,
+            45.0
+          ],
+          [
+            125.0,
+            45.0
+          ],
+          [
+            135.0,
+            45.0
+          ],
+          [
+            145.0,
+            45.0
+          ]
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            11,
+            17
+          ],
+          [
+            12,
+            18
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            15,
+            16
+          ],
+          [
+            17,
+            19
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            19,
+            21
+          ],
+          [
+            20,
+            22
+          ],
+          [
+            21,
+            23
+          ],
+          [
+            22,
+            25
+          ],
+          [
+            23,
+            24
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            25,
+            26
+          ],
+          [
+            26,
+            27
+          ],
+          [
+            27,
+            28
+          ],
+          [
+            28,
+            29
+          ]
+        ],
+        "wall_pair": [
+          11,
+          12
+        ],
+        "wall_euclidean_cm": 20.0,
+        "wall_geodesic_cm": 100.0,
+        "exposure_seconds": [
+          2.2,
+          5.4,
+          17.0,
+          13.6,
+          12.8,
+          12.8,
+          13.0,
+          12.0,
+          12.8,
+          10.4,
+          12.6,
+          8.4,
+          17.2,
+          11.4,
+          8.2,
+          4.4,
+          1.2,
+          8.0,
+          8.2,
+          7.0,
+          7.6000000000000005,
+          6.0,
+          7.8,
+          6.0,
+          6.6000000000000005,
+          6.8,
+          0.4,
+          0.2,
+          0.0,
+          0.0
+        ],
+        "unvisited_nodes": [
+          28,
+          29
+        ],
+        "rare_arm_nodes": [
+          26,
+          27,
+          28,
+          29
+        ],
+        "observed_zero_count_entries": 358940,
+        "shared_state_defined": false
+      },
+      "fits": [
+        {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.020952792139723897,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -44472.178605560424,
+          "log_likelihood": -44374.9900929005,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1147.84375,
+          "failure": null,
+          "validation_nats_per_entry": -0.23685970484010063,
+          "test_nats_per_entry": -0.29050367389147064
+        },
+        {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.18431387492455542,
+          "converged": true,
+          "em_iterations": 23,
+          "objective": -43874.7250042341,
+          "log_likelihood": -43662.123140131676,
+          "objective_min_increment": 0.0030425552031374536,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.0,
+          "failure": null,
+          "validation_nats_per_entry": -0.2304638620660585,
+          "test_nats_per_entry": -0.2790276171249225
+        },
+        {
+          "k": 2,
+          "init_seed": 22,
+          "runtime_seconds": 0.17995541612617671,
+          "converged": true,
+          "em_iterations": 23,
+          "objective": -43874.7250042341,
+          "log_likelihood": -43662.123140131676,
+          "objective_min_increment": 0.0030425552031374536,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.03125,
+          "failure": null,
+          "validation_nats_per_entry": -0.2304638620660585,
+          "test_nats_per_entry": -0.2790276171249225
+        },
+        {
+          "k": 2,
+          "init_seed": 33,
+          "runtime_seconds": 0.20339349983260036,
+          "converged": true,
+          "em_iterations": 29,
+          "objective": -43874.115677931695,
+          "log_likelihood": -43660.30835653317,
+          "objective_min_increment": 0.0008624627735116519,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.03125,
+          "failure": null,
+          "validation_nats_per_entry": -0.23077581161357577,
+          "test_nats_per_entry": -0.2797553908639666
+        }
+      ],
+      "models": {
+        "1": {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.020952792139723897,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -44472.178605560424,
+          "log_likelihood": -44374.9900929005,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1147.84375,
+          "failure": null,
+          "validation_nats_per_entry": -0.23685970484010063,
+          "test_nats_per_entry": -0.29050367389147064,
+          "rate_nrmse_supported": 0.8030525378821927,
+          "rate_nrmse_sparse": 1.0818994999311073,
+          "rate_nrmse_unsupported": 0.9125204575273407,
+          "test_state_entropy": 0.0,
+          "train_map_occupancy": [
+            1.0
+          ],
+          "train_map_exposure_seconds": [
+            [
+              1.8000000000000012
+            ],
+            [
+              4.000000000000003
+            ],
+            [
+              9.79999999999988
+            ],
+            [
+              7.39999999999993
+            ],
+            [
+              7.1999999999999345
+            ],
+            [
+              7.1999999999999345
+            ],
+            [
+              6.999999999999939
+            ],
+            [
+              6.999999999999939
+            ],
+            [
+              6.3999999999999515
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              5.99999999999996
+            ],
+            [
+              4.999999999999981
+            ],
+            [
+              8.799999999999901
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              4.399999999999994
+            ],
+            [
+              2.600000000000002
+            ],
+            [
+              0.8000000000000004
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              4.000000000000003
+            ],
+            [
+              4.399999999999994
+            ],
+            [
+              3.6000000000000028
+            ],
+            [
+              3.800000000000003
+            ],
+            [
+              3.6000000000000028
+            ],
+            [
+              3.6000000000000028
+            ],
+            [
+              3.4000000000000026
+            ],
+            [
+              3.000000000000002
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": null,
+          "state_accuracy": null,
+          "training_state_accuracy": null,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": null,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": false,
+          "true_number_of_maps": null,
+          "held_out_neuron_conditional_nats_per_entry": -0.2906998607391635,
+          "negative_controls": {
+            "rate_nrmse": 0.8030525378821927,
+            "neuron_reassigned_rate_nrmse": 1.0412477216720337,
+            "neuron_reassigned_predictive_nats_per_entry": -0.3483591311616211,
+            "neuron_reassigned_predictive_score_change": -0.057855457270150436
+          },
+          "oracle_log_rate_projection_nrmse": 0.034606408206955264,
+          "initialization_objective_range": 0.0,
+          "initialization_test_score_range": 0.0
+        },
+        "2": {
+          "k": 2,
+          "init_seed": 33,
+          "runtime_seconds": 0.20339349983260036,
+          "converged": true,
+          "em_iterations": 29,
+          "objective": -43874.115677931695,
+          "log_likelihood": -43660.30835653317,
+          "objective_min_increment": 0.0008624627735116519,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.03125,
+          "failure": null,
+          "validation_nats_per_entry": -0.23077581161357577,
+          "test_nats_per_entry": -0.2797553908639666,
+          "rate_nrmse_supported": 0.7015994954262106,
+          "rate_nrmse_sparse": 1.082051165171529,
+          "rate_nrmse_unsupported": 0.855122887206151,
+          "test_state_entropy": 0.0033474741667263107,
+          "train_map_occupancy": [
+            0.6548880480534935,
+            0.3451119519465065
+          ],
+          "train_map_exposure_seconds": [
+            [
+              1.199964164918549,
+              0.6000358350814504
+            ],
+            [
+              2.7997917289268326,
+              1.2002082710731687
+            ],
+            [
+              6.0644469338027145,
+              3.735553066197287
+            ],
+            [
+              4.8372577415228815,
+              2.5627422584771136
+            ],
+            [
+              4.600521865946493,
+              2.5994781340535074
+            ],
+            [
+              4.374487808317687,
+              2.8255121916823143
+            ],
+            [
+              4.395430076761583,
+              2.6045699232384147
+            ],
+            [
+              4.446080459456637,
+              2.553919540543365
+            ],
+            [
+              4.006492545937954,
+              2.3935074540620462
+            ],
+            [
+              4.214185765442378,
+              1.985814234557622
+            ],
+            [
+              3.694569115097338,
+              2.3054308849026626
+            ],
+            [
+              3.5981474561217213,
+              1.4018525438782783
+            ],
+            [
+              5.448430283289929,
+              3.3515697167100713
+            ],
+            [
+              4.896345941365265,
+              1.3036540586347303
+            ],
+            [
+              4.119225366260539,
+              0.28077463373946115
+            ],
+            [
+              2.3998399935383565,
+              0.20016000646164306
+            ],
+            [
+              0.7801204622041659,
+              0.019879537795834
+            ],
+            [
+              3.199117079439557,
+              1.6008829205604436
+            ],
+            [
+              2.1937443843151456,
+              1.8062556156848533
+            ],
+            [
+              2.6000511481515245,
+              1.7999488518484752
+            ],
+            [
+              1.8124796152298273,
+              1.7875203847701726
+            ],
+            [
+              2.2204622537610508,
+              1.5795377462389504
+            ],
+            [
+              1.9859134713294162,
+              1.6140865286705843
+            ],
+            [
+              2.3872523682412194,
+              1.2127476317587815
+            ],
+            [
+              2.3712434889155407,
+              1.0287565110844585
+            ],
+            [
+              1.7996208247668346,
+              1.2003791752331663
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": 0.6481802188491893,
+          "state_accuracy": null,
+          "training_state_accuracy": null,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": null,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": false,
+          "true_number_of_maps": null,
+          "held_out_neuron_conditional_nats_per_entry": -0.28023775590495037,
+          "negative_controls": {
+            "rate_nrmse": 0.7015994954262106,
+            "neuron_reassigned_rate_nrmse": 0.99397340521722,
+            "neuron_reassigned_predictive_nats_per_entry": -0.3422919957585152,
+            "neuron_reassigned_predictive_score_change": -0.06253660489454858
+          },
+          "oracle_log_rate_projection_nrmse": 0.034606408206955264,
+          "initialization_objective_range": 0.609326302401314,
+          "initialization_test_score_range": 0.0007277737390440908
+        }
+      }
+    },
+    {
+      "scenario": "drift",
+      "seed": 1,
+      "stage": "development",
+      "config": {
+        "scenario": "drift",
+        "seed": 1,
+        "n_neurons": 32,
+        "n_time": 12000,
+        "dt": 0.02,
+        "rank": 24,
+        "field_width_cm": 18.0,
+        "peak_rate_hz": 22.0,
+        "map_separation": 1.0,
+        "move_every": 10
+      },
+      "penalty_scale": 0.1,
+      "selected_k_validation": 2,
+      "validation_k_ambiguous": false,
+      "generation_seconds": 0.010627124924212694,
+      "observations_sha256": "bcff0556f9a592c7089a1c4aa87a27b9ab5517979fcee9b09aeca440a19a076a",
+      "observation_file": "output/multi-map-place-fields/inspection-followup/development_drift_1.npz",
+      "observation_file_bytes": 200062,
+      "support": {
+        "geometry": "loop_wall_branches_v1",
+        "grid_spacing_cm": 10.0,
+        "coordinates_cm": [
+          [
+            5.0,
+            25.0
+          ],
+          [
+            15.0,
+            25.0
+          ],
+          [
+            25.0,
+            25.0
+          ],
+          [
+            25.0,
+            35.0
+          ],
+          [
+            25.0,
+            45.0
+          ],
+          [
+            35.0,
+            25.0
+          ],
+          [
+            35.0,
+            45.0
+          ],
+          [
+            45.0,
+            25.0
+          ],
+          [
+            45.0,
+            45.0
+          ],
+          [
+            55.0,
+            25.0
+          ],
+          [
+            55.0,
+            45.0
+          ],
+          [
+            65.0,
+            25.0
+          ],
+          [
+            65.0,
+            45.0
+          ],
+          [
+            65.0,
+            55.0
+          ],
+          [
+            65.0,
+            65.0
+          ],
+          [
+            65.0,
+            75.0
+          ],
+          [
+            65.0,
+            85.0
+          ],
+          [
+            75.0,
+            25.0
+          ],
+          [
+            75.0,
+            45.0
+          ],
+          [
+            85.0,
+            25.0
+          ],
+          [
+            85.0,
+            45.0
+          ],
+          [
+            95.0,
+            25.0
+          ],
+          [
+            95.0,
+            45.0
+          ],
+          [
+            105.0,
+            25.0
+          ],
+          [
+            105.0,
+            35.0
+          ],
+          [
+            105.0,
+            45.0
+          ],
+          [
+            115.0,
+            45.0
+          ],
+          [
+            125.0,
+            45.0
+          ],
+          [
+            135.0,
+            45.0
+          ],
+          [
+            145.0,
+            45.0
+          ]
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            11,
+            17
+          ],
+          [
+            12,
+            18
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            15,
+            16
+          ],
+          [
+            17,
+            19
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            19,
+            21
+          ],
+          [
+            20,
+            22
+          ],
+          [
+            21,
+            23
+          ],
+          [
+            22,
+            25
+          ],
+          [
+            23,
+            24
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            25,
+            26
+          ],
+          [
+            26,
+            27
+          ],
+          [
+            27,
+            28
+          ],
+          [
+            28,
+            29
+          ]
+        ],
+        "wall_pair": [
+          11,
+          12
+        ],
+        "wall_euclidean_cm": 20.0,
+        "wall_geodesic_cm": 100.0,
+        "exposure_seconds": [
+          2.2,
+          5.2,
+          14.4,
+          11.6,
+          12.0,
+          10.200000000000001,
+          12.6,
+          9.0,
+          12.8,
+          8.4,
+          12.4,
+          8.0,
+          17.6,
+          8.0,
+          5.2,
+          3.4,
+          1.4000000000000001,
+          8.4,
+          13.0,
+          8.4,
+          11.0,
+          8.6,
+          9.4,
+          9.0,
+          8.6,
+          9.0,
+          0.2,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unvisited_nodes": [
+          27,
+          28,
+          29
+        ],
+        "rare_arm_nodes": [
+          26,
+          27,
+          28,
+          29
+        ],
+        "observed_zero_count_entries": 358583,
+        "shared_state_defined": false
+      },
+      "fits": [
+        {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.020769709022715688,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -46291.70309254028,
+          "log_likelihood": -46193.406478069846,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.046875,
+          "failure": null,
+          "validation_nats_per_entry": -0.22006572564365878,
+          "test_nats_per_entry": -0.293441093183955
+        },
+        {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.16564945899881423,
+          "converged": true,
+          "em_iterations": 24,
+          "objective": -45599.739934824276,
+          "log_likelihood": -45377.90227563632,
+          "objective_min_increment": 0.004242183444148395,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.078125,
+          "failure": null,
+          "validation_nats_per_entry": -0.21285789739130553,
+          "test_nats_per_entry": -0.2810912316620671
+        },
+        {
+          "k": 2,
+          "init_seed": 22,
+          "runtime_seconds": 0.1833467921242118,
+          "converged": true,
+          "em_iterations": 24,
+          "objective": -45599.739934824276,
+          "log_likelihood": -45377.90227563632,
+          "objective_min_increment": 0.004242183444148395,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.109375,
+          "failure": null,
+          "validation_nats_per_entry": -0.21285789739130553,
+          "test_nats_per_entry": -0.2810912316620671
+        },
+        {
+          "k": 2,
+          "init_seed": 33,
+          "runtime_seconds": 0.29894174984656274,
+          "converged": false,
+          "em_iterations": 40,
+          "objective": -45680.575964209675,
+          "log_likelihood": -45466.753680453156,
+          "objective_min_increment": 0.13363829176523723,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.234375,
+          "failure": null,
+          "validation_nats_per_entry": -0.2128106150131285,
+          "test_nats_per_entry": -0.2799855126944447
+        }
+      ],
+      "models": {
+        "1": {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.020769709022715688,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -46291.70309254028,
+          "log_likelihood": -46193.406478069846,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.046875,
+          "failure": null,
+          "validation_nats_per_entry": -0.22006572564365878,
+          "test_nats_per_entry": -0.293441093183955,
+          "rate_nrmse_supported": 0.7524304185466173,
+          "rate_nrmse_sparse": 0.6787942304770073,
+          "rate_nrmse_unsupported": 0.8890882901748566,
+          "test_state_entropy": 0.0,
+          "train_map_occupancy": [
+            1.0
+          ],
+          "train_map_exposure_seconds": [
+            [
+              1.0000000000000004
+            ],
+            [
+              2.4000000000000017
+            ],
+            [
+              7.799999999999922
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              5.99999999999996
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              5.599999999999969
+            ],
+            [
+              6.599999999999947
+            ],
+            [
+              5.399999999999973
+            ],
+            [
+              6.3999999999999515
+            ],
+            [
+              4.999999999999981
+            ],
+            [
+              9.199999999999893
+            ],
+            [
+              4.000000000000003
+            ],
+            [
+              2.800000000000002
+            ],
+            [
+              2.2000000000000015
+            ],
+            [
+              1.0000000000000004
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              7.39999999999993
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              4.59999999999999
+            ],
+            [
+              5.399999999999973
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              4.59999999999999
+            ],
+            [
+              5.199999999999977
+            ],
+            [
+              0.19999999999999998
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": null,
+          "state_accuracy": null,
+          "training_state_accuracy": null,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": null,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": false,
+          "true_number_of_maps": null,
+          "held_out_neuron_conditional_nats_per_entry": -0.2914708393508492,
+          "negative_controls": {
+            "rate_nrmse": 0.7524304185466173,
+            "neuron_reassigned_rate_nrmse": 1.0645072550636678,
+            "neuron_reassigned_predictive_nats_per_entry": -0.34671744677964383,
+            "neuron_reassigned_predictive_score_change": -0.05327635359568887
+          },
+          "oracle_log_rate_projection_nrmse": 0.02983298319228246,
+          "initialization_objective_range": 0.0,
+          "initialization_test_score_range": 0.0
+        },
+        "2": {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.16564945899881423,
+          "converged": true,
+          "em_iterations": 24,
+          "objective": -45599.739934824276,
+          "log_likelihood": -45377.90227563632,
+          "objective_min_increment": 0.004242183444148395,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.078125,
+          "failure": null,
+          "validation_nats_per_entry": -0.21285789739130553,
+          "test_nats_per_entry": -0.2810912316620671,
+          "rate_nrmse_supported": 0.6647799604625795,
+          "rate_nrmse_sparse": 0.6733823505553809,
+          "rate_nrmse_unsupported": 0.8827449018599973,
+          "test_state_entropy": 0.006702476674327345,
+          "train_map_occupancy": [
+            0.6956839727585953,
+            0.30431602724140466
+          ],
+          "train_map_exposure_seconds": [
+            [
+              0.7836328266675527,
+              0.216367173332447
+            ],
+            [
+              1.5964526167590378,
+              0.803547383240962
+            ],
+            [
+              4.665169509509723,
+              3.134830490490279
+            ],
+            [
+              3.8644256777837276,
+              2.3355743222162735
+            ],
+            [
+              3.771749520535744,
+              2.428250479464256
+            ],
+            [
+              3.3984804281800334,
+              2.6015195718199666
+            ],
+            [
+              3.6447799744221006,
+              2.5552200255779005
+            ],
+            [
+              3.5065131881940843,
+              2.0934868118059184
+            ],
+            [
+              3.8270728019311537,
+              2.7729271980688495
+            ],
+            [
+              3.606532593928574,
+              1.7934674060714288
+            ],
+            [
+              3.458530678154185,
+              2.9414693218458137
+            ],
+            [
+              3.7248336434337785,
+              1.2751663565662223
+            ],
+            [
+              6.369060679762296,
+              2.830939320237708
+            ],
+            [
+              3.17693391106045,
+              0.8230660889395499
+            ],
+            [
+              1.9990916381714967,
+              0.8009083618285016
+            ],
+            [
+              1.599666267303794,
+              0.6003337326962055
+            ],
+            [
+              0.7999155102541939,
+              0.20008448974580603
+            ],
+            [
+              3.7485488829952667,
+              1.0514511170047325
+            ],
+            [
+              5.7781269880722865,
+              1.6218730119277143
+            ],
+            [
+              3.7415632580343554,
+              1.0584367419656473
+            ],
+            [
+              4.9902260615553775,
+              1.2097739384446207
+            ],
+            [
+              3.390276651150134,
+              1.2097233488498678
+            ],
+            [
+              4.380342580377391,
+              1.0196574196226134
+            ],
+            [
+              3.798697745987348,
+              1.0013022540126526
+            ],
+            [
+              3.7964984305818597,
+              0.8035015694181431
+            ],
+            [
+              4.213162418447316,
+              0.986837581552682
+            ],
+            [
+              0.19999992088133287,
+              7.91186671407875e-08
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": 0.7384474382979654,
+          "state_accuracy": null,
+          "training_state_accuracy": null,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": null,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": false,
+          "true_number_of_maps": null,
+          "held_out_neuron_conditional_nats_per_entry": -0.27996584840055133,
+          "negative_controls": {
+            "rate_nrmse": 0.6647799604625795,
+            "neuron_reassigned_rate_nrmse": 1.052678309469165,
+            "neuron_reassigned_predictive_nats_per_entry": -0.34589126191632386,
+            "neuron_reassigned_predictive_score_change": -0.06480003025425678
+          },
+          "oracle_log_rate_projection_nrmse": 0.02983298319228246,
+          "initialization_objective_range": 80.83602938539843,
+          "initialization_test_score_range": 0.0011057189676224044
+        }
+      }
+    },
+    {
+      "scenario": "local_changes",
+      "seed": 0,
+      "stage": "development",
+      "config": {
+        "scenario": "local_changes",
+        "seed": 0,
+        "n_neurons": 32,
+        "n_time": 12000,
+        "dt": 0.02,
+        "rank": 24,
+        "field_width_cm": 18.0,
+        "peak_rate_hz": 22.0,
+        "map_separation": 1.0,
+        "move_every": 10
+      },
+      "penalty_scale": 0.1,
+      "selected_k_validation": 2,
+      "validation_k_ambiguous": false,
+      "generation_seconds": 0.011351624969393015,
+      "observations_sha256": "28482a2ce299415e6799be9aca44908cd9b276a8fd07bfd7e7adc257c7098ce1",
+      "observation_file": "output/multi-map-place-fields/inspection-followup/development_local_changes_0.npz",
+      "observation_file_bytes": 208310,
+      "support": {
+        "geometry": "loop_wall_branches_v1",
+        "grid_spacing_cm": 10.0,
+        "coordinates_cm": [
+          [
+            5.0,
+            25.0
+          ],
+          [
+            15.0,
+            25.0
+          ],
+          [
+            25.0,
+            25.0
+          ],
+          [
+            25.0,
+            35.0
+          ],
+          [
+            25.0,
+            45.0
+          ],
+          [
+            35.0,
+            25.0
+          ],
+          [
+            35.0,
+            45.0
+          ],
+          [
+            45.0,
+            25.0
+          ],
+          [
+            45.0,
+            45.0
+          ],
+          [
+            55.0,
+            25.0
+          ],
+          [
+            55.0,
+            45.0
+          ],
+          [
+            65.0,
+            25.0
+          ],
+          [
+            65.0,
+            45.0
+          ],
+          [
+            65.0,
+            55.0
+          ],
+          [
+            65.0,
+            65.0
+          ],
+          [
+            65.0,
+            75.0
+          ],
+          [
+            65.0,
+            85.0
+          ],
+          [
+            75.0,
+            25.0
+          ],
+          [
+            75.0,
+            45.0
+          ],
+          [
+            85.0,
+            25.0
+          ],
+          [
+            85.0,
+            45.0
+          ],
+          [
+            95.0,
+            25.0
+          ],
+          [
+            95.0,
+            45.0
+          ],
+          [
+            105.0,
+            25.0
+          ],
+          [
+            105.0,
+            35.0
+          ],
+          [
+            105.0,
+            45.0
+          ],
+          [
+            115.0,
+            45.0
+          ],
+          [
+            125.0,
+            45.0
+          ],
+          [
+            135.0,
+            45.0
+          ],
+          [
+            145.0,
+            45.0
+          ]
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            11,
+            17
+          ],
+          [
+            12,
+            18
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            15,
+            16
+          ],
+          [
+            17,
+            19
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            19,
+            21
+          ],
+          [
+            20,
+            22
+          ],
+          [
+            21,
+            23
+          ],
+          [
+            22,
+            25
+          ],
+          [
+            23,
+            24
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            25,
+            26
+          ],
+          [
+            26,
+            27
+          ],
+          [
+            27,
+            28
+          ],
+          [
+            28,
+            29
+          ]
+        ],
+        "wall_pair": [
+          11,
+          12
+        ],
+        "wall_euclidean_cm": 20.0,
+        "wall_geodesic_cm": 100.0,
+        "exposure_seconds": [
+          2.2,
+          5.4,
+          17.0,
+          13.6,
+          12.8,
+          12.8,
+          13.0,
+          12.0,
+          12.8,
+          10.4,
+          12.6,
+          8.4,
+          17.2,
+          11.4,
+          8.2,
+          4.4,
+          1.2,
+          8.0,
+          8.2,
+          7.0,
+          7.6000000000000005,
+          6.0,
+          7.8,
+          6.0,
+          6.6000000000000005,
+          6.8,
+          0.4,
+          0.2,
+          0.0,
+          0.0
+        ],
+        "unvisited_nodes": [
+          28,
+          29
+        ],
+        "rare_arm_nodes": [
+          26,
+          27,
+          28,
+          29
+        ],
+        "observed_zero_count_entries": 351987,
+        "shared_state_defined": false
+      },
+      "fits": [
+        {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.02094141603447497,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -52128.86541487776,
+          "log_likelihood": -51994.565983043256,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.25,
+          "failure": null,
+          "validation_nats_per_entry": -0.29618558236634834,
+          "test_nats_per_entry": -0.31489214983368474
+        },
+        {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.14325983310118318,
+          "converged": true,
+          "em_iterations": 16,
+          "objective": -50845.72710410674,
+          "log_likelihood": -50562.252204000586,
+          "objective_min_increment": 0.004467734397621825,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.265625,
+          "failure": null,
+          "validation_nats_per_entry": -0.29172158342805193,
+          "test_nats_per_entry": -0.3104163458254765
+        },
+        {
+          "k": 2,
+          "init_seed": 22,
+          "runtime_seconds": 0.12843158305622637,
+          "converged": true,
+          "em_iterations": 15,
+          "objective": -50841.8954322283,
+          "log_likelihood": -50558.50408114473,
+          "objective_min_increment": 0.0050404193316353485,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.296875,
+          "failure": null,
+          "validation_nats_per_entry": -0.2917156069281041,
+          "test_nats_per_entry": -0.3104043746696089
+        },
+        {
+          "k": 2,
+          "init_seed": 33,
+          "runtime_seconds": 0.12993000005371869,
+          "converged": true,
+          "em_iterations": 15,
+          "objective": -50841.8954322283,
+          "log_likelihood": -50558.50408114473,
+          "objective_min_increment": 0.0050404193316353485,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.296875,
+          "failure": null,
+          "validation_nats_per_entry": -0.2917156069281041,
+          "test_nats_per_entry": -0.3104043746696089
+        }
+      ],
+      "models": {
+        "1": {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.02094141603447497,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -52128.86541487776,
+          "log_likelihood": -51994.565983043256,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.25,
+          "failure": null,
+          "validation_nats_per_entry": -0.29618558236634834,
+          "test_nats_per_entry": -0.31489214983368474,
+          "rate_nrmse_supported": 0.6392757749152566,
+          "rate_nrmse_sparse": 1.7542841301481764,
+          "rate_nrmse_unsupported": 0.9922656026246485,
+          "test_state_entropy": 0.0,
+          "train_map_occupancy": [
+            1.0
+          ],
+          "train_map_exposure_seconds": [
+            [
+              1.8000000000000012
+            ],
+            [
+              4.000000000000003
+            ],
+            [
+              9.79999999999988
+            ],
+            [
+              7.39999999999993
+            ],
+            [
+              7.1999999999999345
+            ],
+            [
+              7.1999999999999345
+            ],
+            [
+              6.999999999999939
+            ],
+            [
+              6.999999999999939
+            ],
+            [
+              6.3999999999999515
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              5.99999999999996
+            ],
+            [
+              4.999999999999981
+            ],
+            [
+              8.799999999999901
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              4.399999999999994
+            ],
+            [
+              2.600000000000002
+            ],
+            [
+              0.8000000000000004
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              4.000000000000003
+            ],
+            [
+              4.399999999999994
+            ],
+            [
+              3.6000000000000028
+            ],
+            [
+              3.800000000000003
+            ],
+            [
+              3.6000000000000028
+            ],
+            [
+              3.6000000000000028
+            ],
+            [
+              3.4000000000000026
+            ],
+            [
+              3.000000000000002
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": null,
+          "state_accuracy": null,
+          "training_state_accuracy": null,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": null,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": false,
+          "true_number_of_maps": null,
+          "held_out_neuron_conditional_nats_per_entry": -0.2950102199599357,
+          "negative_controls": {
+            "rate_nrmse": 0.6392757749152566,
+            "neuron_reassigned_rate_nrmse": 1.1164458796918502,
+            "neuron_reassigned_predictive_nats_per_entry": -0.45512399422454847,
+            "neuron_reassigned_predictive_score_change": -0.14023184439086372
+          },
+          "oracle_log_rate_projection_nrmse": 0.03178058366733034,
+          "initialization_objective_range": 0.0,
+          "initialization_test_score_range": 0.0
+        },
+        "2": {
+          "k": 2,
+          "init_seed": 22,
+          "runtime_seconds": 0.12843158305622637,
+          "converged": true,
+          "em_iterations": 15,
+          "objective": -50841.8954322283,
+          "log_likelihood": -50558.50408114473,
+          "objective_min_increment": 0.0050404193316353485,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.296875,
+          "failure": null,
+          "validation_nats_per_entry": -0.2917156069281041,
+          "test_nats_per_entry": -0.3104043746696089,
+          "rate_nrmse_supported": 0.5784625112835878,
+          "rate_nrmse_sparse": 1.5756716404817317,
+          "rate_nrmse_unsupported": 0.9339482336451034,
+          "test_state_entropy": 0.009456600189369441,
+          "train_map_occupancy": [
+            0.5420525230047664,
+            0.4579474769952336
+          ],
+          "train_map_exposure_seconds": [
+            [
+              0.9983365518293743,
+              0.8016634481706253
+            ],
+            [
+              2.395433339271697,
+              1.6045666607283033
+            ],
+            [
+              5.041880428589579,
+              4.758119571410424
+            ],
+            [
+              3.959763616710147,
+              3.44023638328985
+            ],
+            [
+              4.220061672852225,
+              2.9799383271477757
+            ],
+            [
+              3.422193574925287,
+              3.7778064250747128
+            ],
+            [
+              4.199616313307035,
+              2.8003836866929657
+            ],
+            [
+              3.4103791082753863,
+              3.589620891724618
+            ],
+            [
+              3.624726746398753,
+              2.77527325360125
+            ],
+            [
+              3.4176683583842484,
+              2.782331641615749
+            ],
+            [
+              3.2001750025603894,
+              2.799824997439609
+            ],
+            [
+              3.139177810939493,
+              1.8608221890605081
+            ],
+            [
+              4.400627564180654,
+              4.399372435819351
+            ],
+            [
+              3.3999308076873747,
+              2.8000691923126237
+            ],
+            [
+              2.3987784433068646,
+              2.001221556693138
+            ],
+            [
+              1.2439255454192593,
+              1.3560744545807406
+            ],
+            [
+              0.39566866476011253,
+              0.40433133523988757
+            ],
+            [
+              2.9997344157571657,
+              1.800265584242833
+            ],
+            [
+              1.8000508488428775,
+              2.199949151157122
+            ],
+            [
+              2.6008591378946053,
+              1.799140862105394
+            ],
+            [
+              1.400164766505038,
+              2.1998352334949622
+            ],
+            [
+              2.360799327999523,
+              1.4392006720004764
+            ],
+            [
+              1.4382977128722279,
+              2.1617022871277745
+            ],
+            [
+              2.399780692709641,
+              1.2002193072903606
+            ],
+            [
+              2.1996871782230514,
+              1.2003128217769483
+            ],
+            [
+              1.4832154064271557,
+              1.5167845935728452
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": 0.604917211440889,
+          "state_accuracy": null,
+          "training_state_accuracy": null,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": null,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": false,
+          "true_number_of_maps": null,
+          "held_out_neuron_conditional_nats_per_entry": -0.2922164927889962,
+          "negative_controls": {
+            "rate_nrmse": 0.5784625112835878,
+            "neuron_reassigned_rate_nrmse": 1.1266497174736052,
+            "neuron_reassigned_predictive_nats_per_entry": -0.4508164253225712,
+            "neuron_reassigned_predictive_score_change": -0.14041205065296233
+          },
+          "oracle_log_rate_projection_nrmse": 0.03178058366733034,
+          "initialization_objective_range": 3.8316718784408295,
+          "initialization_test_score_range": 1.1971155867596117e-05
+        }
+      }
+    },
+    {
+      "scenario": "local_changes",
+      "seed": 1,
+      "stage": "development",
+      "config": {
+        "scenario": "local_changes",
+        "seed": 1,
+        "n_neurons": 32,
+        "n_time": 12000,
+        "dt": 0.02,
+        "rank": 24,
+        "field_width_cm": 18.0,
+        "peak_rate_hz": 22.0,
+        "map_separation": 1.0,
+        "move_every": 10
+      },
+      "penalty_scale": 0.1,
+      "selected_k_validation": 2,
+      "validation_k_ambiguous": false,
+      "generation_seconds": 0.011574167059734464,
+      "observations_sha256": "20a8d974a6ec2fd4316509859beea94599ed25d56f23fc4796e9ddb0b25c3d30",
+      "observation_file": "output/multi-map-place-fields/inspection-followup/development_local_changes_1.npz",
+      "observation_file_bytes": 208794,
+      "support": {
+        "geometry": "loop_wall_branches_v1",
+        "grid_spacing_cm": 10.0,
+        "coordinates_cm": [
+          [
+            5.0,
+            25.0
+          ],
+          [
+            15.0,
+            25.0
+          ],
+          [
+            25.0,
+            25.0
+          ],
+          [
+            25.0,
+            35.0
+          ],
+          [
+            25.0,
+            45.0
+          ],
+          [
+            35.0,
+            25.0
+          ],
+          [
+            35.0,
+            45.0
+          ],
+          [
+            45.0,
+            25.0
+          ],
+          [
+            45.0,
+            45.0
+          ],
+          [
+            55.0,
+            25.0
+          ],
+          [
+            55.0,
+            45.0
+          ],
+          [
+            65.0,
+            25.0
+          ],
+          [
+            65.0,
+            45.0
+          ],
+          [
+            65.0,
+            55.0
+          ],
+          [
+            65.0,
+            65.0
+          ],
+          [
+            65.0,
+            75.0
+          ],
+          [
+            65.0,
+            85.0
+          ],
+          [
+            75.0,
+            25.0
+          ],
+          [
+            75.0,
+            45.0
+          ],
+          [
+            85.0,
+            25.0
+          ],
+          [
+            85.0,
+            45.0
+          ],
+          [
+            95.0,
+            25.0
+          ],
+          [
+            95.0,
+            45.0
+          ],
+          [
+            105.0,
+            25.0
+          ],
+          [
+            105.0,
+            35.0
+          ],
+          [
+            105.0,
+            45.0
+          ],
+          [
+            115.0,
+            45.0
+          ],
+          [
+            125.0,
+            45.0
+          ],
+          [
+            135.0,
+            45.0
+          ],
+          [
+            145.0,
+            45.0
+          ]
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            11,
+            17
+          ],
+          [
+            12,
+            18
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            15,
+            16
+          ],
+          [
+            17,
+            19
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            19,
+            21
+          ],
+          [
+            20,
+            22
+          ],
+          [
+            21,
+            23
+          ],
+          [
+            22,
+            25
+          ],
+          [
+            23,
+            24
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            25,
+            26
+          ],
+          [
+            26,
+            27
+          ],
+          [
+            27,
+            28
+          ],
+          [
+            28,
+            29
+          ]
+        ],
+        "wall_pair": [
+          11,
+          12
+        ],
+        "wall_euclidean_cm": 20.0,
+        "wall_geodesic_cm": 100.0,
+        "exposure_seconds": [
+          2.2,
+          5.2,
+          14.4,
+          11.6,
+          12.0,
+          10.200000000000001,
+          12.6,
+          9.0,
+          12.8,
+          8.4,
+          12.4,
+          8.0,
+          17.6,
+          8.0,
+          5.2,
+          3.4,
+          1.4000000000000001,
+          8.4,
+          13.0,
+          8.4,
+          11.0,
+          8.6,
+          9.4,
+          9.0,
+          8.6,
+          9.0,
+          0.2,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unvisited_nodes": [
+          27,
+          28,
+          29
+        ],
+        "rare_arm_nodes": [
+          26,
+          27,
+          28,
+          29
+        ],
+        "observed_zero_count_entries": 351421,
+        "shared_state_defined": false
+      },
+      "fits": [
+        {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.0224307500757277,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -53973.092129092605,
+          "log_likelihood": -53843.96328150181,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.328125,
+          "failure": null,
+          "validation_nats_per_entry": -0.3026686367009993,
+          "test_nats_per_entry": -0.3643860181005812
+        },
+        {
+          "k": 2,
+          "init_seed": 11,
+          "runtime_seconds": 0.2776982909999788,
+          "converged": false,
+          "em_iterations": 40,
+          "objective": -53193.14913527667,
+          "log_likelihood": -52918.783933053666,
+          "objective_min_increment": 0.04513953813147964,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.359375,
+          "failure": null,
+          "validation_nats_per_entry": -0.2970377168746395,
+          "test_nats_per_entry": -0.35779423729973747
+        },
+        {
+          "k": 2,
+          "init_seed": 22,
+          "runtime_seconds": 0.2703133749309927,
+          "converged": false,
+          "em_iterations": 40,
+          "objective": -53156.342050170955,
+          "log_likelihood": -52883.97563106815,
+          "objective_min_increment": 0.07124217312957626,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.375,
+          "failure": null,
+          "validation_nats_per_entry": -0.2975575414233904,
+          "test_nats_per_entry": -0.35863840530603724
+        },
+        {
+          "k": 2,
+          "init_seed": 33,
+          "runtime_seconds": 0.2859439589083195,
+          "converged": false,
+          "em_iterations": 40,
+          "objective": -53104.280926081476,
+          "log_likelihood": -52832.27331559039,
+          "objective_min_increment": 0.3121590369264595,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.40625,
+          "failure": null,
+          "validation_nats_per_entry": -0.2962603133314761,
+          "test_nats_per_entry": -0.35700409586935067
+        }
+      ],
+      "models": {
+        "1": {
+          "k": 1,
+          "init_seed": 11,
+          "runtime_seconds": 0.0224307500757277,
+          "converged": true,
+          "em_iterations": 1,
+          "objective": -53973.092129092605,
+          "log_likelihood": -53843.96328150181,
+          "objective_min_increment": 0.0,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.328125,
+          "failure": null,
+          "validation_nats_per_entry": -0.3026686367009993,
+          "test_nats_per_entry": -0.3643860181005812,
+          "rate_nrmse_supported": 0.9107434493593038,
+          "rate_nrmse_sparse": 0.6122621943285541,
+          "rate_nrmse_unsupported": 0.9249438853359538,
+          "test_state_entropy": 0.0,
+          "train_map_occupancy": [
+            1.0
+          ],
+          "train_map_exposure_seconds": [
+            [
+              1.0000000000000004
+            ],
+            [
+              2.4000000000000017
+            ],
+            [
+              7.799999999999922
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              5.99999999999996
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              5.599999999999969
+            ],
+            [
+              6.599999999999947
+            ],
+            [
+              5.399999999999973
+            ],
+            [
+              6.3999999999999515
+            ],
+            [
+              4.999999999999981
+            ],
+            [
+              9.199999999999893
+            ],
+            [
+              4.000000000000003
+            ],
+            [
+              2.800000000000002
+            ],
+            [
+              2.2000000000000015
+            ],
+            [
+              1.0000000000000004
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              7.39999999999993
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              6.199999999999956
+            ],
+            [
+              4.59999999999999
+            ],
+            [
+              5.399999999999973
+            ],
+            [
+              4.799999999999986
+            ],
+            [
+              4.59999999999999
+            ],
+            [
+              5.199999999999977
+            ],
+            [
+              0.19999999999999998
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ],
+            [
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": null,
+          "state_accuracy": null,
+          "training_state_accuracy": null,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": null,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": false,
+          "true_number_of_maps": null,
+          "held_out_neuron_conditional_nats_per_entry": -0.37733294039003534,
+          "negative_controls": {
+            "rate_nrmse": 0.9107434493593038,
+            "neuron_reassigned_rate_nrmse": 1.1167915995153694,
+            "neuron_reassigned_predictive_nats_per_entry": -0.4285097734739551,
+            "neuron_reassigned_predictive_score_change": -0.06412375537337393
+          },
+          "oracle_log_rate_projection_nrmse": 0.03048425218538152,
+          "initialization_objective_range": 0.0,
+          "initialization_test_score_range": 0.0
+        },
+        "2": {
+          "k": 2,
+          "init_seed": 33,
+          "runtime_seconds": 0.2859439589083195,
+          "converged": false,
+          "em_iterations": 40,
+          "objective": -53104.280926081476,
+          "log_likelihood": -52832.27331559039,
+          "objective_min_increment": 0.3121590369264595,
+          "glm_converged_fraction": 1.0,
+          "glm_stalled_solves": 0,
+          "process_peak_rss_mb_after_fit": 1148.40625,
+          "failure": null,
+          "validation_nats_per_entry": -0.2962603133314761,
+          "test_nats_per_entry": -0.35700409586935067,
+          "rate_nrmse_supported": 0.8565372125077519,
+          "rate_nrmse_sparse": 0.5559770140580887,
+          "rate_nrmse_unsupported": 0.9369488912159061,
+          "test_state_entropy": 0.09510876538309333,
+          "train_map_occupancy": [
+            0.5424398380797482,
+            0.4575601619202519
+          ],
+          "train_map_exposure_seconds": [
+            [
+              0.906860270459663,
+              0.09313972954033703
+            ],
+            [
+              1.8006863686489991,
+              0.599313631351
+            ],
+            [
+              4.205684983866605,
+              3.5943150161333937
+            ],
+            [
+              3.2672210551870635,
+              2.9327789448129393
+            ],
+            [
+              3.5438072284643343,
+              2.656192771535666
+            ],
+            [
+              3.3251318526269142,
+              2.674868147373082
+            ],
+            [
+              3.33466204267383,
+              2.8653379573261697
+            ],
+            [
+              3.5445308828298003,
+              2.0554691171701984
+            ],
+            [
+              3.296165681991685,
+              3.3038343180083145
+            ],
+            [
+              3.696084409572122,
+              1.7039155904278793
+            ],
+            [
+              3.582438022083857,
+              2.817561977916143
+            ],
+            [
+              3.407789143802072,
+              1.592210856197929
+            ],
+            [
+              4.407787812751305,
+              4.792212187248692
+            ],
+            [
+              1.4023203046422295,
+              2.5976796953577708
+            ],
+            [
+              0.6785871908639377,
+              2.1214128091360616
+            ],
+            [
+              0.33959652271762664,
+              1.8604034772823728
+            ],
+            [
+              0.0002929785133790932,
+              0.999707021486621
+            ],
+            [
+              3.3632183104483713,
+              1.4367816895516259
+            ],
+            [
+              3.028608044267742,
+              4.37139195573226
+            ],
+            [
+              3.4459600966135526,
+              1.3540399033864479
+            ],
+            [
+              2.674812335287051,
+              3.525187664712948
+            ],
+            [
+              3.3931348680754865,
+              1.2068651319245136
+            ],
+            [
+              2.664102756386148,
+              2.7358972436138522
+            ],
+            [
+              2.8105168717624727,
+              1.9894831282375263
+            ],
+            [
+              2.6147343164069126,
+              1.9852656835930869
+            ],
+            [
+              2.867318769348576,
+              2.3326812306514237
+            ],
+            [
+              5.5062350093041705e-06,
+              0.1999944937649907
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "rate_map_relative_separation": 0.5009467665804461,
+          "state_accuracy": null,
+          "training_state_accuracy": null,
+          "return_accuracy": null,
+          "conditioning_neuron_return_accuracy": null,
+          "conditional_state_brier": null,
+          "validation_switch_precision": null,
+          "validation_switch_recall": null,
+          "validation_switch_timing_error_bins": null,
+          "validation_state_accuracy": null,
+          "true_shared_state_defined": false,
+          "true_number_of_maps": null,
+          "held_out_neuron_conditional_nats_per_entry": -0.36580664454955625,
+          "negative_controls": {
+            "rate_nrmse": 0.8565372125077519,
+            "neuron_reassigned_rate_nrmse": 1.1319079584624128,
+            "neuron_reassigned_predictive_nats_per_entry": -0.426564536152325,
+            "neuron_reassigned_predictive_score_change": -0.06956044028297431
+          },
+          "oracle_log_rate_projection_nrmse": 0.03048425218538152,
+          "initialization_objective_range": 88.86820919519232,
+          "initialization_test_score_range": 0.0016343094366865762
+        }
+      }
+    }
+  ],
+  "validation_penalty_criterion": {
+    "0.1": -0.2577611272015155
+  },
+  "frozen_penalty_scale": 0.1
+}

@@ -1,0 +1,148 @@
+{
+  "dimensions": {
+    "T": 2048,
+    "N": 3000,
+    "B": 32,
+    "K": 2,
+    "G": 64
+  },
+  "precision": "float64",
+  "backend": "cpu",
+  "device": "cpu:0",
+  "provenance": {
+    "git_head": "38b64f741bfc943e8082156bc6211c96fced5f59",
+    "source_sha256": {
+      "src/state_space_practice/multi_map_place_field.py": "590198ac72a51afb5692cdb3a638888b507603e8512e70750cde5a7d546adafa",
+      "src/state_space_practice/utils.py": "a310799f94b2ed5ecdadb2e7beaa1b2b68a89522c99fc77b386f6ec95ac7ad4b",
+      "src/state_space_practice/simulate/multi_map.py": "7f9c1d4d89ca88fe0eea957f2ac8d4cb4e6739ab26c73bf80d76ff6638a21ede",
+      "notebooks/multi_map_place_field_validation.py": "77f3d8b3357bc4fc55c0512e41779de751c4e0073fbb718566a27c9e07c25f8e",
+      "src/state_space_practice/graph_place_field.py": "ca24749f9f0fe47a3cb0ca95fb66d56b851aedc584f3b4555c5e9fedcb36ad89",
+      "src/state_space_practice/simulate/multi_map_evaluation.py": "4979135f523556505893217867fcb7f7171bff836a4fdbbbc2ac4ba51ca2f571",
+      "src/state_space_practice/em_driver.py": "dcc2a2dd762e0997d2c0fca66a257fe054d7292dee9b3b37c4467390a57bf35a",
+      "src/state_space_practice/switching_point_process.py": "3331565a1e675be4a07e2fd2e65948f994b36d9d7bac00a515bc068ba6d1d826",
+      "src/state_space_practice/tests/oracles.py": "b9a336f1ce1f924c9a5a7ba906bd897f255ae09b4f13778ebd0da75e854f62f8"
+    },
+    "python": "3.11.15 (main, May 10 2026, 19:23:07) [Clang 22.1.3 ]",
+    "jax": "0.10.2",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "devices": [
+      "cpu:0"
+    ],
+    "precision": "float64",
+    "thread_topology_limit": "8",
+    "memory": "process-wide high-water host RSS, includes compilation; per-fit values are cumulative"
+  },
+  "operations": {
+    "likelihood": {
+      "compile_seconds": 0.05937195895239711,
+      "execution_seconds": [
+        0.10663945809938014,
+        0.10279762512072921,
+        0.1051699579693377,
+        0.1036192080937326,
+        0.10584187507629395
+      ],
+      "median_execution_seconds": 0.1051699579693377,
+      "min_execution_seconds": 0.10279762512072921,
+      "max_execution_seconds": 0.10663945809938014,
+      "input_array_dtypes": [
+        "float64",
+        "float64",
+        "float64"
+      ],
+      "output_array_dtypes": [
+        "float64"
+      ],
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 51212296,
+        "output_size_in_bytes": 32768,
+        "temp_size_in_bytes": 54203768,
+        "alias_size_in_bytes": 0
+      },
+      "process_peak_rss_mb": 551.125,
+      "batch_settings": {
+        "batch_size": 128,
+        "neuron_batch_size": 32
+      },
+      "max_absolute_error_against_dense": 0.0
+    },
+    "indexed_likelihood": {
+      "compile_seconds": 0.06820224993862212,
+      "execution_seconds": [
+        0.03995537501759827,
+        0.039575917180627584,
+        0.039783749962225556,
+        0.04148191609419882,
+        0.03960779192857444
+      ],
+      "median_execution_seconds": 0.039783749962225556,
+      "min_execution_seconds": 0.039575917180627584,
+      "max_execution_seconds": 0.04148191609419882,
+      "input_array_dtypes": [
+        "float64",
+        "int64",
+        "float64",
+        "float64"
+      ],
+      "output_array_dtypes": [
+        "float64"
+      ],
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 50720776,
+        "output_size_in_bytes": 32768,
+        "temp_size_in_bytes": 50960904,
+        "alias_size_in_bytes": 0
+      },
+      "process_peak_rss_mb": 551.125,
+      "batch_settings": {
+        "batch_size": 128,
+        "neuron_batch_size": 32
+      },
+      "max_absolute_error_against_dense": 3.410605131648481e-13
+    },
+    "glm_5_steps": {
+      "compile_seconds": 0.1546443330589682,
+      "execution_seconds": [
+        5.892037875019014,
+        5.8487433339469135,
+        5.809589833021164,
+        5.962927124928683,
+        5.904820624971762
+      ],
+      "median_execution_seconds": 5.892037875019014,
+      "min_execution_seconds": 5.809589833021164,
+      "max_execution_seconds": 5.962927124928683,
+      "input_array_dtypes": [
+        "float64",
+        "float64",
+        "float64",
+        "float64",
+        "float64"
+      ],
+      "output_array_dtypes": [
+        "float64",
+        "bool",
+        "int64",
+        "bool"
+      ],
+      "compiled_memory_bytes": {
+        "argument_size_in_bytes": 51253256,
+        "output_size_in_bytes": 1596032,
+        "temp_size_in_bytes": 54209592,
+        "alias_size_in_bytes": 0
+      },
+      "process_peak_rss_mb": 572.921875,
+      "batch_settings": {
+        "max_iter": 5,
+        "neuron_batch_size": 8
+      },
+      "converged_fraction": 1.0,
+      "stalled_solves": 0
+    }
+  },
+  "gpu_24gb": "unmeasured",
+  "a100": "unmeasured",
+  "scope": "microbenchmark; dense inputs; not full chronic fitting"
+}

@@ -1,0 +1,52 @@
+{
+  "provenance": {
+    "git_head": "38b64f741bfc943e8082156bc6211c96fced5f59",
+    "source_sha256": {
+      "src/state_space_practice/multi_map_place_field.py": "590198ac72a51afb5692cdb3a638888b507603e8512e70750cde5a7d546adafa",
+      "src/state_space_practice/utils.py": "a310799f94b2ed5ecdadb2e7beaa1b2b68a89522c99fc77b386f6ec95ac7ad4b",
+      "src/state_space_practice/simulate/multi_map.py": "7f9c1d4d89ca88fe0eea957f2ac8d4cb4e6739ab26c73bf80d76ff6638a21ede",
+      "notebooks/multi_map_place_field_validation.py": "77f3d8b3357bc4fc55c0512e41779de751c4e0073fbb718566a27c9e07c25f8e",
+      "src/state_space_practice/graph_place_field.py": "ca24749f9f0fe47a3cb0ca95fb66d56b851aedc584f3b4555c5e9fedcb36ad89",
+      "src/state_space_practice/simulate/multi_map_evaluation.py": "4979135f523556505893217867fcb7f7171bff836a4fdbbbc2ac4ba51ca2f571",
+      "src/state_space_practice/em_driver.py": "dcc2a2dd762e0997d2c0fca66a257fe054d7292dee9b3b37c4467390a57bf35a",
+      "src/state_space_practice/switching_point_process.py": "3331565a1e675be4a07e2fd2e65948f994b36d9d7bac00a515bc068ba6d1d826",
+      "src/state_space_practice/tests/oracles.py": "b9a336f1ce1f924c9a5a7ba906bd897f255ae09b4f13778ebd0da75e854f62f8"
+    },
+    "python": "3.11.15 (main, May 10 2026, 19:23:07) [Clang 22.1.3 ]",
+    "jax": "0.10.2",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "devices": [
+      "cpu:0"
+    ],
+    "precision": "float64",
+    "thread_topology_limit": "8",
+    "memory": "process-wide high-water host RSS, includes compilation; per-fit values are cumulative"
+  },
+  "dimensions": {
+    "G": 10000,
+    "B": 64
+  },
+  "geometry": "100 by 100 face-adjacent grid, 1 physical unit spacing",
+  "geometry_seconds": 0.19889862509444356,
+  "first_basis_seconds": 0.12098229117691517,
+  "warm_cache_seconds": [
+    0.0015091248787939548,
+    0.0013706670142710209,
+    0.0013403750490397215,
+    0.0014562499709427357,
+    0.001428541960194707
+  ],
+  "median_warm_cache_seconds": 0.001428541960194707,
+  "basis_bytes": 5120512,
+  "full_eigenvector_bytes_arithmetic_estimate": 800000000,
+  "process_peak_rss_mb": 417.59375,
+  "eigenvalue_max_absolute_error": 5.551115123125783e-16,
+  "eigenvector_residual_max_absolute": 3.445594504158933e-16,
+  "orthogonality_max_absolute_error": 9.381384558082573e-14,
+  "backend": "scipy CPU sparse shift-invert",
+  "gpu_24gb": "unmeasured",
+  "a100": "unmeasured",
+  "scope": "basis construction only; no chronic fitting or representation recovery claim"
+}

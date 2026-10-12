@@ -1,0 +1,46 @@
+{
+  "focused": {
+    "passed": 65,
+    "seconds": 11.68
+  },
+  "affected_fast_graph_and_map_tests": {
+    "passed": 167,
+    "deselected_slow": 102,
+    "seconds": 11.26
+  },
+  "broad_fast_suite": {
+    "passed": 2633,
+    "skipped": 1,
+    "deselected_slow": 1043,
+    "seconds": 364.95,
+    "historical_one_minute_target_met": false
+  },
+  "red_tests_before_implementation": {
+    "failed": 10,
+    "passed": 19,
+    "reason": "missing sparse eigensolver and indexed likelihood APIs, full-eigensystem allocation, missing cache option"
+  },
+  "mypy": {
+    "modules": 52,
+    "success": true
+  },
+  "ruff_check_src": true,
+  "ruff_format_check_src_notebooks_scripts": true,
+  "git_diff_check": true,
+  "commands": [
+    "uv run --no-sync pytest src/state_space_practice/tests/test_multi_map_evaluation.py src/state_space_practice/tests/test_graph_basis_sparse.py src/state_space_practice/tests/test_multi_map_place_field.py src/state_space_practice/tests/test_simulate_multi_map.py src/state_space_practice/tests/test_package.py -q",
+    "uv run --no-sync pytest src/state_space_practice/tests/test_graph_place_field.py src/state_space_practice/tests/test_graph_place_field_math.py src/state_space_practice/tests/test_graph_place_field_learning.py src/state_space_practice/tests/test_multi_map_place_field.py src/state_space_practice/tests/test_graph_basis_sparse.py src/state_space_practice/tests/test_multi_map_evaluation.py src/state_space_practice/tests/test_simulate_multi_map.py -m \"not slow\" -q",
+    "uv run --no-sync pytest -m \"not slow\" -q",
+    "uv run --no-sync mypy",
+    "uv run --no-sync ruff check src/",
+    "uv run --no-sync ruff format --check src/ notebooks/ scripts/",
+    "git diff --check"
+  ],
+  "benchmark_command": "uv run --no-sync python notebooks/multi_map_place_field_validation.py --stage all",
+  "environment_overrides": {
+    "UV_CACHE_DIR": "/private/tmp/ssp-uv-cache",
+    "MPLCONFIGDIR": "/private/tmp/ssp-mpl",
+    "LOKY_MAX_CPU_COUNT": "8"
+  },
+  "review": "Self-review of cache lifetime, graph fingerprint invalidation, sparse component/null modes and workspace, float64 objective/derivatives, frozen truth-free selection, negative controls and preserved v1 artifacts. Benchmarks record actual dtypes and parity. Source hashes verified against the final code; GPU hardware remains unmeasured."
+}

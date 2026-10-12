@@ -5,6 +5,13 @@ Poisson place-field EM. The four-scenario pilot recovers coordinated A–B–A r
 but **K=2 also improves prediction on drift and asynchronous local changes**.
 Static-map model selection alone cannot distinguish these mechanisms.
 
+This is the **v1 historical snapshot** from commit `38b64f7` (evaluation seeds
+100–105). The current runner writes [the inspection follow-up](inspection-followup/README.md)
+under `inspection-followup/`, using frozen v1 regularization and fresh seeds
+200–205. Its report covers sparse graph setup, exact repeated-row emissions and
+degraded-prediction controls. Use the source recorded by the v1 artifact hashes
+to reproduce this historical protocol; the command below runs the current version.
+
 Run from the repository root in the existing environment with the spatial/test
 extras installed:
 

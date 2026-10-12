@@ -28,12 +28,14 @@ import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 import numpy as np
+import scipy
 from scipy.stats import t as student_t
 from scipy.stats import beta
 
 from state_space_practice import MultiMapPlaceFieldModel
 from state_space_practice.multi_map_place_field import (
     per_map_log_likelihoods,
+    indexed_per_map_log_likelihoods,
     update_map_weights,
 )
 from state_space_practice.simulate.multi_map import (
@@ -43,22 +45,30 @@ from state_space_practice.simulate.multi_map import (
     session_manifest,
     simulate_multi_map_session,
 )
+from state_space_practice.simulate.multi_map_evaluation import (
+    field_negative_control,
+    rate_nrmse,
+    state_negative_control,
+)
 from state_space_practice.utils import hmm_filter
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "docs/validation/multi-map-place-fields"
-DATA = ROOT / "output/multi-map-place-fields"
+REPORT = ROOT / "docs/validation/multi-map-place-fields/inspection-followup"
+DATA = ROOT / "output/multi-map-place-fields/inspection-followup"
 PROTOCOL = {
-    "version": 1,
+    "version": 2,
+    "baseline_commit": "38b64f7",
     "development_seeds": [0, 1],
-    "evaluation_seeds": list(range(100, 106)),
+    "evaluation_seeds": list(range(200, 206)),
     "initialization_seeds": [11, 22, 33],
     "n_neurons": 32,
     "n_time": 12000,
     "dt_seconds": 0.02,
     "rank": 24,
     "split_fractions": [0.55, 0.70],
-    "penalty_candidates": [0.02, 0.10],
+    "penalty_candidates": [0.10],
+    "penalty_policy": "0.10 frozen from v1 development; development seeds now check implementation, not retune the method",
+    "negative_controls": "post-fit neuron reassignment and binary probability inversion with fixed training labels; never used for fit or selection",
     "penalty": "lambda * I + 0.5 * diag(graph eigenvalues)",
     "max_em_iterations": 40,
     "em_tolerance": 1e-7,
@@ -99,6 +109,11 @@ def provenance():
         "src/state_space_practice/utils.py",
         "src/state_space_practice/simulate/multi_map.py",
         "notebooks/multi_map_place_field_validation.py",
+        "src/state_space_practice/graph_place_field.py",
+        "src/state_space_practice/simulate/multi_map_evaluation.py",
+        "src/state_space_practice/em_driver.py",
+        "src/state_space_practice/switching_point_process.py",
+        "src/state_space_practice/tests/oracles.py",
     ]
     return {
         "git_head": subprocess.check_output(
@@ -110,6 +125,7 @@ def provenance():
         "python": sys.version,
         "jax": jax.__version__,
         "numpy": np.__version__,
+        "scipy": scipy.__version__,
         "platform": platform.platform(),
         "devices": [str(d) for d in jax.devices()],
         "precision": "float64",
@@ -227,12 +243,7 @@ def evaluator_metrics(session, model, posterior, train_end, val_end):
     def nrmse(mask):
         if not np.any(mask):
             return None
-        return float(
-            np.sqrt(
-                np.mean((reconstructed[mask] - true_grid[mask]) ** 2)
-                / np.mean(true_grid[mask] ** 2)
-            )
-        )
+        return rate_nrmse(reconstructed, true_grid, support=mask)
 
     output = {
         "rate_nrmse_supported": nrmse(exposure >= 1.0),
@@ -310,6 +321,17 @@ def evaluator_metrics(session, model, posterior, train_end, val_end):
     output["held_out_neuron_conditional_nats_per_entry"] = float(
         posterior.log_likelihood - cond_post.log_likelihood
     ) / ((nt - val_end) * (nn - len(cond_indices)))
+    controls = field_negative_control(reconstructed, true_grid, support=exposure >= 1.0)
+    wrong_score = model.score(
+        obs.design_matrix[val_end:], obs.spikes[val_end:, ::-1], initial_probs=test_pi
+    )
+    controls["neuron_reassigned_predictive_nats_per_entry"] = wrong_score / (
+        (nt - val_end) * nn
+    )
+    controls["neuron_reassigned_predictive_score_change"] = float(
+        wrong_score - posterior.log_likelihood
+    ) / ((nt - val_end) * nn)
+    output["negative_controls"] = controls
     # Explicit oracle: projection using true rates is a representation diagnostic,
     # not an initialization, score, competitor fit or model selection input.
     phi = session.geometry.basis.eigvecs
@@ -346,6 +368,10 @@ def evaluator_metrics(session, model, posterior, train_end, val_end):
         output["conditional_state_brier"] = float(
             np.mean((probabilities_one - truth.states[val_end:]) ** 2)
         )
+        if model.n_maps == 2 and session.config.scenario == "aba":
+            output["negative_controls"]["state_probability_inversion"] = (
+                state_negative_control(probabilities_one, truth.states[val_end:])
+            )
         if session.config.scenario == "aba" and model.n_maps == 2:
             output["return_accuracy"] = float(np.mean(predicted_labels == 0))
             output["conditioning_neuron_return_accuracy"] = float(
@@ -630,6 +656,45 @@ def summarize(rows):
                 }
                 for k in (1, 2)
             },
+            "negative_controls": {
+                str(k): {
+                    "degraded_rate_recordings": sum(
+                        r["models"][str(k)]["negative_controls"][
+                            "neuron_reassigned_rate_nrmse"
+                        ]
+                        > r["models"][str(k)]["rate_nrmse_supported"]
+                        for r in selected
+                        if str(k) in r["models"]
+                    ),
+                    "degraded_score_recordings": sum(
+                        r["models"][str(k)]["negative_controls"][
+                            "neuron_reassigned_predictive_score_change"
+                        ]
+                        < 0
+                        for r in selected
+                        if str(k) in r["models"]
+                    ),
+                    "reassigned_rate_nrmse": stats(
+                        [
+                            r["models"][str(k)]["negative_controls"][
+                                "neuron_reassigned_rate_nrmse"
+                            ]
+                            for r in selected
+                            if str(k) in r["models"]
+                        ]
+                    ),
+                    "reassigned_score_change_nats_per_entry": stats(
+                        [
+                            r["models"][str(k)]["negative_controls"][
+                                "neuron_reassigned_predictive_score_change"
+                            ]
+                            for r in selected
+                            if str(k) in r["models"]
+                        ]
+                    ),
+                }
+                for k in (1, 2)
+            },
             "mechanism_discrimination": "pending matched drift/local/directional comparators",
         }
     return out
@@ -638,18 +703,31 @@ def summarize(rows):
 def profile_worker(neurons, output):
     """An isolated process for each size, bounded working arrays, sync timings."""
     rng = np.random.default_rng(7)
-    nt, nb, nk = 2048, 32, 2
-    z = jnp.asarray(rng.normal(size=(nt, nb)) * 0.2).at[:, 0].set(1.0)
+    nt, nb, nk, ng = 2048, 32, 2, 64
+    grid = jnp.asarray(rng.normal(size=(ng, nb)) * 0.2).at[:, 0].set(1.0)
+    indices = jnp.asarray(rng.integers(ng, size=nt))
+    z = grid[indices]
     y = jnp.asarray(rng.poisson(0.05, size=(nt, neurons)), dtype=float)
-    w = jnp.zeros((neurons, nb, nk)).at[:, 0, :].set(1.0)
+    w = (
+        jnp.asarray(rng.normal(scale=0.05, size=(neurons, nb, nk)))
+        .at[:, 0, :]
+        .set(jnp.array([1.0, 1.1]))
+    )
     gamma = jnp.full((nt, nk), 1 / nk)
     p = jnp.eye(nb)
     results = {}
+    fixed_reference = None
     for name, fn, args, kwargs in (
         (
             "likelihood",
             per_map_log_likelihoods,
             (z, y, w, 0.02),
+            dict(batch_size=128, neuron_batch_size=32),
+        ),
+        (
+            "indexed_likelihood",
+            indexed_per_map_log_likelihoods,
+            (grid, indices, y, w, 0.02),
             dict(batch_size=128, neuron_batch_size=32),
         ),
         (
@@ -663,7 +741,7 @@ def profile_worker(neurons, output):
         executable = fn.lower(*args, **kwargs).compile()
         compilation = time.perf_counter() - start
         elapsed = []
-        for _ in range(3):
+        for _ in range(5):
             start = time.perf_counter()
             result = executable(*args)
             jax.block_until_ready(result)
@@ -673,6 +751,12 @@ def profile_worker(neurons, output):
             "compile_seconds": compilation,
             "execution_seconds": elapsed,
             "median_execution_seconds": float(np.median(elapsed)),
+            "min_execution_seconds": float(np.min(elapsed)),
+            "max_execution_seconds": float(np.max(elapsed)),
+            "input_array_dtypes": [str(x.dtype) for x in args if hasattr(x, "dtype")],
+            "output_array_dtypes": [
+                str(x.dtype) for x in jax.tree_util.tree_leaves(result)
+            ],
             "compiled_memory_bytes": {
                 field: getattr(memory, field)
                 for field in (
@@ -685,13 +769,19 @@ def profile_worker(neurons, output):
             "process_peak_rss_mb": peak_rss_mb(),
             "batch_settings": kwargs,
         }
+        if name in ("likelihood", "indexed_likelihood"):
+            if fixed_reference is None:
+                fixed_reference = np.asarray(result)
+            discrepancy = float(np.max(np.abs(np.asarray(result) - fixed_reference)))
+            results[name]["max_absolute_error_against_dense"] = discrepancy
+            np.testing.assert_allclose(result, fixed_reference, atol=1e-10, rtol=1e-12)
         if name == "glm_5_steps":
             results[name]["converged_fraction"] = float(np.mean(result.converged))
             results[name]["stalled_solves"] = int(np.sum(result.stalled))
     write_json(
         output,
         {
-            "dimensions": {"T": nt, "N": neurons, "B": nb, "K": nk},
+            "dimensions": {"T": nt, "N": neurons, "B": nb, "K": nk, "G": ng},
             "precision": "float64",
             "backend": jax.default_backend(),
             "device": str(jax.devices()[0]),
@@ -700,6 +790,63 @@ def profile_worker(neurons, output):
             "gpu_24gb": "unmeasured",
             "a100": "unmeasured",
             "scope": "microbenchmark; dense inputs; not full chronic fitting",
+        },
+    )
+
+
+def basis_profile_worker(output):
+    """Large physical grid setup with an independent analytic spectrum."""
+    from neurospatial import Environment
+    from state_space_practice.graph_place_field import (
+        build_graph_basis,
+        build_graph_laplacian,
+    )
+
+    edge = 100
+    started = time.perf_counter()
+    env = Environment.from_grid_mask(
+        np.ones((edge, edge), dtype=bool),
+        (np.arange(edge + 1, dtype=float), np.arange(edge + 1, dtype=float)),
+        connect_diagonal_neighbors=False,
+    )
+    geometry_seconds = time.perf_counter() - started
+    started = time.perf_counter()
+    basis = build_graph_basis(env, rank=64)
+    first_seconds = time.perf_counter() - started
+    warm = []
+    for _ in range(5):
+        started = time.perf_counter()
+        build_graph_basis(env, rank=64)
+        warm.append(time.perf_counter() - started)
+    values = 2 - 2 * np.cos(np.pi * np.arange(edge) / edge)
+    expected = np.sort((values[:, None] + values[None, :]).ravel())[:64]
+    spectrum_error = float(np.max(np.abs(basis.eigvals - expected)))
+    laplacian = build_graph_laplacian(env)
+    residual = float(
+        np.max(np.abs(laplacian @ basis.eigvecs - basis.eigvecs * basis.eigvals))
+    )
+    orthogonality = float(np.max(np.abs(basis.eigvecs.T @ basis.eigvecs - np.eye(64))))
+    assert spectrum_error < 1e-10 and residual < 1e-10 and orthogonality < 1e-10
+    write_json(
+        output,
+        {
+            "provenance": provenance(),
+            "dimensions": {"G": env.n_bins, "B": 64},
+            "geometry": "100 by 100 face-adjacent grid, 1 physical unit spacing",
+            "geometry_seconds": geometry_seconds,
+            "first_basis_seconds": first_seconds,
+            "warm_cache_seconds": warm,
+            "median_warm_cache_seconds": float(np.median(warm)),
+            "basis_bytes": basis.eigvecs.nbytes + basis.eigvals.nbytes,
+            "full_eigenvector_bytes_arithmetic_estimate": 8 * env.n_bins**2,
+            "process_peak_rss_mb": peak_rss_mb(),
+            "eigenvalue_max_absolute_error": spectrum_error,
+            "eigenvector_residual_max_absolute": residual,
+            "orthogonality_max_absolute_error": orthogonality,
+            "backend": "scipy CPU sparse shift-invert",
+            "gpu_24gb": "unmeasured",
+            "a100": "unmeasured",
+            "scope": "basis construction only; no chronic fitting or representation recovery claim",
         },
     )
 
@@ -845,6 +992,10 @@ def plot_summary(summary, rows):
     )
     axes[1].legend()
     fig.savefig(REPORT / "comparison.svg")
+    svg = REPORT / "comparison.svg"
+    svg.write_text(
+        "\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n"
+    )
     fig.savefig(DATA / "comparison.png", dpi=160)
     plt.close(fig)
 
@@ -857,10 +1008,14 @@ def main():
         default="all",
     )
     parser.add_argument("--profile-worker", type=int)
+    parser.add_argument("--basis-worker", action="store_true")
     parser.add_argument("--worker-output", type=Path)
     args = parser.parse_args()
     if args.profile_worker:
         profile_worker(args.profile_worker, args.worker_output)
+        return
+    if args.basis_worker:
+        basis_profile_worker(args.worker_output)
         return
     REPORT.mkdir(parents=True, exist_ok=True)
     start = time.perf_counter()
@@ -929,6 +1084,17 @@ def main():
                 cwd=ROOT,
             )
             print(f"Profile {nn} saved", flush=True)
+        subprocess.run(
+            [
+                sys.executable,
+                str(Path(__file__).resolve()),
+                "--basis-worker",
+                "--worker-output",
+                str(REPORT / "profile_basis_10000.json"),
+            ],
+            check=True,
+            cwd=ROOT,
+        )
 
 
 if __name__ == "__main__":
