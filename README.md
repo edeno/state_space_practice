@@ -66,6 +66,8 @@ Importing `state_space_practice` with x64 disabled emits a
 loaded on first access. Everything else lives in the submodules
 (`state_space_practice.kalman`, `.point_process_kalman`, ...).
 
+The [multi-map user guide](docs/multi-map-place-fields.md) covers EM and SGD,
+fixed-K selection, spline penalties, behavior alignment, and the CA1 smoke script.
 The [multi-map reference and simulation report](docs/validation/multi-map-place-fields/README.md)
 documents fixed-K fitting, numerical checks, complex-graph benchmarks, and measured
 CPU costs. Run the full reproducible pilot with

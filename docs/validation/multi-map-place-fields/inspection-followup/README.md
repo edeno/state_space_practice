@@ -1,5 +1,9 @@
 # Reference follow-up from the non_local_detector inspection
 
+This is the historical inspection snapshot through commit `11647f9`. Its
+recorded source hashes identify that implementation; later static-model API
+work is recorded separately in [the completion report](../phase-1-completion/README.md).
+
 This update applies the [inspection lessons](../../../plans/multi-map-place-fields/non-local-detector-lessons.md)
 to graph setup, exact repeated-row likelihood evaluation, and evaluator checks.
 It preserves the [v1 report](../README.md) as a historical snapshot. The current

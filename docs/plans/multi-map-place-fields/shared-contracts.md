@@ -56,8 +56,9 @@ bit-identical. Reject a stack with the wrong leading length.
 `fit_sgd` (map axis trails everywhere). Fitted outputs use the repository's typed
 `FittedAttribute` convention: reading an unset attribute raises `NotFittedError`.
 Methods check fitted state explicitly. `from_parameters(...)` sets the parameter
-block and leaves the training-posterior block unset. The first reference slice
-implements `fit`, not `fit_sgd`; the table describes the eventual phase-1 surface.
+block and leaves the training-posterior block unset. Phase 1 implements both
+`fit` and `fit_sgd`; both populate the training-posterior block and use the same
+penalized objective. SGD warm starts preserve exact probability support.
 
 | Attribute | Shape / type | Meaning |
 | --- | --- | --- |
@@ -72,6 +73,7 @@ implements `fit`, not `fit_sgd`; the table describes the eventual phase-1 surfac
 | `log_likelihood_history_` | `list[float]` | the objective the fitter maximised per accepted iteration/step: marginal log-likelihood plus the log prior (weights penalty, Dirichlet pseudo-counts); equals the marginal log-likelihood when `penalty=0` and the transition prior is flat |
 | `converged_` | `bool` | EM relative-change criterion met / SGD stall criterion met |
 | `n_neurons_`, `n_basis_` | `int` | recorded at fit; a refit with different shapes raises `ValueError` |
+| `n_time_` | `int` | training sequence length for the current fit and nominal BIC |
 | `viterbi_path()` | `(n_time,)` int | most likely map sequence on the training data |
 
 Label convention: map 0 is the most-occupied map (`smoothed_map_prob_.sum(0)` descending,

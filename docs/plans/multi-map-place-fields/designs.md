@@ -23,6 +23,17 @@ tail-objective parity with the legacy clipped GLM is claimed. See the
 [numerical report](../../validation/multi-map-place-fields/README.md) and actual
 `multi_map_place_field.py` interfaces before reusing these sketches.
 
+**Static API completion, 2026-10-12:** the implemented class now provides SGD
+through the current shared fitting mixin, nominal BIC/AIC, multiple-start K-grid
+selection and behavior helpers. Section F's older private wiring is a sketch,
+not the callable interface: `_prepare_sgd_data` owns validation/initialization,
+`_finalize_sgd` returns unpenalized evidence, and the SGD loss includes the same
+field and transition priors as EM. Warm starts retain structural zeros. Use the
+[user guide](../../multi-map-place-fields.md) and
+[completion report](../../validation/multi-map-place-fields/phase-1-completion/README.md)
+for delivered interfaces and validation; subsequent phases must reconcile their
+adapters with those interfaces rather than copying the older class wholesale.
+
 Sections:
 
 - [A. Exact HMM forward–backward in log space](#a-exact-hmm-forwardbackward-in-log-space) (`utils.hmm_filter`, `utils.hmm_forward_backward`)

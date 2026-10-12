@@ -7,6 +7,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Complete static multi-map fitting API**: SGD on the same exact penalized HMM
+  objective as EM, nominal BIC/AIC and training-selected multiple-start K grids,
+  tensor-spline difference penalties, and behavior-alignment helpers. A simple
+  population simulator preserves the existing moving-field simulator's seeded
+  outputs; a read-only CA1 smoke script documents chronological splits and support.
 - **Sparse graph basis construction** with explicit dense/sparse references,
   deterministic component-local truncated modes and adaptive bandwidth probes.
   Multi-map likelihoods cache exact repeated design rows within each E-step;

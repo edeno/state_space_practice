@@ -1,9 +1,14 @@
 # Multi-Map Place Fields Implementation Plan
 
-**Status:** First fixed-K reference slice implemented; full phase 1 remains partial.
-The [executable report](../../validation/multi-map-place-fields/README.md) records
-delivered APIs, numerical evidence, four simulation scenarios, CPU profiles, and
-remaining work. Scope updated 2026-10-12 for complex environments,
+**Status:** Phase 1 static single-session implementation complete on
+`feature/multi-map-place-fields-reference`; phases 1a, 1b, 2, 3 and 4 remain open.
+The [completion report](../../validation/multi-map-place-fields/phase-1-completion/README.md)
+records SGD, fixed-K selection, behavior helpers, simulator compatibility,
+regression checks and the real-data smoke run. The
+[user guide](../../multi-map-place-fields.md) documents the supported API.
+The [original executable report](../../validation/multi-map-place-fields/README.md)
+retains numerical evidence, four simulation scenarios and CPU profiles.
+Scope updated 2026-10-12 for complex environments,
 Neuropixels-scale chronic recordings, directional fields, recurrence versus drift,
 and an unknown/changing observed map repertoire.
 

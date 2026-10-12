@@ -2,6 +2,23 @@
 
 [← back to PLAN.md](PLAN.md) · [overview](overview.md) · [designs](designs.md) · [contracts](shared-contracts.md)
 
+**Status (2026-10-12):** Static single-session implementation complete on
+`feature/multi-map-place-fields-reference`. See the
+[user guide](../../multi-map-place-fields.md) and
+[completion evidence](../../validation/multi-map-place-fields/phase-1-completion/README.md).
+The simple simulator API, EM/SGD, K-grid selection, nominal BIC/AIC, spline
+penalty, behavior helpers and read-only J16 smoke script are delivered.
+Conditional state inference is exact; field uncertainty and the later phases
+remain open. The broad CPU fast-suite timing exceeds the historical one-minute
+target, as it did before this completion work; the measured result is recorded.
+
+**Numerical reconciliation:** The implemented model uses an unclipped Poisson
+objective with matching derivatives and normalized likelihoods. Historical
+clipped GLM sketches and firing-rate ceiling diagnostics are superseded by
+finite-result checks, rejecting overflowing trials and transactional rollback.
+The J16 smoke reader uses the available numeric Figure-4 NPZ export directly,
+without importing, writing, or depending on the paper repository.
+
 Ships the complete static-maps model: exact log-space HMM helpers in `utils`, the model
 class (k-means initialisation, EM through `run_em`, SGD through `SGDFittableMixin`,
 occupancy-ordered labels, Viterbi, per-map rate maps, switch probability, `score`, BIC),
@@ -86,7 +103,7 @@ pass the [sampling/uncertainty gate](sampling-and-barriers.md#field-uncertainty-
   Rabiner 1989; Schwarz 1978; Eilers & Marx 1996 — say what each supports, as in
   [overview](overview.md)). Contents, in this order:
   1. `per_map_log_likelihoods` ([B](designs.md#b-per-map-poisson-log-likelihoods)).
-  2. `_weighted_poisson_glm_newton`, `update_map_weights`, `_intercept_matching_weights`
+  2. `_weighted_poisson_glm_newton`, `update_map_weights`, intercept-matching initialization
      ([C](designs.md#c-weighted-penalised-poisson-glm-m-step)).
   3. `kmeans_map_initialization` ([D](designs.md#d-k-means-initialisation-on-windowed-population-rate-maps)).
   4. `_transition_matrix_map_estimate` ([E](designs.md#e-transition-and-initial-state-m-step-occupancy-ordering)).
@@ -96,25 +113,25 @@ pass the [sampling/uncertainty gate](sampling-and-barriers.md#field-uncertainty-
   7. `MultiMapPlaceFieldModel` ([F](designs.md#f-model-class-wiring)): constructor with
      validation (`validate_int`, `validate_scalar`; `penalty` resolved at fit;
      `init_transition_diag` in `(0, 1)`; `init_window_bins >= 1`), `_validate_data`,
-     `_initial_responsibilities`, `_initialize_parameters`, `_e_step`, `_m_step`,
-     `_update_weights` (occupancy gate), `_snapshot` / `_restore`, `_log_prior`, `fit`,
+     `_initial_responsibilities`, `_initialize_parameters`, exact E/M closures,
+     weight updates (occupancy gate), shared snapshot/restore, `_log_prior`, `fit`,
      `_finalize_fit` (occupancy ordering + `switch_probability_`), the SGD hooks
      (`fit_sgd`, `_prepare_sgd_data`, `_n_timesteps`, `_build_param_spec`, `_sgd_loss_fn`,
      `_sgd_param_attrs`, `_finalize_sgd`), `from_parameters`, `predict_map_posterior`,
      `score`, `predict_rate_map`, `viterbi_path`, `n_free_params`, `bic`, `aic`,
-     `__repr__` (n_maps, dt, fitted flag, n_neurons/n_basis when fitted), and a saturation
-     warning after `fit` / `fit_sgd` mirroring `place_field_model.py:920-981` (fraction of
-     `(bin, neuron)` log-counts at the ceiling under the Viterbi map > 1e-3 →
-     `StateSpaceWarning`).
+     `__repr__` (n_maps, dt, fitted flag, n_neurons/n_basis when fitted), and explicit
+     nonfinite-result handling. EM rejects overflowing trials and restores failed
+     refits; SGD restores failed cold initialization and clears unusable outputs.
   8. `fit_over_n_maps`, `select_n_maps` ([F](designs.md#f-model-class-wiring), end).
 
   Class docstring states the objective semantics of `log_likelihood_history_` vs
   `log_likelihood_` ([contract](shared-contracts.md#model-attributes)), the label
   convention (map 0 = most occupied), the float64 requirement (same recipe as
   `place_field_model.py:212-225`), and an `Examples` block fitting K = 2 on
-  `simulate_multi_map_session` output. All `fit`-time errors are `ValueError`; unfitted
+  `simulate_multi_map_session` output. All `fit`-time validation errors are `ValueError`;
+  unusable marginal evidence raises `NonFiniteLikelihoodError`; unfitted
   access is `NotFittedError` with the message "Call model.fit(design_matrix, spikes) before
-  X()". Every jitted helper takes `max_log_count` / `max_iter` / `batch_size` as static
+  X()". Jitted helpers take iteration counts and batch sizes as static
   arguments (hashable Python scalars) so EM iterations reuse one compiled program.
 
 - **Register the module.** `__init__.py`: add `"MultiMapPlaceFieldModel": "multi_map_place_field"`
@@ -159,12 +176,16 @@ pass the [sampling/uncertainty gate](sampling-and-barriers.md#field-uncertainty-
   for `utils.hmm_filter` / `hmm_forward_backward`, one for
   `simulate_data.simulate_multi_map_session`. `README.md` Package layout (`:60-67`): add
   `MultiMapPlaceFieldModel` to the lazily loaded entry points list. Public docstrings are
-  written as part of the module task above, not afterwards.
+  written as part of the module task above, not afterwards. The delivered guide
+  is `docs/multi-map-place-fields.md`; the fitting, helper and simulator checks
+  are grouped in `test_multi_map_api.py`, `test_multi_map_simulator_api.py` and
+  `test_multi_map_ca1_smoke.py`, alongside the original numerical tests.
 
 - **Real-data smoke script** `notebooks/multi_map_ca1_smoke.py` (jupytext percent format,
   like `notebooks/real_ca1_data_exploration.py`; formatted but not linted, `pyproject.toml`
   `[tool.ruff.lint] exclude`). Steps: enable x64; load the J16 session through the
-  gitignored `data.load_bandit_data.load_neural_recording_from_files` (`:48, :67`); bin
+  read-only numeric Figure-4 NPZ export (the available J16 source replacing the
+  unavailable gitignored `data.load_bandit_data` loader); bin
   spikes at `dt = 0.02` with `preprocessing.bin_spike_times`; `select_units` as in `:305`
   region; interpolate `head_speed` with `interpolate_to_new_times` (`:327`); build
   `build_2d_spline_basis(position, n_interior_knots=6)` using training data and a common
@@ -233,7 +254,7 @@ comparisons to phase 3. Profile phase 1 before choosing the large-data interface
 | `::test_labels_ordered_by_occupancy_and_init_permutation_invariant` (slow) | fit from `gamma0` and from `gamma0[:, ::-1]` → `weights_`, `transition_matrix_`, `smoothed_map_prob_` identical to `1e-8`; `smoothed_map_prob_.sum(0)` descending |
 | `::test_fit_sgd_reaches_em_objective` (slow) | small problem (4 neurons, 60 s): `fit_sgd(num_steps=300)` final `log_likelihood_history_[-1]` within `1e-3` relative of EM's; SGD history improves first→last (`assert_ll_improves`); warm SGD from the EM solution does not decrease the objective by more than `1e-6` relative |
 | `::test_score_matches_training_log_likelihood_and_prefers_true_k` (slow) | `score(Z_train, y_train) == log_likelihood_` (`1e-10`); K = 2 model's `score(Z_test, y_test)` > K = 1 model's by at least `n_neurons * log(n_test)` |
-| `::test_saturation_warning_fires_on_flooded_bin` | inject a `1000`-count bin with `max_firing_rate_hz=100` → `StateSpaceWarning` mentioning the ceiling (mirrors `place_field_model.py:920-981`) |
+| `::test_nonfinite_sgd_clears_unusable_fitted_outputs` / `::test_unrepresentable_cold_sgd_initialization_leaves_model_unfitted` | the unclipped objective fails explicitly for unrepresentable parameters; failed cold initialization restores state, and unusable optimized outputs are cleared |
 | `::test_graph_basis_design_matrix_is_accepted` (skip if `neurospatial` missing) | Fit a contiguous all-valid graph interval and check rates/likelihood against an independent known-field reference in physical coordinates. Accept a valid graph penalty on an identified fixture; never compress an interior tracking gap by dropping rows. Complex-geometry recovery belongs in the shared simulation harness as well. |
 | `test_invariances.py::TestMultiMapPlaceFieldInvariances::test_map_relabelling` | LL unchanged (`1e-12`); `smoothed[:, perm]`, `pairwise[:, perm][:, :, perm]`, `filtered[:, perm]` (`1e-10`); guard: permuting weights only changes LL by `> 1e-3` |
 | `...::test_neuron_relabelling` | permuting neurons and `weights_[perm]` leaves LL and posteriors unchanged (`1e-12`) |
@@ -252,7 +273,7 @@ Mark slow / integration tests explicitly where the fit is inside a helper
 - `tiny_problem`: hand-built `T=6, K=2, N=2, B=3` arrays for exact-oracle checks (no simulator).
 - `enumerate_hmm_posterior` in `tests/oracles.py` ([designs H](designs.md#h-exact-path-enumeration-oracle-for-tests)).
 - Graph-basis test uses `neurospatial`'s `make_w_maze` as `tests/test_graph_place_field.py:14-15, 36-40` does; `pytest.importorskip("neurospatial")`.
-- Real-data smoke: J16 session via the gitignored `data/` loader, run manually (`PYTHONPATH=. uv run --no-sync python notebooks/multi_map_ca1_smoke.py`).
+- Real-data smoke: J16 numeric export, run manually with `uv run --no-sync python notebooks/multi_map_ca1_smoke.py --input /path/to/j1620210710_02_r1_figure04_inputs.npz`. Inputs remain read only; an explicit unit cap and all exclusions are reported.
 
 ## Review
 
