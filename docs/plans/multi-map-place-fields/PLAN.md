@@ -6,6 +6,11 @@ The [completion report](../../validation/multi-map-place-fields/phase-1-completi
 records SGD, fixed-K selection, behavior helpers, simulator compatibility,
 regression checks and the real-data smoke run. The
 [user guide](../../multi-map-place-fields.md) documents the supported API.
+The original highest-rate real-data cap was biased toward interneurons; the
+[corrected smoke](../../validation/multi-map-place-fields/rate-screened-smoke/README.md)
+uses a provisional 0.1–10 Hz training-rate screen and uniform seeded sampling.
+Cell types remain unclassified without annotations; this is not place-cell
+identification or biological remapping evidence.
 The [original executable report](../../validation/multi-map-place-fields/README.md)
 retains numerical evidence, four simulation scenarios and CPU profiles.
 Scope updated 2026-10-12 for complex environments,

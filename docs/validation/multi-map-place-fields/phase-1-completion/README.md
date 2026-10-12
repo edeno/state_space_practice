@@ -1,5 +1,16 @@
 # Static single-session API completion
 
+This is the historical implementation/smoke snapshot from commit `6187935`.
+Its real-data cap selected the highest-rate units (16.7–48.2 Hz training means),
+biasing the panel toward interneurons. It supplies API execution evidence and
+**does not validate pyramidal/place-field map switching**. The source export
+contains no cell-type labels. The corrected
+[rate-screened smoke report](../rate-screened-smoke/README.md) uses the user-specified
+0.1–10 Hz provisional training-rate screen with a uniform seeded cap, and labels
+the resulting units as unclassified. Use the recorded historical source to
+reproduce the original numbers below; the current runner uses the corrected
+selection and a separate report directory.
+
 Phase 1 now provides EM and SGD on the same exact penalized Poisson/HMM
 objective, nominal BIC/AIC, training-selected multiple-start K grids, a tensor
 spline difference penalty, behavior-alignment helpers, a simple population

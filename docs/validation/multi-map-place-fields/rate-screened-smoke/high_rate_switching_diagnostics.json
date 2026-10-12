@@ -1,0 +1,179 @@
+{
+  "input_file": "j1620210710_02_r1_figure04_inputs.npz",
+  "input_sha256": "60383b394b597e2900545548ecac7c53a8601038ace9dbeb42d7f9a5fe1c93b3",
+  "dt_seconds": 0.02,
+  "training_seconds": 420.0,
+  "settings": "Exact smoke reconstruction: 16 training-selected units, 81 spline columns, penalty 0.1I+0.5P, max_iter50, best recorded seed per K",
+  "models": [
+    {
+      "k": 2,
+      "seed": 0,
+      "converged": true,
+      "objective_matches_recorded_smoke": true,
+      "refit_seconds": 23.445049334084615,
+      "transition_matrix": [
+        [
+          0.7953707140148693,
+          0.2046292859851308
+        ],
+        [
+          0.29653442124487045,
+          0.7034655787551296
+        ]
+      ],
+      "implied_geometric_dwell_seconds": [
+        0.09773772069679844,
+        0.0674457957225968
+      ],
+      "posterior_expected_switches": 5085.8232678049335,
+      "posterior_expected_switches_per_second": 12.109103018583175,
+      "posterior_mean_switch_probability_per_20ms_edge": 0.24219359339992064,
+      "viterbi_switches": 4853,
+      "viterbi_switches_per_second": 11.554761904761905,
+      "interior_viterbi_dwell_seconds_quantiles": {
+        "0.1": 0.02,
+        "0.25": 0.04,
+        "0.5": 0.06,
+        "0.75": 0.08,
+        "0.9": 0.14
+      },
+      "fraction_interior_viterbi_runs_one_bin": 0.140560593569662,
+      "fraction_interior_viterbi_runs_at_most_100ms": 0.8559356966199505,
+      "mean_posterior_max_probability": 0.9457240615310194,
+      "mean_posterior_entropy_nats": 0.1287391197396305,
+      "running_fraction_by_map": [
+        0.6128193917704945,
+        0.33339296185877815
+      ],
+      "mean_velocity_unit_vector_by_map_while_running": [
+        [
+          -0.011110216257214143,
+          0.03395869201421928
+        ],
+        [
+          0.044450925961892686,
+          0.03444359352943177
+        ]
+      ],
+      "field_pairs": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "shared_5cm_cells_min_1sec_per_map": 20,
+          "global_rate_ratio_projection": 0.3038484459485833,
+          "log_field_difference_fraction_explained_by_global_gain": 0.8347144283910626,
+          "log_field_difference_fraction_explained_by_neuron_specific_gain": 0.8693286891367968,
+          "median_per_neuron_rate_field_correlation": 0.762761305582403
+        }
+      ]
+    },
+    {
+      "k": 3,
+      "seed": 2,
+      "converged": false,
+      "objective_matches_recorded_smoke": true,
+      "refit_seconds": 49.713056875159964,
+      "transition_matrix": [
+        [
+          0.6143733540205861,
+          0.19888153981743648,
+          0.18674510616197737
+        ],
+        [
+          0.298361132092691,
+          0.6815101384622538,
+          0.02012872944505524
+        ],
+        [
+          0.27962916260033777,
+          0.08462306524471659,
+          0.6357477721549456
+        ]
+      ],
+      "implied_geometric_dwell_seconds": [
+        0.05186363600265235,
+        0.06279634743610098,
+        0.054907008032103514
+      ],
+      "posterior_expected_switches": 7524.471298141345,
+      "posterior_expected_switches_per_second": 17.91540785271749,
+      "posterior_mean_switch_probability_per_20ms_edge": 0.3583252201600717,
+      "viterbi_switches": 6816,
+      "viterbi_switches_per_second": 16.228571428571428,
+      "interior_viterbi_dwell_seconds_quantiles": {
+        "0.1": 0.02,
+        "0.25": 0.02,
+        "0.5": 0.04,
+        "0.75": 0.08,
+        "0.9": 0.1
+      },
+      "fraction_interior_viterbi_runs_one_bin": 0.2569332355099046,
+      "fraction_interior_viterbi_runs_at_most_100ms": 0.9138664710198092,
+      "mean_posterior_max_probability": 0.8690419307181576,
+      "mean_posterior_entropy_nats": 0.3054227583234908,
+      "running_fraction_by_map": [
+        0.507941430050324,
+        0.5916365455644188,
+        0.3526137538493095
+      ],
+      "mean_velocity_unit_vector_by_map_while_running": [
+        [
+          0.014761555581483876,
+          0.030232447990237395
+        ],
+        [
+          0.029367807424681345,
+          0.07573528794713665
+        ],
+        [
+          -0.08290884667293728,
+          -0.053241792309566396
+        ]
+      ],
+      "field_pairs": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "shared_5cm_cells_min_1sec_per_map": 15,
+          "global_rate_ratio_projection": 0.7873687828986876,
+          "log_field_difference_fraction_explained_by_global_gain": 0.05044268799988427,
+          "log_field_difference_fraction_explained_by_neuron_specific_gain": 0.05497459859797382,
+          "median_per_neuron_rate_field_correlation": 0.09331782117549048
+        },
+        {
+          "pair": [
+            0,
+            2
+          ],
+          "shared_5cm_cells_min_1sec_per_map": 14,
+          "global_rate_ratio_projection": 0.6073662195223221,
+          "log_field_difference_fraction_explained_by_global_gain": 0.1642016355697875,
+          "log_field_difference_fraction_explained_by_neuron_specific_gain": 0.17184852491495217,
+          "median_per_neuron_rate_field_correlation": -0.01875174564868055
+        },
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "shared_5cm_cells_min_1sec_per_map": 12,
+          "global_rate_ratio_projection": 0.7380868911194923,
+          "log_field_difference_fraction_explained_by_global_gain": 0.019831317292381745,
+          "log_field_difference_fraction_explained_by_neuron_specific_gain": 0.02194682625289024,
+          "median_per_neuron_rate_field_correlation": -0.9289209687083699
+        }
+      ]
+    }
+  ],
+  "limits": "Descriptive fit diagnostics, no biological state truth, direction/gain hypotheses untested. Geometric dwell describes the fitted homogeneous chain; path dwell omits censored endpoints.",
+  "provenance": {
+    "original_smoke_commit": "6187935",
+    "original_smoke_summary_sha256": "6e9fc4c11cb217aca70944ba1a539c3b0a2d5e3a31ea2989fb73b96956d8d242",
+    "method": "Reconstruct best recorded K=2 seed0 and K=3 seed2 at the original highest-rate selection and settings; training MAP objectives matched the recorded smoke within 1e-6; calculate posterior edge and Viterbi dwell summaries.",
+    "cell_type_status": "unclassified; original highest-rate cap"
+  }
+}

@@ -5,6 +5,13 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **CA1 smoke unit selection** now uses a provisional 0.1–10 Hz training-rate
+  screen and uniform seeded sampling, replacing the interneuron-biased highest-rate
+  cap. Reports label cells as unclassified and include learned transitions and
+  dwell/switch diagnostics; the original smoke snapshot is preserved.
+
 ### Added
 
 - **Complete static multi-map fitting API**: SGD on the same exact penalized HMM

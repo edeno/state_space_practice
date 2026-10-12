@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-12",
+  "base_commit": "6187935",
+  "focused_smoke_and_api": {
+    "passed": 19,
+    "seconds": 8.94
+  },
+  "red_before_implementation": {
+    "failed": 2,
+    "passed": 3,
+    "reason": "missing seeded uniform selection and switch/dwell diagnostic helper"
+  },
+  "ruff_check_src": true,
+  "ruff_format_check_src_notebooks_scripts": true,
+  "git_diff_check": true,
+  "source_sha256": {
+    "notebooks/multi_map_ca1_smoke.py": "ac8f9526ae0904825dc1ceaeab0437f0919f4011e82ce8e8e78c71f5726bce61",
+    "src/state_space_practice/tests/test_multi_map_ca1_smoke.py": "fe61b1e2350299a9a511c78fc1949955286e8924a38931e8adb6036c18abe91f",
+    "src/state_space_practice/multi_map_place_field.py": "627b2249ce23955bd8effa30cc3f0f5aa2998fb1ba2ff059f544b445125a462b",
+    "src/state_space_practice/preprocessing.py": "e0c53542ca0ca28e54bd1065c18dde703d1dfc70d8022054bb034089907cd233",
+    "src/state_space_practice/place_field_model.py": "27512b436e96952306c28ab5a97a618421e79deaf2dd7926897567f3891768b0"
+  },
+  "real_data": {
+    "summary": "real_data_smoke.json",
+    "rate_screen_hz": [
+      0.1,
+      10
+    ],
+    "unit_cap": 16,
+    "unit_selection_seed": 0,
+    "cell_type_status": "unclassified; firing-rate screen only",
+    "input_hash_unchanged": true,
+    "paper_repository_status_unchanged": true,
+    "original_smoke_preserved": true,
+    "persistence_settings_changed": false
+  },
+  "commands": [
+    "uv run --no-sync pytest src/state_space_practice/tests/test_multi_map_ca1_smoke.py src/state_space_practice/tests/test_multi_map_api.py -q",
+    "uv run --no-sync ruff check src/",
+    "uv run --no-sync ruff format --check src/ notebooks/ scripts/",
+    "git diff --check",
+    "uv run --no-sync python notebooks/multi_map_ca1_smoke.py --input /path/to/statespacecheck-paper/data/j1620210710_02_r1_figure04_inputs.npz --duration 600 --max-units 16 --min-rate 0.1 --max-rate 10 --unit-selection-seed 0 --seeds 0 1 2 --max-iter 50"
+  ],
+  "environment_overrides": {
+    "UV_CACHE_DIR": "/private/tmp/ssp-uv-cache",
+    "MPLCONFIGDIR": "/private/tmp/ssp-mpl",
+    "LOKY_MAX_CPU_COUNT": "8"
+  },
+  "review": "Selection uses training-only rate eligibility and an independent fixed seed, never highest-rate ordering or held-out spikes. Source unit ordering, provisional/unclassified labels, separate historical/current outputs, edge versus path diagnostics, censored dwells, unchanged persistence and paper-repository read-only access reviewed."
+}

@@ -19,6 +19,13 @@ finite-result checks, rejecting overflowing trials and transactional rollback.
 The J16 smoke reader uses the available numeric Figure-4 NPZ export directly,
 without importing, writing, or depending on the paper repository.
 
+**Unit-selection correction:** The initial smoke capped the highest-rate units,
+biasing the population toward interneurons. The corrected run uses the
+user-specified 0.1–10 Hz training-rate screen and uniform fixed-seed sampling.
+The export supplies no cell-type labels; call this an unclassified rate-screened
+panel. Preserve the historical run and report switching/dwell diagnostics for
+every K. Pyramidal/place-cell identification remains a separate data requirement.
+
 Ships the complete static-maps model: exact log-space HMM helpers in `utils`, the model
 class (k-means initialisation, EM through `run_em`, SGD through `SGDFittableMixin`,
 occupancy-ordered labels, Viterbi, per-map rate maps, switch probability, `score`, BIC),
@@ -196,7 +203,8 @@ pass the [sampling/uncertainty gate](sampling-and-barriers.md#field-uncertainty-
   for the selected K: `lagged_correlation(switch_probability_, speed[1:], max_lag=50)`,
   `circular_shift_null(..., n_shuffles=200, min_shift=500)`, `covariate_by_map`; save
   `multi_map_ca1_switch_vs_speed.png` (switch probability and speed over 5 minutes; rate
-  maps per map for the six highest-rate units). Not a test; no data is checked in. Record
+  maps per map for six source units from the uniformly sampled rate-screened
+  panel). Not a test; no data is checked in. Record
   runtime and peak memory in the PR description. This split is a smoke check, not the
   final scientific test: selecting K and reporting its score on the same held-out
   portion requires phase 3's separate validation/test visits before a biological claim.

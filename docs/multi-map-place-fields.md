@@ -151,7 +151,12 @@ uv run --no-sync python notebooks/multi_map_ca1_smoke.py \
 ```
 
 The script chooses a contiguous valid tracking interval, bins at 20 ms, selects
-units by training firing rate, and documents its explicit unit cap and exclusions.
+units using a provisional **0.1–10 Hz training-rate screen**, and samples any
+capped panel uniformly without replacement using a separate fixed seed.
+It records unit IDs, training rates and exclusions. The numeric export contains
+no waveform or cell-type labels; a firing-rate screen does not identify pyramidal
+cells or place cells. The historical highest-rate cap was inappropriate for
+place-field validation and is preserved only as an API smoke snapshot.
 It fits K=1/2/3 on a chronological 70/30 split, prints BIC/predictive scores,
 computes destination-aligned behavior summaries, and saves rate/switch plots.
 Knots use training only; bounds use recorded track geometry plus a stated tracking
@@ -160,9 +165,11 @@ to the fitted prior. No visit is manufactured by concatenating valid rows.
 The exported tracking timestamps constrain support; the script cannot recover
 missing-data flags already removed by upstream processing.
 
-Numeric results and source/input hashes go under
-`docs/validation/multi-map-place-fields/phase-1-completion/`; plots go under
-gitignored `output/multi-map-place-fields/phase-1-completion/`. This split is a
+Numeric results, source/input hashes, learned transition matrices, posterior
+switch counts and Viterbi dwell summaries go under
+`docs/validation/multi-map-place-fields/rate-screened-smoke/`; plots go under
+gitignored `output/multi-map-place-fields/rate-screened-smoke/`. The rate-map
+panels show six source unit IDs from the sampled panel. This split is a
 smoke check, not an unbiased final selection/evaluation study.
 
 The [simulation reports](validation/multi-map-place-fields/README.md) provide
