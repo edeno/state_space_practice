@@ -7,6 +7,11 @@ remaining work. Scope updated 2026-10-12 for complex environments,
 Neuropixels-scale chronic recordings, directional fields, recurrence versus drift,
 and an unknown/changing observed map repertoire.
 
+The [non_local_detector inspection follow-up](non-local-detector-lessons.md)
+adds sparse graph setup, exact repeated-row likelihood caching and evaluator
+negative controls. It also records implementation references and adaptation rules
+for checkpointed phase-2 EM, exposure, physical resolution and GPU precision.
+
 Adds `MultiMapPlaceFieldModel`: a population-level switching model in which a shared hidden
 map state picks, at every time bin, which of K spatial maps generates the recorded spikes at
 the animal's actual position. Users hand it a spatial design matrix (2D spline or graph
@@ -72,6 +77,7 @@ For agent invocation, **load only the slice you need**:
 - [shared-contracts.md](shared-contracts.md) — HMM interface, directional/map semantics, repertoire counts, chronic-recording boundaries/masks and scientific comparison rules
 - [complex-environments-and-scale.md](complex-environments-and-scale.md) — geometry and direction requirements, out-of-core architecture, 24 GB/A100 workload ladder and separate statistical/computational acceptance gates
 - [simulation-and-validation.md](simulation-and-validation.md) — shared generator/evaluation workstream, truth separation, recovery and misspecification scenarios, calibration, frozen evaluation ensembles and performance/failure surfaces
+- [non-local-detector-lessons.md](non-local-detector-lessons.md) — inspected implementation patterns, delivered reference improvements, and phase-2 adaptation constraints
 - [sampling-and-barriers.md](sampling-and-barriers.md) — unvisited versus silent fields, coverage and first-visit prediction, changing geometry, learning/intervention benchmark and uncertainty gates
 - [drift-and-discrete-states.md](drift-and-discrete-states.md) — neuroscience HDP-HMM/hybrid precedents, low-dimensional joint drift/switching prototype and evidence needed to distinguish drift from additional maps
 - [novelty-and-evidence.md](novelty-and-evidence.md) — closest prior work, provisional contribution, local field-change competitors and go/no-go criteria for scientific novelty

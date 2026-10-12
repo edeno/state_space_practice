@@ -13,6 +13,14 @@ recordings and repeated days. Read the
 provisional workloads and architecture. Masked padded arrays remain the small-data
 reference; a replayable out-of-core path is an explicit deliverable here.
 
+The [non_local_detector inspection](non-local-detector-lessons.md#phase-2-architecture-to-adapt)
+provides concrete checkpoint/replay and incremental-result-store references.
+Adapt their host/disk orchestration to our K-state log-space HMM, with explicit
+global row ownership, replay checks, bounded outputs, and separate durable fit
+restart checkpoints. Its expanded latent-position operators and impossible-data
+fallback differ from this model's contracts. Sparse basis setup and repeated-row
+emissions are already reference improvements; they do not complete this phase.
+
 ## Entry gates and inputs
 
 - Multi-map [phase 1](phase-1-static-maps-hmm.md) has merged.

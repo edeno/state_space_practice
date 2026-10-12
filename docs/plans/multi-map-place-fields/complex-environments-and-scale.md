@@ -56,6 +56,16 @@ resolution and predictive calibration as G, B and geometry complexity increase.
 
 ## Architecture for thousands of units and long recordings
 
+The [inspection follow-up](non-local-detector-lessons.md) makes graph setup an
+explicit measured operation: truncated requests use sparse component-local modes
+instead of a mandatory full eigensystem. Exact repeated spatial rows can use a
+G×neuron-batch×K emission table rebuilt for each E-step. Keep geometry/operator
+fingerprints, map-weight invalidation and complete covariate identities explicit;
+these optimizations do not discretize continuous designs or bound resident input
+arrays. Preserve dense references and compare fields/evidence, not eigenvector
+signs. Future physical-bandwidth comparisons must distinguish inverse-distance
+conductance from inverse-square finite differences.
+
 Write T for recorded time bins (excluding overnight gaps), N for simultaneously
 observed units, K for maps, and C and N_b for time and neuron batch sizes. The registered
 union of neurons across days may exceed N; benchmark that dimension and overlap too.

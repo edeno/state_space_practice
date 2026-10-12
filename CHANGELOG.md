@@ -7,6 +7,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Sparse graph basis construction** with explicit dense/sparse references,
+  deterministic component-local truncated modes and adaptive bandwidth probes.
+  Multi-map likelihoods cache exact repeated design rows within each E-step;
+  a fresh simulation follow-up adds degraded-prediction controls and matched CPU
+  profiles, including graph setup at 10,000 nodes.
 - **Fixed-K population place fields** with `MultiMapPlaceFieldModel`: exact
   conditional HMM inference, penalized Poisson GLM EM updates, chronological
   predictive scoring, and bounded time/neuron likelihood batches. A reproducible

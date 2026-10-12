@@ -155,6 +155,17 @@ evaluation detects miscalibration or poor recovery.
 
 ## First executable benchmark and progressive delivery
 
+The reference follow-up inspired by `non_local_detector` adds reusable
+evaluator-only neuron-reassignment and fixed-label binary-inversion controls.
+It keeps the v1 ensemble as a historical snapshot, freezes its selected penalty,
+and uses fresh final seeds 200–205 for protocol v2. Record control failures as
+outcomes; controls must never supply fit initialization or choose K. The runner
+also compares indexed and generic likelihoods during CPU timings, records actual
+array dtypes, and profiles sparse graph setup separately from neuron operations.
+See [the inspection notes](non-local-detector-lessons.md) for deferred held-out
+residual checks and the distinction between HMM predictive mixtures and a single
+Poisson model at an averaged rate.
+
 Start the harness at the beginning of phase 1. Use a small branching/looping environment
 with wall-separated nearby paths and 32–64 neurons, plus smaller oracle fixtures.
 The first four scenarios are stable fields with changed coverage, coordinated A–B–A
