@@ -14,21 +14,32 @@ Numerics use the *unclipped* Poisson log likelihood, including log factorials.
 Log counts are used directly (never log(exp(eta))). Overflowing Newton trials
 are rejected by line search; there is no rate ceiling or changed tail objective.
 This differs from legacy clipped stationary GLMs outside ordinary rate ranges.
+
+References
+----------
+Rabiner (1989) supports the exact HMM recursion; Schwarz (1978) the nominal
+BIC; Eilers and Marx (1996) the spline difference penalty. Low et al. (2021)
+motivate population-coordinated MEC switching and post-hoc behavior analysis;
+Sheintuch et al. (2020) motivate reusable CA1 maps across separate visits;
+Sanders, Wilson and Gershman (2020) provide a hidden-context interpretation.
+This finite HMM alone establishes none of those biological interpretations.
 """
 
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from functools import partial
-from typing import NamedTuple, cast
+from typing import Any, NamedTuple, TypedDict, cast
 
 import jax
 import jax.numpy as jnp
 import numpy as np
+import optax
 from jax import Array
 from jax.scipy.special import gammaln
 from jax.typing import ArrayLike
+from numpy.typing import NDArray
 from sklearn.cluster import KMeans
 
 from state_space_practice.em_driver import (
@@ -39,6 +50,12 @@ from state_space_practice.em_driver import (
 )
 from state_space_practice.exceptions import NotFittedError
 from state_space_practice.fitted_state import FittedAttribute, is_set
+from state_space_practice.parameter_transforms import (
+    STOCHASTIC_ROW,
+    UNCONSTRAINED,
+    ParameterTransform,
+)
+from state_space_practice.sgd_fitting import SGDFittableMixin, SGDParams, SGDParamSpec
 from state_space_practice.switching_point_process import (
     _descent_step,
     _ridged_newton_direction,
@@ -444,7 +461,170 @@ def kmeans_map_initialization(
     )
 
 
-class MultiMapPlaceFieldModel:
+def _transition_matrix_map_estimate(
+    pairwise_prob: ArrayLike, previous: ArrayLike, pseudocount: float = 0.0
+) -> Array:
+    """Diagonal Dirichlet MAP update; zero-mass rows retain their previous values."""
+    pairwise, old = jnp.asarray(pairwise_prob), jnp.asarray(previous)
+    pseudocount = validate_scalar(pseudocount, "pseudocount", nonnegative=True)
+    if old.ndim != 2 or old.shape[0] != old.shape[1] or pairwise.shape[1:] != old.shape:
+        raise ValueError("Expected pairwise (T-1,K,K) and previous (K,K)")
+    counts = pairwise.sum(0) + pseudocount * jnp.eye(len(old))
+    mass = counts.sum(1, keepdims=True)
+    return jnp.where(mass > 0, counts / jnp.where(mass > 0, mass, 1.0), old)
+
+
+def tensor_spline_difference_penalty(
+    n_per_dim: int, order: int = 2
+) -> NDArray[np.float64]:
+    """P-spline penalty ``(n**2,n**2)`` on a square tensor coefficient grid.
+
+    Uses ``kron(D.T @ D,I) + kron(I,D.T @ D)`` for order-th differences.
+    This is invariant to exchanging the coordinate axes. For cubic splines from
+    ``build_2d_spline_basis``, n is ``n_interior_knots + 3``. Multiply by a
+    chosen strength before passing it to the model; affine fields have zero
+    second-difference penalty. Add a ridge if a proper prior is required.
+    """
+    n = validate_int(n_per_dim, "n_per_dim", positive=True)
+    order = validate_int(order, "order", positive=True)
+    if order >= n:
+        raise ValueError("order must be smaller than n_per_dim")
+    differences = np.diff(np.eye(n), n=order, axis=0)
+    curvature = differences.T @ differences
+    return np.kron(curvature, np.eye(n)) + np.kron(np.eye(n), curvature)
+
+
+def switch_probability(pairwise_prob: ArrayLike) -> Array:
+    """Conditional switch probability on source-bin edges, shape ``(T-1,)``."""
+    pairwise = jnp.asarray(pairwise_prob)
+    if pairwise.ndim != 3 or pairwise.shape[1] != pairwise.shape[2]:
+        raise ValueError("pairwise_prob must have shape (T-1,K,K)")
+    return 1.0 - jnp.trace(pairwise, axis1=1, axis2=2)
+
+
+def _aligned_covariates(
+    x: ArrayLike, covariate: ArrayLike
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    a, b = np.asarray(x, dtype=float), np.asarray(covariate, dtype=float)
+    if a.ndim != 1 or b.ndim != 1 or min(len(a), len(b)) < 2:
+        raise ValueError("Expected one-dimensional series with at least two entries")
+    if not np.all(np.isfinite(a)) or not np.all(np.isfinite(b)):
+        raise ValueError(
+            "Covariates must be finite; choose a contiguous valid interval"
+        )
+    length = min(len(a), len(b))
+    return a[:length], b[:length]
+
+
+def _correlation(x: NDArray[np.float64], y: NDArray[np.float64]) -> float:
+    a, b = x - x.mean(), y - y.mean()
+    scale = np.linalg.norm(a) * np.linalg.norm(b)
+    return float(a @ b / scale) if scale > 0 else float("nan")
+
+
+def lagged_correlation(
+    x: ArrayLike, covariate: ArrayLike, max_lag: int
+) -> tuple[NDArray[np.int64], NDArray[np.float64]]:
+    """Pearson correlation of x[t] with covariate[t+lag].
+
+    Truncate to common length, retaining at least two pairs at every lag.
+    Constant series return NaN. For switch edges use covariate[:-1] for
+    source-bin alignment or covariate[1:] for destination-bin alignment.
+    """
+    a, b = _aligned_covariates(x, covariate)
+    max_lag = validate_int(max_lag, "max_lag", nonnegative=True)
+    if max_lag >= len(a) - 1:
+        raise ValueError("max_lag must leave at least two aligned pairs")
+    lags = np.arange(-max_lag, max_lag + 1, dtype=np.int64)
+    values = []
+    for lag in lags:
+        if lag < 0:
+            values.append(_correlation(a[-lag:], b[:lag]))
+        elif lag > 0:
+            values.append(_correlation(a[:-lag], b[lag:]))
+        else:
+            values.append(_correlation(a, b))
+    return lags, np.asarray(values)
+
+
+def circular_shift_null(
+    x: ArrayLike,
+    covariate: ArrayLike,
+    n_shuffles: int,
+    rng: np.random.Generator,
+    min_shift: int,
+) -> NDArray[np.float64]:
+    """Zero-lag correlations after shifts in [min_shift,n-min_shift).
+
+    Preserve each series' circular autocorrelation. This descriptive null
+    assumes a stationary contiguous interval; it establishes no causality.
+    """
+    a, b = _aligned_covariates(x, covariate)
+    n_shuffles = validate_int(n_shuffles, "n_shuffles", positive=True)
+    min_shift = validate_int(min_shift, "min_shift", positive=True)
+    if 2 * min_shift >= len(a):
+        raise ValueError("min_shift leaves no permitted circular shifts")
+    shifts = rng.integers(min_shift, len(a) - min_shift, size=n_shuffles)
+    return np.asarray([_correlation(np.roll(a, shift), b) for shift in shifts])
+
+
+def covariate_by_map(
+    smoothed_prob: ArrayLike, covariate: ArrayLike
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Posterior-weighted mean/std per map; unoccupied maps return NaN."""
+    gamma, values = (
+        np.asarray(smoothed_prob, dtype=float),
+        np.asarray(covariate, dtype=float),
+    )
+    if gamma.ndim != 2 or values.shape != (len(gamma),) or min(gamma.shape) < 1:
+        raise ValueError("Expected probabilities (T,K) and covariate (T,)")
+    if (
+        not np.all(np.isfinite(gamma))
+        or np.any(gamma < 0)
+        or not np.allclose(gamma.sum(1), 1)
+        or not np.all(np.isfinite(values))
+    ):
+        raise ValueError(
+            "Expected finite covariates and normalized nonnegative probabilities"
+        )
+    mass = gamma.sum(0)
+    denominator = np.where(mass > 0, mass, 1.0)
+    mean = gamma.T @ values / denominator
+    variance = np.sum(gamma * (values[:, None] - mean) ** 2, axis=0) / denominator
+    return np.where(mass > 0, mean, np.nan), np.where(
+        mass > 0, np.sqrt(variance), np.nan
+    )
+
+
+def _stochastic_support_transform(probabilities: Array) -> ParameterTransform:
+    """Row-simplex transform that retains structural zeros in a warm start."""
+    if np.all(np.asarray(probabilities) > 0):
+        return STOCHASTIC_ROW
+    active = [np.flatnonzero(row > 0) for row in np.asarray(probabilities)]
+    rows, columns = probabilities.shape
+
+    def to_real(p: Array) -> Array:
+        logits = jnp.zeros((rows, columns - 1), dtype=p.dtype)
+        for row, indices in enumerate(active):
+            values = jnp.log(p[row, indices])
+            logits = logits.at[row, : len(indices) - 1].set(values[:-1] - values[-1])
+        return logits
+
+    def to_simplex(logits: Array) -> Array:
+        p = jnp.zeros((rows, columns), dtype=logits.dtype)
+        for row, indices in enumerate(active):
+            values = jax.nn.softmax(
+                jnp.concatenate(
+                    [logits[row, : len(indices) - 1], jnp.zeros(1, dtype=logits.dtype)]
+                )
+            )
+            p = p.at[row, indices].set(values)
+        return p
+
+    return ParameterTransform(to_real, to_simplex)
+
+
+class MultiMapPlaceFieldModel(SGDFittableMixin):
     """Penalized fixed-K place fields with exact conditional HMM inference.
 
     Enable ``jax_enable_x64`` before importing this package. Map axis trails:
@@ -456,6 +636,41 @@ class MultiMapPlaceFieldModel:
     ``score`` restarts a segment at the fitted initial probability by default.
     Pass an explicit initial probability for continuation prediction. Only
     contiguous, fully observed, single-session data are supported.
+
+    Parameters
+    ----------
+    n_maps : int
+        Supplied positive number of shared population maps.
+    dt : float
+        Positive bin width in seconds; fields predict rates in Hz.
+    penalty : scalar or array of shape (B,B)
+        Nonnegative ridge strength or symmetric positive-semidefinite penalty.
+        EM and SGD maximize marginal evidence minus half the quadratic form.
+    init_transition_diag : float
+        Initial self-transition probability in (0,1), ignored for K=1.
+    init_window_bins : int
+        Training-only population-rate clustering window size.
+    seed : int
+        Nonnegative seed for initialization; use independent starts to assess
+        sensitivity to local optima.
+    batch_size, neuron_batch_size : int
+        Positive emission/GLM batch sizes. Full inputs/posteriors remain resident.
+    transition_pseudocount : float
+        Nonnegative diagonal Dirichlet exponent, shared by EM and SGD.
+    cache_spatial_design : bool
+        Cache exactly repeated complete design rows within emission calls.
+
+    Examples
+    --------
+    >>> from state_space_practice.simulate_data import simulate_multi_map_session
+    >>> session = simulate_multi_map_session(total_time=60.0)
+    >>> model = MultiMapPlaceFieldModel(2, session['dt'], init_window_bins=100)
+    >>> model.fit(session['design_matrix'], session['spikes'], max_iter=30)
+    >>> rates = model.predict_rate_map(session['design_matrix'][:10])
+    >>> history = model.fit_sgd(session['design_matrix'], session['spikes'], num_steps=50)
+
+    This is an in-sample API example. Held-out evaluation needs a training-only
+    basis, fixed neuron coordinates, and separate chronological segments.
     """
 
     weights_: FittedAttribute[Array] = FittedAttribute()
@@ -470,6 +685,7 @@ class MultiMapPlaceFieldModel:
     converged_: FittedAttribute[bool] = FittedAttribute()
     n_neurons_: FittedAttribute[int] = FittedAttribute()
     n_basis_: FittedAttribute[int] = FittedAttribute()
+    n_time_: FittedAttribute[int] = FittedAttribute()
     glm_converged_: FittedAttribute[Array] = FittedAttribute()
     glm_stalled_: FittedAttribute[Array] = FittedAttribute()
     _training_log_emissions: FittedAttribute[Array] = FittedAttribute()
@@ -487,10 +703,19 @@ class MultiMapPlaceFieldModel:
         "converged_",
         "n_neurons_",
         "n_basis_",
+        "n_time_",
         "glm_converged_",
         "glm_stalled_",
         "_training_log_emissions",
+        "n_iter_",
+        "optimizer_result_",
     )
+
+    _fit_output_attrs = _state_keys
+    _sgd_param_attrs = {
+        "weights": "weights_",
+        "transition_matrix": "transition_matrix_",
+    }
 
     def __init__(
         self,
@@ -603,6 +828,62 @@ class MultiMapPlaceFieldModel:
             )
         return value
 
+    def _initial_responsibilities(
+        self, z: Array, y: Array, p: Array, initial: ArrayLike | None
+    ) -> Array:
+        if initial is None:
+            return (
+                jnp.ones((len(z), 1))
+                if self.n_maps == 1
+                else kmeans_map_initialization(
+                    z, y, self.n_maps, self.init_window_bins, p, self.seed
+                )
+            )
+        gamma = jnp.asarray(initial, dtype=z.dtype)
+        if (
+            gamma.shape != (len(z), self.n_maps)
+            or not np.all(np.isfinite(gamma))
+            or np.any(gamma < 0)
+            or not np.allclose(gamma.sum(1), 1.0)
+        ):
+            raise ValueError(
+                "initial_responsibilities must have shape (T,K), be nonnegative, and sum to one"
+            )
+        return gamma
+
+    def _initialize_parameters(self, z: Array, y: Array, gamma: Array) -> None:
+        self.n_neurons_, self.n_basis_, self.n_time_ = y.shape[1], z.shape[1], len(z)
+        direction = jnp.linalg.lstsq(z, jnp.ones(len(z)), rcond=None)[0]
+        mean_count = (gamma.T @ y + 0.1) / (gamma.sum(0)[:, None] + 0.1)
+        self.weights_ = jnp.einsum(
+            "kn,b->nbk", jnp.log(mean_count / self.dt), direction
+        )
+        stay = self.init_transition_diag
+        self.transition_matrix_ = (
+            jnp.ones((1, 1))
+            if self.n_maps == 1
+            else jnp.full((self.n_maps, self.n_maps), (1 - stay) / (self.n_maps - 1))
+            .at[jnp.diag_indices(self.n_maps)]
+            .set(stay)
+        )
+        self.init_map_prob_ = jnp.ones(self.n_maps) / self.n_maps
+
+    def _finalize_fit(self) -> None:
+        order = jnp.asarray(
+            np.argsort(-np.asarray(self.smoothed_map_prob_.sum(0)), kind="stable")
+        )
+        self.weights_ = self.weights_[:, :, order]
+        self.transition_matrix_ = self.transition_matrix_[order][:, order]
+        self.init_map_prob_ = self.init_map_prob_[order]
+        self.smoothed_map_prob_ = self.smoothed_map_prob_[:, order]
+        self.filtered_map_prob_ = self.filtered_map_prob_[:, order]
+        self.pairwise_map_prob_ = self.pairwise_map_prob_[:, order][:, :, order]
+        self._training_log_emissions = self._training_log_emissions[:, order]
+        for name in ("glm_converged_", "glm_stalled_"):
+            if is_set(self, name):
+                setattr(self, name, getattr(self, name)[:, order])
+        self.switch_probability_ = switch_probability(self.pairwise_map_prob_)
+
     def fit(
         self,
         design_matrix: ArrayLike,
@@ -627,25 +908,7 @@ class MultiMapPlaceFieldModel:
         )
         tol = validate_scalar(tol, "tol", positive=True)
         p = self._resolve_penalty(z.shape[1])
-        if initial_responsibilities is None:
-            gamma = (
-                jnp.ones((len(z), 1))
-                if self.n_maps == 1
-                else kmeans_map_initialization(
-                    z, y, self.n_maps, self.init_window_bins, p, self.seed
-                )
-            )
-        else:
-            gamma = jnp.asarray(initial_responsibilities, dtype=z.dtype)
-            if (
-                gamma.shape != (len(z), self.n_maps)
-                or not np.all(np.isfinite(gamma))
-                or np.any(gamma < 0)
-                or not np.allclose(gamma.sum(1), 1.0)
-            ):
-                raise ValueError(
-                    "initial_responsibilities must have shape (T,K), be nonnegative, and sum to one"
-                )
+        gamma = self._initial_responsibilities(z, y, p, initial_responsibilities)
         original = snapshot_attributes(self, self._state_keys)
         unique_rows, inverse = np.unique(np.asarray(z), axis=0, return_inverse=True)
         # Exact repeated-design aggregation, never discretization. Map-specific
@@ -657,23 +920,7 @@ class MultiMapPlaceFieldModel:
             _SpatialDesignIndex(unique_design, row_ids) if aggregate else None
         )
         try:
-            self.n_neurons_, self.n_basis_ = y.shape[1], z.shape[1]
-            direction = jnp.linalg.lstsq(z, jnp.ones(len(z)), rcond=None)[0]
-            mean_count = (gamma.T @ y + 0.1) / (gamma.sum(0)[:, None] + 0.1)
-            self.weights_ = jnp.einsum(
-                "kn,b->nbk", jnp.log(mean_count / self.dt), direction
-            )
-            stay = self.init_transition_diag
-            self.transition_matrix_ = (
-                jnp.ones((1, 1))
-                if self.n_maps == 1
-                else jnp.full(
-                    (self.n_maps, self.n_maps), (1 - stay) / (self.n_maps - 1)
-                )
-                .at[jnp.diag_indices(self.n_maps)]
-                .set(stay)
-            )
-            self.init_map_prob_ = jnp.ones(self.n_maps) / self.n_maps
+            self._initialize_parameters(z, y, gamma)
 
             def update_weights(responsibilities: Array) -> None:
                 if aggregate:
@@ -751,14 +998,10 @@ class MultiMapPlaceFieldModel:
 
             def m_step() -> None:
                 update_weights(self.smoothed_map_prob_)
-                counts = self.pairwise_map_prob_.sum(
-                    0
-                ) + self.transition_pseudocount * jnp.eye(self.n_maps)
-                mass = counts.sum(1, keepdims=True)
-                self.transition_matrix_ = jnp.where(
-                    mass > 0,
-                    counts / jnp.where(mass > 0, mass, 1.0),
+                self.transition_matrix_ = _transition_matrix_map_estimate(
+                    self.pairwise_map_prob_,
                     self.transition_matrix_,
+                    self.transition_pseudocount,
                 )
                 self.init_map_prob_ = self.smoothed_map_prob_[0]
 
@@ -779,31 +1022,159 @@ class MultiMapPlaceFieldModel:
                 on_first_nonfinite="raise",
                 logger=logger,
             )
-            self.log_likelihood_history_, self.converged_ = (
+            self._record_fit_result(
                 result.log_likelihoods,
                 result.converged,
+                n_iter=len(result.log_likelihoods),
+                log_likelihood=self.log_likelihood_,
             )
-            order = jnp.asarray(
-                np.argsort(-np.asarray(self.smoothed_map_prob_.sum(0)), kind="stable")
-            )
-            self.weights_ = self.weights_[:, :, order]
-            self.transition_matrix_ = self.transition_matrix_[order][:, order]
-            self.init_map_prob_ = self.init_map_prob_[order]
-            self.smoothed_map_prob_ = self.smoothed_map_prob_[:, order]
-            self.filtered_map_prob_ = self.filtered_map_prob_[:, order]
-            self.pairwise_map_prob_ = self.pairwise_map_prob_[:, order][:, :, order]
-            self._training_log_emissions = self._training_log_emissions[:, order]
-            self.glm_converged_, self.glm_stalled_ = (
-                self.glm_converged_[:, order],
-                self.glm_stalled_[:, order],
-            )
-            self.switch_probability_ = 1.0 - jnp.trace(
-                self.pairwise_map_prob_, axis1=1, axis2=2
-            )
+            self._finalize_fit()
         except Exception:
             restore_attributes(self, original)
             raise
         return self
+
+    def fit_sgd(
+        self,
+        design_matrix: ArrayLike,
+        spikes: ArrayLike,
+        *,
+        num_steps: int = 200,
+        optimizer: optax.GradientTransformation | None = None,
+        convergence_tol: float | None = None,
+        verbose: bool = False,
+        initial_responsibilities: ArrayLike | None = None,
+    ) -> list[float]:
+        """Optimize the same full-sequence penalized objective as EM.
+
+        Returns objective history. A fitted model supplies a warm start unless
+        initial responsibilities are given. Warm starts preserve structural
+        zeros; zeros are fixed support, not learnable probabilities. All bins
+        form one HMM sequence; batch sizes bound emission work, not the data.
+        """
+        return super().fit_sgd(
+            design_matrix,
+            spikes,
+            num_steps=num_steps,
+            optimizer=optimizer,
+            convergence_tol=convergence_tol,
+            verbose=verbose,
+            initial_responsibilities=initial_responsibilities,
+        )
+
+    def _prepare_sgd_data(
+        self, *args: Any, **kwargs: Any
+    ) -> tuple[tuple[Any, ...], dict[str, Any]]:
+        if len(args) != 2:
+            raise ValueError("Supply design_matrix and spikes")
+        initial = kwargs.pop("initial_responsibilities", None)
+        if kwargs:
+            raise ValueError(f"Unknown fitting arguments: {sorted(kwargs)}")
+        z, y = self._validate_data(*args)
+        p = self._resolve_penalty(z.shape[1])
+        spatial_index = _repeated_design_index(z) if self.cache_spatial_design else None
+        if initial is not None or not is_set(self, "weights_"):
+            gamma = self._initial_responsibilities(z, y, p, initial)
+            original = snapshot_attributes(self, self._state_keys)
+            try:
+                self._initialize_parameters(z, y, gamma)
+                # Match EM's first weighted field solve before optimizing the
+                # full sequence objective. Labels come from training only.
+                solution = update_map_weights(
+                    z,
+                    y,
+                    gamma,
+                    p,
+                    self.weights_,
+                    self.dt,
+                    neuron_batch_size=self.neuron_batch_size,
+                )
+                keep = gamma.sum(0) >= self.n_basis_ + 1
+                self.weights_ = jnp.where(
+                    keep[None, None], solution.weights, self.weights_
+                )
+                validate_finite_array("initial weights", self.weights_)
+            except Exception:
+                restore_attributes(self, original)
+                raise
+        self.n_time_ = len(z)
+        return (z, y, p, spatial_index), {}
+
+    @property
+    def _n_timesteps(self) -> int:
+        return self.n_time_
+
+    def _build_param_spec(self) -> tuple[SGDParams, SGDParamSpec]:
+        pi = self.init_map_prob_[None, :]
+        return {
+            "weights": self.weights_,
+            "transition_matrix": self.transition_matrix_,
+            "init_map_prob": pi,
+        }, {
+            "weights": UNCONSTRAINED,
+            "transition_matrix": _stochastic_support_transform(self.transition_matrix_),
+            "init_map_prob": _stochastic_support_transform(pi),
+        }
+
+    def _sgd_loss_fn(
+        self,
+        params: SGDParams,
+        z: Array,
+        y: Array,
+        p: Array,
+        spatial_index: _SpatialDesignIndex | None,
+    ) -> Array:
+        weights, transitions = params["weights"], params["transition_matrix"]
+        if spatial_index is None:
+            emissions = per_map_log_likelihoods(
+                z,
+                y,
+                weights,
+                self.dt,
+                batch_size=self.batch_size,
+                neuron_batch_size=self.neuron_batch_size,
+            )
+        else:
+            emissions = indexed_per_map_log_likelihoods(
+                spatial_index.design_grid,
+                spatial_index.row_indices,
+                y,
+                weights,
+                self.dt,
+                batch_size=self.batch_size,
+                neuron_batch_size=self.neuron_batch_size,
+            )
+        evidence = hmm_filter(params["init_map_prob"][0], transitions, emissions)[1]
+        prior = -0.5 * jnp.einsum("nbk,bc,nck->", weights, p, weights)
+        if self.transition_pseudocount > 0:
+            prior += self.transition_pseudocount * jnp.trace(
+                zero_preserving_log(transitions)
+            )
+        return -evidence - prior
+
+    def _store_sgd_params(self, params: SGDParams) -> None:
+        super()._store_sgd_params(params)
+        self.init_map_prob_ = params["init_map_prob"][0]
+
+    def _finalize_sgd(
+        self, z: Array, y: Array, p: Array, spatial_index: _SpatialDesignIndex | None
+    ) -> float:
+        self._training_log_emissions = self._emissions(
+            z, y, spatial_index, prepare_index=False
+        )
+        posterior = hmm_forward_backward(
+            self.init_map_prob_, self.transition_matrix_, self._training_log_emissions
+        )
+        self.smoothed_map_prob_, self.filtered_map_prob_, self.pairwise_map_prob_ = (
+            posterior.smoothed_prob,
+            posterior.filtered_prob,
+            posterior.pairwise_prob,
+        )
+        for name in ("glm_converged_", "glm_stalled_"):
+            if is_set(self, name):
+                delattr(self, name)
+        self._finalize_fit()
+        return float(posterior.log_likelihood)
 
     @classmethod
     def from_parameters(
@@ -812,6 +1183,7 @@ class MultiMapPlaceFieldModel:
         transition_matrix: ArrayLike,
         init_map_prob: ArrayLike,
         dt: float,
+        **kwargs: Any,
     ) -> MultiMapPlaceFieldModel:
         """Construct known-parameter inference; training posteriors remain unset."""
         w = jnp.asarray(weights, dtype=float)
@@ -829,7 +1201,7 @@ class MultiMapPlaceFieldModel:
             w.shape[2],
         ) or jnp.asarray(init_map_prob).shape != (w.shape[2],):
             raise ValueError("Parameters have incompatible map dimensions")
-        model = cls(w.shape[2], dt)
+        model = cls(w.shape[2], dt, **kwargs)
         model.weights_, model.transition_matrix_, model.init_map_prob_ = (
             w,
             jnp.asarray(transition_matrix, dtype=float),
@@ -843,8 +1215,9 @@ class MultiMapPlaceFieldModel:
         design_matrix: ArrayLike,
         spikes: ArrayLike,
         initial_probs: ArrayLike | None,
+        operation: str,
     ) -> tuple[Array, Array, Array]:
-        self._check_fitted("predict")
+        self._check_fitted(operation)
         z, y = self._validate_data(design_matrix, spikes)
         pi = (
             self.init_map_prob_
@@ -864,7 +1237,9 @@ class MultiMapPlaceFieldModel:
         initial_probs: ArrayLike | None = None,
     ) -> HMMPosterior:
         """Conditional state posterior for a new segment, with frozen fields."""
-        z, y, pi = self._prediction_inputs(design_matrix, spikes, initial_probs)
+        z, y, pi = self._prediction_inputs(
+            design_matrix, spikes, initial_probs, "predict_map_posterior"
+        )
         return hmm_forward_backward(pi, self.transition_matrix_, self._emissions(z, y))
 
     def score(
@@ -875,17 +1250,77 @@ class MultiMapPlaceFieldModel:
         initial_probs: ArrayLike | None = None,
     ) -> float:
         """Normalized sequential predictive log score; segment initial prior is explicit."""
-        z, y, pi = self._prediction_inputs(design_matrix, spikes, initial_probs)
+        z, y, pi = self._prediction_inputs(
+            design_matrix, spikes, initial_probs, "score"
+        )
         return float(hmm_filter(pi, self.transition_matrix_, self._emissions(z, y))[1])
 
-    def predict_rate_map(self, design_grid: ArrayLike) -> Array:
-        """Plug-in rates in Hz ``(G,N,K)``; no field uncertainty is implied."""
+    def predict_rate_map(
+        self,
+        design_grid: ArrayLike,
+        map_index: int | None = None,
+        neuron_index: int | None = None,
+    ) -> Array:
+        """Plug-in rates in Hz ``(G,N,K)``; integer selectors remove their axes.
+
+        Grid rows use the fitted coefficient basis. No field uncertainty is
+        implied. Passing both selectors returns a one-dimensional rate vector.
+        """
         self._check_fitted("predict_rate_map")
         grid = jnp.asarray(design_grid, dtype=float)
         if grid.ndim != 2 or grid.shape[1] != self.n_basis_:
             raise ValueError("design_grid must have shape (G,B)")
         validate_finite_array("design_grid", grid)
-        return jnp.exp(jnp.einsum("gb,nbk->gnk", grid, self.weights_))
+        rates = jnp.exp(jnp.einsum("gb,nbk->gnk", grid, self.weights_))
+        if map_index is not None:
+            map_index = validate_int(map_index, "map_index", nonnegative=True)
+            if map_index >= self.n_maps:
+                raise ValueError("map_index is out of range")
+            rates = rates[:, :, map_index]
+        if neuron_index is not None:
+            neuron_index = validate_int(neuron_index, "neuron_index", nonnegative=True)
+            if neuron_index >= self.n_neurons_:
+                raise ValueError("neuron_index is out of range")
+            rates = rates[:, neuron_index]
+        return rates
+
+    @property
+    def n_free_params(self) -> int:
+        """Nominal K*N*B + K*(K-1) + (K-1); no effective-DF correction.
+
+        Shrinkage and fixed structural zeros reduce effective complexity, so
+        this nominal count can overpenalize. Prefer blocked predictive scores.
+        """
+        self._check_fitted("n_free_params")
+        return (
+            self.n_maps * self.n_neurons_ * self.n_basis_
+            + self.n_maps * (self.n_maps - 1)
+            + self.n_maps
+            - 1
+        )
+
+    def bic(self) -> float:
+        """Nominal BIC using unpenalized training evidence and T time bins."""
+        self._check_fitted("bic")
+        if not is_set(self, "n_time_") or not is_set(self, "log_likelihood_"):
+            raise NotFittedError("Call model.fit(design_matrix, spikes) before bic()")
+        return float(
+            -2 * self.log_likelihood_ + self.n_free_params * np.log(self.n_time_)
+        )
+
+    def aic(self) -> float:
+        """Nominal AIC using the unpenalized training marginal likelihood."""
+        self._check_fitted("aic")
+        if not is_set(self, "log_likelihood_"):
+            raise NotFittedError("Call model.fit(design_matrix, spikes) before aic()")
+        return -2 * self.log_likelihood_ + 2 * self.n_free_params
+
+    def __repr__(self) -> str:
+        fitted = is_set(self, "weights_")
+        details = (
+            f", n_neurons={self.n_neurons_}, n_basis={self.n_basis_}" if fitted else ""
+        )
+        return f"MultiMapPlaceFieldModel(n_maps={self.n_maps}, dt={self.dt}, fitted={fitted}{details})"
 
     def viterbi_path(self) -> Array:
         """Most likely training path, conditional on fitted fields."""
@@ -896,3 +1331,118 @@ class MultiMapPlaceFieldModel:
         return hmm_viterbi(
             self.init_map_prob_, self.transition_matrix_, self._training_log_emissions
         )
+
+
+class MapFitRow(TypedDict):
+    """One fixed-K fit and its training/held-out diagnostics."""
+
+    n_maps: int
+    log_likelihood: float
+    bic: float
+    aic: float
+    held_out_log_likelihood: float | None
+    model: MultiMapPlaceFieldModel
+    initialization_objectives: list[float]
+    initialization_seeds: list[int]
+
+
+def fit_over_n_maps(
+    design_matrix: ArrayLike,
+    spikes: ArrayLike,
+    dt: float,
+    n_maps_grid: Sequence[int],
+    *,
+    held_out: tuple[ArrayLike, ArrayLike] | None = None,
+    fit_kwargs: Mapping[str, Any] | None = None,
+    initialization_seeds: Sequence[int] | None = None,
+    **model_kwargs: Any,
+) -> list[MapFitRow]:
+    """Fit a fixed-K grid, choosing starts solely by training MAP objective.
+
+    ``fit_kwargs`` go to EM; other keywords go to the constructor. Each K
+    uses one start by default; supply initialization_seeds for multiple starts.
+    Scores include Poisson factorials. Held-out segments start at the fitted
+    initial prior, independently of the training chain. Supply a contiguous
+    fully observed segment in the same spatial basis and neuron coordinates.
+    K selection on this segment requires another untouched test segment for
+    an unbiased final evaluation. Failed fits raise rather than disappearing.
+    """
+    grid = [validate_int(k, "n_maps", positive=True) for k in n_maps_grid]
+    if not grid or len(set(grid)) != len(grid):
+        raise ValueError("n_maps_grid must be nonempty with distinct positive counts")
+    seeds = (
+        [validate_int(model_kwargs.get("seed", 0), "seed", nonnegative=True)]
+        if initialization_seeds is None
+        else [
+            validate_int(seed, "seed", nonnegative=True)
+            for seed in initialization_seeds
+        ]
+    )
+    if not seeds:
+        raise ValueError("initialization_seeds must be nonempty")
+    settings = dict(fit_kwargs or {})
+    if held_out is not None:
+        if len(held_out) != 2:
+            raise ValueError("held_out must be (design_matrix, spikes)")
+        probe = MultiMapPlaceFieldModel(grid[0], dt, **model_kwargs)
+        z, y = probe._validate_data(design_matrix, spikes)
+        zh, yh = probe._validate_data(*held_out)
+        if zh.shape[1] != z.shape[1] or yh.shape[1] != y.shape[1]:
+            raise ValueError("Held-out basis and neuron dimensions must match training")
+    rows: list[MapFitRow] = []
+    for k in grid:
+        models = [
+            MultiMapPlaceFieldModel(k, dt, **{**model_kwargs, "seed": seed}).fit(
+                design_matrix, spikes, **settings
+            )
+            for seed in seeds
+        ]
+        objectives = [model.log_likelihood_history_[-1] for model in models]
+        model = models[int(np.argmax(objectives))]
+        rows.append(
+            {
+                "n_maps": k,
+                "log_likelihood": model.log_likelihood_,
+                "bic": model.bic(),
+                "aic": model.aic(),
+                "held_out_log_likelihood": None
+                if held_out is None
+                else model.score(*held_out),
+                "model": model,
+                "initialization_objectives": objectives,
+                "initialization_seeds": seeds.copy(),
+            }
+        )
+    return rows
+
+
+def select_n_maps(
+    rows: Sequence[Mapping[str, Any]],
+    criterion: str = "bic",
+    tolerance_nats: float = 1.0,
+) -> int:
+    """Smallest K within tolerance of the best BIC/AIC or held-out score.
+
+    ``criterion`` is bic, aic, or held_out. BIC/AIC are minimized; normalized
+    marginal held-out log likelihood is maximized. The tolerance uses the raw
+    criterion units (BIC/AIC units or total nats), not nats per observation.
+    Nonfinite or missing scores are rejected; this is no posterior over K.
+    """
+    tolerance = validate_scalar(tolerance_nats, "tolerance_nats", nonnegative=True)
+    keys = {"bic": "bic", "aic": "aic", "held_out": "held_out_log_likelihood"}
+    if criterion not in keys or not rows:
+        raise ValueError("Use nonempty rows and criterion bic, aic, or held_out")
+    key = keys[criterion]
+    try:
+        scores = np.asarray([float(row[key]) for row in rows])
+        counts = [validate_int(row["n_maps"], "n_maps", positive=True) for row in rows]
+    except (KeyError, TypeError) as error:
+        raise ValueError(f"Every row needs n_maps and a finite {key}") from error
+    if not np.all(np.isfinite(scores)):
+        raise ValueError("All selection scores must be finite")
+    loss = -scores if criterion == "held_out" else scores
+    return min(
+        count
+        for count, value in zip(counts, loss, strict=True)
+        if value <= loss.min() + tolerance
+    )
