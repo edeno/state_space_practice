@@ -1,15 +1,17 @@
 # Multi-Map Place Fields Implementation Plan
 
-**Status updated 2026-10-13:** Phase 1 static single-session implementation complete,
-independently reviewed and committed on
-`feature/multi-map-place-fields-reference`; phases 1a, 1b, 2, 3 and 4 remain open.
+**Status updated 2026-10-13:** Phases 1 and 1a are complete and independently reviewed
+on `feature/multi-map-place-fields-reference`; phases 1b, 2, 3 and 4 remain open.
 The final validation/evaluator changes are in `25f1bd5`; acceptance updates and
 review evidence are in `876b47c`. These are feature-branch completion checkpoints.
+Phase 1a's adapter, simulator and regression tests are in `cbb8eba`; its
+[report](../../validation/multi-map-place-fields/directional-fields/README.md)
+records the frozen comparison and final review.
 
 | Phase | Current status | Delivered scope or next gate |
 | --- | --- | --- |
 | [1 — Static maps](phase-1-static-maps-hmm.md) | Complete; independently reviewed | Exact conditional HMM inference, penalized EM/SGD, spline/graph fields, fixed-K selection, simulation/evaluation and read-only J16 smoke. |
-| [1a — Directional fields](phase-1a-directional-fields.md) | Not started; next | Bidirectional shared-plus-contrast adapter, direction validity/support, predictions and directional-versus-nondirectional comparisons. |
+| [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional shared-plus-contrast adapter, causal direction validity, training-only support, saved predictions and frozen two-regime directional-versus-nondirectional comparisons. |
 | [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Not started; gated | Requires this phase 1 and the recurrent-transitions prerequisite to be merged; separate optional transition extension. |
 | [2 — Long recordings](phase-2-long-recording-support.md) | Not started | Masks, multiple visits, disk-backed inputs/outputs, exact chunked inference, streamed fitting and measured population scale. Sparse graph setup and row caching are already delivered reference improvements. |
 | [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Not started | Direction/heading and drift/local-change/gain competitors, recurrence tests, field uncertainty and small joint prototypes. |
@@ -26,6 +28,16 @@ The original unconditional minimum of 0.640478 remains recorded. The user approv
 tracking repository-wide fast-suite speed separately from Phase 1 acceptance.
 Each phase or subphase receives an independent subagent review before advancing;
 resolve its findings and record the evidence.
+
+The [Phase 1a report](../../validation/multi-map-place-fields/directional-fields/README.md)
+adds stable directional tuning and balanced A–B–A, sampling-only and late-first-visit
+controls across 48 independent recordings and two field-width regimes. All 12 stable
+directional recordings select K=1; all 12 directional A–B–A recordings select K=2
+and recover A/B and the return under frozen training labels. The report retains a
+sampling-control excess-map call and frequent excess-map calls under incomplete
+direction coverage. Support/extrapolation and practical direction-confounding flags
+are saved alongside fitted rates, contrasts and parameters. These are small static
+MAP reference results, with no calibrated field uncertainty or biological count claim.
 The [completion report](../../validation/multi-map-place-fields/phase-1-completion/README.md)
 records SGD, fixed-K selection, behavior helpers, simulator compatibility,
 regression checks and the real-data smoke run. The
@@ -54,15 +66,15 @@ posterior, the Viterbi map sequence, a per-transition map-switch probability, he
 align switching with behaviour (e.g. running speed), BIC / held-out likelihood for choosing
 K, and both EM and SGD fitting. K = 1 is an ordinary penalised place-field GLM fit.
 
-**Next implementation:** Phase 1a starts with observed direction validity, the
-augmented spatial design/penalty, and stable-direction simulation controls. It
-supports a declared bidirectional route orientation. The existing spatial model
-already accepts 2D coordinates; continuous 2D travel heading and local edge-direction
-interactions remain the phase-3 extension. Per-direction coverage is required
-before interpreting additional latent states as additional maps.
+**Next implementation:** Phase 2 adds masks, independent visits, missing neurons,
+and exact streamed/chunked fitting. It integrates the delivered Phase 1a adapter
+across invalid-direction gaps without joining observations across excluded time.
+The existing spatial model accepts 2D coordinates; continuous 2D travel heading
+and local edge-direction interactions remain the phase-3 extension. Per-direction
+coverage is required before interpreting additional latent states as additional maps.
 
 **Still open:** missing-neuron/session support, out-of-core chronic fitting,
-directional and drifting competitors, calibrated field uncertainty, Bayesian count
+evolving directional/heading and drifting competitors, calibrated field uncertainty, Bayesian count
 uncertainty and sequential discovery. The simulation report already shows that
 static extra maps can approximate drift/local changes. The real-data smoke and
 fixed-K selection do not identify biological map count or validate those mechanisms.

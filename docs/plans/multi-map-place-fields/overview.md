@@ -2,13 +2,16 @@
 
 [← back to PLAN.md](PLAN.md)
 
-**Current status, 2026-10-13:** Phase 1's static single-session model and initial
-simulation/evaluation workstream are implemented and independently reviewed on
+**Current status, 2026-10-13:** Phase 1's static single-session model and Phase 1a's
+stable bidirectional fields are implemented and independently reviewed on
 `feature/multi-map-place-fields-reference` (`25f1bd5`, `876b47c`). See the
 [phase-status table](PLAN.md), [supported API](../../multi-map-place-fields.md),
 and [acceptance evidence](../../validation/multi-map-place-fields/phase-1-review/README.md).
-Phases 1a, 1b, 2, 3 and 4 have not started. Phase 1a's bidirectional emissions are
-next; the general 2D heading/local-direction adapter remains in phase 3.
+The [directional report](../../validation/multi-map-place-fields/directional-fields/README.md)
+adds direction validity, training-only support, saved predictions and a frozen two-regime
+comparison, retaining incomplete-coverage failures. Phases 1b, 2, 3 and 4 have not
+started. Phase 2's masks, visits and streamed fitting are next; the general 2D
+heading/local-direction adapter remains in phase 3.
 Static-field state inference is exact conditional on fitted parameters; field
 uncertainty, biological mechanism discrimination and chronic-scale execution
 remain open.

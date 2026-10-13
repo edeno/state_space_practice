@@ -163,8 +163,13 @@ evaluation recordings, negative controls and CPU profiles. The
 [independent completion review](../../validation/multi-map-place-fields/phase-1-review/README.md)
 adds matched-model state calibration, graph/spline reference fits and support-aware
 field recovery, while preserving the original unsupported-field failure. These
-deliver Phase 1; the directional, chronic, mechanism-comparison and repertoire
-extensions below remain pending.
+deliver Phase 1. The [directional follow-up](../../validation/multi-map-place-fields/directional-fields/README.md)
+delivers Phase 1a: independently generated stable directional fields, balanced A–B–A,
+sampling-only imbalance and late opposite-direction exposure, with frozen development
+settings and 48 independent recordings across two field-width regimes. It saves
+direction-conditioned fitted rates/contrasts/support and retains excess-map failures.
+Chronic, evolving-direction/heading, mechanism-comparison and repertoire extensions
+remain pending.
 
 The reference follow-up inspired by `non_local_detector` adds reusable
 evaluator-only neuron-reassignment and fixed-label binary-inversion controls.
@@ -181,7 +186,8 @@ The delivered harness uses a small branching/looping environment with wall-separ
 nearby paths and 32 neurons, plus smaller oracle fixtures. Its four scenarios are
 stable fields with changed coverage, coordinated A–B–A returns, continuous drift,
 and local field changes. It separates planted truth from observed fitting inputs
-and compares K=1/K=2 static references on chronological splits. Directional,
+and compares K=1/K=2 static references on chronological splits. The stable bidirectional
+competitor is now delivered in `simulate/directional_multi_map.py`. Evolving directional/heading,
 drifting and local-change scientific competitors remain pending, with no placeholder
 results or claim that static-map selection resolves their mechanisms.
 

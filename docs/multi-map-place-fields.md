@@ -117,6 +117,114 @@ HMM mixtures. BIC is supplementary to blocked prediction and seed sensitivity.
 An extra map can approximate drift, local field changes or directionality;
 a larger K alone supplies no biological evidence for discrete remapping.
 
+## Directional fields within a map
+
+`BidirectionalDesign` adds observed travel direction to the spatial design:
+`[Z, d*Z]`, with `d` exactly -1 or +1 in a declared route orientation. Each map
+has shared coefficients `a` and contrast coefficients `u`, so
+`log(rate) = Z @ a + d * Z @ u`. Direction affects the field within a map;
+K still counts population maps. This handles a bidirectional route, including a
+route embedded in 2D. General circular heading and local edge-direction interactions
+remain in Phase 3. Travel direction, head direction and eventual destination are
+different measurements.
+
+This executable smoke example uses an instantaneous signed velocity measurement
+available at the current bin, with all speeds above 2 cm/s and idealized turnarounds:
+
+```python
+from state_space_practice.multi_map_place_field import (
+    BidirectionalDesign, directional_support,
+)
+from state_space_practice.simulate.directional_multi_map import (
+    DirectionalScenarioConfig, simulate_directional_multi_map_session,
+)
+
+session = simulate_directional_multi_map_session(DirectionalScenarioConfig(seed=700))
+observed = session.observations
+adapter = BidirectionalDesign(
+    observed.design_matrix.shape[1], observed.orientation, ("west", "east"),
+)
+Z_directional = adapter.transform(observed.design_matrix, observed.direction)
+P = adapter.penalty(shared=0.1, directional=0.4)
+end = session.train_end
+model = MultiMapPlaceFieldModel(1, observed.dt, penalty=P)
+model.fit(Z_directional[:end], observed.spikes[:end], max_iter=40)
+shared, contrast = adapter.split_weights(model.weights_)  # each (neurons, B, K)
+prediction = adapter.predict_rate_maps(model, session.grid_design)
+# prediction.rates: (grid, neurons, 2, K), directions (-1,+1), Hz
+# prediction.log_rate_contrast: (grid, neurons, K), log(rate_plus/rate_minus)
+support = directional_support(
+    observed.position_bins[:end], observed.direction[:end],
+    model.smoothed_map_prob_, observed.traversal_ids[:end], observed.dt,
+    n_position_bins=len(session.spatial_grid), n_neurons=observed.spikes.shape[1],
+    geometry_id=observed.geometry_id,
+)
+```
+
+`n_basis_` is the full 2B augmented width; fitted weights are `(neurons,2B,K)`.
+The adapter preserves B, the shared/contrast slices, direction values and physical
+labels. `penalty(shared, directional)` builds two separate scalar-ridge or B×B
+PSD blocks. A spatial difference penalty belongs inside each block, with a proper
+ridge for component intercepts. Tune directional shrinkage on training/validation
+recordings. Stronger contrast shrinkage pools directions toward one field; fixed
+`u=0` exactly recovers spatial-only predictions. The shared component is a midpoint
+of log rates. Any pooled rate display must declare direction weights; even a 50/50
+rate mean generally differs from `exp(Z @ a)`.
+
+For position-derived travel direction, use current/previous samples and declare
+speed, tracking-quality and timestamp-gap thresholds:
+
+```python
+from state_space_practice.multi_map_place_field import (
+    travel_direction_from_position, contiguous_valid_intervals,
+)
+
+travel = travel_direction_from_position(
+    route_position, time, min_speed=2.0, max_gap=1.5 * dt, quality=tracking_good,
+)
+intervals = contiguous_valid_intervals(travel.valid, time, max_gap=1.5 * dt)
+for interval in intervals:
+    design = adapter.transform(Z[interval], travel.direction[interval])
+    interval_model = MultiMapPlaceFieldModel(1, dt, penalty=P)
+    interval_model.fit(design, spikes[interval], max_iter=40)
+```
+
+The first sample, low-speed samples and invalid tracking pairs have NaN direction
+and false validity. Retain original indices and fit/score each contiguous interval
+independently; never concatenate across gaps. These interval models do not pool
+fields across visits. That integration requires Phase 2. Unknown direction cannot
+be supplied as zero and called an average; stationarity or uncertain direction needs
+an explicit observation model. All fitted bins must have finite designs and fully
+observed counts. The example assumes regular dt within each interval.
+
+`DirectionalSupport` returns weighted seconds, confident seconds, unique traversal
+counts and qualified support, each `(position,direction,neuron,map)` in one declared
+geometry. Defaults require at least one confident second and two distinct observed
+traversals with map probability ≥0.8. Give each independent directed traversal a
+unique ID; it must describe observed movement, not fitted map switches. With all
+neurons observed, exposure is identical across neurons. Freeze support at training
+time for first-visit predictions; visits in one direction or map never qualify
+another. Spline smoothing and contrast priors can produce finite predictions in
+unsupported combinations; these plug-in predictions have no calibrated field
+uncertainty.
+
+Compare K=1 directional fields with K>1 nondirectional fields on the same observed
+rows, with multiple training-selected starts and chronological validation/test
+segments. Carry filtered boundary priors when a segment continues the same chain.
+Inspect confident direction fractions for every map, alongside position/direction
+support. The reference report flags maps with ≥95% confident exposure in one
+direction as confounded, even if a few opposite-direction transition bins prevent
+exact exclusivity. Absence of that flag does not establish identifiable maps.
+
+The [directional validation runner](../notebooks/multi_map_directional_validation.py)
+freezes shrinkage and K-selection tolerance on development recordings, then evaluates
+48 independent recordings across four scenarios and two field-width regimes. It
+saves direction-conditioned fitted rates, contrasts, support and fitted parameters
+in gitignored NPZ files, with paths/hashes in the
+[report](validation/multi-map-place-fields/directional-fields/README.md). The report
+retains excess-map calls under incomplete coverage and the narrower sampling-only
+control; it supplies no biological map-count claim.
+
 ## Behavior alignment
 
 `switch_probability_` has `T-1` entries: entry t describes the edge t→t+1.

@@ -14,6 +14,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Directional fields within population maps**: a bidirectional `[Z,d*Z]` adapter,
+  separate shared/contrast penalties, direction-conditioned rates, past-only travel
+  validity and training-only position/direction/map support. Independent GLM/parity
+  checks and a frozen two-regime simulation comparison quantify directional confounds,
+  A–B–A returns and unsupported first visits without changing HMM inference.
 - **Population-map recovery diagnostics** record map-specific exposure and separated
   visits alongside every physical-grid field score, preserving unsupported-field
   failures. Independent calibration, spatial GLM parity, EM progress and occupancy

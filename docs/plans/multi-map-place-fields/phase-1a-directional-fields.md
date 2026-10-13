@@ -2,9 +2,19 @@
 
 [← back to PLAN.md](PLAN.md) · [contracts](shared-contracts.md#direction-and-map-identity) · [sampling](sampling-and-barriers.md#sampling-contract)
 
-**Status (2026-10-13): not started; next phase.** The static-map prerequisite is
-complete and independently reviewed; see the
-[acceptance report](../../validation/multi-map-place-fields/phase-1-review/README.md).
+**Status (2026-10-13): complete; independently reviewed.** `BidirectionalDesign`,
+past-only direction validity/contiguous intervals and `DirectionalSupport` are
+implemented beside the static-map helpers. The
+[directional report](../../validation/multi-map-place-fields/directional-fields/README.md)
+records numerical parity, an independent GLM, frozen-label A–B–A recovery, missing-gap
+and sampling controls, and 48 independent evaluation recordings across two field-width
+regimes. Fitted direction-conditioned rates, contrasts, full support and parameters
+are saved with hashes; the [guide](../../multi-map-place-fields.md#directional-fields-within-a-map)
+contains a smoke example. Incomplete-coverage and narrower sampling-control failures
+remain recorded. Stable bidirectional fields are delivered; general heading and
+evolving directionality remain in Phase 3, and masked/multi-visit integration in Phase 2.
+The static-map prerequisite is also
+[complete](../../validation/multi-map-place-fields/phase-1-review/README.md).
 Make observed travel direction an explicit part of the
 emission model before interpreting additional latent states as additional maps.
 Deliver a small design-matrix adapter, direction-conditioned predictions and a
