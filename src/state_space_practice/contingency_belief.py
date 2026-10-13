@@ -36,6 +36,21 @@ import numpy as np
 from jax import Array
 from jax.typing import ArrayLike
 
+from state_space_practice.discrete_transitions import (
+    centered_log_softmax as centered_log_softmax,
+)
+from state_space_practice.discrete_transitions import (
+    centered_softmax as centered_softmax,
+)
+from state_space_practice.discrete_transitions import (
+    centered_softmax_inverse as centered_softmax_inverse,
+)
+from state_space_practice.discrete_transitions import (
+    dirichlet_neg_log_likelihood as dirichlet_neg_log_likelihood,
+)
+from state_space_practice.discrete_transitions import (
+    optimize_transition_rows,
+)
 from state_space_practice.exceptions import NonFiniteLikelihoodError, NotFittedError
 from state_space_practice.fitted_state import FittedAttribute, is_set
 from state_space_practice.parameter_transforms import (
@@ -89,56 +104,6 @@ class ContingencyBeliefResult(NamedTuple):
 
     state_posterior: Array  # (n_trials, n_states)
     log_likelihood: Array  # scalar
-
-
-def centered_log_softmax(logits: ArrayLike) -> Array:
-    """Centered log-softmax: last state is the reference category.
-
-    Parameters
-    ----------
-    logits : ArrayLike, shape (..., n_states - 1)
-        Unconstrained logits for states 0..S-2.
-
-    Returns
-    -------
-    Array, shape (..., n_states)
-        Log-probabilities for all S states.
-    """
-    logits = jnp.asarray(logits)
-    full_logits = jnp.concatenate([logits, jnp.zeros_like(logits[..., :1])], axis=-1)
-    return jax.nn.log_softmax(full_logits, axis=-1)
-
-
-def centered_softmax(logits: ArrayLike) -> Array:
-    """Centered softmax: last state is the reference category.
-
-    Parameters
-    ----------
-    logits : ArrayLike, shape (..., n_states - 1)
-
-    Returns
-    -------
-    Array, shape (..., n_states)
-    """
-    return jnp.exp(centered_log_softmax(logits))
-
-
-def centered_softmax_inverse(probs: ArrayLike) -> Array:
-    """Inverse of centered softmax: extract logits relative to last state.
-
-    Parameters
-    ----------
-    probs : ArrayLike, shape (..., n_states)
-        Probability vectors summing to 1.
-
-    Returns
-    -------
-    Array, shape (..., n_states - 1)
-        Logits relative to last state.
-    """
-    eps = 1e-10
-    safe = jnp.clip(probs, eps, None)
-    return jnp.log(safe[..., :-1]) - jnp.log(safe[..., -1:])
 
 
 def transition_logits_to_matrix(logits: ArrayLike) -> Array:
@@ -231,65 +196,6 @@ def get_transition_prior(
     alpha = concentration * jnp.ones((n_states, n_states))
     alpha = alpha + stickiness * jnp.eye(n_states)
     return jnp.maximum(alpha, 1.0)
-
-
-@typed_jit
-def dirichlet_neg_log_likelihood(
-    coefficients_flat: ArrayLike,
-    design_matrix: ArrayLike,
-    response: ArrayLike,
-    alpha: ArrayLike,
-    l2_penalty: float | Array = 1e-5,
-) -> Array:
-    """Negative expected complete log-likelihood for transition M-step.
-
-    Computes a penalized multinomial cross-entropy loss.  The ``alpha``
-    parameter adds ``(alpha - 1)`` pseudo-counts to each trial's expected
-    counts, which acts as a Dirichlet-like smoothing term.
-
-    Note: this is **not** a proper Dirichlet prior when transitions are
-    covariate-dependent (multinomial-logit).  A Dirichlet prior is conjugate
-    to a single probability vector, not to a sequence of softmax-
-    parameterized probabilities.  The smoothing still regularizes the
-    coefficients toward uniform transitions, but the resulting MAP estimate
-    does not correspond to a Bayesian posterior under any Dirichlet prior.
-
-    Parameters
-    ----------
-    coefficients_flat : ArrayLike, shape (n_coefficients * (n_states - 1),)
-        Flattened regression coefficients for one from-state row.
-    design_matrix : ArrayLike, shape (n_samples, n_coefficients)
-    response : ArrayLike, shape (n_samples, n_states)
-        Expected counts (from joint distribution) for this from-state.
-    alpha : ArrayLike, shape (n_states,)
-        Pseudo-count smoothing (acts like Dirichlet alpha for the
-        intercept-only case, but is only an approximation when
-        covariates are present).
-    l2_penalty : float or Array
-        L2 on non-intercept coefficients.
-
-    Returns
-    -------
-    Array, shape ()
-    """
-    coefficients_flat = jnp.asarray(coefficients_flat)
-    design_matrix = jnp.asarray(design_matrix)
-    response = jnp.asarray(response)
-    n_coefficients = design_matrix.shape[1]
-    coefficients = coefficients_flat.reshape((n_coefficients, -1))
-    log_probs = centered_log_softmax(design_matrix @ coefficients)
-
-    n_samples = response.shape[0]
-    prior = alpha - 1.0
-    # Data term: average per sample.
-    # Prior term: average log_probs over samples so the regularization
-    # strength is constant regardless of dataset size.
-    avg_log_probs = jnp.mean(log_probs, axis=0)  # (n_states,)
-    neg_ll = -jnp.sum(response * log_probs) / n_samples - jnp.sum(prior * avg_log_probs)
-
-    # L2 on non-intercept coefficients
-    l2_term = l2_penalty * jnp.sum(coefficients[1:] ** 2)
-    return neg_ll + l2_term
 
 
 _dirichlet_gradient = jax.grad(dirichlet_neg_log_likelihood)
@@ -916,7 +822,6 @@ def _contingency_belief_smoother_jit(
     )
 
 
-@typed_jit
 def _optimize_transition_rows(
     x0_all: Array,
     response_all: Array,
@@ -948,20 +853,13 @@ def _optimize_transition_rows(
         Optimized flattened coefficients per from-state.
     """
 
-    def _optimize_one_row(
-        x0_flat: Array, response_row: Array, alpha_row: Array
-    ) -> Array:
-        def loss(c: Array) -> Array:
-            return dirichlet_neg_log_likelihood(
-                c, design, response_row, alpha_row, l2_penalty
-            )
-
-        result_opt = jax.scipy.optimize.minimize(
-            loss, x0_flat, method="BFGS", options={"maxiter": 50}
-        )
-        return result_opt.x
-
-    return jax.vmap(_optimize_one_row)(x0_all, response_all, alpha_all)
+    return optimize_transition_rows(
+        x0_all,
+        response_all,
+        alpha_all,
+        jnp.broadcast_to(design, (x0_all.shape[0], *design.shape)),
+        l2_penalty,
+    )
 
 
 def _split_transition_coefficients(

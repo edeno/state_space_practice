@@ -66,6 +66,10 @@ Importing `state_space_practice` with x64 disabled emits a
 loaded on first access. Everything else lives in the submodules
 (`state_space_practice.kalman`, `.point_process_kalman`, ...).
 
+`state_space_practice.discrete_transitions` provides shared covariate-dependent
+transition stacks and coefficient fitting; HMM Viterbi also accepts destination-bin
+transition stacks. Other switching-model family integrations remain separate work.
+
 The [multi-map user guide](docs/multi-map-place-fields.md) covers EM and SGD,
 fixed-K selection, spline penalties, behavior alignment, and the CA1 smoke script.
 The [multi-map reference and simulation report](docs/validation/multi-map-place-fields/README.md)

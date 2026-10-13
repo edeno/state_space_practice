@@ -1864,9 +1864,10 @@ def hmm_viterbi(
     ----------
     initial_probs : ArrayLike, shape (K,)
         Prior probability of each discrete state at time 0.
-    transition_matrix : ArrayLike, shape (K, K)
+    transition_matrix : ArrayLike, shape (K, K) or (T, K, K)
         Row-stochastic transition matrix where entry ``(i, j)`` is
-        ``P(S_t = j | S_{t-1} = i)``.
+        ``P(S_t = j | S_{t-1} = i)``. Stack entry t drives the step
+        into bin t; entry zero is ignored, including for T=1.
     log_likelihoods : ArrayLike, shape (T, K)
         Per-state log observation likelihoods ``log p(y_t | S_t = k)``
         at each time step.
@@ -1880,10 +1881,22 @@ def hmm_viterbi(
     num_timesteps, num_states = log_likelihoods.shape
     log_initial_probs = zero_preserving_log(initial_probs)
     log_transition_matrix = zero_preserving_log(transition_matrix)
+    if log_transition_matrix.shape not in (
+        (num_states, num_states),
+        (num_timesteps, num_states, num_states),
+    ):
+        raise ValueError(
+            "transition_matrix must have shape (K,K) or (T,K,K), including ignored row zero"
+        )
 
     # Backward pass: accumulate best future scores and store argmax pointers
     def _backward_step(best_next_score: Array, t: Array) -> tuple[Array, Array]:
-        scores = log_transition_matrix + best_next_score + log_likelihoods[t + 1]
+        log_transition = (
+            log_transition_matrix
+            if log_transition_matrix.ndim == 2
+            else log_transition_matrix[t + 1]
+        )
+        scores = log_transition + best_next_score + log_likelihoods[t + 1]
         best_next_state = jnp.argmax(scores, axis=1)
         best_next_score = jnp.max(scores, axis=1)
         return best_next_score, best_next_state

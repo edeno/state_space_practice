@@ -1549,24 +1549,24 @@ class TestTransitionMStep:
     def test_m_step_optimizer_compiles_once_across_em_iterations(self, monkeypatch):
         """The per-row BFGS runs in one module-level jitted program, so EM
         iterations with identical shapes reuse a single compilation."""
-        from state_space_practice import contingency_belief as cb
+        from state_space_practice import discrete_transitions as dt
 
         traces: list = []
-        original = cb.dirichlet_neg_log_likelihood
+        original = dt.dirichlet_neg_log_likelihood
 
         def counting(*args, **kwargs):
             # Called only while _optimize_transition_rows is being traced.
             traces.append(None)
             return original(*args, **kwargs)
 
-        monkeypatch.setattr(cb, "dirichlet_neg_log_likelihood", counting)
+        monkeypatch.setattr(dt, "dirichlet_neg_log_likelihood", counting)
         choices, rewards, cov, _, reward_probs = _simulate_switch_covariate_iohmm(
             n_trials=150
         )
         choices, rewards = jnp.asarray(choices), jnp.asarray(rewards)
 
         # Calls made while tracing the optimizer once.
-        cb._optimize_transition_rows.clear_cache()
+        dt.optimize_transition_rows.clear_cache()
         model = _true_switch_model(cov, reward_probs)
         posterior = contingency_belief_smoother(
             **model._smoother_kwargs(
@@ -1580,7 +1580,7 @@ class TestTransitionMStep:
         per_trace = len(traces)
         assert per_trace > 0  # guard: the first call after clearing traced
 
-        cb._optimize_transition_rows.clear_cache()
+        dt.optimize_transition_rows.clear_cache()
         traces.clear()
         em_model = ContingencyBeliefModel(n_states=2, n_options=2)
         lls = em_model.fit(
