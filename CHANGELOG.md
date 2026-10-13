@@ -14,6 +14,15 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Shared covariate-dependent transition primitive**: destination-bin transition
+  stacks, feature-first centered-softmax weights, coefficient fitting, state
+  relabeling and Viterbi stack support. Existing contingency-belief helper imports
+  remain available; single-state softmax and fixed structural zeros are supported.
+- **Learning- and event-dependent population-map transitions** through
+  `MultiMapPlaceFieldModel.fit(..., transition_covariates=)` and SGD, with matching
+  prediction/scoring, per-map `switch_hazard`, training-only covariate scaling and
+  past-only reward history. A frozen synthetic comparison and read-only J16 API
+  smoke preserve negative controls, nonconvergence and prediction failures.
 - **Stationary spatial fields within population maps**: an explicit three-condition
   `[Z,dZ,I_stationary Z]` adapter keeps paused spikes in the spatial likelihood,
   with separate pooled contrasts and condition-specific support. A read-only J16

@@ -44,6 +44,14 @@ from jax.typing import ArrayLike
 from numpy.typing import NDArray
 from sklearn.cluster import KMeans
 
+from state_space_practice.discrete_transitions import (
+    centered_softmax,
+    centered_softmax_inverse,
+    maximize_transition_coefficients,
+    relabel_transition_weights,
+    transition_matrix_stack,
+    validate_transition_inputs,
+)
 from state_space_practice.em_driver import (
     AttributeSnapshot,
     restore_attributes,
@@ -986,6 +994,12 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         Positive emission/GLM batch sizes. Full inputs/posteriors remain resident.
     transition_pseudocount : float
         Nonnegative diagonal Dirichlet exponent, shared by EM and SGD.
+    transition_regularization : float
+        Nonnegative L2 on transition covariate weights. With N sequence edges,
+        the unaveraged objective subtracts N times this penalty. Covariates
+        should be scaled using training data only, with no intercept column.
+        Covariate row t drives the transition into bin t: xi[t] pairs with
+        row t+1. Only information available at that bin can be predictive.
     cache_spatial_design : bool
         Cache exactly repeated complete design rows within emission calls.
 
@@ -997,6 +1011,8 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
     >>> model.fit(session['design_matrix'], session['spikes'], max_iter=30)
     >>> rates = model.predict_rate_map(session['design_matrix'][:10])
     >>> history = model.fit_sgd(session['design_matrix'], session['spikes'], num_steps=50)
+    >>> covariates = jnp.zeros((len(session['spikes']), 1))
+    >>> model.fit(session['design_matrix'], session['spikes'], transition_covariates=covariates)
 
     This is an in-sample API example. Held-out evaluation needs a training-only
     basis, fixed neuron coordinates, and separate chronological segments.
@@ -1004,6 +1020,8 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
 
     weights_: FittedAttribute[Array] = FittedAttribute()
     transition_matrix_: FittedAttribute[Array] = FittedAttribute()
+    transition_logits_: FittedAttribute[Array] = FittedAttribute()
+    transition_weights_: FittedAttribute[Array] = FittedAttribute()
     init_map_prob_: FittedAttribute[Array] = FittedAttribute()
     smoothed_map_prob_: FittedAttribute[Array] = FittedAttribute()
     filtered_map_prob_: FittedAttribute[Array] = FittedAttribute()
@@ -1022,6 +1040,10 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
     _state_keys = (
         "weights_",
         "transition_matrix_",
+        "transition_logits_",
+        "transition_weights_",
+        "_transition_covariates",
+        "_transition_penalty_reference",
         "init_map_prob_",
         "smoothed_map_prob_",
         "filtered_map_prob_",
@@ -1044,6 +1066,8 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
     _sgd_param_attrs = {
         "weights": "weights_",
         "transition_matrix": "transition_matrix_",
+        "transition_logits": "transition_logits_",
+        "transition_weights": "transition_weights_",
     }
 
     def __init__(
@@ -1058,6 +1082,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         batch_size: int = 256,
         neuron_batch_size: int = 8,
         transition_pseudocount: float = 0.0,
+        transition_regularization: float = 1e-5,
         cache_spatial_design: bool = True,
     ) -> None:
         self.n_maps = validate_int(n_maps, "n_maps", positive=True)
@@ -1079,6 +1104,11 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         self.transition_pseudocount = validate_scalar(
             transition_pseudocount, "transition_pseudocount", nonnegative=True
         )
+        self.transition_regularization = validate_scalar(
+            transition_regularization, "transition_regularization", nonnegative=True
+        )
+        self._transition_covariates: Array | None = None
+        self._transition_penalty_reference = self.n_maps - 1
         if not isinstance(cache_spatial_design, (bool, np.bool_)):
             raise ValueError("cache_spatial_design must be boolean")
         self.cache_spatial_design = bool(cache_spatial_design)
@@ -1151,11 +1181,111 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
 
     def _log_prior(self, p: Array) -> Array:
         value = -0.5 * jnp.einsum("nbk,bc,nck->", self.weights_, p, self.weights_)
+        if is_set(self, "transition_weights_"):
+            assert self._transition_covariates is not None
+            return value + self._transition_log_prior(
+                self._transitions(self._transition_covariates),
+                self.transition_weights_,
+            )
         if self.transition_pseudocount > 0:
             value += self.transition_pseudocount * jnp.trace(
                 zero_preserving_log(self.transition_matrix_)
             )
         return value
+
+    def _bind_transition_covariates(
+        self, covariates: ArrayLike | None, n_time: int, *, reset: bool
+    ) -> None:
+        if covariates is None:
+            if not reset and is_set(self, "transition_weights_"):
+                raise ValueError(
+                    "transition_covariates are required for a covariate-transition model"
+                )
+            for name in ("transition_weights_", "transition_logits_"):
+                if is_set(self, name):
+                    delattr(self, name)
+            self._transition_covariates = None
+            self._transition_penalty_reference = self.n_maps - 1
+            return
+        u = jnp.asarray(covariates, dtype=float)
+        if u.ndim != 2 or u.shape[0] != n_time or not u.shape[1]:
+            raise ValueError("transition_covariates must have nonempty shape (T,F)")
+        g = (
+            jnp.zeros((u.shape[1], self.n_maps, self.n_maps - 1), dtype=u.dtype)
+            if reset or not is_set(self, "transition_weights_")
+            else self.transition_weights_
+        )
+        validate_transition_inputs(self.transition_matrix_, u, g, n_time)
+        self._transition_covariates = u
+        self.transition_weights_ = g
+        self.transition_logits_ = centered_softmax_inverse(
+            self.transition_matrix_, minimum_probability=0.0
+        )
+        if reset:
+            self._transition_penalty_reference = self.n_maps - 1
+
+    def _transitions(self, covariates: ArrayLike | None) -> Array:
+        if not is_set(self, "transition_weights_"):
+            if covariates is not None:
+                raise ValueError(
+                    "This model has constant transitions; transition_covariates must be None"
+                )
+            return self.transition_matrix_
+        if covariates is None:
+            raise ValueError(
+                "transition_covariates are required for a covariate-transition model"
+            )
+        stack = transition_matrix_stack(
+            self.transition_matrix_, covariates, self.transition_weights_
+        )
+        assert stack is not None
+        return stack[1:]
+
+    def _transition_log_prior(self, edges: Array, weights: Array) -> Array:
+        """Same unaveraged mean-log smoothing and L2 objective as the M-step."""
+        if len(edges) == 0:
+            return jnp.asarray(0.0)
+        full = jnp.concatenate(
+            [weights, jnp.zeros((*weights.shape[:2], 1), dtype=weights.dtype)], axis=-1
+        )
+        # Keep the original regularization reference when occupancy sorting
+        # changes the displayed reference category. This preserves the objective.
+        rebased = (
+            full
+            - full[
+                :,
+                :,
+                self._transition_penalty_reference : self._transition_penalty_reference
+                + 1,
+            ]
+        )
+        value = -len(edges) * self.transition_regularization * jnp.sum(rebased**2)
+        if self.transition_pseudocount > 0:
+            value += self.transition_pseudocount * jnp.trace(
+                jnp.mean(zero_preserving_log(edges), axis=0)
+            )
+        return value
+
+    def _update_covariate_transitions(self) -> None:
+        """Optimize in the original penalty reference, then restore display order."""
+        r = self._transition_penalty_reference
+        perm = np.r_[np.delete(np.arange(self.n_maps), r), r]
+        inverse = np.argsort(perm)
+        baseline, g, _ = maximize_transition_coefficients(
+            self.pairwise_map_prob_[:, perm][:, :, perm],
+            self.transition_matrix_[perm][:, perm],
+            self._transition_covariates,
+            relabel_transition_weights(self.transition_weights_, perm),
+            transition_prior=jnp.ones((self.n_maps, self.n_maps))
+            + self.transition_pseudocount * jnp.eye(self.n_maps),
+            l2_penalty=self.transition_regularization,
+        )
+        assert g is not None
+        self.transition_matrix_ = baseline[inverse][:, inverse]
+        self.transition_logits_ = centered_softmax_inverse(
+            self.transition_matrix_, minimum_probability=0.0
+        )
+        self.transition_weights_ = relabel_transition_weights(g, inverse)
 
     def _initial_responsibilities(
         self, z: Array, y: Array, p: Array, initial: ArrayLike | None
@@ -1203,6 +1333,18 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         )
         self.weights_ = self.weights_[:, :, order]
         self.transition_matrix_ = self.transition_matrix_[order][:, order]
+        if is_set(self, "transition_weights_"):
+            self.transition_weights_ = relabel_transition_weights(
+                self.transition_weights_, order
+            )
+            self.transition_logits_ = centered_softmax_inverse(
+                self.transition_matrix_, minimum_probability=0.0
+            )
+            self._transition_penalty_reference = int(
+                np.flatnonzero(np.asarray(order) == self._transition_penalty_reference)[
+                    0
+                ]
+            )
         self.init_map_prob_ = self.init_map_prob_[order]
         self.smoothed_map_prob_ = self.smoothed_map_prob_[:, order]
         self.filtered_map_prob_ = self.filtered_map_prob_[:, order]
@@ -1222,6 +1364,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         tol: float = 1e-6,
         max_newton_iter: int = 40,
         initial_responsibilities: ArrayLike | None = None,
+        transition_covariates: ArrayLike | None = None,
     ) -> MultiMapPlaceFieldModel:
         """Fit supplied K with generalized EM and rollback on objective decreases.
 
@@ -1229,6 +1372,10 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         responsibilities). Underoccupied maps (< B+1 effective bins) retain their
         previous weights. GLM convergence and stalled-solve flags are exposed.
         A failed refit restores all previous fitted outputs.
+        transition_covariates (T,F) enables fitted transition weights (F,K,K-1)
+        with the last destination state as reference. Row zero is ignored.
+        transition_matrix_ then denotes the zero-covariate baseline. This
+        option changes switch probabilities, not direct firing-rate effects.
         """
         z, y = self._validate_data(design_matrix, spikes)
         max_iter = validate_int(max_iter, "max_iter", positive=True)
@@ -1250,6 +1397,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         )
         try:
             self._initialize_parameters(z, y, gamma)
+            self._bind_transition_covariates(transition_covariates, len(z), reset=True)
 
             def update_weights(responsibilities: Array) -> None:
                 if aggregate:
@@ -1316,7 +1464,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
                 )
                 posterior = hmm_forward_backward(
                     self.init_map_prob_,
-                    self.transition_matrix_,
+                    self._transitions(self._transition_covariates),
                     self._training_log_emissions,
                 )
                 self.smoothed_map_prob_ = posterior.smoothed_prob
@@ -1327,11 +1475,14 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
 
             def m_step() -> None:
                 update_weights(self.smoothed_map_prob_)
-                self.transition_matrix_ = _transition_matrix_map_estimate(
-                    self.pairwise_map_prob_,
-                    self.transition_matrix_,
-                    self.transition_pseudocount,
-                )
+                if is_set(self, "transition_weights_"):
+                    self._update_covariate_transitions()
+                else:
+                    self.transition_matrix_ = _transition_matrix_map_estimate(
+                        self.pairwise_map_prob_,
+                        self.transition_matrix_,
+                        self.transition_pseudocount,
+                    )
                 self.init_map_prob_ = self.smoothed_map_prob_[0]
 
             def snapshot() -> AttributeSnapshot:
@@ -1373,6 +1524,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         convergence_tol: float | None = None,
         verbose: bool = False,
         initial_responsibilities: ArrayLike | None = None,
+        transition_covariates: ArrayLike | None = None,
     ) -> list[float]:
         """Optimize the same full-sequence penalized objective as EM.
 
@@ -1380,6 +1532,9 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         initial responsibilities are given. Warm starts preserve structural
         zeros; zeros are fixed support, not learnable probabilities. All bins
         form one HMM sequence; batch sizes bound emission work, not the data.
+        Optional transition_covariates (T,F) uses the same destination-bin
+        convention and transition regularization as EM. A covariate-model warm
+        start requires explicit covariates with the original feature columns.
         """
         return super().fit_sgd(
             design_matrix,
@@ -1389,6 +1544,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
             convergence_tol=convergence_tol,
             verbose=verbose,
             initial_responsibilities=initial_responsibilities,
+            transition_covariates=transition_covariates,
         )
 
     def _prepare_sgd_data(
@@ -1397,6 +1553,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         if len(args) != 2:
             raise ValueError("Supply design_matrix and spikes")
         initial = kwargs.pop("initial_responsibilities", None)
+        covariates = kwargs.pop("transition_covariates", None)
         if kwargs:
             raise ValueError(f"Unknown fitting arguments: {sorted(kwargs)}")
         z, y = self._validate_data(*args)
@@ -1407,6 +1564,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
             original = snapshot_attributes(self, self._state_keys)
             try:
                 self._initialize_parameters(z, y, gamma)
+                self._bind_transition_covariates(covariates, len(z), reset=True)
                 # Match EM's first weighted field solve before optimizing the
                 # full sequence objective. Labels come from training only.
                 solution = update_map_weights(
@@ -1426,6 +1584,8 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
             except Exception:
                 restore_attributes(self, original)
                 raise
+        else:
+            self._bind_transition_covariates(covariates, len(z), reset=False)
         self.n_time_ = len(z)
         return (z, y, p, spatial_index), {}
 
@@ -1435,15 +1595,26 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
 
     def _build_param_spec(self) -> tuple[SGDParams, SGDParamSpec]:
         pi = self.init_map_prob_[None, :]
-        return {
+        params = {
             "weights": self.weights_,
             "transition_matrix": self.transition_matrix_,
             "init_map_prob": pi,
-        }, {
+        }
+        spec = {
             "weights": UNCONSTRAINED,
             "transition_matrix": _stochastic_support_transform(self.transition_matrix_),
             "init_map_prob": _stochastic_support_transform(pi),
         }
+        if is_set(self, "transition_weights_"):
+            del params["transition_matrix"], spec["transition_matrix"]
+            params.update(
+                transition_logits=self.transition_logits_,
+                transition_weights=self.transition_weights_,
+            )
+            spec.update(
+                transition_logits=UNCONSTRAINED, transition_weights=UNCONSTRAINED
+            )
+        return params, spec
 
     def _sgd_loss_fn(
         self,
@@ -1453,7 +1624,17 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         p: Array,
         spatial_index: _SpatialDesignIndex | None,
     ) -> Array:
-        weights, transitions = params["weights"], params["transition_matrix"]
+        weights = params["weights"]
+        if "transition_weights" in params:
+            stack = transition_matrix_stack(
+                centered_softmax(params["transition_logits"]),
+                self._transition_covariates,
+                params["transition_weights"],
+            )
+            assert stack is not None
+            transitions = stack[1:]
+        else:
+            transitions = params["transition_matrix"]
         if spatial_index is None:
             emissions = per_map_log_likelihoods(
                 z,
@@ -1475,7 +1656,11 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
             )
         evidence = hmm_filter(params["init_map_prob"][0], transitions, emissions)[1]
         prior = -0.5 * jnp.einsum("nbk,bc,nck->", weights, p, weights)
-        if self.transition_pseudocount > 0:
+        if "transition_weights" in params:
+            prior += self._transition_log_prior(
+                transitions, params["transition_weights"]
+            )
+        elif self.transition_pseudocount > 0:
             prior += self.transition_pseudocount * jnp.trace(
                 zero_preserving_log(transitions)
             )
@@ -1484,6 +1669,8 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
     def _store_sgd_params(self, params: SGDParams) -> None:
         super()._store_sgd_params(params)
         self.init_map_prob_ = params["init_map_prob"][0]
+        if "transition_logits" in params:
+            self.transition_matrix_ = centered_softmax(self.transition_logits_)
 
     def _finalize_sgd(
         self, z: Array, y: Array, p: Array, spatial_index: _SpatialDesignIndex | None
@@ -1492,7 +1679,9 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
             z, y, spatial_index, prepare_index=False
         )
         posterior = hmm_forward_backward(
-            self.init_map_prob_, self.transition_matrix_, self._training_log_emissions
+            self.init_map_prob_,
+            self._transitions(self._transition_covariates),
+            self._training_log_emissions,
         )
         self.smoothed_map_prob_, self.filtered_map_prob_, self.pairwise_map_prob_ = (
             posterior.smoothed_prob,
@@ -1512,6 +1701,8 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         transition_matrix: ArrayLike,
         init_map_prob: ArrayLike,
         dt: float,
+        *,
+        transition_weights: ArrayLike | None = None,
         **kwargs: Any,
     ) -> MultiMapPlaceFieldModel:
         """Construct known-parameter inference; training posteriors remain unset."""
@@ -1537,6 +1728,19 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
             jnp.asarray(init_map_prob, dtype=float),
         )
         model.n_neurons_, model.n_basis_ = w.shape[:2]
+        if transition_weights is not None:
+            g = jnp.asarray(transition_weights, dtype=float)
+            if g.ndim != 3 or not g.shape[0]:
+                raise ValueError(
+                    "transition_weights must have nonempty shape (F,K,K-1)"
+                )
+            validate_transition_inputs(
+                model.transition_matrix_, jnp.zeros((1, g.shape[0])), g, 1
+            )
+            model.transition_weights_ = g
+            model.transition_logits_ = centered_softmax_inverse(
+                model.transition_matrix_, minimum_probability=0.0
+            )
         return model
 
     def _prediction_inputs(
@@ -1564,12 +1768,19 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         spikes: ArrayLike,
         *,
         initial_probs: ArrayLike | None = None,
+        transition_covariates: ArrayLike | None = None,
     ) -> HMMPosterior:
-        """Conditional state posterior for a new segment, with frozen fields."""
+        """Conditional posterior with frozen fields and destination-bin covariates.
+
+        Covariate-transition models require transition_covariates (T,F).
+        initial_probs is the predictive prior before the first observation;
+        covariate row zero is ignored for this independently supplied segment.
+        """
         z, y, pi = self._prediction_inputs(
             design_matrix, spikes, initial_probs, "predict_map_posterior"
         )
-        return hmm_forward_backward(pi, self.transition_matrix_, self._emissions(z, y))
+        transitions = self._prediction_transitions(transition_covariates, len(z))
+        return hmm_forward_backward(pi, transitions, self._emissions(z, y))
 
     def score(
         self,
@@ -1577,12 +1788,51 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         spikes: ArrayLike,
         *,
         initial_probs: ArrayLike | None = None,
+        transition_covariates: ArrayLike | None = None,
     ) -> float:
-        """Normalized sequential predictive log score; segment initial prior is explicit."""
+        """Normalized predictive log score; require covariates for covariate fits.
+
+        initial_probs is the prior before the first observation. To continue
+        a sequence, apply its first destination's transition to the previous
+        filtered probability before supplying that prior.
+        """
         z, y, pi = self._prediction_inputs(
             design_matrix, spikes, initial_probs, "score"
         )
-        return float(hmm_filter(pi, self.transition_matrix_, self._emissions(z, y))[1])
+        return float(
+            hmm_filter(
+                pi,
+                self._prediction_transitions(transition_covariates, len(z)),
+                self._emissions(z, y),
+            )[1]
+        )
+
+    def _prediction_transitions(
+        self, covariates: ArrayLike | None, n_time: int
+    ) -> Array:
+        if covariates is not None and (
+            len(jnp.shape(covariates)) != 2 or jnp.shape(covariates)[0] != n_time
+        ):
+            raise ValueError(
+                "transition_covariates must have n_time rows matching observations"
+            )
+        return self._transitions(covariates)
+
+    def switch_hazard(self, covariate_values: ArrayLike) -> Array:
+        """Per-bin switch probabilities (V,K) at declared covariate rows (V,F).
+
+        Evaluate only supported combinations. Caller supplies units/scaling;
+        this is a transition hazard conditional on source map, not firing rate.
+        """
+        self._check_fitted("switch_hazard")
+        if not is_set(self, "transition_weights_"):
+            raise ValueError("switch_hazard requires fitted covariate transitions")
+        u = jnp.asarray(covariate_values, dtype=float)
+        if u.ndim != 2 or not len(u):
+            raise ValueError("covariate_values must have nonempty shape (V,F)")
+        padded = jnp.concatenate([jnp.zeros_like(u[:1]), u], axis=0)
+        edges = self._transitions(padded)
+        return jnp.asarray(1 - jnp.diagonal(edges, axis1=1, axis2=2))
 
     def predict_rate_map(
         self,
@@ -1615,7 +1865,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
 
     @property
     def n_free_params(self) -> int:
-        """Nominal K*N*B + K*(K-1) + (K-1); no effective-DF correction.
+        """Nominal K*N*B + K*(K-1) + (K-1), plus F*K*(K-1) with covariates.
 
         Shrinkage and fixed structural zeros reduce effective complexity, so
         this nominal count can overpenalize. Prefer blocked predictive scores.
@@ -1626,6 +1876,11 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
             + self.n_maps * (self.n_maps - 1)
             + self.n_maps
             - 1
+            + (
+                int(self.transition_weights_.size)
+                if is_set(self, "transition_weights_")
+                else 0
+            )
         )
 
     def bic(self) -> float:
@@ -1658,7 +1913,16 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
                 "Call model.fit(design_matrix, spikes) before viterbi_path()"
             )
         return hmm_viterbi(
-            self.init_map_prob_, self.transition_matrix_, self._training_log_emissions
+            self.init_map_prob_,
+            self.transition_matrix_
+            if not is_set(self, "transition_weights_")
+            else jnp.concatenate(
+                [
+                    self.transition_matrix_[None],
+                    self._transitions(self._transition_covariates),
+                ]
+            ),
+            self._training_log_emissions,
         )
 
 
@@ -1682,6 +1946,8 @@ def fit_over_n_maps(
     n_maps_grid: Sequence[int],
     *,
     held_out: tuple[ArrayLike, ArrayLike] | None = None,
+    transition_covariates: ArrayLike | None = None,
+    held_out_transition_covariates: ArrayLike | None = None,
     fit_kwargs: Mapping[str, Any] | None = None,
     initialization_seeds: Sequence[int] | None = None,
     **model_kwargs: Any,
@@ -1695,6 +1961,8 @@ def fit_over_n_maps(
     fully observed segment in the same spatial basis and neuron coordinates.
     K selection on this segment requires another untouched test segment for
     an unbiased final evaluation. Failed fits raise rather than disappearing.
+    Covariate transitions need separate training and held-out design matrices
+    supplied as transition_covariates and held_out_transition_covariates.
     """
     grid = [validate_int(k, "n_maps", positive=True) for k in n_maps_grid]
     if not grid or len(set(grid)) != len(grid):
@@ -1710,6 +1978,21 @@ def fit_over_n_maps(
     if not seeds:
         raise ValueError("initialization_seeds must be nonempty")
     settings = dict(fit_kwargs or {})
+    if transition_covariates is not None:
+        if "transition_covariates" in settings:
+            raise ValueError("Supply transition_covariates once")
+        settings["transition_covariates"] = transition_covariates
+    uses_covariates = settings.get("transition_covariates") is not None
+    if held_out is not None and uses_covariates != (
+        held_out_transition_covariates is not None
+    ):
+        raise ValueError(
+            "Held-out transition_covariates must accompany a covariate-transition fit"
+        )
+    if held_out is None and held_out_transition_covariates is not None:
+        raise ValueError(
+            "held_out_transition_covariates requires held_out observations"
+        )
     if held_out is not None:
         if len(held_out) != 2:
             raise ValueError("held_out must be (design_matrix, spikes)")
@@ -1736,7 +2019,9 @@ def fit_over_n_maps(
                 "aic": model.aic(),
                 "held_out_log_likelihood": None
                 if held_out is None
-                else model.score(*held_out),
+                else model.score(
+                    *held_out, transition_covariates=held_out_transition_covariates
+                ),
                 "model": model,
                 "initialization_objectives": objectives,
                 "initialization_seeds": seeds.copy(),
