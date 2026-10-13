@@ -119,6 +119,11 @@ new model accept masked or batched inputs. Its phase 5 is needed separately for 
 
 ## Validation and exit gates
 
+Known stationary bins with valid position and counts retain spatial emissions under
+the Phase-1a stationary adapter; low speed alone never masks them. Observation masks
+describe missing/unusable observations, and independent sequences describe real visit
+boundaries. A pause within a continuous observed route does not create a boundary.
+
 Extend the [shared simulation harness](simulation-and-validation.md) with controlled
 dropout, unit-identity errors/overlap, gaps and independent visits. Generate the
 population/chronic workload in deterministic chunks, retaining compact evaluator-only

@@ -100,6 +100,12 @@ this per-fit display order; never infer a new identity from an occupancy rank ch
   was visited in another direction. Unknown direction is masked or explicitly
   marginalised, not set to a zero contrast and called an average. Confounded direction
   and map identity must be reported as unresolved.
+- Known stationarity with valid position and spikes is an observed condition, not
+  missing neural data. Its emission retains spatial tuning, optionally with the
+  Phase-1a stationary contrast `Z@v` partially pooled toward the shared field.
+  Motion speed thresholds define travel/stationary conditions, not whether valid
+  spikes contribute to the likelihood. Unknown tracking remains distinct from0.
+  Support must qualify stationary observations separately from both moving directions.
 
 ## Map count and repertoire
 

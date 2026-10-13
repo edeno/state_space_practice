@@ -11,7 +11,7 @@ records the frozen comparison and final review.
 | Phase | Current status | Delivered scope or next gate |
 | --- | --- | --- |
 | [1 — Static maps](phase-1-static-maps-hmm.md) | Complete; independently reviewed | Exact conditional HMM inference, penalized EM/SGD, spline/graph fields, fixed-K selection, simulation/evaluation and read-only J16 smoke. |
-| [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional shared-plus-contrast adapter, causal direction validity, training-only support, saved predictions and frozen two-regime directional-versus-nondirectional comparisons. |
+| [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional and explicit stationary spatial contrasts, causal movement validity, condition-specific support/predictions, frozen simulation comparisons and restricted read-only J16 route pilot. |
 | [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Not started; gated | Requires this phase 1 and the recurrent-transitions prerequisite to be merged; separate optional transition extension. |
 | [2 — Long recordings](phase-2-long-recording-support.md) | Not started | Masks, multiple visits, disk-backed inputs/outputs, exact chunked inference, streamed fitting and measured population scale. Sparse graph setup and row caching are already delivered reference improvements. |
 | [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Not started | Direction/heading and drift/local-change/gain competitors, recurrence tests, field uncertainty and small joint prototypes. |
@@ -38,6 +38,15 @@ sampling-control excess-map call and frequent excess-map calls under incomplete
 direction coverage. Support/extrapolation and practical direction-confounding flags
 are saved alongside fitted rates, contrasts and parameters. These are small static
 MAP reference results, with no calibrated field uncertainty or biological count claim.
+
+The [stationary follow-up](../../validation/multi-map-place-fields/stationary-real-data/README.md)
+retains stationary position coding and adds a separately pooled stationary spatial
+field (`5f3baff`, implementation and numerical tests). A contiguous route on J16 supports a restricted real-data comparison while
+keeping pauses in the sequence; it does not require joining disjoint visits. All
+comparison arms choose K=3 within the tested grid, and separate stationary tuning
+does not improve the selected model's untouched test score. Those limitations and
+condition-specific support remain recorded. The original bidirectional adapter and
+static-map solver are unchanged.
 The [completion report](../../validation/multi-map-place-fields/phase-1-completion/README.md)
 records SGD, fixed-K selection, behavior helpers, simulator compatibility,
 regression checks and the real-data smoke run. The

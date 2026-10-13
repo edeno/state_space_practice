@@ -15,6 +15,18 @@ remain recorded. Stable bidirectional fields are delivered; general heading and
 evolving directionality remain in Phase 3, and masked/multi-visit integration in Phase 2.
 The static-map prerequisite is also
 [complete](../../validation/multi-map-place-fields/phase-1-review/README.md).
+
+**Stationary follow-up (2026-10-13):** `MovementConditionDesign` supplies
+`[Z,dZ,I_stationary Z]`, separate stationary spatial tuning and partial pooling.
+Known pauses retain valid neural/spatial emissions; invalid tracking remains distinct.
+The [J16 route pilot](../../validation/multi-map-place-fields/stationary-real-data/README.md)
+uses one continuous 354-second route with 137 seconds of stationary observations,
+matching rows/units across three-condition and simpler comparisons. It records
+independent numerical/GLM checks, causal-with-respect-to-export classification,
+condition-specific support and preserved paper-repository provenance. All arms
+select the tested upper K=3 boundary; stationary tuning does not improve the selected
+model's untouched test score. Masks/multi-visit integration and general heading remain
+in their later phases.
 Make observed travel direction an explicit part of the
 emission model before interpreting additional latent states as additional maps.
 Deliver a small design-matrix adapter, direction-conditioned predictions and a
@@ -63,6 +75,12 @@ validation data. Proper priors, including component intercepts, are required whe
 interpreting uncertainty in unsupported position/direction combinations. With only
 one direction sampled locally, the decomposition can be prior-driven; report that
 limitation even when the fitted total rate is well supported.
+
+The stationary extension gives `log rate = Z@(a+v)` to explicitly observed
+stationarity, with condition code0, and a separate proper penalty on `v`. It can
+alter spatial shape as well as amplitude. Stationary coding is retained even with
+`v=0`; only its difference from the shared field is pooled away. Low speed must not
+be treated as missing spikes or position when these observations are valid.
 
 ## Tasks
 

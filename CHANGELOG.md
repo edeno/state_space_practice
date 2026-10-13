@@ -14,6 +14,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Stationary spatial fields within population maps**: an explicit three-condition
+  `[Z,dZ,I_stationary Z]` adapter keeps paused spikes in the spatial likelihood,
+  with separate pooled contrasts and condition-specific support. A read-only J16
+  route pilot compares matched models on chronological splits and preserves the
+  lack of selected-model test improvement.
 - **Directional fields within population maps**: a bidirectional `[Z,d*Z]` adapter,
   separate shared/contrast penalties, direction-conditioned rates, past-only travel
   validity and training-only position/direction/map support. Independent GLM/parity

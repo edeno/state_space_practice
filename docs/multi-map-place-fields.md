@@ -225,6 +225,64 @@ in gitignored NPZ files, with paths/hashes in the
 retains excess-map calls under incomplete coverage and the narrower sampling-only
 control; it supplies no biological map-count claim.
 
+### Retaining stationary position coding
+
+Valid stationary spikes and positions remain observations. The spatial-only model
+already predicts position-dependent rates while the animal is stopped. When moving
+and stationary tuning differ, `MovementConditionDesign` adds a stationary spatial
+contrast alongside the two-direction contrast:
+
+```text
+moving negative: log rate = Z @ (a - u)
+moving positive: log rate = Z @ (a + u)
+stationary:      log rate = Z @ (a + v)
+```
+
+The augmented design is `[Z, d*Z, I_stationary*Z]`, with explicit observed condition
+codes `(-1,+1,0)`. Zero here means measured stationarity; unknown tracking remains
+invalid. Weights are `(neurons,3B,K)` and shared, directional and stationary penalties
+occupy three separate blocks. Shrinking `v` toward zero pools stationary tuning
+toward the midpoint of moving log rates. It does not remove stationary observations.
+
+```python
+from state_space_practice.movement_condition import (
+    MovementConditionDesign, movement_condition_from_position,
+    movement_condition_support,
+)
+
+movement = movement_condition_from_position(
+    route_position, time, stationary_speed=2.0, max_gap=1.5 * dt,
+    quality=tracking_good,
+)
+adapter = MovementConditionDesign(Z.shape[1], "positive follows the declared route")
+P = adapter.penalty(shared=0.1, directional=0.4, stationary=0.4)
+for interval in contiguous_valid_intervals(movement.valid, time, max_gap=1.5 * dt):
+    model = MultiMapPlaceFieldModel(1, dt, penalty=P)
+    model.fit(adapter.transform(Z[interval], movement.condition[interval]),
+              spikes[interval], max_iter=40)
+    fields = adapter.predict_rate_maps(model, Z_grid)
+    # rates: (grid, neurons, 3, K), in (-1,+1,stationary) order
+```
+
+The classifier uses current/previous route positions. Finite pauses are valid;
+bad quality, missing positions, excessive timestamp gaps and the first sample are
+invalid. The threshold defines observed route progress rather than head orientation
+or a latent behavioral state. `movement_condition_support` returns exposure,
+confident exposure, observed visits and qualification for each position × condition ×
+neuron × map. Stationary exposure must qualify separately from moving exposure.
+Supply behavioral visit IDs with a declared separation rule; brief sign jitter or
+many adjacent pause fragments do not establish independent revisits.
+
+The [stationary J16 pilot](validation/multi-map-place-fields/stationary-real-data/README.md)
+retains every valid pause in one contiguous 354-second route through nodes 4→8→5,
+using a provisional 0.1–10 Hz training-rate screen. It compares spatial-only,
+directional/shared-stationary and separate-stationary models on the same observations,
+with chronological training, validation and untouched test data. A stationary
+contrast improves some conditional stationary scores but does not improve the
+selected model's overall test score or remove its extra states in this pilot.
+Tracking was smoothed upstream; the report makes no raw-data prospective claim.
+Multiple disjoint visits still require Phase 2, and general heading remains Phase 3.
+
 ## Behavior alignment
 
 `switch_probability_` has `T-1` entries: entry t describes the edge t→t+1.
