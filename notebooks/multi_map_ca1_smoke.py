@@ -12,16 +12,18 @@
 # are unclassified. A fixed-seed uniform cap replaces highest-rate ranking.
 
 # %%
+# ruff: noqa: E402
+
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import platform
 import resource
 import time
+from pathlib import Path
 
 os.environ.setdefault("MPLCONFIGDIR", "/private/tmp/ssp-mpl")
 os.environ.setdefault("LOKY_MAX_CPU_COUNT", "8")
@@ -37,6 +39,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from state_space_practice.multi_map_place_field import (
+    MultiMapPlaceFieldModel,
     circular_shift_null,
     covariate_by_map,
     fit_over_n_maps,
@@ -51,6 +54,7 @@ from state_space_practice.preprocessing import (
     interpolate_to_new_times,
     select_units,
 )
+from state_space_practice.transition_covariates import TransitionCovariateScaling
 from state_space_practice.utils import validate_int, validate_scalar
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -305,6 +309,11 @@ def main():
     parser.add_argument("--max-iter", type=int, default=50)
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     parser.add_argument(
+        "--speed-gated",
+        action="store_true",
+        help="Add a fixed-K speed-transition comparison and hazard table",
+    )
+    parser.add_argument(
         "--output-dir",
         type=Path,
         default=ROOT / "output/multi-map-place-fields/rate-screened-smoke",
@@ -377,6 +386,44 @@ def main():
     fit_seconds = time.perf_counter() - fitting_started
     selected_k = select_n_maps(rows, "held_out")
     model = next(row["model"] for row in rows if row["n_maps"] == selected_k)
+    speed_transition = None
+    if args.speed_gated:
+        # The source speed is smoothed tracking, so this is explicitly a
+        # retrospective conditional association, not prospective raw sensing.
+        scaling = TransitionCovariateScaling.fit(speed[:, None], split)
+        standardized_speed = scaling.transform(speed[:, None])
+        cov_model = MultiMapPlaceFieldModel(
+            selected_k, args.dt, penalty=penalty, seed=model.seed
+        ).fit(
+            design[:split],
+            counts[:split],
+            transition_covariates=standardized_speed[:split],
+            max_iter=args.max_iter,
+        )
+        quantiles = np.quantile(speed[:split], [0.1, 0.5, 0.9])
+        hazard = np.asarray(
+            cov_model.switch_hazard(scaling.transform(quantiles[:, None]))
+        )
+        speed_transition = dict(
+            n_maps=selected_k,
+            selection="K and start fixed by constant-transition smoke; no speed-model test selection",
+            covariate="exported smoothed speed, destination-bin alignment; retrospective association",
+            mean=scaling.mean.tolist(),
+            scale=scaling.scale.tolist(),
+            transition_weights=np.asarray(cov_model.transition_weights_).tolist(),
+            baseline=np.asarray(cov_model.transition_matrix_).tolist(),
+            converged=cov_model.converged_,
+            held_out_nats=cov_model.score(
+                design[split:],
+                counts[split:],
+                transition_covariates=standardized_speed[split:],
+            ),
+            training_speed_quantiles=quantiles.tolist(),
+            per_bin_switch_hazard=hazard.tolist(),
+        )
+        print("Speed quantiles and per-map per-bin switch hazards:", flush=True)
+        for value, row in zip(quantiles, hazard, strict=True):
+            print(f"  speed={value:.3f}: {row.tolist()}", flush=True)
     lags, correlations = lagged_correlation(
         model.switch_probability_, speed[1:split], 50
     )
@@ -401,6 +448,8 @@ def main():
         Path(__file__).resolve(),
         ROOT / "src/state_space_practice/multi_map_place_field.py",
         ROOT / "src/state_space_practice/simulate_data.py",
+        ROOT / "src/state_space_practice/discrete_transitions.py",
+        ROOT / "src/state_space_practice/transition_covariates.py",
     ]
     summary = {
         "input_file": args.input.name,
@@ -445,6 +494,7 @@ def main():
         ],
         "selected_by_held_out": selected_k,
         "selected_by_bic": select_n_maps(rows, "bic"),
+        "speed_gated_comparison": speed_transition,
         "held_out_boundary": "Each held-out sequence starts at its fitted training initial prior; no posterior from target neurons selects a model initialization",
         "speed_alignment": "switch edge t to t+1 aligned with destination-bin speed",
         "behavior": {

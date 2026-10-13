@@ -1,0 +1,4379 @@
+{
+  "settings": {
+    "n_time": 8000,
+    "n_neurons": 12,
+    "training_stop": 4000,
+    "validation_stop": 6000,
+    "dt": 0.1,
+    "seeds": [
+      1001,
+      1002,
+      1003
+    ],
+    "starts": [
+      0,
+      1
+    ],
+    "max_iter": 50,
+    "transition_regularization": 1e-05,
+    "spatial_penalty": 0.03
+  },
+  "cases": [
+    {
+      "scenario": "speed",
+      "seed": 1001,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1001,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56827.639128766496,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56827.639128766496,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28745.612198435665,
+          "test_nats": -28786.364263786774,
+          "test_state_accuracy": 1.0,
+          "seconds": 1.6429877919144928,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9495835136088617,
+              0.05041648639113838
+            ],
+            [
+              0.066938303765134,
+              0.933061696234866
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 4.1824387153610587e-07
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56738.760752159906,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56738.7607521599,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28642.845393579544,
+          "test_nats": -28713.374327628833,
+          "test_state_accuracy": 1.0,
+          "seconds": 1.1668247089255601,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            1.0695287418026111
+          ],
+          "scale": [
+            0.37254470267904205
+          ],
+          "baseline": [
+            [
+              0.9622854926053972,
+              0.037714507394602706
+            ],
+            [
+              0.048783547410213915,
+              0.951216452589786
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.8550659464612815
+              ],
+              [
+                0.7502968208306642
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.2952036099623334
+          ],
+          "objective_min_increment": 4.1729072108864784e-07
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/speed-1001.npz",
+      "artifact_sha256": "1449e0ae7e3c794b581097fc3fb4991f80d51472b4568f561a6002370ead606f",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "speed",
+      "seed": 1002,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1002,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57174.90178158394,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57174.90178158394,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28443.775038219817,
+          "test_nats": -28777.30550926498,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.038976790849119425,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9366843885841941,
+              0.06331561141580586
+            ],
+            [
+              0.06787564766014087,
+              0.9321243523398592
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 5.014735506847501e-07
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57074.48347568987,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57074.48347568986,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28413.469701673377,
+          "test_nats": -28650.467121873724,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06412299978546798,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            0.9987162146390013
+          ],
+          "scale": [
+            0.33163799992065635
+          ],
+          "baseline": [
+            [
+              0.9530224359780947,
+              0.04697756402190535
+            ],
+            [
+              0.05028361907707074,
+              0.9497163809229292
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.8306502794350077
+              ],
+              [
+                0.8115478307811199
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.504689690667954
+          ],
+          "objective_min_increment": 5.019537638872862e-07
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/speed-1002.npz",
+      "artifact_sha256": "8d9c1f9226d69ce6cb55d33eea0d657bbe71c9b39cb7bc1699d138a34c26b2e6",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "speed",
+      "seed": 1003,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1003,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57309.75380251545,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57309.75380251544,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28781.406650478082,
+          "test_nats": -28655.268112153375,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.037871957989409566,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9405548117911537,
+              0.05944518820884616
+            ],
+            [
+              0.07812501129191524,
+              0.9218749887080847
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 1.4396209735423326e-07
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57195.7017650742,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57195.7017650742,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28680.32300111589,
+          "test_nats": -28541.19793852496,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06313829100690782,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            0.9318361204718125
+          ],
+          "scale": [
+            0.35249031278158777
+          ],
+          "baseline": [
+            [
+              0.9544843897503534,
+              0.04551561024964651
+            ],
+            [
+              0.059896972227930306,
+              0.9401030277720698
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.7953547890850529
+              ],
+              [
+                0.7156413213986103
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.256387651645552
+          ],
+          "objective_min_increment": 1.3572571333497763e-07
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/speed-1003.npz",
+      "artifact_sha256": "4f1a6a4658f9f7a15842444cd90ed778b0b8125bbe98bfe1fa9405771985ace8",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "encounter",
+      "seed": 1001,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1001,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56736.68133915978,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56736.68133915978,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28832.179633905962,
+          "test_nats": -28769.688550081242,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.03776354203000665,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9418864550647311,
+              0.05811354493526897
+            ],
+            [
+              0.07377979568495666,
+              0.9262202043150433
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 1.9638900994323194e-06
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56646.6624111209,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56646.6624111209,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28731.456761260426,
+          "test_nats": -28699.01045832427,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06256854184903204,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            1.0695287418026111
+          ],
+          "scale": [
+            0.37254470267904205
+          ],
+          "baseline": [
+            [
+              0.9549320982908789,
+              0.04506790170912102
+            ],
+            [
+              0.055717664474643006,
+              0.9442823355253571
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.7906866889894116
+              ],
+              [
+                0.7520269041034334
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.122394126942159
+          ],
+          "objective_min_increment": 2.01739021576941e-06
+        },
+        {
+          "arm": "event",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56619.008642434164,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56619.008642434164,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28711.810771175267,
+          "test_nats": -28691.419475388637,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.5278443340212107,
+          "columns": [
+            "speed",
+            "insertion",
+            "encounter",
+            "lagged_reward"
+          ],
+          "mean": [
+            1.0695287418026147,
+            0.020005001250312578,
+            0.06001500375093773,
+            0.5026256564141035
+          ],
+          "scale": [
+            0.3725447026790416,
+            0.14001714600465076,
+            0.23751463760306335,
+            0.4999931058808616
+          ],
+          "baseline": [
+            [
+              0.958177997282114,
+              0.041822002717886164
+            ],
+            [
+              0.0514325755246328,
+              0.9485674244753671
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.8264795332992776
+              ],
+              [
+                0.7673110701598337
+              ]
+            ],
+            [
+              [
+                -0.011109215785355737
+              ],
+              [
+                0.013644566421858682
+              ]
+            ],
+            [
+              [
+                -0.3711025786902205
+              ],
+              [
+                0.37191726441728395
+              ]
+            ],
+            [
+              [
+                -0.056761806273431935
+              ],
+              [
+                0.046118960856749804
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.2184707696979773,
+            0.0793418242147768,
+            1.56244087705622,
+            0.1135251778590666
+          ],
+          "objective_min_increment": 2.1501400624401867e-06,
+          "behavior_prediction": {
+            "history_test_log_score": -1051.1064793242483,
+            "with_filtered_neural_test_log_score": -1051.963423145754,
+            "added_test_nats": -0.856943821505638,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/encounter-1001.npz",
+      "artifact_sha256": "0e7ff60a9cf36256427a415cad15427f832561e200ab806abcaeda0b0e8a4861",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "encounter",
+      "seed": 1002,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1002,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57315.918685716475,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57315.918685716475,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28771.933764541864,
+          "test_nats": -28898.631929238814,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.038744791178032756,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9251870318919715,
+              0.07481296810802855
+            ],
+            [
+              0.07522567761055227,
+              0.9247743223894478
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 8.349794370587915e-06
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57213.23960745024,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57213.23960745024,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28740.090646833494,
+          "test_nats": -28777.071993427962,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06337170791812241,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            0.9987162146390013
+          ],
+          "scale": [
+            0.33163799992065635
+          ],
+          "baseline": [
+            [
+              0.9435723425384377,
+              0.056427657461562294
+            ],
+            [
+              0.05922694445461568,
+              0.9407730555453844
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.7694556473368447
+              ],
+              [
+                0.8011072671151274
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.3201673135193652
+          ],
+          "objective_min_increment": 8.519229595549405e-06
+        },
+        {
+          "arm": "event",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57180.38750413165,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57180.387504131635,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28734.354563464967,
+          "test_nats": -28773.97980099481,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.07725791702978313,
+          "columns": [
+            "speed",
+            "insertion",
+            "encounter",
+            "lagged_reward"
+          ],
+          "mean": [
+            0.9987162146390027,
+            0.020005001250312578,
+            0.06001500375093773,
+            0.5026256564141035
+          ],
+          "scale": [
+            0.3316379999206564,
+            0.14001714600465082,
+            0.23751463760306335,
+            0.49999310588086154
+          ],
+          "baseline": [
+            [
+              0.9476671412452647,
+              0.052332858754735236
+            ],
+            [
+              0.04968372710308884,
+              0.9503162728969112
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.8062628402575943
+              ],
+              [
+                0.8374005258903474
+              ]
+            ],
+            [
+              [
+                -0.07850347018766236
+              ],
+              [
+                -0.7712393908562951
+              ]
+            ],
+            [
+              [
+                -0.34821947219883215
+              ],
+              [
+                0.36512631626759673
+              ]
+            ],
+            [
+              [
+                0.16890424852590796
+              ],
+              [
+                -0.14172213667594066
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.4311533673779566,
+            0.5606704066447319,
+            1.4660968928608928,
+            -0.3378131549000888
+          ],
+          "objective_min_increment": 8.298171451315284e-06,
+          "behavior_prediction": {
+            "history_test_log_score": -1020.5663184292582,
+            "with_filtered_neural_test_log_score": -1021.0066846707817,
+            "added_test_nats": -0.44036624152352033,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/encounter-1002.npz",
+      "artifact_sha256": "ef7aae70af5112603450cb0911fa4af89dfb08345badedfb63c39134330ccd95",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "encounter",
+      "seed": 1003,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1003,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57516.536678468765,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57516.536678468765,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28879.349070062555,
+          "test_nats": -28758.48173609938,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.03762937500141561,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9272467903012854,
+              0.07275320969871443
+            ],
+            [
+              0.0806962025351219,
+              0.919303797464878
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 4.459795309230685e-05
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57399.77581679935,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57399.77581679935,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28772.57277668911,
+          "test_nats": -28643.162045330715,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06304579204879701,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            0.9318361204718125
+          ],
+          "scale": [
+            0.35249031278158777
+          ],
+          "baseline": [
+            [
+              0.9421018447974221,
+              0.05789815520257801
+            ],
+            [
+              0.06300042984624135,
+              0.9369995701537587
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.7450961761743521
+              ],
+              [
+                0.7273549855516477
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.1138061080164583
+          ],
+          "objective_min_increment": 5.9828606026712805e-05
+        },
+        {
+          "arm": "event",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57372.61544517777,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57372.61544517776,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28780.499810350702,
+          "test_nats": -28646.428207355875,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.07295308401808143,
+          "columns": [
+            "speed",
+            "insertion",
+            "encounter",
+            "lagged_reward"
+          ],
+          "mean": [
+            0.9318361204718131,
+            0.020005001250312578,
+            0.06001500375093773,
+            0.5076269067266816
+          ],
+          "scale": [
+            0.35249031278158804,
+            0.14001714600465082,
+            0.23751463760306332,
+            0.4999418269096753
+          ],
+          "baseline": [
+            [
+              0.9466644506511342,
+              0.05333554934886583
+            ],
+            [
+              0.05559577106981443,
+              0.9444042289301856
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.7678315529342354
+              ],
+              [
+                0.7209696685412399
+              ]
+            ],
+            [
+              [
+                -0.12969084179525467
+              ],
+              [
+                -0.763605875686012
+              ]
+            ],
+            [
+              [
+                -0.3800224129633089
+              ],
+              [
+                0.26732723141295894
+              ]
+            ],
+            [
+              [
+                -0.03640173985706891
+              ],
+              [
+                -0.005242015730107308
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.178305403275021,
+            0.9262497165236239,
+            1.5999957594125458,
+            0.0728119511065547
+          ],
+          "objective_min_increment": 6.05371969868429e-05,
+          "behavior_prediction": {
+            "history_test_log_score": -1066.9171888632848,
+            "with_filtered_neural_test_log_score": -1070.5557767737146,
+            "added_test_nats": -3.6385879104298056,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/encounter-1003.npz",
+      "artifact_sha256": "a8de23b38292445cfd5eafa5e4d3c76f2f59264553f57f87a44691a960567763",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "history",
+      "seed": 1001,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1001,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57140.81805585251,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57140.81805585251,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28739.37179106214,
+          "test_nats": -28494.20003523093,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.03761512483470142,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9215491558915709,
+              0.07845084410842916
+            ],
+            [
+              0.07909319901171359,
+              0.9209068009882865
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 2.764863893389702e-10
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57024.200083848955,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57024.20008384896,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28660.607802881474,
+          "test_nats": -28438.359141050336,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06357562495395541,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            1.0695287418026111
+          ],
+          "scale": [
+            0.37254470267904205
+          ],
+          "baseline": [
+            [
+              0.9403359779354474,
+              0.059664022064552555
+            ],
+            [
+              0.06015093066491409,
+              0.9398490693350859
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.8665886085053187
+              ],
+              [
+                0.7598612166277413
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.326133219110378
+          ],
+          "objective_min_increment": 2.6921043172478676e-10
+        },
+        {
+          "arm": "history",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56942.60112414847,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56942.60112414847,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28636.726024298834,
+          "test_nats": -28404.36538968297,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.5508442909922451,
+          "columns": [
+            "speed",
+            "success_index"
+          ],
+          "mean": [
+            1.0695287418026147,
+            0.5010721918456525
+          ],
+          "scale": [
+            0.3725447026790416,
+            0.2529337075664497
+          ],
+          "baseline": [
+            [
+              0.9562114291926122,
+              0.043788570807387725
+            ],
+            [
+              0.0477689929407789,
+              0.9522310070592213
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.8683083749540682
+              ],
+              [
+                0.7472224559861765
+              ]
+            ],
+            [
+              [
+                -0.9525169311199957
+              ],
+              [
+                0.7813312277345241
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.3307494878061434,
+            3.7658758110354054
+          ],
+          "objective_min_increment": 2.9103830456733704e-10,
+          "behavior_prediction": {
+            "history_test_log_score": -1051.1064793242483,
+            "with_filtered_neural_test_log_score": -1052.4886305678845,
+            "added_test_nats": -1.3821512436361445,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        },
+        {
+          "arm": "history_q10",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56944.45771851841,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56944.45771851841,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28637.248469472917,
+          "test_nats": -28404.39851245472,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.07287887507118285,
+          "columns": [
+            "speed",
+            "success_index"
+          ],
+          "mean": [
+            1.0695287418026147,
+            0.34750559462345015
+          ],
+          "scale": [
+            0.3725447026790416,
+            0.24476406702317996
+          ],
+          "baseline": [
+            [
+              0.9552880191109497,
+              0.04471198088905029
+            ],
+            [
+              0.04866577435661225,
+              0.9513342256433878
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.8696939161657772
+              ],
+              [
+                0.7423273802024221
+              ]
+            ],
+            [
+              [
+                -0.9145586559411928
+              ],
+              [
+                0.7335673532638725
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.334468615206816,
+            3.7364906829015108
+          ],
+          "objective_min_increment": 2.6921043172478676e-10
+        },
+        {
+          "arm": "history_q90",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56941.603533285146,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56941.603533285146,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28636.555140108423,
+          "test_nats": -28404.846396347963,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.07092179195024073,
+          "columns": [
+            "speed",
+            "success_index"
+          ],
+          "mean": [
+            1.0695287418026147,
+            0.6546166165243567
+          ],
+          "scale": [
+            0.3725447026790416,
+            0.2426219213552826
+          ],
+          "baseline": [
+            [
+              0.9570377896821801,
+              0.04296221031781977
+            ],
+            [
+              0.046893282442316296,
+              0.9531067175576836
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.8670743783244569
+              ],
+              [
+                0.7531011231156705
+              ]
+            ],
+            [
+              [
+                -0.9882975011460734
+              ],
+              [
+                0.8309171358749919
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.327437142681552,
+            4.073405633033724
+          ],
+          "objective_min_increment": 2.764863893389702e-10
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/history-1001.npz",
+      "artifact_sha256": "a46d148dab7f47d1e38a4029275c2e0acaba0043af88fea07746a39d7ae47968",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "history",
+      "seed": 1002,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1002,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57206.456439500434,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57206.456439500434,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28643.872476431065,
+          "test_nats": -28926.47899303936,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.03758283285424113,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9257501685169652,
+              0.0742498314830348
+            ],
+            [
+              0.08952209180410887,
+              0.9104779081958911
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 0.033039900510630105
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57061.936711501105,
+              "converged": true,
+              "iterations": 4,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57061.936711501105,
+              "converged": true,
+              "iterations": 4,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28619.277661954475,
+          "test_nats": -28766.961066803728,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.09780787490308285,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            0.9987162146390013
+          ],
+          "scale": [
+            0.33163799992065635
+          ],
+          "baseline": [
+            [
+              0.9469111854340494,
+              0.053088814565950694
+            ],
+            [
+              0.06354655891093133,
+              0.9364534410890686
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.9697264108507349
+              ],
+              [
+                0.8439356014291649
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.9240509564125334
+          ],
+          "objective_min_increment": 6.234768079593778e-08
+        },
+        {
+          "arm": "history",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57011.00028814511,
+              "converged": true,
+              "iterations": 4,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57011.00028814511,
+              "converged": true,
+              "iterations": 4,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28577.24902687331,
+          "test_nats": -28705.438207607134,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.08532187505625188,
+          "columns": [
+            "speed",
+            "success_index"
+          ],
+          "mean": [
+            0.9987162146390027,
+            0.50119086634594
+          ],
+          "scale": [
+            0.3316379999206564,
+            0.24733283169562506
+          ],
+          "baseline": [
+            [
+              0.9568396322989791,
+              0.04316036770102098
+            ],
+            [
+              0.056728985806531594,
+              0.9432710141934684
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.9799849045405209
+              ],
+              [
+                0.7652736295879287
+              ]
+            ],
+            [
+              [
+                -0.7912851709403556
+              ],
+              [
+                0.5259332072928514
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.954983761737135,
+            3.1992726785020356
+          ],
+          "objective_min_increment": 1.5679688658565283e-08,
+          "behavior_prediction": {
+            "history_test_log_score": -1020.5663184292582,
+            "with_filtered_neural_test_log_score": -1020.860084797603,
+            "added_test_nats": -0.29376636834479086,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        },
+        {
+          "arm": "history_q10",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57012.61518716922,
+              "converged": true,
+              "iterations": 4,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57012.61518716922,
+              "converged": true,
+              "iterations": 4,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28578.019533309765,
+          "test_nats": -28706.799245144135,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.09948791703209281,
+          "columns": [
+            "speed",
+            "success_index"
+          ],
+          "mean": [
+            0.9987162146390027,
+            0.34615556039471873
+          ],
+          "scale": [
+            0.3316379999206564,
+            0.23939695244196293
+          ],
+          "baseline": [
+            [
+              0.9561755649411782,
+              0.04382443505882185
+            ],
+            [
+              0.056952265814833564,
+              0.9430477341851664
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.9825618679733917
+              ],
+              [
+                0.7667401395620272
+              ]
+            ],
+            [
+              [
+                -0.7497143399974324
+              ],
+              [
+                0.5141255082584598
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.9627541723459534,
+            3.1316787133252495
+          ],
+          "objective_min_increment": 1.5956175047904253e-08
+        },
+        {
+          "arm": "history_q90",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57009.924612234965,
+              "converged": true,
+              "iterations": 4,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57009.924612234965,
+              "converged": true,
+              "iterations": 4,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28576.931036875798,
+          "test_nats": -28704.828145571028,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.11195933306589723,
+          "columns": [
+            "speed",
+            "success_index"
+          ],
+          "mean": [
+            0.9987162146390027,
+            0.656220480670768
+          ],
+          "scale": [
+            0.3316379999206564,
+            0.23694409455813975
+          ],
+          "baseline": [
+            [
+              0.9574592832495156,
+              0.04254071675048447
+            ],
+            [
+              0.05657655576034874,
+              0.9434234442396513
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.976829869684896
+              ],
+              [
+                0.7649447832615267
+              ]
+            ],
+            [
+              [
+                -0.832293190227071
+              ],
+              [
+                0.5345456251064978
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.9454702715569394,
+            3.512614196100374
+          ],
+          "objective_min_increment": 1.5585101209580898e-08
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/history-1002.npz",
+      "artifact_sha256": "703e381e98505d0d5b15eba71ac53214a4a80e657da3675170e17bd0376d6ee2",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "history",
+      "seed": 1003,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1003,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57404.496708780855,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57404.49670878085,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28894.029074125407,
+          "test_nats": -28629.08325846555,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.03769891685806215,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9154343830260065,
+              0.08456561697399353
+            ],
+            [
+              0.09918256535287398,
+              0.900817434647126
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 1.5473196981474757e-06
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57212.31942407535,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57212.31942407535,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28773.10039841453,
+          "test_nats": -28478.18982106667,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06236554100178182,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            0.9318361204718125
+          ],
+          "scale": [
+            0.35249031278158777
+          ],
+          "baseline": [
+            [
+              0.9366779311508554,
+              0.06332206884914449
+            ],
+            [
+              0.06955613543665538,
+              0.9304438645633446
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.8752133203185958
+              ],
+              [
+                0.9579584380274598
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.482942902493042
+          ],
+          "objective_min_increment": 2.176486304961145e-06
+        },
+        {
+          "arm": "history",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57143.39365269408,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57143.39365269409,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28725.057257655564,
+          "test_nats": -28441.03169319958,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06585370795801282,
+          "columns": [
+            "speed",
+            "success_index"
+          ],
+          "mean": [
+            0.9318361204718131,
+            0.5056026306397123
+          ],
+          "scale": [
+            0.35249031278158804,
+            0.2510431550985034
+          ],
+          "baseline": [
+            [
+              0.9477699371830066,
+              0.05223006281699351
+            ],
+            [
+              0.053567089297583366,
+              0.9464329107024165
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.7289246840889104
+              ],
+              [
+                0.9144581845509834
+              ]
+            ],
+            [
+              [
+                -0.7876867191857705
+              ],
+              [
+                0.8327134905234563
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.0679282739340716,
+            3.1376546350236114
+          ],
+          "objective_min_increment": 2.167369530070573e-06,
+          "behavior_prediction": {
+            "history_test_log_score": -1066.9171888632848,
+            "with_filtered_neural_test_log_score": -1066.8916475833998,
+            "added_test_nats": 0.025541279884919277,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        },
+        {
+          "arm": "history_q10",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57145.11337055429,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57145.11337055428,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28725.203028324842,
+          "test_nats": -28442.253511353647,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06627624994143844,
+          "columns": [
+            "speed",
+            "success_index"
+          ],
+          "mean": [
+            0.9318361204718131,
+            0.3512954423368838
+          ],
+          "scale": [
+            0.35249031278158804,
+            0.24193841284578196
+          ],
+          "baseline": [
+            [
+              0.9470607852114917,
+              0.05293921478850814
+            ],
+            [
+              0.05449560764411152,
+              0.9455043923558883
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.7361728813221604
+              ],
+              [
+                0.9166236717673717
+              ]
+            ],
+            [
+              [
+                -0.7483019153814647
+              ],
+              [
+                0.7920042606606648
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.088491100685402,
+            3.0929438057380847
+          ],
+          "objective_min_increment": 1.6319318092428148e-06
+        },
+        {
+          "arm": "history_q90",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57142.41560862938,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57142.4156086294,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28725.43068665196,
+          "test_nats": -28440.11604006767,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.07212091702967882,
+          "columns": [
+            "speed",
+            "success_index"
+          ],
+          "mean": [
+            0.9318361204718131,
+            0.6595410019043703
+          ],
+          "scale": [
+            0.35249031278158804,
+            0.2415504609204039
+          ],
+          "baseline": [
+            [
+              0.9484292139570148,
+              0.051570786042985116
+            ],
+            [
+              0.05275099614787144,
+              0.9472490038521286
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.7228185285657744
+              ],
+              [
+                0.9128669241268803
+              ]
+            ],
+            [
+              [
+                -0.8266852123700553
+              ],
+              [
+                0.8715020886499394
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            2.0506053708592304,
+            3.422412067524334
+          ],
+          "objective_min_increment": 2.1676605683751404e-06
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/history-1003.npz",
+      "artifact_sha256": "77366b231d337f5e390a05c0d7085cd1132b3d5d64dac1382999a2d2dc05faaf",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "null",
+      "seed": 1001,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1001,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56629.02549535195,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56629.02549535195,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28586.67834034784,
+          "test_nats": -28473.62320740335,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.0375109170563519,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9583333333290993,
+              0.041666666670900764
+            ],
+            [
+              0.04716481187500348,
+              0.9528351881249965
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 7.275957614183426e-12
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56628.78974678947,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56628.78974678947,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28586.58835251931,
+          "test_nats": -28473.280248267096,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06234458298422396,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            1.0695287418026111
+          ],
+          "scale": [
+            0.37254470267904205
+          ],
+          "baseline": [
+            [
+              0.9582822120554413,
+              0.041717787944558854
+            ],
+            [
+              0.04724139686321206,
+              0.952758603136788
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.04140747703963575
+              ],
+              [
+                -0.06233306587038423
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            0.11114767366672096
+          ],
+          "objective_min_increment": 2.1827872842550278e-11
+        },
+        {
+          "arm": "event",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56626.24961028271,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56626.24961028271,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28585.619387385523,
+          "test_nats": -28489.250622052838,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.0806020840536803,
+          "columns": [
+            "speed",
+            "insertion",
+            "encounter",
+            "lagged_reward"
+          ],
+          "mean": [
+            1.0695287418026147,
+            0.020005001250312578,
+            0.06001500375093773,
+            0.5026256564141035
+          ],
+          "scale": [
+            0.3725447026790416,
+            0.14001714600465076,
+            0.23751463760306335,
+            0.4999931058808616
+          ],
+          "baseline": [
+            [
+              0.9618362438505065,
+              0.03816375614949361
+            ],
+            [
+              0.04695795410458155,
+              0.9530420458954185
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.04852402136188921
+              ],
+              [
+                -0.062394023962398966
+              ]
+            ],
+            [
+              [
+                0.7478253667573191
+              ],
+              [
+                0.06802036050629465
+              ]
+            ],
+            [
+              [
+                -0.07520490638182528
+              ],
+              [
+                -0.0308240515420942
+              ]
+            ],
+            [
+              [
+                0.0576315453604193
+              ],
+              [
+                -0.0370142758429302
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            0.13025019819888325,
+            -5.340955647906719,
+            0.3166327226851105,
+            -0.11526468001771158
+          ],
+          "objective_min_increment": 1.4551915228366852e-11,
+          "behavior_prediction": {
+            "history_test_log_score": -1051.1064793242483,
+            "with_filtered_neural_test_log_score": -1051.1106507756435,
+            "added_test_nats": -0.004171451395222903,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/null-1001.npz",
+      "artifact_sha256": "578a8006744778891cc17b29c90706b3faf9f3358c3004d0dbd2452cbf2730f4",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "null",
+      "seed": 1002,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1002,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57062.42950628133,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57062.42950628133,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28591.240025032617,
+          "test_nats": -28373.674576455483,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.037714082980528474,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.956007568541635,
+              0.04399243145836485
+            ],
+            [
+              0.04880636610768116,
+              0.9511936338923187
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 2.465894795022905e-07
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57060.865112267136,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57060.865112267136,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28591.4516554887,
+          "test_nats": -28375.936614795613,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06846866593696177,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            0.9987162146390013
+          ],
+          "scale": [
+            0.33163799992065635
+          ],
+          "baseline": [
+            [
+              0.9558490953196208,
+              0.04415090468037908
+            ],
+            [
+              0.048997313757330845,
+              0.9510026862426693
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                0.13592147157988557
+              ],
+              [
+                0.13034360475642393
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            -0.4098489063750369
+          ],
+          "objective_min_increment": 2.4656765162944794e-07
+        },
+        {
+          "arm": "event",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57057.20888973858,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57057.20888973857,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28591.710638673496,
+          "test_nats": -28386.093543442083,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.07935308292508125,
+          "columns": [
+            "speed",
+            "insertion",
+            "encounter",
+            "lagged_reward"
+          ],
+          "mean": [
+            0.9987162146390027,
+            0.020005001250312578,
+            0.06001500375093773,
+            0.5026256564141035
+          ],
+          "scale": [
+            0.3316379999206564,
+            0.14001714600465082,
+            0.23751463760306335,
+            0.49999310588086154
+          ],
+          "baseline": [
+            [
+              0.9599595597688816,
+              0.04004044023111853
+            ],
+            [
+              0.048713390979919766,
+              0.9512866090200802
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                0.12644125143561594
+              ],
+              [
+                0.12993727808298564
+              ]
+            ],
+            [
+              [
+                0.7647138971592377
+              ],
+              [
+                0.00849881437118106
+              ]
+            ],
+            [
+              [
+                0.046918484804623094
+              ],
+              [
+                -0.0572995314316823
+              ]
+            ],
+            [
+              [
+                0.13973718701306875
+              ],
+              [
+                -0.12694040943565488
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            -0.38126285728977594,
+            -5.461573235708125,
+            -0.19753934021966973,
+            -0.279478227538532
+          ],
+          "objective_min_increment": 2.465749275870621e-07,
+          "behavior_prediction": {
+            "history_test_log_score": -1020.5663184292582,
+            "with_filtered_neural_test_log_score": -1020.8739761130101,
+            "added_test_nats": -0.3076576837519269,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/null-1002.npz",
+      "artifact_sha256": "3f336014bf828118638588f029104885a5e689e4b8b2acfbf32c4450c4f47899",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "null",
+      "seed": 1003,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1003,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 4000,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57077.23167221471,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57077.23167221473,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28489.404522134817,
+          "test_nats": -28477.822642049276,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.03955754195339978,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9512661251909452,
+              0.04873387480905488
+            ],
+            [
+              0.053515215126118766,
+              0.9464847848738812
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 5.4424162954092026e-09
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57076.04484448673,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57076.04484448671,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28491.087010160943,
+          "test_nats": -28479.51962439149,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.06299179187044501,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            0.9318361204718125
+          ],
+          "scale": [
+            0.35249031278158777
+          ],
+          "baseline": [
+            [
+              0.9513350796748831,
+              0.048664920325116955
+            ],
+            [
+              0.052954926485861975,
+              0.947045073514138
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                0.07074425268850155
+              ],
+              [
+                -0.1494926165980075
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            -0.20069843091641656
+          ],
+          "objective_min_increment": 5.682522896677256e-09
+        },
+        {
+          "arm": "event",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -57072.55119451644,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -57072.55119451644,
+              "converged": true,
+              "iterations": 3,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28492.46074076119,
+          "test_nats": -28483.252279821623,
+          "test_state_accuracy": 1.0,
+          "seconds": 0.0749509169254452,
+          "columns": [
+            "speed",
+            "insertion",
+            "encounter",
+            "lagged_reward"
+          ],
+          "mean": [
+            0.9318361204718131,
+            0.020005001250312578,
+            0.06001500375093773,
+            0.5076269067266816
+          ],
+          "scale": [
+            0.35249031278158804,
+            0.14001714600465082,
+            0.23751463760306332,
+            0.4999418269096753
+          ],
+          "baseline": [
+            [
+              0.9515310075590658,
+              0.048468992440934194
+            ],
+            [
+              0.05264121903103687,
+              0.947358780968963
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                0.0653327239797638
+              ],
+              [
+                -0.16758761648640466
+              ]
+            ],
+            [
+              [
+                -0.013024083380743444
+              ],
+              [
+                -0.02144713888334536
+              ]
+            ],
+            [
+              [
+                0.15353698415826106
+              ],
+              [
+                0.13599528191414015
+              ]
+            ],
+            [
+              [
+                0.08743541844345788
+              ],
+              [
+                0.15315151737229432
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            -0.18534615452040978,
+            0.09301777498243562,
+            -0.6464316713602026,
+            -0.17489118480829746
+          ],
+          "objective_min_increment": 5.871697794646025e-09,
+          "behavior_prediction": {
+            "history_test_log_score": -1066.9171888632848,
+            "with_filtered_neural_test_log_score": -1067.9966181196712,
+            "added_test_nats": -1.0794292563864474,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/null-1003.npz",
+      "artifact_sha256": "73de90389986bf11c16a78701120e9c14654125d00e3cc5550e1df9ead81d6ab",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "coverage",
+      "seed": 1001,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1001,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 3501,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56138.52931061418,
+              "converged": true,
+              "iterations": 24,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56138.47289639456,
+              "converged": true,
+              "iterations": 19,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28292.321273386555,
+          "test_nats": -28134.094300388027,
+          "test_state_accuracy": null,
+          "seconds": 0.23139645787887275,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9532401605752006,
+              0.04675983942479939
+            ],
+            [
+              0.05786747357668654,
+              0.9421325264233135
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 0.05013233188947197
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56137.59574489799,
+              "converged": true,
+              "iterations": 26,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56135.751926108416,
+              "converged": true,
+              "iterations": 45,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28300.94721046956,
+          "test_nats": -28137.499702594152,
+          "test_state_accuracy": null,
+          "seconds": 0.6701809999067336,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            1.0695287418026111
+          ],
+          "scale": [
+            0.37254470267904205
+          ],
+          "baseline": [
+            [
+              0.9417229411869406,
+              0.05827705881305937
+            ],
+            [
+              0.06719540264457712,
+              0.9328045973554229
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.2629816431015923
+              ],
+              [
+                -0.061632318545925734
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            0.7059062743623509
+          ],
+          "objective_min_increment": 0.05400830446887994
+        },
+        {
+          "arm": "event",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56132.693596330886,
+              "converged": false,
+              "iterations": 51,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56132.53275349544,
+              "converged": true,
+              "iterations": 44,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28300.86219906744,
+          "test_nats": -28141.285742631626,
+          "test_state_accuracy": null,
+          "seconds": 1.0916290408931673,
+          "columns": [
+            "speed",
+            "insertion",
+            "encounter",
+            "lagged_reward"
+          ],
+          "mean": [
+            1.0695287418026147,
+            0.020005001250312578,
+            0.06001500375093773,
+            0.5026256564141035
+          ],
+          "scale": [
+            0.3725447026790416,
+            0.14001714600465076,
+            0.23751463760306335,
+            0.4999931058808616
+          ],
+          "baseline": [
+            [
+              0.9338848027819922,
+              0.06611519721800796
+            ],
+            [
+              0.0678931125659942,
+              0.9321068874340058
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.006600023085158341
+              ],
+              [
+                0.3972376217841504
+              ]
+            ],
+            [
+              [
+                -0.1912704836646809
+              ],
+              [
+                0.11015404486183139
+              ]
+            ],
+            [
+              [
+                0.12138238351833189
+              ],
+              [
+                0.3393491540428591
+              ]
+            ],
+            [
+              [
+                -0.16264230769540305
+              ],
+              [
+                -0.09571489416771703
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            0.017716056724726693,
+            1.3660504382679515,
+            -0.5110522228999934,
+            0.3252891005544334
+          ],
+          "objective_min_increment": 0.05589681695710169,
+          "behavior_prediction": {
+            "history_test_log_score": -1051.1064793242483,
+            "with_filtered_neural_test_log_score": -1050.9276628246575,
+            "added_test_nats": 0.1788164995907664,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/coverage-1001.npz",
+      "artifact_sha256": "efd3c5edf32f376837be464f503055185462d83d15c3e21cf88335641167d7ba",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "coverage",
+      "seed": 1002,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1002,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 3501,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56517.195867682436,
+              "converged": true,
+              "iterations": 33,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56514.183261624494,
+              "converged": true,
+              "iterations": 49,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28239.386327649005,
+          "test_nats": -28050.188004876614,
+          "test_state_accuracy": null,
+          "seconds": 0.27243066602386534,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.981299621329174,
+              0.018700378670825957
+            ],
+            [
+              0.05225553437491972,
+              0.9477444656250804
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 0.05499145948124351
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56513.94973502242,
+              "converged": true,
+              "iterations": 37,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56513.823033799876,
+              "converged": true,
+              "iterations": 30,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28241.079012457983,
+          "test_nats": -28059.145694452967,
+          "test_state_accuracy": null,
+          "seconds": 0.5851421658881009,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            0.9987162146390013
+          ],
+          "scale": [
+            0.33163799992065635
+          ],
+          "baseline": [
+            [
+              0.9768602368212072,
+              0.02313976317879273
+            ],
+            [
+              0.053386048003510246,
+              0.9466139519964899
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                0.5417588936757569
+              ],
+              [
+                -0.5645055899102294
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            -1.6335850952103543
+          ],
+          "objective_min_increment": 0.054377495718654245
+        },
+        {
+          "arm": "event",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56511.90224801904,
+              "converged": true,
+              "iterations": 40,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56509.538246648975,
+              "converged": false,
+              "iterations": 51,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28242.669375847883,
+          "test_nats": -28067.682248411547,
+          "test_state_accuracy": null,
+          "seconds": 1.2168676659930497,
+          "columns": [
+            "speed",
+            "insertion",
+            "encounter",
+            "lagged_reward"
+          ],
+          "mean": [
+            0.9987162146390027,
+            0.020005001250312578,
+            0.06001500375093773,
+            0.5026256564141035
+          ],
+          "scale": [
+            0.3316379999206564,
+            0.14001714600465082,
+            0.23751463760306335,
+            0.49999310588086154
+          ],
+          "baseline": [
+            [
+              0.9800851379277216,
+              0.019914862072278335
+            ],
+            [
+              0.036860149400880844,
+              0.9631398505991192
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                0.8158480668738267
+              ],
+              [
+                -1.081552210927105
+              ]
+            ],
+            [
+              [
+                0.5086001648313258
+              ],
+              [
+                0.4458272699790906
+              ]
+            ],
+            [
+              [
+                1.0286777879734788
+              ],
+              [
+                -0.07338799973290962
+              ]
+            ],
+            [
+              [
+                0.01742451009973341
+              ],
+              [
+                0.35417082680289047
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            -2.460056046258319,
+            -3.632413453238306,
+            -4.331007967991491,
+            -0.03484950071268648
+          ],
+          "objective_min_increment": 0.06371221101289848,
+          "behavior_prediction": {
+            "history_test_log_score": -1020.5663184292582,
+            "with_filtered_neural_test_log_score": -1020.7772313756234,
+            "added_test_nats": -0.21091294636516977,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/coverage-1002.npz",
+      "artifact_sha256": "d98d733be767324fe819f415cc30eb48fe0df6eed51a961fd8f50704d27c5dc4",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    },
+    {
+      "scenario": "coverage",
+      "seed": 1003,
+      "metadata": {
+        "dt": 0.1,
+        "seed": 1003,
+        "training_stop": 4000,
+        "behavior_discount": 0.9,
+        "candidates": [
+          {
+            "name": "speed",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "insertion",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "encounter",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_reward",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "success_index",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          },
+          {
+            "name": "barrier_present",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "experience",
+            "units": "dimensionless",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "elapsed_time",
+            "units": "seconds",
+            "encoding": "continuous",
+            "timestamp": "destination-bin start",
+            "availability": "synthetic sensor available at bin start"
+          },
+          {
+            "name": "lagged_error",
+            "units": "dimensionless",
+            "encoding": "binary",
+            "timestamp": "destination-bin start",
+            "availability": "outcome from previous bin"
+          }
+        ],
+        "startup_movement": "observed synthetic pause",
+        "limits": "Synthetic event flags do not alter geometry; speed-like sensor is not route displacement speed; success index is a behavior-only proxy"
+      },
+      "stationary_bins": 3501,
+      "starts_per_arm": 2,
+      "rows": [
+        {
+          "arm": "constant",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56594.961504812476,
+              "converged": true,
+              "iterations": 26,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56594.48560904834,
+              "converged": true,
+              "iterations": 29,
+              "failure": null
+            }
+          ],
+          "selected_start": 1,
+          "val_nats": -28216.822385746527,
+          "test_nats": -28106.58895130927,
+          "test_state_accuracy": null,
+          "seconds": 0.17940283310599625,
+          "columns": [],
+          "mean": null,
+          "scale": null,
+          "baseline": [
+            [
+              0.9387628688760657,
+              0.06123713112393427
+            ],
+            [
+              0.06607584981527503,
+              0.933924150184725
+            ]
+          ],
+          "transition_weights": null,
+          "raw_switch_logit_slopes": null,
+          "objective_min_increment": 0.05055736825306667
+        },
+        {
+          "arm": "speed",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56593.40769990661,
+              "converged": true,
+              "iterations": 23,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56593.95308115873,
+              "converged": true,
+              "iterations": 31,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28215.429634894503,
+          "test_nats": -28098.81038412172,
+          "test_state_accuracy": null,
+          "seconds": 0.5505254580639303,
+          "columns": [
+            "speed"
+          ],
+          "mean": [
+            0.9318361204718125
+          ],
+          "scale": [
+            0.35249031278158777
+          ],
+          "baseline": [
+            [
+              0.9479630070613421,
+              0.05203699293865791
+            ],
+            [
+              0.05680767927274286,
+              0.9431923207272571
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.3758304872000574
+              ],
+              [
+                0.4270710993984113
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            1.0662150804494075
+          ],
+          "objective_min_increment": 0.046343419868208
+        },
+        {
+          "arm": "event",
+          "n_maps": 2,
+          "failed": false,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -56588.7318495123,
+              "converged": true,
+              "iterations": 25,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -56589.325134116116,
+              "converged": true,
+              "iterations": 41,
+              "failure": null
+            }
+          ],
+          "selected_start": 0,
+          "val_nats": -28220.98521420136,
+          "test_nats": -28100.74295882347,
+          "test_state_accuracy": null,
+          "seconds": 0.8686769169289619,
+          "columns": [
+            "speed",
+            "insertion",
+            "encounter",
+            "lagged_reward"
+          ],
+          "mean": [
+            0.9318361204718131,
+            0.020005001250312578,
+            0.06001500375093773,
+            0.5076269067266816
+          ],
+          "scale": [
+            0.35249031278158804,
+            0.14001714600465082,
+            0.23751463760306332,
+            0.4999418269096753
+          ],
+          "baseline": [
+            [
+              0.9595629864656084,
+              0.040437013534391546
+            ],
+            [
+              0.045330041096392736,
+              0.9546699589036073
+            ]
+          ],
+          "transition_weights": [
+            [
+              [
+                -0.4950279431733612
+              ],
+              [
+                0.40466329507570264
+              ]
+            ],
+            [
+              [
+                -0.2915501521312795
+              ],
+              [
+                0.056968110467895496
+              ]
+            ],
+            [
+              [
+                -0.3238647192267806
+              ],
+              [
+                -0.4337794026058799
+              ]
+            ],
+            [
+              [
+                0.566503125531235
+              ],
+              [
+                -0.3306902885316187
+              ]
+            ]
+          ],
+          "raw_switch_logit_slopes": [
+            1.4043731848032177,
+            2.0822460709318795,
+            1.363556884304648,
+            -1.1331380873510817
+          ],
+          "objective_min_increment": 0.04806860405369662,
+          "behavior_prediction": {
+            "history_test_log_score": -1066.9171888632848,
+            "with_filtered_neural_test_log_score": -1067.03794214323,
+            "added_test_nats": -0.12075327994534746,
+            "interpretation": "Synthetic behavioral negative control; correlated bins are not independent replicates"
+          }
+        }
+      ],
+      "artifact": "output/multi-map-place-fields/event-transitions/coverage-1003.npz",
+      "artifact_sha256": "e8b35d7eb4ba3ab0fa4ff4ea8b6bb45b84bd1759cf7b7869f8cb96555671f33e",
+      "truth_interpretation": "Evaluator-only; coverage has no shared switching truth"
+    }
+  ],
+  "source_sha256": {
+    "notebooks/multi_map_transition_validation.py": "b6f46da024da4345885bb38f1a09917acc70a022346e9d4cd96d4c731982fcd9",
+    "src/state_space_practice/discrete_transitions.py": "109b0a677e3b93fab7372b0f9f078f9660600aedda9455474217fae1c5dddcc2",
+    "src/state_space_practice/multi_map_place_field.py": "f5c534c84bcd57f3a7386cdc02569e1d00e30dea8340485677b392f560f0afff",
+    "src/state_space_practice/transition_covariates.py": "0d90b64d3ba50636225f5eedbaf03e430e53a1f1cd1ef5cf911fa49d2f5dd93f",
+    "src/state_space_practice/simulate/transition_multi_map.py": "d913c8708e260ec37d986e2d6af9f4a0027dbfc9ad52dac36875bb741549b462",
+    "src/state_space_practice/movement_condition.py": "67fedaea1825d687045c6d0bb40b5e1c567dfb4c2922fad76f61cb87df8344ce"
+  },
+  "elapsed_seconds": 12.60385537496768,
+  "peak_rss_mib": 937.5625,
+  "devices": [
+    "cpu:0"
+  ],
+  "precision": "float64",
+  "evaluation": "Training objectives choose starts; every arm frozen before validation/test; boundary prior includes the transition into the first target bin; no test tuning"
+}

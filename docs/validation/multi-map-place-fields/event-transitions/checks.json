@@ -1,0 +1,45 @@
+{
+  "date": "2026-10-13",
+  "phase_tests": {
+    "passed": 41,
+    "seconds": 13.23,
+    "independent_seconds": 11.94
+  },
+  "affected_compatibility": {
+    "passed": 195,
+    "seconds": 65.71,
+    "additional_none_fit_passed": true,
+    "note": "Affected run overlapped broad suite; two additional fast cases and None-fit case passed in phase suite"
+  },
+  "broad_fast": {
+    "passed": 2699,
+    "skipped": 1,
+    "deselected_slow": 1070,
+    "seconds": 390.43,
+    "note": "Collected before two additional fast cases, which passed separately"
+  },
+  "mypy_source_files": 57,
+  "ruff": "passed",
+  "formatted_files": 193,
+  "independent_review": {
+    "agent": "transition_review",
+    "status": "approved",
+    "replayed_models": 48,
+    "max_test_posterior_error": 0.0,
+    "max_test_likelihood_error": 0.0,
+    "max_training_objective_error": 0.0
+  },
+  "provenance": {
+    "synthetic_source_hashes": 6,
+    "real_smoke_source_hashes": 5,
+    "recording_hashes": 15,
+    "fit_attempts": 96,
+    "svg_sha256": "3176d28ef62045c7d43002e22e245fb06cc0f2537d3245ef9d2ec878d3aa6e88",
+    "paper_input_sha256": "60383b394b597e2900545548ecac7c53a8601038ace9dbeb42d7f9a5fe1c93b3",
+    "paper_index_sha256": "69c0efb557d91c62270b73faadaff2201a5137ab50cb04a979a0ca9c8d42a94a",
+    "paper_status_sha256": "3e68fc491ce4df248c5e98a5db2905cb079bd8176e9ea18501d10d1a5dd5cb38",
+    "paper_unchanged": true,
+    "local_doc_links": 109,
+    "final_presentation_regeneration_numerics_unchanged": true
+  }
+}
