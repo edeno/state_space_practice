@@ -1,0 +1,381 @@
+{
+  "settings": {
+    "n_neurons": 8,
+    "total_time": 300.0,
+    "dt": 0.02,
+    "dwell_time": 20.0,
+    "map_separation": 1.0,
+    "seed": 0,
+    "max_iter": 50,
+    "penalty": "identity"
+  },
+  "support_screen": {
+    "radius_cm": 10.0,
+    "min_seconds": 1.0,
+    "min_independent_visits": 2,
+    "independent_visit_gap_seconds": 1.0,
+    "adopted_after_independent_review": true,
+    "purpose": "Evaluator-only planted-field support; not a field-uncertainty guarantee"
+  },
+  "fit": {
+    "converged": true,
+    "state_accuracy": 0.9757333333333333,
+    "map_label_permutation": [
+      1,
+      0
+    ],
+    "transition_diagonals_by_true_map": [
+      0.9984205803947772,
+      0.9995593993063492
+    ],
+    "true_transition_diagonals": [
+      0.999,
+      0.999
+    ],
+    "seconds": 1.799033208983019,
+    "process_peak_rss_mib": 673.109375,
+    "devices": [
+      "cpu:0"
+    ],
+    "dtype": "float64",
+    "compilation_included": true
+  },
+  "original_unconditional_gate": {
+    "threshold": 0.9,
+    "passed": false,
+    "minimum_correlation": 0.6404782520622613,
+    "minimum_oracle_responsibility_correlation": 0.6398179986740299
+  },
+  "support_qualified_gate": {
+    "threshold": 0.9,
+    "fields_per_map": [
+      5,
+      8
+    ],
+    "passes_nonempty_guard": true,
+    "passed": true,
+    "minimum_correlation": 0.9425244456711023
+  },
+  "diagnostics": {
+    "oracle_only": true,
+    "oracle_glm_all_converged": true,
+    "zero_design_grid_rows": 39,
+    "y_interval_edges_cm": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80
+    ],
+    "y_exposure_seconds_by_true_map": [
+      [
+        7.0200000000000005,
+        7.5200000000000005,
+        10.06,
+        8.0,
+        8.0,
+        2.7800000000000002,
+        0.0,
+        2.12,
+        4.0,
+        4.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.52
+      ],
+      [
+        14.18,
+        11.3,
+        9.92,
+        12.0,
+        12.0,
+        17.22,
+        20.0,
+        17.88,
+        16.0,
+        16.0,
+        16.0,
+        16.0,
+        16.0,
+        16.0,
+        15.22,
+        14.26
+      ]
+    ],
+    "map_exposure_seconds": [
+      60.02,
+      239.98000000000002
+    ]
+  },
+  "fields": [
+    {
+      "neuron": 0,
+      "true_map": 0,
+      "center_cm": [
+        52.648211744697456,
+        16.28492206656912
+      ],
+      "center_neighborhood_seconds": 5.84,
+      "independent_visits": 7,
+      "supported": true,
+      "nearest_observation_cm": 0.05603161669506002,
+      "full_grid_correlation": 0.9810354048637041,
+      "interior_grid_correlation": 0.9922449644229364,
+      "oracle_responsibility_correlation": 0.9817108373164263
+    },
+    {
+      "neuron": 0,
+      "true_map": 1,
+      "center_cm": [
+        69.62193424572655,
+        59.07347990684964
+      ],
+      "center_neighborhood_seconds": 10.74,
+      "independent_visits": 8,
+      "supported": true,
+      "nearest_observation_cm": 0.13954987024770393,
+      "full_grid_correlation": 0.9657941621114904,
+      "interior_grid_correlation": 0.9923121901798189,
+      "oracle_responsibility_correlation": 0.9687454275416464
+    },
+    {
+      "neuron": 1,
+      "true_map": 0,
+      "center_cm": [
+        28.36636676872661,
+        38.82837371591506
+      ],
+      "center_neighborhood_seconds": 2.3000000000000003,
+      "independent_visits": 3,
+      "supported": true,
+      "nearest_observation_cm": 1.5772246436666193,
+      "full_grid_correlation": 0.9463100979285796,
+      "interior_grid_correlation": 0.9443219368992978,
+      "oracle_responsibility_correlation": 0.9496791622351904
+    },
+    {
+      "neuron": 1,
+      "true_map": 1,
+      "center_cm": [
+        56.142483168412916,
+        36.91445637548785
+      ],
+      "center_neighborhood_seconds": 12.620000000000001,
+      "independent_visits": 15,
+      "supported": true,
+      "nearest_observation_cm": 0.21008286238672452,
+      "full_grid_correlation": 0.988866736687679,
+      "interior_grid_correlation": 0.9887593726758432,
+      "oracle_responsibility_correlation": 0.9885401195799547
+    },
+    {
+      "neuron": 2,
+      "true_map": 0,
+      "center_cm": [
+        66.37222918946827,
+        48.98277911050702
+      ],
+      "center_neighborhood_seconds": 2.66,
+      "independent_visits": 2,
+      "supported": true,
+      "nearest_observation_cm": 0.9230564494244788,
+      "full_grid_correlation": 0.9733696636368024,
+      "interior_grid_correlation": 0.9930406281078851,
+      "oracle_responsibility_correlation": 0.9727563830744165
+    },
+    {
+      "neuron": 2,
+      "true_map": 1,
+      "center_cm": [
+        39.83674954014708,
+        44.35176673698455
+      ],
+      "center_neighborhood_seconds": 12.48,
+      "independent_visits": 17,
+      "supported": true,
+      "nearest_observation_cm": 1.4577798780314029,
+      "full_grid_correlation": 0.99793117130372,
+      "interior_grid_correlation": 0.997973979946167,
+      "oracle_responsibility_correlation": 0.9978486585343707
+    },
+    {
+      "neuron": 3,
+      "true_map": 0,
+      "center_cm": [
+        21.461972258230123,
+        65.46615233089528
+      ],
+      "center_neighborhood_seconds": 0.0,
+      "independent_visits": 0,
+      "supported": false,
+      "nearest_observation_cm": 11.917790509647377,
+      "full_grid_correlation": 0.87561641391983,
+      "interior_grid_correlation": 0.8747554062601531,
+      "oracle_responsibility_correlation": 0.8936080664481624
+    },
+    {
+      "neuron": 3,
+      "true_map": 1,
+      "center_cm": [
+        43.542565965461336,
+        17.23871446804307
+      ],
+      "center_neighborhood_seconds": 8.84,
+      "independent_visits": 13,
+      "supported": true,
+      "nearest_observation_cm": 0.9444390258371637,
+      "full_grid_correlation": 0.9890179614254253,
+      "interior_grid_correlation": 0.9970954509451904,
+      "oracle_responsibility_correlation": 0.9891929491783921
+    },
+    {
+      "neuron": 4,
+      "true_map": 0,
+      "center_cm": [
+        18.294668306261283,
+        52.82389539846647
+      ],
+      "center_neighborhood_seconds": 1.8800000000000001,
+      "independent_visits": 2,
+      "supported": true,
+      "nearest_observation_cm": 0.48838625814321623,
+      "full_grid_correlation": 0.9425244456711023,
+      "interior_grid_correlation": 0.9459994468270738,
+      "oracle_responsibility_correlation": 0.9433645018520926
+    },
+    {
+      "neuron": 4,
+      "true_map": 1,
+      "center_cm": [
+        25.3493697190373,
+        47.512789441556876
+      ],
+      "center_neighborhood_seconds": 10.74,
+      "independent_visits": 15,
+      "supported": true,
+      "nearest_observation_cm": 0.2411020512670486,
+      "full_grid_correlation": 0.9964244074289588,
+      "interior_grid_correlation": 0.9967137986490368,
+      "oracle_responsibility_correlation": 0.9963719000817498
+    },
+    {
+      "neuron": 5,
+      "true_map": 0,
+      "center_cm": [
+        26.45121752018355,
+        68.91452925386585
+      ],
+      "center_neighborhood_seconds": 0.0,
+      "independent_visits": 0,
+      "supported": false,
+      "nearest_observation_cm": 10.834951271895708,
+      "full_grid_correlation": 0.6404782520622613,
+      "interior_grid_correlation": 0.7938695136806472,
+      "oracle_responsibility_correlation": 0.6398179986740299
+    },
+    {
+      "neuron": 5,
+      "true_map": 1,
+      "center_cm": [
+        61.86870160218653,
+        45.669606843655785
+      ],
+      "center_neighborhood_seconds": 12.82,
+      "independent_visits": 13,
+      "supported": true,
+      "nearest_observation_cm": 2.028056576271257,
+      "full_grid_correlation": 0.9938554963187907,
+      "interior_grid_correlation": 0.9948110578107588,
+      "oracle_responsibility_correlation": 0.9938609866635919
+    },
+    {
+      "neuron": 6,
+      "true_map": 0,
+      "center_cm": [
+        21.13211599429942,
+        28.34316517453865
+      ],
+      "center_neighborhood_seconds": 1.82,
+      "independent_visits": 3,
+      "supported": true,
+      "nearest_observation_cm": 6.553280344629482,
+      "full_grid_correlation": 0.977870701719738,
+      "interior_grid_correlation": 0.9793364900146558,
+      "oracle_responsibility_correlation": 0.9786021570566266
+    },
+    {
+      "neuron": 6,
+      "true_map": 1,
+      "center_cm": [
+        37.00433439420456,
+        48.1184571320551
+      ],
+      "center_neighborhood_seconds": 10.620000000000001,
+      "independent_visits": 12,
+      "supported": true,
+      "nearest_observation_cm": 0.11341350607991406,
+      "full_grid_correlation": 0.9948950475488213,
+      "interior_grid_correlation": 0.9947177894981767,
+      "oracle_responsibility_correlation": 0.9947615757677667
+    },
+    {
+      "neuron": 7,
+      "true_map": 0,
+      "center_cm": [
+        12.637881911993569,
+        62.71420382290044
+      ],
+      "center_neighborhood_seconds": 0.36,
+      "independent_visits": 1,
+      "supported": false,
+      "nearest_observation_cm": 9.029722572006078,
+      "full_grid_correlation": 0.7984748832768348,
+      "interior_grid_correlation": 0.8216506025354477,
+      "oracle_responsibility_correlation": 0.8131014010901967
+    },
+    {
+      "neuron": 7,
+      "true_map": 1,
+      "center_cm": [
+        59.96661224460893,
+        24.124016380875744
+      ],
+      "center_neighborhood_seconds": 11.02,
+      "independent_visits": 15,
+      "supported": true,
+      "nearest_observation_cm": 2.3178486861463377,
+      "full_grid_correlation": 0.9900551112288651,
+      "interior_grid_correlation": 0.9924552018783667,
+      "oracle_responsibility_correlation": 0.9898507575543186
+    }
+  ],
+  "source_sha256": {
+    "notebooks/multi_map_recovery_audit.py": "2a11c54915ddd9bbc4a1c7dcd664dd6c5237948a609fc66a51aefcc6a7590426",
+    "src/state_space_practice/multi_map_place_field.py": "627b2249ce23955bd8effa30cc3f0f5aa2998fb1ba2ff059f544b445125a462b",
+    "src/state_space_practice/place_field_model.py": "27512b436e96952306c28ab5a97a618421e79deaf2dd7926897567f3891768b0",
+    "src/state_space_practice/simulate_data.py": "faaa808ba05d60a047676ff14916d01aac5d6dbfcc10fd8525909fb43271020c",
+    "src/state_space_practice/simulate/multi_map_evaluation.py": "0a71bd0cf42831a88554fd6d3ea38ef977f6cf5effb8a468c782336f2510ed65",
+    "src/state_space_practice/utils.py": "a310799f94b2ed5ecdadb2e7beaa1b2b68a89522c99fc77b386f6ec95ac7ad4b"
+  },
+  "limits": [
+    "Training reconstruction and evaluator-only planted-field support, not held-out field calibration",
+    "The original unsupported-field failure is preserved; ordinary fitting receives only design and spikes",
+    "No fit settings or seeds were selected using these correlations",
+    "The support screen is descriptive and does not establish calibrated extrapolation or biological map identity"
+  ]
+}

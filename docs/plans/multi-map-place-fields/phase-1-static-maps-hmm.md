@@ -2,15 +2,19 @@
 
 [← back to PLAN.md](PLAN.md) · [overview](overview.md) · [designs](designs.md) · [contracts](shared-contracts.md)
 
-**Status (2026-10-12):** Static single-session implementation complete on
+**Status (2026-10-13):** Static single-session implementation complete on
 `feature/multi-map-place-fields-reference`. See the
 [user guide](../../multi-map-place-fields.md) and
-[completion evidence](../../validation/multi-map-place-fields/phase-1-completion/README.md).
+[completion evidence](../../validation/multi-map-place-fields/phase-1-completion/README.md),
+followed by the
+[independent acceptance review](../../validation/multi-map-place-fields/phase-1-review/README.md).
 The simple simulator API, EM/SGD, K-grid selection, nominal BIC/AIC, spline
 penalty, behavior helpers and read-only J16 smoke script are delivered.
 Conditional state inference is exact; field uncertainty and the later phases
-remain open. The broad CPU fast-suite timing exceeds the historical one-minute
-target, as it did before this completion work; the measured result is recorded.
+remain open. On 2026-10-13 the user approved support-aware field recovery while
+retaining the original unsupported-field failure, and Phase-1-specific checks plus
+no broad-suite regression while tracking repository-wide speed separately.
+The original fixture, seed, model settings and all field scores remain recorded.
 
 **Numerical reconciliation:** The implemented model uses an unclipped Poisson
 objective with matching derivatives and normalized likelihoods. Historical
@@ -185,7 +189,7 @@ pass the [sampling/uncertainty gate](sampling-and-barriers.md#field-uncertainty-
   `MultiMapPlaceFieldModel` to the lazily loaded entry points list. Public docstrings are
   written as part of the module task above, not afterwards. The delivered guide
   is `docs/multi-map-place-fields.md`; the fitting, helper and simulator checks
-  are grouped in `test_multi_map_api.py`, `test_multi_map_simulator_api.py` and
+  are grouped in `test_multi_map_api.py`, `test_multi_map_recovery.py`, `test_multi_map_simulator_api.py` and
   `test_multi_map_ca1_smoke.py`, alongside the original numerical tests.
 
 - **Real-data smoke script** `notebooks/multi_map_ca1_smoke.py` (jupytext percent format,
@@ -253,17 +257,17 @@ comparisons to phase 3. Profile phase 1 before choosing the large-data interface
 | `::test_transition_matrix_map_estimate_with_prior_and_empty_row` | pseudo-counts shift the estimate toward the diagonal; a zero-mass row keeps the previous row; rows sum to 1 |
 | `::test_validation_errors_and_not_fitted` | wrong spike shape, negative counts, `n_maps=0`, non-symmetric `penalty`, `initial_responsibilities` rows not summing to 1, refit with a different `n_basis` → `ValueError`; `predict_rate_map`, `score`, `viterbi_path`, `bic` before fit → `NotFittedError` matching `"Call model.fit"`; `from_parameters(...).viterbi_path()` → `NotFittedError` |
 | `::test_low_occupancy_map_keeps_weights_and_warns` | call `_update_weights` with responsibilities giving map 1 occupancy `< n_basis + 1` → map 1 weights unchanged, map 0 weights changed, `caplog` has the occupancy warning |
-| `::test_smoothed_map_posterior_is_calibrated_at_true_parameters` | 20 simulated sessions (60 s, 6 neurons), `from_parameters(true W, Z, pi).predict_map_posterior`: per decile of `smoothed[:, 1]` with ≥ 200 samples, `\|freq(s_t = 1) - mean posterior\| < 0.05`; power guard: the renormalised cube of the posterior fails the same check |
-| `::test_k1_reduces_to_stationary_glm` (slow) | static single neuron from `simulate_2d_moving_place_field(drift_speed=0.0)`, `n_maps=1`, `penalty=1.0`, `max_newton_iter=15`, `max_iter=3`: `weights_[0, :, 0]` within `rtol=1e-6` of `PlaceFieldModel._fit_stationary_glm(Z, y, prior_precision=1.0)` (set `n_basis_per_neuron` first) and within `1e-4` of scipy L-BFGS-B; `log_likelihood_` equals `poisson.logpmf` sum (`1e-12`); `smoothed_map_prob_` all ones; `switch_probability_` all zeros; `viterbi_path()` all zeros; `n_free_params == n_basis` |
-| `::test_two_map_recovery` (slow, `fitted_two_map`) | Viterbi accuracy after `find_permutation` ≥ 0.95; per-map rate map on a 20×20 grid (`predict_rate_map(evaluate_basis(grid, basis_info))`) vs `gaussian_place_field_rate(grid, centers[:, :, k])` correlation ≥ 0.9 for every neuron with in-arena centre; `transition_matrix_` diagonal within 0.02 of truth; `smoothed_map_prob_.sum(0)` non-increasing (label convention) |
+| `test_multi_map_recovery.py::test_known_parameter_smoothed_states_are_calibrated_with_power_control` (slow) | 20 simulated sessions (60 s, 6 neurons), `from_parameters(true W, Z, pi).predict_map_posterior`: per decile of `smoothed[:, 1]` with ≥ 200 samples, `\|freq(s_t = 1) - mean posterior\| < 0.05`; power guard: the renormalised cube of the posterior fails the same check |
+| `test_multi_map_recovery.py::test_stationary_spline_fit_matches_legacy_glm_and_independent_optimizer` (slow) | static single neuron from `simulate_2d_moving_place_field(drift_speed=0.0)`, `n_maps=1`, `penalty=1.0`, `max_newton_iter=15`, `max_iter=3`: `weights_[0, :, 0]` within `rtol=1e-6` of `PlaceFieldModel._fit_stationary_glm(Z, y, prior_precision=1.0)` (set `n_basis_per_neuron` first) and within `1e-4` of scipy L-BFGS-B; `log_likelihood_` equals `poisson.logpmf` sum (`1e-12`); `smoothed_map_prob_` all ones; `switch_probability_` all zeros; `viterbi_path()` all zeros; `n_free_params == n_basis` |
+| `test_multi_map_recovery.py::test_spline_population_recovers_states_and_supported_gaussian_fields` (slow) | Keep the exact eight-neuron, 300-second, seed-0 fixture. Viterbi accuracy after `find_permutation` ≥ 0.95; transition diagonals within 0.02 of truth; occupancy-ordered labels. On the 20×20 physical grid, correlation ≥ 0.9 for supported fields. The declared evaluator-only screen requires ≥1 observed second and ≥2 visits separated by >1 second within the planted 10 cm field width. Require ≥5 supported fields per map; this fixture has 13/16. Save every field's score/support and the original all-grid failure; this retrospective screen is not universal identifiability or calibrated extrapolation. User approved this replacement on 2026-10-13 because the original all-field requirement included unvisited fields. |
 | `::test_identical_map_emissions_recover_prior_dynamics` | With identical per-map fields and fixed transitions, spike observations provide no map discrimination: posterior matches the prior-chain reference. Distinct fields give informative posteriors in a separate high-signal fixture. Recovery versus separation is evaluated over independent replicates in the simulation runner, not by requiring monotonic accuracy for one seed. |
-| `::test_em_objective_monotone_and_ll_improves` (slow) | `assert_ll_monotonic(log_likelihood_history_, tol=1e-8 * \|LL\|)`; `converged_` is a bool; `log_likelihood_` of a 30-iteration fit `>` that of a 1-iteration fit from the same `initial_responsibilities`; `len(history) <= max_iter + 1` |
+| `test_multi_map_api.py::test_em_more_iterations_improve_same_initialization` (slow) | `assert_ll_monotonic(log_likelihood_history_, tol=1e-8 * \|LL\|)`; `converged_` is a bool; `log_likelihood_` of a 30-iteration fit `>` that of a 1-iteration fit from the same `initial_responsibilities`; `len(history) <= max_iter + 1` |
 | `::test_bic_and_held_out_select_true_n_maps` (slow, explicit mark) | `fit_over_n_maps(K ∈ {1,2,3})` on a 70/30 split: `select_n_maps(rows, "bic") == 2` and `select_n_maps(rows, "held_out") == 2`; guard `LL(2) - LL(1) > 2 * n_neurons * n_basis * log(n_train)`; `n_free_params` for K = 2 equals `2 N B + 2 + 1` |
-| `::test_labels_ordered_by_occupancy_and_init_permutation_invariant` (slow) | fit from `gamma0` and from `gamma0[:, ::-1]` → `weights_`, `transition_matrix_`, `smoothed_map_prob_` identical to `1e-8`; `smoothed_map_prob_.sum(0)` descending |
+| `test_multi_map_api.py::test_em_initial_map_permutation_has_same_occupancy_ordered_fit` (slow) | fit from `gamma0` and from `gamma0[:, ::-1]` → `weights_`, `transition_matrix_`, `smoothed_map_prob_` identical to `1e-8`; `smoothed_map_prob_.sum(0)` descending |
 | `::test_fit_sgd_reaches_em_objective` (slow) | small problem (4 neurons, 60 s): `fit_sgd(num_steps=300)` final `log_likelihood_history_[-1]` within `1e-3` relative of EM's; SGD history improves first→last (`assert_ll_improves`); warm SGD from the EM solution does not decrease the objective by more than `1e-6` relative |
 | `::test_score_matches_training_log_likelihood_and_prefers_true_k` (slow) | `score(Z_train, y_train) == log_likelihood_` (`1e-10`); K = 2 model's `score(Z_test, y_test)` > K = 1 model's by at least `n_neurons * log(n_test)` |
 | `::test_nonfinite_sgd_clears_unusable_fitted_outputs` / `::test_unrepresentable_cold_sgd_initialization_leaves_model_unfitted` | the unclipped objective fails explicitly for unrepresentable parameters; failed cold initialization restores state, and unusable optimized outputs are cleared |
-| `::test_graph_basis_design_matrix_is_accepted` (skip if `neurospatial` missing) | Fit a contiguous all-valid graph interval and check rates/likelihood against an independent known-field reference in physical coordinates. Accept a valid graph penalty on an identified fixture; never compress an interior tracking gap by dropping rows. Complex-geometry recovery belongs in the shared simulation harness as well. |
+| `test_multi_map_recovery.py::test_graph_spatial_fit_and_physical_rates_match_independent_reference` (skip if `neurospatial` missing) | Fit a contiguous all-valid graph interval and check rates/likelihood against an independent known-field reference in physical coordinates. Accept a valid graph penalty on an identified fixture; never compress an interior tracking gap by dropping rows. Complex-geometry recovery belongs in the shared simulation harness as well. |
 | `test_invariances.py::TestMultiMapPlaceFieldInvariances::test_map_relabelling` | LL unchanged (`1e-12`); `smoothed[:, perm]`, `pairwise[:, perm][:, :, perm]`, `filtered[:, perm]` (`1e-10`); guard: permuting weights only changes LL by `> 1e-3` |
 | `...::test_neuron_relabelling` | permuting neurons and `weights_[perm]` leaves LL and posteriors unchanged (`1e-12`) |
 | `...::test_basis_change` | `Z @ M`, `solve(M, weights)` per map: LL and posteriors unchanged (`1e-10`) |
@@ -280,7 +284,7 @@ Mark slow / integration tests explicitly where the fit is inside a helper
 - Simulated only; no real data is checked in. `simulate_multi_map_session` (new, [designs G](designs.md#g-two-map-session-simulator)) with fixed `np.random.default_rng` seeds; `simulate_2d_moving_place_field(drift_speed=0.0)` for the K = 1 parity case.
 - `tiny_problem`: hand-built `T=6, K=2, N=2, B=3` arrays for exact-oracle checks (no simulator).
 - `enumerate_hmm_posterior` in `tests/oracles.py` ([designs H](designs.md#h-exact-path-enumeration-oracle-for-tests)).
-- Graph-basis test uses `neurospatial`'s `make_w_maze` as `tests/test_graph_place_field.py:14-15, 36-40` does; `pytest.importorskip("neurospatial")`.
+- Graph-basis fitting test reuses the fixed branching/looping environment in `simulate.multi_map`; `pytest.importorskip("neurospatial")`.
 - Real-data smoke: J16 numeric export, run manually with `uv run --no-sync python notebooks/multi_map_ca1_smoke.py --input /path/to/j1620210710_02_r1_figure04_inputs.npz`. Inputs remain read only; an explicit unit cap and all exclusions are reported.
 
 ## Review
@@ -293,4 +297,4 @@ Before opening the PR for this phase, dispatch `code-reviewer` (or equivalent in
 - Docstrings, test names, and module names don't reference this plan or its milestones.
 - Old code paths flagged for removal in this phase are actually removed (no orphans left behind). (None are removed here; confirm `simulate_2d_moving_place_field` is byte-identical via the baseline task.)
 - User-facing documentation listed as tasks is updated, not deferred.
-- Additionally: `uv run mypy` is clean with the new module in `[tool.mypy] files`; `uv run ruff check src/` and `ruff format --check` pass; the fast suite (`-m "not slow"`) still finishes in under a minute; the recovery fit's runtime is recorded in the PR.
+- Additionally: `uv run mypy` covers the new module and is clean; `uv run ruff check src/` and `ruff format --check` pass. Run the complete affected Phase 1 checks, including slow fitting tests, in under a minute on the recorded reference CPU; run the broad fast suite and demonstrate no regression. The user approved tracking the historical repository-wide one-minute target separately on 2026-10-13. Record both timings and the recovery fit's runtime and memory; never relabel or remove tests to meet the timing target.

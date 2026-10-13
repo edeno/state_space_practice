@@ -174,6 +174,11 @@ smoke check, not an unbiased final selection/evaluation study.
 
 The [simulation reports](validation/multi-map-place-fields/README.md) provide
 independent numerical checks, four mechanism scenarios, and CPU measurements.
+The [independent completion review](validation/multi-map-place-fields/phase-1-review/README.md)
+adds state-calibration controls and physical-grid recovery stratified by map-specific
+exposure. It preserves the original unsupported-field failure: coverage in one map
+does not establish another map's field, and this diagnostic does not calibrate
+extrapolation into unvisited regions.
 The [implementation plan](plans/multi-map-place-fields/PLAN.md) separates
 directionality, chronic masked fitting, mechanism comparisons, and unknown-count
 inference from this static single-session API.

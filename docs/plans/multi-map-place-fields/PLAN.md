@@ -2,6 +2,11 @@
 
 **Status:** Phase 1 static single-session implementation complete on
 `feature/multi-map-place-fields-reference`; phases 1a, 1b, 2, 3 and 4 remain open.
+The [independent completion review](../../validation/multi-map-place-fields/phase-1-review/README.md)
+adds the missing calibration/recovery assertions and records the user-approved
+support-aware acceptance criterion, including the original unsupported-field failure.
+Each phase or subphase receives an independent subagent review before advancing;
+resolve its findings and record the evidence.
 The [completion report](../../validation/multi-map-place-fields/phase-1-completion/README.md)
 records SGD, fixed-K selection, behavior helpers, simulator compatibility,
 regression checks and the real-data smoke run. The

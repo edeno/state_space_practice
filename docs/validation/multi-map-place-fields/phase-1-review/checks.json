@@ -1,0 +1,140 @@
+{
+  "date": "2026-10-13",
+  "base_commit": "21928b5ade69f21844edb218d6a61e553560fe66",
+  "branch": "feature/multi-map-place-fields-reference",
+  "focused": {
+    "passed": 94,
+    "seconds": 24.19,
+    "includes_affected_slow_fitting_tests": true,
+    "under_one_minute": true
+  },
+  "broad_fast": {
+    "cache_populating": {
+      "passed": 2649,
+      "skipped": 1,
+      "deselected_slow": 1049,
+      "seconds": 353.79
+    },
+    "warm": {
+      "passed": 2649,
+      "skipped": 1,
+      "deselected_slow": 1052,
+      "seconds": 183.67
+    },
+    "final": {
+      "passed": 2650,
+      "skipped": 1,
+      "deselected_slow": 1055,
+      "seconds": 181.7
+    }
+  },
+  "broad_verification_scope": "Full fast suite after evaluator/support additions; final focused run additionally verifies subsequent test/oracle assertion strengthening",
+  "acceptance_adjustments": {
+    "authority": "Explicit user replies, 2026-10-13",
+    "field_recovery": "Use support-aware recovery and retain the original failure",
+    "timing": "Use Phase 1 checks and track broad-suite speed separately",
+    "original_recording_seed_and_fit_settings_preserved": true,
+    "no_tests_reclassified_removed_or_skipped_for_timing": true,
+    "repository_wide_one_minute_target_met": false
+  },
+  "independent_review": {
+    "agent": "phase1_review",
+    "read_only": true,
+    "initial_findings": [
+      "Unsupported physical-grid field recovery fails",
+      "Missing calibration/stationary/invariance assertions",
+      "Weak EM progress and low-occupancy assertions",
+      "Completion evidence exceeded original acceptance gates"
+    ],
+    "remediation_reviewed": true,
+    "original_failure_independently_reproduced": true,
+    "revised_qualified_gate_independently_reproduced": true,
+    "final_disposition": "No remaining substantive review findings",
+    "further_scientific_phases_started": false
+  },
+  "recovery_report": "recovery.json",
+  "mypy": {
+    "success": true,
+    "modules": 52
+  },
+  "ruff_check": true,
+  "ruff_format_check": {
+    "success": true,
+    "files": 179
+  },
+  "simulator_compatibility": {
+    "historical_commit": "11647f9",
+    "fixture_and_defaults_byte_identical": true,
+    "fields": [
+      "position",
+      "spikes",
+      "true_center"
+    ],
+    "historical_source_executed_independently": true
+  },
+  "historical_benchmark_evaluator_existing_functions_unchanged": true,
+  "real_data": {
+    "corrected_report": "../rate-screened-smoke/real_data_smoke.json",
+    "input_sha256": "60383b394b597e2900545548ecac7c53a8601038ace9dbeb42d7f9a5fe1c93b3",
+    "input_hash_matches": true,
+    "source_hashes_match": true,
+    "paper_repository_status_unchanged": true,
+    "paper_code_not_imported": true,
+    "recording_rerun_needed": false,
+    "reason": "Inference and smoke-script source hashes and numeric input exactly match the recorded corrected run"
+  },
+  "source_sha256": {
+    "src/state_space_practice/multi_map_place_field.py": "627b2249ce23955bd8effa30cc3f0f5aa2998fb1ba2ff059f544b445125a462b",
+    "src/state_space_practice/utils.py": "a310799f94b2ed5ecdadb2e7beaa1b2b68a89522c99fc77b386f6ec95ac7ad4b",
+    "src/state_space_practice/simulate_data.py": "faaa808ba05d60a047676ff14916d01aac5d6dbfcc10fd8525909fb43271020c",
+    "src/state_space_practice/simulate/multi_map.py": "7f9c1d4d89ca88fe0eea957f2ac8d4cb4e6739ab26c73bf80d76ff6638a21ede",
+    "src/state_space_practice/simulate/multi_map_evaluation.py": "0a71bd0cf42831a88554fd6d3ea38ef977f6cf5effb8a468c782336f2510ed65",
+    "src/state_space_practice/graph_place_field.py": "ca24749f9f0fe47a3cb0ca95fb66d56b851aedc584f3b4555c5e9fedcb36ad89",
+    "src/state_space_practice/place_field_model.py": "27512b436e96952306c28ab5a97a618421e79deaf2dd7926897567f3891768b0",
+    "src/state_space_practice/em_driver.py": "dcc2a2dd762e0997d2c0fca66a257fe054d7292dee9b3b37c4467390a57bf35a",
+    "src/state_space_practice/sgd_fitting.py": "ee480bc3354aa371775c4a998488fe654b445d0cebe0a79dd00e1ebc88d17a06",
+    "src/state_space_practice/parameter_transforms.py": "eb3fa5efe6b9fbdf4fa7a0eda717a255b78bc2b9da135564a1408cc9242fc361",
+    "src/state_space_practice/tests/test_multi_map_recovery.py": "c3fdcea19916e639a4b65d732ca3e7b8deb35d7ed78366aca059e30de67342d3",
+    "src/state_space_practice/tests/test_multi_map_api.py": "5add2e237de5cdad9178d891951be692d3777980efe1996f4115e647433e6fac",
+    "src/state_space_practice/tests/test_multi_map_place_field.py": "9d2981d49864556d9110288143fee2b9fd5bba37791ec4aefd00acd0b2aded6e",
+    "src/state_space_practice/tests/oracles.py": "fa6c90afbfa863f9c0512dfacd9d34079e1c27c0d49cb7726da3996b3e49f4f5",
+    "notebooks/multi_map_recovery_audit.py": "2a11c54915ddd9bbc4a1c7dcd664dd6c5237948a609fc66a51aefcc6a7590426",
+    "notebooks/multi_map_ca1_smoke.py": "ac8f9526ae0904825dc1ceaeab0437f0919f4011e82ce8e8e78c71f5726bce61",
+    "uv.lock": "5dde78b2ea8244b6f73513cca066440019b2291593776dc34ef914780a920e5b",
+    "docs/plans/multi-map-place-fields/PLAN.md": "0b3d90315855cc01ff674a3f98ea9530f915fe20fbf08f97f63fa7bf3fbd2fb6",
+    "docs/plans/multi-map-place-fields/phase-1-static-maps-hmm.md": "20eafeaa5307273616a53b3d861094f1851cd11373fe19c624d82ae1355c17da",
+    "docs/multi-map-place-fields.md": "de00058455a3a75684a0293ba49830cc33c32af515833e8bfb3ea0a6ea94175d",
+    "CHANGELOG.md": "d63b48e76c7e041071f0cdcd95386d118bdd9e404c66f368b034bff1758dd95e"
+  },
+  "environment": {
+    "python": "3.11.15",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "jax": "0.10.2",
+    "jax_enable_x64": true,
+    "device": "cpu"
+  },
+  "commands": [
+    "uv run --no-sync pytest src/state_space_practice/tests/test_multi_map_recovery.py src/state_space_practice/tests/test_multi_map_api.py src/state_space_practice/tests/test_multi_map_ca1_smoke.py src/state_space_practice/tests/test_multi_map_simulator_api.py src/state_space_practice/tests/test_multi_map_place_field.py src/state_space_practice/tests/test_simulate_multi_map.py src/state_space_practice/tests/test_multi_map_evaluation.py src/state_space_practice/tests/test_graph_basis_sparse.py src/state_space_practice/tests/test_package.py -q",
+    "uv run --no-sync pytest -m 'not slow' -q --durations=10",
+    "uv run --no-sync mypy",
+    "uv run --no-sync ruff check src/ notebooks/ scripts/",
+    "uv run --no-sync ruff format --check src/ notebooks/ scripts/",
+    "uv run --no-sync python notebooks/multi_map_recovery_audit.py --output docs/validation/multi-map-place-fields/phase-1-review/recovery.json",
+    "git diff --check"
+  ],
+  "environment_overrides": {
+    "UV_CACHE_DIR": "/private/tmp/ssp-uv-cache",
+    "MPLCONFIGDIR": "/private/tmp/ssp-mpl",
+    "LOKY_MAX_CPU_COUNT": "8",
+    "SSP_JAX_CACHE_DIR": "/private/tmp/ssp-phase1-audit-jax (broad suite only)"
+  },
+  "limits": [
+    "Conditional state calibration is not field uncertainty",
+    "Retrospective approved support stratification; not a frozen final evaluation",
+    "Original unsupported-field failure and legacy boundary representation remain recorded",
+    "Full unaffected slow suite and hardware not available here were not claimed"
+  ],
+  "implementation_commit": "25f1bd536a39defb1db1e897dc5df246856d5585",
+  "git_diff_check": true,
+  "untracked_file_whitespace_checked": true
+}

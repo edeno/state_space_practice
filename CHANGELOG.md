@@ -14,6 +14,10 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Population-map recovery diagnostics** record map-specific exposure and separated
+  visits alongside every physical-grid field score, preserving unsupported-field
+  failures. Independent calibration, spatial GLM parity, EM progress and occupancy
+  controls complete the static-map validation checks.
 - **Complete static multi-map fitting API**: SGD on the same exact penalized HMM
   objective as EM, nominal BIC/AIC and training-selected multiple-start K grids,
   tensor-spline difference penalties, and behavior-alignment helpers. A simple
