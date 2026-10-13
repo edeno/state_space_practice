@@ -2,7 +2,10 @@
 
 [← back to PLAN.md](PLAN.md) · [contracts](shared-contracts.md#direction-and-map-identity) · [sampling](sampling-and-barriers.md#sampling-contract)
 
-**Status: not started.** Make observed travel direction an explicit part of the
+**Status (2026-10-13): not started; next phase.** The static-map prerequisite is
+complete and independently reviewed; see the
+[acceptance report](../../validation/multi-map-place-fields/phase-1-review/README.md).
+Make observed travel direction an explicit part of the
 emission model before interpreting additional latent states as additional maps.
 Deliver a small design-matrix adapter, direction-conditioned predictions and a
 validated comparison recipe. The HMM still represents population map identity.

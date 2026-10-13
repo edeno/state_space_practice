@@ -2,6 +2,10 @@
 
 [← back to PLAN.md](PLAN.md) · [overview](overview.md) · [designs](designs.md) · [contracts](shared-contracts.md)
 
+**Status (2026-10-13): not started; gated.** The static-map reference is complete
+and independently reviewed on its feature branch. This transition extension
+still requires the merged prerequisites below.
+
 **Gate:** do not start until `docs/plans/recurrent-switching-transitions/` phase 1 (the
 `transition_covariates=` / `transition_weights=` interface) and this plan's
 [phase 1](phase-1-static-maps-hmm.md) have both merged. Consume that interface; do not

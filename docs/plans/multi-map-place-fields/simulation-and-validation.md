@@ -155,6 +155,17 @@ evaluation detects miscalibration or poor recovery.
 
 ## First executable benchmark and progressive delivery
 
+**Status, 2026-10-13:** the initial fixed-K workstream is implemented. The
+[reference report](../../validation/multi-map-place-fields/README.md) and
+[inspection follow-up](../../validation/multi-map-place-fields/inspection-followup/README.md)
+record four complex-graph scenarios, separate observed inputs/truth, independent
+evaluation recordings, negative controls and CPU profiles. The
+[independent completion review](../../validation/multi-map-place-fields/phase-1-review/README.md)
+adds matched-model state calibration, graph/spline reference fits and support-aware
+field recovery, while preserving the original unsupported-field failure. These
+deliver Phase 1; the directional, chronic, mechanism-comparison and repertoire
+extensions below remain pending.
+
 The reference follow-up inspired by `non_local_detector` adds reusable
 evaluator-only neuron-reassignment and fixed-label binary-inversion controls.
 It keeps the v1 ensemble as a historical snapshot, freezes its selected penalty,
@@ -166,13 +177,13 @@ See [the inspection notes](non-local-detector-lessons.md) for deferred held-out
 residual checks and the distinction between HMM predictive mixtures and a single
 Poisson model at an averaged rate.
 
-Start the harness at the beginning of phase 1. Use a small branching/looping environment
-with wall-separated nearby paths and 32–64 neurons, plus smaller oracle fixtures.
-The first four scenarios are stable fields with changed coverage, coordinated A–B–A
-returns, continuous drift, and local field changes. Supply planted truth and a common
-evaluation report before enlarging the model. Existing stationary/graph fits can be
-initial comparison arms; unavailable multi-map or scientific competitors are marked
-pending, not represented by placeholder results.
+The delivered harness uses a small branching/looping environment with wall-separated
+nearby paths and 32 neurons, plus smaller oracle fixtures. Its four scenarios are
+stable fields with changed coverage, coordinated A–B–A returns, continuous drift,
+and local field changes. It separates planted truth from observed fitting inputs
+and compares K=1/K=2 static references on chronological splits. Directional,
+drifting and local-change scientific competitors remain pending, with no placeholder
+results or claim that static-map selection resolves their mechanisms.
 
 Then extend it with each phase:
 
@@ -190,11 +201,13 @@ Then extend it with each phase:
 - **Phase 4:** calibrated count inference, dormant returns versus candidate discoveries,
   prior/capacity sensitivity and discovery delay, repeating comparisons with drift.
 
-Organize reusable generator components under the existing `simulate/` package after
-checking its conventions; retain the simple `simulate_multi_map_session` fixture API.
-Put small independent numerical references in the test oracle infrastructure. Keep
-large ensembles in a reproducible analysis runner with explicit configuration, separate
-from routine unit tests. This is a planned implementation split, not an existing API.
+Reusable components are implemented in `simulate/multi_map.py` and
+`simulate/multi_map_evaluation.py`, alongside the simple
+`simulate_data.simulate_multi_map_session` fixture API. Independent numerical
+references live in the test oracle infrastructure. The reproducible
+`notebooks/multi_map_place_field_validation.py` runner keeps ensembles and explicit
+configuration separate from routine unit tests; `notebooks/multi_map_recovery_audit.py`
+records the original field-recovery failure and its support-qualified results.
 
 Large simulations must obey the [scale architecture](complex-environments-and-scale.md):
 generate/consume chunks without a full T×N×K rate or truth tensor. Preserve sequential
@@ -204,10 +217,11 @@ compact latent histories/parameters and evaluate truth on demand. Validate gener
 chunk parity before using its output to evaluate inference chunk parity. Report
 generation cost separately from model fitting and avoid storing raw ensembles in git.
 
-Save manifests, commands, generator/fit revisions, seed roles, parameter ranges,
+Continue saving manifests, commands, generator/fit revisions, seed roles, parameter ranges,
 split rules, metric definitions, convergence/failure records, replicate-level scores,
-uncertainty and summary figures under `docs/validation/multi-map-place-fields/` when
-the runner is implemented. Reuse configurations across model versions. Include
+uncertainty and summary figures under `docs/validation/multi-map-place-fields/`.
+The current reports provide the initial evidence; extend them with each phase.
+Reuse configurations across model versions. Include
 performance surfaces for map separation versus coverage, drift versus revisitation,
 neuron overlap versus return accuracy, and spatial rank versus resource cost; show
 uncertainty and unresolved regions rather than only successful example traces.

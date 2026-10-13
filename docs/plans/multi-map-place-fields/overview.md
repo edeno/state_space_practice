@@ -2,6 +2,17 @@
 
 [← back to PLAN.md](PLAN.md)
 
+**Current status, 2026-10-13:** Phase 1's static single-session model and initial
+simulation/evaluation workstream are implemented and independently reviewed on
+`feature/multi-map-place-fields-reference` (`25f1bd5`, `876b47c`). See the
+[phase-status table](PLAN.md), [supported API](../../multi-map-place-fields.md),
+and [acceptance evidence](../../validation/multi-map-place-fields/phase-1-review/README.md).
+Phases 1a, 1b, 2, 3 and 4 have not started. Phase 1a's bidirectional emissions are
+next; the general 2D heading/local-direction adapter remains in phase 3.
+Static-field state inference is exact conditional on fitted parameters; field
+uncertainty, biological mechanism discrimination and chronic-scale execution
+remain open.
+
 A population-level switching model of spatial maps. At each time bin a shared discrete
 state `s_t ∈ {1..K}` selects which of `K` maps generates spikes at the animal's *actual*
 position: `y_{n,t} ~ Poisson(exp(Z(p_t) · w_{n, s_t}) dt)`. Scientific targets: spontaneous,
@@ -76,9 +87,13 @@ observation. Any imaging benchmark needs a justified observation/preprocessing m
 
 ## Current codebase integration points
 
-Nothing existing changes behaviour. New module `src/state_space_practice/multi_map_place_field.py`;
-new helpers appended to `utils.py` and `simulate_data.py`; registrations in `__init__.py`,
-`pyproject.toml`, `CHANGELOG.md`, `README.md`.
+The delivered module is `src/state_space_practice/multi_map_place_field.py`, with
+HMM helpers in `utils.py`, the compatible simple simulator in `simulate_data.py`,
+and reusable complex-graph simulation/evaluation under `simulate/`. Registrations
+and user documentation are delivered; whole-package mypy covers the new module.
+Existing public model behavior is preserved. The integration notes below record
+the original design; line references predate the implementation, so inspect the
+current source and API guide before extending it.
 
 - `src/state_space_practice/utils.py:1769-1824` — `hmm_viterbi`: reused unchanged for the
   Viterbi path (phase 1). New `HMMPosterior`, `hmm_filter`, `hmm_forward_backward` are
@@ -107,7 +122,9 @@ new helpers appended to `utils.py` and `simulate_data.py`; registrations in `__i
   `compute_input_output_transition_matrix` (`:173-197`), `centered_softmax_inverse`
   (`:115-130`) and `_optimize_transition_rows` (`:804-846`).
 - `src/state_space_practice/point_process_kalman.py:589-610` (`_safe_expected_count`):
-  the one clipped expected-count function used by both E- and M-step. `BlockDiagonalStructure`
+  a legacy-model safeguard. The multi-map model uses its own unclipped Poisson
+  objective with matching derivatives and finite-result/line-search checks.
+  `BlockDiagonalStructure`
   (`:148-200`) / `BlockDiagonalCovariance` (`:216-368`) are only discussed in the drift
   sketch ([designs K](designs.md#k-slow-per-map-drift--sketch-not-scheduled)); untouched.
 - `src/state_space_practice/place_field_model.py:79-157` (`build_2d_spline_basis`),
@@ -134,9 +151,9 @@ new helpers appended to `utils.py` and `simulate_data.py`; registrations in `__i
 - `src/state_space_practice/__init__.py:35-53` (`_LAZY_API`), `:55-76` (`__all__`),
   `:78-100` (`TYPE_CHECKING` imports): register `MultiMapPlaceFieldModel`.
   `tests/test_package.py:36-46` then covers the export automatically.
-- `pyproject.toml:134-159` (`[tool.mypy] files`): add the new module (alphabetically after
-  `models.py` at `:147`). `CHANGELOG.md:8` (`### Added` under Unreleased) and
-  `README.md:60-67` (Package layout) get entries.
+- `pyproject.toml` (`[tool.mypy] files`) covers the whole source package, including
+  `multi_map_place_field.py`. `CHANGELOG.md` and `README.md` contain the delivered
+  model, simulator and HMM-helper entries.
 - Tests reused: `tests/oracles.py:437-442` (`_logsumexp`), `tests/test_oracle_switching_point_process.py:125-126,238-261`
   (path-enumeration pattern), `tests/recovery_helpers.py:28-60,68-86`
   (`state_segmentation_accuracy`, `assert_ll_improves`, `assert_ll_monotonic`),
@@ -150,7 +167,7 @@ new helpers appended to `utils.py` and `simulate_data.py`; registrations in `__i
 ### Goals
 
 - `MultiMapPlaceFieldModel(n_maps, dt, ...)`: K static maps, first-order Markov map state,
-  exact EM (log-space forward–backward + per-(neuron, map) weighted penalised Poisson-GLM
+  generalized EM (exact log-space forward–backward + per-(neuron, map) weighted penalised Poisson-GLM
   refits with a ridge or smoothness penalty), fitted through `run_em`; the same penalised
   objective through `SGDFittableMixin.fit_sgd`.
 - Basis-agnostic: the model consumes a per-time design matrix `(n_time, n_basis)` from
@@ -166,8 +183,9 @@ new helpers appended to `utils.py` and `simulate_data.py`; registrations in `__i
   mean per map).
 - Model selection over K: `bic()` and held-out `score()`, plus `fit_over_n_maps` /
   `select_n_maps` with a parsimony tolerance.
-- K = 1 reduces exactly to a penalised Poisson-GLM place-field fit (parity with
-  `PlaceFieldModel._fit_stationary_glm`).
+- K = 1 reduces to the same unclipped penalised Poisson-GLM objective checked by
+  an independent optimizer. Legacy stationary-GLM parity is verified in the
+  ordinary-rate regime where its clipping is inactive.
 - Phase 1a: stable directional fields via a shared spatial component plus
   position-dependent directional contrast, partial pooling and direction-conditioned
   predictions. Direction is observed; K counts latent maps, not travel directions.
@@ -288,8 +306,14 @@ in complex geometry and grows with the model and the 24 GB/A100 workload ladder.
 - **EM:** `log_likelihood_history_` non-decreasing (tolerance `1e-8` relative);
   final unpenalised `log_likelihood_` above the one-iteration fit.
 - **Recovery (simulated two-map session, full remap):** Viterbi accuracy ≥ 0.95 after
-  optimal relabelling and per-map rate-map correlation with truth ≥ 0.9 on the declared
-  high-signal fixture. Across independent replicates, report recovery versus map
+  optimal relabelling and per-map rate-map correlation with truth ≥ 0.9 for fields
+  meeting the declared support screen. The user-approved Phase 1 screen requires
+  ≥1 observed second and ≥2 separated visits within the planted 10 cm field width,
+  with ≥5 supported fields per map. The original fixture/fit is unchanged; all
+  unsupported-field scores and its unconditional failure remain in the
+  [review report](../../validation/multi-map-place-fields/phase-1-review/README.md).
+  This retrospective diagnostic is not a calibrated extrapolation guarantee.
+  Across independent replicates, report recovery versus map
   separation with uncertainty and amplitude-sensitive rate error; do not require
   monotonic accuracy for every seed. At identical emissions, inference must reduce
   to the map prior dynamics rather than extracting map evidence from spikes.
@@ -303,9 +327,14 @@ in complex geometry and grows with the model and the 24 GB/A100 workload ladder.
   simulated sessions (reliability error < 0.05 per decile with ≥ 200 samples) and a
   sharpened posterior fails the same check (power guard).
 - **SGD:** on a small problem `fit_sgd` reaches the EM objective within `1e-3` relative.
-- **Runtime:** fast suite additions ≤ 10 s total; every fitting test marked slow; the
-  simulated two-map recovery fit (8 neurons, 15 000 bins, 49 basis functions) completes in
-  under 60 s on CPU (measure and record in the PR). This is only a reference test.
+- **Runtime:** affected Phase 1 checks, including slow fitting tests, run in under
+  60 s on the recorded CPU; the final 94-test run takes 24.19 s. The broad fast
+  suite has no regression (2,650 passed, one skipped, 181.70 s). The user approved
+  tracking the repository-wide one-minute target separately; no tests were
+  reclassified or removed to meet timing. The simulated two-map recovery fit
+  (8 neurons, 15,000 bins, 49 basis functions) takes 1.80 s including compilation;
+  the audit process peaks at 673.1 MiB host RSS including its oracle diagnostic.
+  This is only a reference measurement.
   Phase 2's [population/chronic workload ladder](complex-environments-and-scale.md#workload-ladder-and-acceptance-evidence)
   measures full fitting/scoring, GPU and host memory, disk/I/O and compile time.
   Thousand-unit capacity on 24 GB hardware and A100 throughput are separate gates.
@@ -329,14 +358,14 @@ in complex geometry and grows with the model and the 24 GB/A100 workload ladder.
 | Risk | Mitigation |
 | --- | --- |
 | Label switching across fits / seeds makes maps incomparable | Deterministic occupancy ordering for each completed fit; `find_permutation` in tests. Phase 4 separately aligns persistent identities on supported fields and reports ambiguity; occupancy rank cannot track identity over time. |
-| A map collapses to near-zero occupancy during EM (degenerate M-step) | Occupancy gate keeps that map's previous weights and logs a warning (`warn_low_occupancy_states`); transition row keeps its previous value when its expected mass is zero. |
+| A map collapses to near-zero occupancy during EM (degenerate M-step) | Occupancy gate keeps that map's previous weights and logs which maps are underoccupied; a transition row keeps its previous value when its expected mass and prior mass are zero. |
 | Poor k-means initialisation on real data (windows too short, sparse spiking) | `init_window_bins` and `seed` are parameters; `initial_responsibilities=` lets the user seed from anything (e.g. lap labels); k-means quality test on planted maps. |
 | EM and SGD optimise different objectives, so `fit` and `fit_sgd` disagree | One `_log_prior` term shared by the EM objective and the SGD loss (pattern of `switching_point_process._sgd_loss_fn`). |
-| Penalty-clipped expected counts (`_safe_expected_count`) make Newton stall for saturated neurons | Same clip in E- and M-step keeps the objective consistent; line-searched steps never increase it; a saturation warning mirrors `PlaceFieldModel._warn_if_rate_saturated` (`place_field_model.py:920-981`). |
-| Materialising `(n_time, n_neurons, n_maps)` expected counts blows memory | `lax.map(..., batch_size=)` over bins; only `(n_time, n_maps)` is stored. |
+| Extreme rates overflow the Poisson objective or produce inconsistent derivatives | The implemented objective is unclipped with matching derivatives; line search rejects overflowing trials, nonfinite evidence fails explicitly, and failed EM refits restore the previous fitted state. |
+| Materialising `(n_time, n_neurons, n_maps)` expected counts blows memory | Likelihood evaluation batches time and neurons and stores `(n_time, n_maps)` emissions; exact repeated rows can reuse rate tables. Full inputs and HMM posteriors remain resident in the reference model. |
 | Full inputs, HMM posteriors, initialization or optimizer temporaries exceed chronic memory budgets | Phase 2 adds replayable disk-backed blocks, exact message checkpoints, streamed statistics and optional disk posterior output; measure the whole fit, not only emissions. |
 | A low-rank graph basis blurs fields across complex branches or cannot resolve narrow passages | Benchmark physical resolution versus basis rank; validate local/multiresolution alternatives where needed. Direction coding is local to the geometry. |
-| BIC with a penalised likelihood mis-counts parameters | Document nominal-count limits and a parsimony tolerance; phase 3 uses blocked predictive performance as the primary criterion. |
+| Nominal BIC ignores shrinkage and HMM-mixture regularity limits | BIC uses unpenalized evidence with nominal counts; document its limits and the parsimony tolerance. Phase 3 uses blocked predictive performance as the primary criterion. |
 | Behaviour-correlation false positives from autocorrelated switch probability | Circular-shift null preserves autocorrelation; 1b tests the relationship as a parameter. |
 | Smooth drift, behavioral gains or unit instability produce apparent maps | Phase 3 compares drift and nuisance-covariate/gain controls, uses held-out target neurons and varies cell-quality/matching thresholds. |
 | Stable or developing directional fields are split into extra maps | Phase 1a models spatially varying directional contrasts; phase 3 compares evolving directionality within K=1 and matches position/direction support. |
@@ -366,25 +395,30 @@ conclude that evidence is insufficient; completion does not require finding maps
 
 ## Open Questions
 
-1. **What `fit` returns / what `log_likelihood_history_` means.** Best answer (decided):
-   the *penalised* objective EM maximises (marginal LL + log prior), because that is the
+Items 1–5 record implemented choices; later items retain follow-on design questions.
+
+1. **What `fit` returns / what `log_likelihood_history_` means.** Implemented:
+   `fit` returns the model and `fit_sgd` returns its objective history. The history
+   records the *penalised* objective (marginal LL + log prior), because that is the
    quantity `run_em`'s monotonicity and rollback checks are valid for and it is what the
    SGD mixin already stores under that name (`sgd_fitting.py:719`); `log_likelihood_` holds
    the unpenalised marginal LL. Documented in the class docstring and the
    [model contract](shared-contracts.md#model-attributes).
-2. **BIC parameter count with a penalty.** Best answer: nominal count (documented as
+2. **BIC parameter count with a penalty.** Implemented: nominal count (documented as
    conservative). Effective-df variant deferred — see "Deliberately not in this plan".
-3. **Initial map distribution for `score()` on a held-out segment.** Best answer: the
-   fitted `init_map_prob_` (mirrors `PlaceFieldModel.score`). Alternative: the stationary
+3. **Initial map distribution for `score()` on a held-out segment.** Implemented: the
+   fitted `init_map_prob_` by default, with an explicit `initial_probs` continuation
+   override. Alternative: the stationary
    distribution of `transition_matrix_`. Revisit if held-out scores are visibly sensitive on
    the real-data smoke script.
-4. **k-means features.** Best answer: ridge least-squares projection of counts onto the
+4. **k-means features.** Implemented: ridge least-squares projection of counts onto the
    basis per window, z-scored (basis-agnostic). Low et al. clustered position-binned rate
    maps; if the projection initialises poorly on real data, add an occupancy-normalised
    binned-rate-map feature as an option.
-5. **Newton steps per M-step.** Best answer: `max_newton_iter=5` (generalised EM keeps the
-   objective monotone; the K = 1 parity test converges by running more EM iterations).
-   Tune from the recorded runtime of the recovery fit.
+5. **Newton steps per M-step.** Implemented: `max_newton_iter=40` by default in
+   `fit`, with convergence/stall diagnostics and line-search rejection of overflowing
+   trials under the unclipped objective. The K=1 legacy-parity test explicitly uses
+   15 steps. Generalized EM retains objective-decrease rollback.
 6. **Drift follow-on.** Small [joint comparison](drift-and-discrete-states.md) in
    phase 3; production-scale inference remains gated in
    [designs K](designs.md#k-slow-per-map-drift--sketch-not-scheduled).
