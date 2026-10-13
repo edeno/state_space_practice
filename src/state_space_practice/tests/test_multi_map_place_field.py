@@ -51,6 +51,7 @@ def test_hmm_matches_independent_enumeration(tiny_hmm, stacked, zeros):
     np.testing.assert_array_equal(filtered, result.filtered_prob)
     np.testing.assert_array_equal(evidence, result.log_likelihood)
     if not stacked:
+        assert reference["viterbi_score_gap"] > 1e-6
         np.testing.assert_array_equal(hmm_viterbi(pi, trans, ll), reference["viterbi"])
     if zeros:
         assert np.all(np.asarray(result.pairwise_prob)[:, 0, 2] == 0)
@@ -262,6 +263,12 @@ def test_validation_and_fitted_state():
         _ = model.weights_
     with pytest.raises(NotFittedError, match="Call model.fit"):
         model.score(np.ones((2, 1)), np.zeros((2, 1)))
+    with pytest.raises(NotFittedError, match="Call model.fit"):
+        model.predict_rate_map(np.ones((2, 1)))
+    with pytest.raises(NotFittedError, match="Call model.fit"):
+        model.viterbi_path()
+    with pytest.raises(ValueError):
+        model.fit(np.ones((2, 1)), np.zeros((3, 1)))
     with pytest.raises(ValueError):
         model.fit(np.ones((2, 1)), np.array([[-1.0], [0.0]]))
     with pytest.raises(ValueError):
@@ -269,6 +276,12 @@ def test_validation_and_fitted_state():
     with pytest.raises(ValueError):
         MultiMapPlaceFieldModel(1, 0.02, penalty=[[1, 2], [0, 1]]).fit(
             np.ones((2, 2)), np.zeros((2, 1))
+        )
+    with pytest.raises(ValueError, match="sum to one"):
+        MultiMapPlaceFieldModel(2, 0.02).fit(
+            np.ones((2, 1)),
+            np.zeros((2, 1)),
+            initial_responsibilities=np.full((2, 2), 0.8),
         )
     known = MultiMapPlaceFieldModel.from_parameters(
         np.zeros((1, 1, 1)), [[1]], [1], 0.02
@@ -294,23 +307,30 @@ def test_map_neuron_and_basis_relabeling(tiny_hmm):
     assert_allclose(
         original.smoothed_prob[:, perm], relabeled.smoothed_prob, atol=1e-12
     )
+    assert_allclose(
+        original.filtered_prob[:, perm], relabeled.filtered_prob, atol=1e-12
+    )
+    assert_allclose(
+        original.pairwise_prob[:, perm][:, :, perm], relabeled.pairwise_prob, atol=1e-12
+    )
     wrong = MultiMapPlaceFieldModel.from_parameters(
         weights[:, :, perm], transition, pi, 0.1
     ).score(z, y)
     assert abs(wrong - float(original.log_likelihood)) > 1e-3
     neuron_perm = [3, 1, 0, 2]
-    neuron_score = MultiMapPlaceFieldModel.from_parameters(
+    neuron_result = MultiMapPlaceFieldModel.from_parameters(
         weights[neuron_perm], transition, pi, 0.1
-    ).score(z, y[:, neuron_perm])
-    assert_allclose(neuron_score, original.log_likelihood, atol=1e-12)
+    ).predict_map_posterior(z, y[:, neuron_perm])
     matrix = rng.normal(size=(3, 3)) + 3 * np.eye(3)
     changed_w = np.stack(
         [np.linalg.solve(matrix, weights[:, :, k].T).T for k in range(3)], axis=-1
     )
     changed = MultiMapPlaceFieldModel.from_parameters(
         changed_w, transition, pi, 0.1
-    ).score(z @ matrix, y)
-    assert_allclose(changed, original.log_likelihood, atol=1e-11)
+    ).predict_map_posterior(z @ matrix, y)
+    for result in (neuron_result, changed):
+        for name in original._fields:
+            assert_allclose(getattr(result, name), getattr(original, name), atol=1e-11)
 
 
 def test_glm_batches_and_repeated_design_aggregation(glm_problem):
@@ -396,11 +416,43 @@ def test_refit_failure_restores_previous_fitted_state(glm_problem, monkeypatch):
 
 
 @pytest.mark.slow
-def test_low_occupancy_and_transition_prior(glm_problem, caplog):
+def test_low_occupancy_and_transition_prior(glm_problem, caplog, monkeypatch):
+    from state_space_practice import multi_map_place_field as module
+
     z, y, _, p, dt = glm_problem
     gamma = np.ones((len(z), 2)) * np.array([1 - 1e-6, 1e-6])
     model = MultiMapPlaceFieldModel(2, dt, penalty=p, transition_pseudocount=2.0)
+    initialization, candidates, emission_weights = [], [], []
+    initialize = model._initialize_parameters
+    update = module.update_map_weights
+    emissions = model._emissions
+
+    def record_initialization(*args, **kwargs):
+        initialize(*args, **kwargs)
+        initialization.append(np.asarray(model.weights_).copy())
+
+    def record_candidate(*args, **kwargs):
+        result = update(*args, **kwargs)
+        candidates.append(np.asarray(result.weights).copy())
+        return result
+
+    def record_emissions(*args, **kwargs):
+        emission_weights.append(np.asarray(model.weights_).copy())
+        return emissions(*args, **kwargs)
+
+    monkeypatch.setattr(model, "_initialize_parameters", record_initialization)
+    monkeypatch.setattr(module, "update_map_weights", record_candidate)
+    monkeypatch.setattr(model, "_emissions", record_emissions)
     model.fit(z, y[:, None], initial_responsibilities=gamma, max_iter=2)
+    # The real Newton solve proposes an update; the occupancy gate rejects it.
+    assert np.max(np.abs(candidates[0][:, :, 1] - initialization[0][:, :, 1])) > 1e-3
+    np.testing.assert_array_equal(
+        emission_weights[0][:, :, 1], initialization[0][:, :, 1]
+    )
+    assert (
+        np.max(np.abs(emission_weights[0][:, :, 0] - initialization[0][:, :, 0])) > 1e-3
+    )
+    assert_allclose(emission_weights[0][:, :, 0], candidates[0][:, :, 0], atol=1e-12)
     assert "Low occupancy" in caplog.text
     assert np.all(np.diag(model.transition_matrix_) > 0)
     assert np.all(np.isfinite(model.weights_))

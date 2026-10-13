@@ -884,4 +884,9 @@ def enumerate_hmm_posterior(initial_probs, transition_matrix, log_likelihoods):
         filtered_prob=filtered,
         log_likelihood=evidence,
         viterbi=paths[np.argmax(scores)],
+        viterbi_score_gap=(
+            float(np.max(scores) - np.partition(scores, -2)[-2])
+            if len(scores) > 1
+            else float("inf")
+        ),
     )

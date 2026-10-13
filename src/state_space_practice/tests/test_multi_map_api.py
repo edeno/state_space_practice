@@ -134,7 +134,13 @@ def test_grid_fitting_and_nominal_information_criteria(population):
     assert select_n_maps(rows, "bic") == 2
     assert select_n_maps(rows, "held_out") == 2
     assert rows[1]["held_out_log_likelihood"] > rows[0]["held_out_log_likelihood"] + 200
+    assert rows[1]["log_likelihood"] - rows[0]["log_likelihood"] > (
+        2 * y.shape[1] * z.shape[1] * np.log(1600)
+    )
     fitted = rows[1]["model"]
+    assert_allclose(
+        fitted.score(z[:1600], y[:1600]), fitted.log_likelihood_, atol=1e-10
+    )
     assert fitted.n_free_params == 2 * 4 * 3 + 2 + 1
     assert_allclose(
         fitted.bic(), -2 * fitted.log_likelihood_ + fitted.n_free_params * np.log(1600)
@@ -163,6 +169,53 @@ def test_sgd_improves_and_agrees_with_em(population):
     before = em.log_likelihood_history_[-1]
     em.fit_sgd(z, y, num_steps=20, optimizer=optax.adam(1e-5))
     assert em.log_likelihood_history_[-1] >= before - 1e-6 * abs(before)
+
+
+@pytest.mark.slow
+def test_em_initial_map_permutation_has_same_occupancy_ordered_fit(population):
+    z, y = population
+    z, y = z[:600], y[:600]
+    gamma = kmeans_map_initialization(z, y, 2, 100, np.eye(3) * 0.1, 0)
+    models = [
+        MultiMapPlaceFieldModel(2, 0.1, penalty=0.1).fit(
+            z, y, initial_responsibilities=start, max_iter=30
+        )
+        for start in (gamma, gamma[:, ::-1])
+    ]
+    first, second = models
+    for model in models:
+        occupancy = np.asarray(model.smoothed_map_prob_.sum(0))
+        assert occupancy[0] > occupancy[1] + 1
+    for attribute in (
+        "weights_",
+        "transition_matrix_",
+        "init_map_prob_",
+        "smoothed_map_prob_",
+        "filtered_map_prob_",
+        "pairwise_map_prob_",
+    ):
+        assert_allclose(
+            getattr(first, attribute), getattr(second, attribute), atol=1e-8
+        )
+
+
+@pytest.mark.slow
+def test_em_more_iterations_improve_same_initialization(population):
+    z, y = population
+    gamma = kmeans_map_initialization(z, y, 2, 100, np.eye(3) * 0.1, 0)
+    models = [
+        MultiMapPlaceFieldModel(2, 0.1, penalty=0.1).fit(
+            z, y, initial_responsibilities=gamma, max_iter=limit
+        )
+        for limit in (1, 30)
+    ]
+    assert models[1].log_likelihood_ > models[0].log_likelihood_ + 1e-8 * abs(
+        models[0].log_likelihood_
+    )
+    for model, limit in zip(models, (1, 30)):
+        history = np.asarray(model.log_likelihood_history_)
+        assert len(history) <= limit + 1
+        assert np.min(np.diff(history)) >= -1e-8 * abs(history[0])
 
 
 @pytest.mark.slow
