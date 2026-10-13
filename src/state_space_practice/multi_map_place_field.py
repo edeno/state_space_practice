@@ -8,7 +8,8 @@ The design is basis agnostic. For splines use ``build_2d_spline_basis`` and
 ``evaluate_basis``; for graphs use ``build_graph_basis`` and
 ``graph_design_matrix`` on a contiguous, fully observed interval. Supply a
 PSD spatial penalty in the same coefficient coordinates. Position is observed,
-not decoded, and this model does not infer within-map drift or directionality.
+not decoded. ``BidirectionalDesign`` adds observed travel-direction interactions
+within each map; the model does not infer within-map drift.
 
 Numerics use the *unclipped* Poisson log likelihood, including log factorials.
 Log counts are used directly (never log(exp(eta))). Overflowing Newton trials
@@ -29,6 +30,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from functools import partial
 from typing import Any, NamedTuple, TypedDict, cast
 
@@ -77,6 +79,333 @@ from state_space_practice.utils import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class TravelDirection(NamedTuple):
+    """Past-only direction estimate: direction/speed ``(T,)``, validity ``(T,)``.
+
+    Direction is -1/+1 along the declared route coordinate; invalid values are
+    NaN, including the first sample. Speed is absolute coordinate units/second.
+    """
+
+    direction: Array
+    valid: Array
+    speed: Array
+
+
+def travel_direction_from_position(
+    route_position: ArrayLike,
+    time: ArrayLike,
+    *,
+    min_speed: float,
+    max_gap: float,
+    quality: ArrayLike | None = None,
+) -> TravelDirection:
+    """Estimate travel direction using only the current and previous samples.
+
+    ``route_position``/``time`` have shape ``(T,)``. The caller declares the
+    physical orientation of this one-dimensional route coordinate; it is not
+    head direction or future destination. Both samples must have valid quality,
+    finite position, positive elapsed time <= max_gap, and nonzero speed >=
+    min_speed. Time must be finite and strictly increasing. No smoothing uses
+    future samples. Unknown/low-speed directions are NaN rather than zero.
+    """
+    x, t = jnp.asarray(route_position, dtype=float), jnp.asarray(time, dtype=float)
+    if x.ndim != 1 or t.shape != x.shape or not len(x):
+        raise ValueError("route_position and time must be matching nonempty vectors")
+    if not isinstance(t, jax.core.Tracer):
+        validate_finite_array("time", t)
+    if not isinstance(t, jax.core.Tracer) and np.any(np.diff(np.asarray(t)) <= 0):
+        raise ValueError("time must be strictly increasing")
+    min_speed = validate_scalar(min_speed, "min_speed", nonnegative=True)
+    max_gap = validate_scalar(max_gap, "max_gap", positive=True)
+    good = jnp.ones(x.shape, dtype=bool) if quality is None else jnp.asarray(quality)
+    if good.shape != x.shape or good.dtype != jnp.bool_:
+        raise ValueError("quality must be boolean with shape (T,)")
+    elapsed = jnp.diff(t)
+    safe_x = jnp.where(jnp.isfinite(x), x, 0.0)
+    velocity = jnp.diff(safe_x) / jnp.where(elapsed > 0, elapsed, 1.0)
+    valid = (
+        good[1:]
+        & good[:-1]
+        & jnp.isfinite(x[1:])
+        & jnp.isfinite(x[:-1])
+        & (elapsed > 0)
+        & (elapsed <= max_gap)
+        & jnp.isfinite(velocity)
+        & (jnp.abs(velocity) >= min_speed)
+        & (velocity != 0)
+    )
+    speed = jnp.concatenate(
+        [jnp.array([jnp.nan]), jnp.where(valid, jnp.abs(velocity), jnp.nan)]
+    )
+    direction = jnp.concatenate(
+        [jnp.array([jnp.nan]), jnp.where(valid, jnp.sign(velocity), jnp.nan)]
+    )
+    return TravelDirection(
+        direction, jnp.concatenate([jnp.array([False]), valid]), speed
+    )
+
+
+def contiguous_valid_intervals(
+    valid: ArrayLike, time: ArrayLike, *, max_gap: float, min_bins: int = 2
+) -> tuple[slice, ...]:
+    """Original-index slices with no invalid bin or timestamp gap inside them.
+
+    Before observation masks are supported, fit/score individual contiguous
+    slices. Never concatenate these intervals or infer a transition between
+    them. This host-side preprocessing helper retains the original time axis.
+    """
+    good, t = np.asarray(valid), np.asarray(time, dtype=float)
+    if good.ndim != 1 or t.shape != good.shape or good.dtype != np.bool_:
+        raise ValueError("valid must be a boolean vector matching time")
+    validate_finite_array("time", t)
+    if np.any(np.diff(t) <= 0):
+        raise ValueError("time must be strictly increasing")
+    max_gap = validate_scalar(max_gap, "max_gap", positive=True)
+    min_bins = validate_int(min_bins, "min_bins", positive=True)
+    intervals, start = [], None
+    for index, usable in enumerate(good):
+        separated = index > 0 and t[index] - t[index - 1] > max_gap
+        if start is not None and (not usable or separated):
+            if index - start >= min_bins:
+                intervals.append(slice(start, index))
+            start = None
+        if usable and start is None:
+            start = index
+    if start is not None and len(good) - start >= min_bins:
+        intervals.append(slice(start, len(good)))
+    return tuple(intervals)
+
+
+class DirectionalRates(NamedTuple):
+    """Rates ``(G,N,2,K)`` in (-1,+1) order and log(+/-) contrast ``(G,N,K)``."""
+
+    rates: Array
+    log_rate_contrast: Array
+
+
+@dataclass(frozen=True)
+class BidirectionalDesign:
+    """Stateless spatial-plus-direction adapter, with an explicit physical frame.
+
+    ``orientation`` declares what increasing route coordinate means. Direction
+    values are always (-1,+1); optional labels name those two physical directions.
+    Shared/contrast slices partition the full ``2*n_spatial_basis`` columns.
+    The shared coefficients are the midpoint of directional log rates, not a
+    direction-occupancy-weighted mean firing rate. K remains the map count.
+    """
+
+    n_spatial_basis: int
+    orientation: str
+    direction_labels: tuple[str, str] = ("negative", "positive")
+
+    def __post_init__(self) -> None:
+        validate_int(self.n_spatial_basis, "n_spatial_basis", positive=True)
+        if not isinstance(self.orientation, str) or not self.orientation.strip():
+            raise ValueError("orientation must name the physical route orientation")
+        if (
+            len(self.direction_labels) != 2
+            or any(
+                not isinstance(label, str) or not label.strip()
+                for label in self.direction_labels
+            )
+            or self.direction_labels[0] == self.direction_labels[1]
+        ):
+            raise ValueError("direction_labels must name two distinct directions")
+
+    @property
+    def direction_values(self) -> tuple[int, int]:
+        return (-1, 1)
+
+    @property
+    def shared_slice(self) -> slice:
+        return slice(0, self.n_spatial_basis)
+
+    @property
+    def contrast_slice(self) -> slice:
+        return slice(self.n_spatial_basis, 2 * self.n_spatial_basis)
+
+    def transform(self, spatial_design: ArrayLike, direction: ArrayLike) -> Array:
+        """Return [Z,d*Z] ``(T,2B)`` for finite Z ``(T,B)`` and +/-1 d ``(T,)``.
+
+        Unknown directions must be excluded via contiguous intervals, not set
+        to zero and called an average. A traced invalid direction produces a
+        NaN row so jitted use cannot silently invent a valid observation.
+        """
+        z, d = jnp.asarray(spatial_design, dtype=float), jnp.asarray(direction)
+        if z.ndim != 2 or z.shape[1] != self.n_spatial_basis or d.shape != (len(z),):
+            raise ValueError("Expected spatial_design (T,B) and direction (T,)")
+        if d.dtype == jnp.bool_:
+            raise ValueError("direction must encode -1/+1, not booleans")
+        if not isinstance(z, jax.core.Tracer):
+            validate_finite_array("spatial_design", z)
+        valid = jnp.isfinite(d) & ((d == -1) | (d == 1))
+        if not isinstance(d, jax.core.Tracer) and not np.all(np.asarray(valid)):
+            raise ValueError(
+                "direction must be finite -1/+1 on a contiguous valid interval"
+            )
+        return jnp.concatenate([z, jnp.where(valid, d, jnp.nan)[:, None] * z], axis=1)
+
+    def penalty(self, shared: ArrayLike, directional: ArrayLike) -> Array:
+        """Block-diagonal PSD penalty; each block is a scalar ridge or (B,B).
+
+        Penalize the contrast toward zero to partially pool directions. Never
+        apply one spatial difference operator across the coefficient boundary.
+        Proper ridge terms also regularize unsupported component intercepts.
+        """
+        blocks = []
+        for name, value in (("shared", shared), ("directional", directional)):
+            block = jnp.asarray(value, dtype=float)
+            if block.ndim == 0:
+                block = validate_scalar(block, name, nonnegative=True) * jnp.eye(
+                    self.n_spatial_basis
+                )
+            if block.shape != (self.n_spatial_basis, self.n_spatial_basis):
+                raise ValueError(f"{name} penalty must be scalar or shape (B,B)")
+            validate_covariance(block, name, require_positive_definite=False)
+            blocks.append(block)
+        return cast(Array, jax.scipy.linalg.block_diag(*blocks))
+
+    def split_weights(self, weights: ArrayLike) -> tuple[Array, Array]:
+        """Shared and contrast blocks ``(N,B,K)`` from fitted weights ``(N,2B,K)``."""
+        w = jnp.asarray(weights)
+        if w.ndim != 3 or w.shape[1] != 2 * self.n_spatial_basis:
+            raise ValueError("weights must have shape (N,2B,K)")
+        return w[:, self.shared_slice, :], w[:, self.contrast_slice, :]
+
+    def predict_rate_maps(
+        self, model: MultiMapPlaceFieldModel, spatial_grid: ArrayLike
+    ) -> DirectionalRates:
+        """Separate plug-in rates for both directions, retaining the map axis.
+
+        A pooled display requires explicit direction weights. These point
+        predictions do not integrate uncertainty in unsupported fields.
+        """
+        z = jnp.asarray(spatial_grid, dtype=float)
+        rates = [
+            model.predict_rate_map(self.transform(z, jnp.full(len(z), d)))
+            for d in self.direction_values
+        ]
+        _, contrast = self.split_weights(model.weights_)
+        log_contrast = 2 * jnp.einsum("gb,nbk->gnk", z, contrast)
+        return DirectionalRates(jnp.stack(rates, axis=2), log_contrast)
+
+
+class DirectionalSupport(NamedTuple):
+    """Map-specific exposure in one geometry; array axes are (position,direction,neuron,map).
+
+    Soft seconds describe responsibility-weighted exposure. Qualified support
+    uses confident seconds and separated traversal IDs, not arbitrary tiny
+    posterior mass. All neurons must be observed; no observation-mask API is
+    implied. Direction-exclusive confident map usage flags possible confounding,
+    not identified remapping. These diagnostics are not field uncertainty.
+    """
+
+    seconds: Array
+    confident_seconds: Array
+    traversals: Array
+    supported: Array
+    direction_exclusive: Array
+    geometry_id: str
+
+
+def directional_support(
+    position_bins: ArrayLike,
+    direction: ArrayLike,
+    map_probabilities: ArrayLike,
+    traversal_ids: ArrayLike,
+    dt: float,
+    *,
+    n_position_bins: int,
+    n_neurons: int,
+    geometry_id: str,
+    min_seconds: float = 1.0,
+    min_traversals: int = 2,
+    min_map_probability: float = 0.8,
+) -> DirectionalSupport:
+    """Training-only support by position/direction/neuron/map for one geometry.
+
+    Position bins and observed traversal IDs are integer vectors (T,); direction
+    is finite +/-1. Map probabilities (T,K) may be fitted responsibilities or
+    explicitly labelled evaluator truth. Traversals must have unique IDs across
+    the supplied recording. Count a traversal where map probability meets the
+    declared confidence threshold; compute weighted and confident seconds
+    separately. Keep identical units/frame/bin definitions in later predictions.
+    Do not supply held-out samples when flagging a first visit as extrapolation.
+    """
+    bins, d, gamma, visits = map(
+        np.asarray, (position_bins, direction, map_probabilities, traversal_ids)
+    )
+    ng = validate_int(n_position_bins, "n_position_bins", positive=True)
+    nn = validate_int(n_neurons, "n_neurons", positive=True)
+    dt = validate_scalar(dt, "dt", positive=True)
+    min_seconds = validate_scalar(min_seconds, "min_seconds", positive=True)
+    min_traversals = validate_int(min_traversals, "min_traversals", positive=True)
+    threshold = validate_scalar(
+        min_map_probability, "min_map_probability", positive=True
+    )
+    if threshold <= 0.5 or threshold > 1:
+        raise ValueError("min_map_probability must be in (0.5,1]")
+    if not isinstance(geometry_id, str) or not geometry_id.strip():
+        raise ValueError("geometry_id must name this physical frame")
+    if (
+        bins.ndim != 1
+        or d.shape != bins.shape
+        or visits.shape != bins.shape
+        or gamma.ndim != 2
+        or gamma.shape[0] != len(bins)
+        or not gamma.shape[1]
+        or not np.issubdtype(bins.dtype, np.integer)
+        or not np.issubdtype(visits.dtype, np.integer)
+        or np.any((bins < 0) | (bins >= ng))
+        or np.any(visits < 0)
+        or d.dtype == np.bool_
+        or not np.all(np.isin(d, [-1, 1]))
+        or not np.all(np.isfinite(gamma))
+        or np.any(gamma < 0)
+        or not np.allclose(gamma.sum(1), 1, rtol=0, atol=1e-8)
+    ):
+        raise ValueError(
+            "Invalid position/direction/traversal vectors or map probabilities"
+        )
+    nk = gamma.shape[1]
+    direction_ids = (d == 1).astype(int)
+    seconds = np.zeros((ng, 2, nk))
+    confident_bins = np.zeros((ng, 2, nk), dtype=np.int64)
+    traversals = np.zeros((ng, 2, nk), dtype=np.int64)
+    for k in range(nk):
+        np.add.at(seconds[:, :, k], (bins, direction_ids), gamma[:, k] * dt)
+        selected = gamma[:, k] >= threshold
+        np.add.at(confident_bins[:, :, k], (bins[selected], direction_ids[selected]), 1)
+        unique = np.unique(
+            np.column_stack(
+                [bins[selected], direction_ids[selected], visits[selected]]
+            ),
+            axis=0,
+        )
+        if len(unique):
+            np.add.at(traversals[:, :, k], (unique[:, 0], unique[:, 1]), 1)
+    # Count first: repeated floating additions can put exactly 1 second below
+    # a 1-second threshold (e.g. ten 0.1-second observations).
+    confident = confident_bins * dt
+    seconds_tolerance = 8 * np.finfo(float).eps * max(min_seconds, dt)
+    qualified = (confident >= min_seconds - seconds_tolerance) & (
+        traversals >= min_traversals
+    )
+    direction_exclusive = np.count_nonzero(confident.sum(0) > 0, axis=0) == 1
+
+    def with_neurons(value: np.ndarray[Any, Any]) -> Array:
+        return jnp.broadcast_to(jnp.asarray(value)[:, :, None, :], (ng, 2, nn, nk))
+
+    return DirectionalSupport(
+        with_neurons(seconds),
+        with_neurons(confident),
+        with_neurons(traversals),
+        with_neurons(qualified),
+        jnp.asarray(direction_exclusive),
+        geometry_id,
+    )
 
 
 @partial(typed_jit, static_argnames=("batch_size", "neuron_batch_size"))
