@@ -97,14 +97,14 @@
     }
   },
   "all_late_first_reverse_visits_flagged": true,
-  "evaluation_report_sha256": "54db6463e4466ecba6a9cb22f8ca91dbba5a30e40c91ab3a3bcecc0efb58ecdb",
-  "development_report_sha256": "7f68ece0bdb6ee6505f58daaf5fe81be1385376ab9f481af8f9aa6656f5f6bab",
+  "evaluation_report_sha256": "7d5dbda4532d5d8113e13fbfc5fe2eb5627c6f7223183cc754807bfbbd6c432f",
+  "development_report_sha256": "6f664a6168b29a9eabc36891071a44ffd6a6c37d14c9f997e316026871bfbfa5",
   "source_sha256": {
     "src/state_space_practice/multi_map_place_field.py": "971e82ed610abab0636ad4190fb4a79be9efe3ea739ba280eb9e256d0a86c72b",
     "src/state_space_practice/simulate/directional_multi_map.py": "0109fd415977f525fb099c42504b7ca733e451bafe0c047ec499e68087a1fa1a",
     "src/state_space_practice/simulate/multi_map_evaluation.py": "0a71bd0cf42831a88554fd6d3ea38ef977f6cf5effb8a468c782336f2510ed65",
     "src/state_space_practice/utils.py": "a310799f94b2ed5ecdadb2e7beaa1b2b68a89522c99fc77b386f6ec95ac7ad4b",
-    "notebooks/multi_map_directional_validation.py": "c7f489ea7ffecfa36c7a806c53686eb227e2722640470d310aed6ee090bdb012",
+    "notebooks/multi_map_directional_validation.py": "70c278ef1886e5b516611ba771e12288184d5f816915380da65f4836afbbd357",
     "src/state_space_practice/tests/test_directional_place_field.py": "a1e4762eb059b68164bddf1e447ff473ac3d829f85a19e581e29694af68dd639",
     "src/state_space_practice/tests/test_simulate_directional_multi_map.py": "a1d1f76cd5c0f2740b273e1b03b4415442c3db01467c5bdef8a205616c684fbb",
     "docs/plans/multi-map-place-fields/PLAN.md": "6ae20e822de73a59d02abcf0dcadf1179ec1a9d39279674dd18646644d2b3e24",
@@ -135,7 +135,9 @@
     "final_disposition": "Approved for Phase 1a completion; no blocking findings remain",
     "final_artifact_and_documentation_audit": true,
     "independent_directional_tests_passed": 14,
-    "independent_late_visit_fit_diagnostics_verified": 48
+    "independent_late_visit_fit_diagnostics_verified": 48,
+    "presentation_follow_up_approved": true,
+    "tracked_local_links_verified": 101
   },
   "commands": [
     "uv run --no-sync python notebooks/multi_map_directional_validation.py --stage all",
@@ -156,5 +158,14 @@
     "Sampling/late-coverage false extra-map calls and nonconvergence retained",
     "No biological map-count claim or chronic hardware scale result",
     "Unaffected full slow suite not run"
-  ]
+  ],
+  "report_files_sha256": {
+    "README.md": "4bfd3de2856387866ea2151178bfcf17c1cbf0fb9a41915dc5c6635b1a4c0c41",
+    "protocol.json": "27026f446515eb5dd3b09ca9ed0fb3f43d40ce3b932a05c43f7807b71ea1f1b6",
+    "directional-comparison.svg": "66f162d5074d4d495354c9288e6b92fb9792afefefc97310aebfd5b3009486e0"
+  },
+  "tracked_report_link_targets_verified": true,
+  "git_diff_check": true,
+  "figure_xml_valid": true,
+  "presentation_follow_up": "Normalize generated SVG line endings and embed the tracked SVG; globally ignored PNG is only a local rendering."
 }

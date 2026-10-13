@@ -118,7 +118,7 @@ CPU elapsed time and process peak RSS are recorded in the final evaluation artif
 the process includes development compilation in its memory peak. This small reference
 does not establish chronic population/GPU scale.
 
-![Direction-conditioned fields, frozen-label return, pooled sampling control and unsupported first visit](directional-comparison.png)
+![Direction-conditioned fields, frozen-label return, pooled sampling control and unsupported first visit](directional-comparison.svg)
 
 The [standalone SVG](directional-comparison.svg) uses reference seeds 710 and 712.
 It labels evaluator truth explicitly; the pooled sampling panel states its weights.

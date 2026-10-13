@@ -5,7 +5,7 @@
       "src/state_space_practice/simulate/directional_multi_map.py": "0109fd415977f525fb099c42504b7ca733e451bafe0c047ec499e68087a1fa1a",
       "src/state_space_practice/simulate/multi_map_evaluation.py": "0a71bd0cf42831a88554fd6d3ea38ef977f6cf5effb8a468c782336f2510ed65",
       "src/state_space_practice/utils.py": "a310799f94b2ed5ecdadb2e7beaa1b2b68a89522c99fc77b386f6ec95ac7ad4b",
-      "notebooks/multi_map_directional_validation.py": "c7f489ea7ffecfa36c7a806c53686eb227e2722640470d310aed6ee090bdb012"
+      "notebooks/multi_map_directional_validation.py": "70c278ef1886e5b516611ba771e12288184d5f816915380da65f4836afbbd357"
     },
     "jax": "0.10.2",
     "numpy": "2.4.6",
@@ -64,7 +64,7 @@
                       "seed": 11,
                       "objective": -21705.461850191485,
                       "converged": true,
-                      "seconds": 0.9719532080926001,
+                      "seconds": 0.9126452079508454,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -143,7 +143,7 @@
                       "seed": 11,
                       "objective": -18917.72126060772,
                       "converged": true,
-                      "seconds": 0.7491015000268817,
+                      "seconds": 0.7507097502239048,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -151,7 +151,7 @@
                       "seed": 22,
                       "objective": -18917.72126060772,
                       "converged": true,
-                      "seconds": 0.03368058381602168,
+                      "seconds": 0.03397874999791384,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -159,7 +159,7 @@
                       "seed": 33,
                       "objective": -18917.72126060772,
                       "converged": true,
-                      "seconds": 0.032060750061646104,
+                      "seconds": 0.032068541971966624,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -246,7 +246,7 @@
                       "seed": 11,
                       "objective": -18823.481154103116,
                       "converged": true,
-                      "seconds": 0.5187357920221984,
+                      "seconds": 0.49895495898090303,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -325,7 +325,7 @@
                       "seed": 11,
                       "objective": -18827.361611369994,
                       "converged": true,
-                      "seconds": 0.18951741699129343,
+                      "seconds": 0.18088779202662408,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -333,7 +333,7 @@
                       "seed": 22,
                       "objective": -18827.361611369994,
                       "converged": true,
-                      "seconds": 0.043439208064228296,
+                      "seconds": 0.04265287518501282,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -341,7 +341,7 @@
                       "seed": 33,
                       "objective": -18827.361611369994,
                       "converged": true,
-                      "seconds": 0.04163679201155901,
+                      "seconds": 0.04098333395086229,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -462,7 +462,7 @@
                       "seed": 11,
                       "objective": -21082.242436098113,
                       "converged": true,
-                      "seconds": 0.007940833922475576,
+                      "seconds": 0.007790624862536788,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -541,7 +541,7 @@
                       "seed": 11,
                       "objective": -18070.89373981503,
                       "converged": true,
-                      "seconds": 0.05655624996870756,
+                      "seconds": 0.05696262512356043,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -549,7 +549,7 @@
                       "seed": 22,
                       "objective": -18070.89373981503,
                       "converged": true,
-                      "seconds": 0.05700054089538753,
+                      "seconds": 0.055287832859903574,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -557,7 +557,7 @@
                       "seed": 33,
                       "objective": -18070.89373981503,
                       "converged": true,
-                      "seconds": 0.05589891690760851,
+                      "seconds": 0.05529345804825425,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -644,7 +644,7 @@
                       "seed": 11,
                       "objective": -17986.784862635694,
                       "converged": true,
-                      "seconds": 0.009731583995744586,
+                      "seconds": 0.00934191606938839,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -723,7 +723,7 @@
                       "seed": 11,
                       "objective": -17974.54175381134,
                       "converged": true,
-                      "seconds": 0.04679641709662974,
+                      "seconds": 0.045670917024835944,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -731,7 +731,7 @@
                       "seed": 22,
                       "objective": -17974.54175381134,
                       "converged": true,
-                      "seconds": 0.04745087493211031,
+                      "seconds": 0.04419808299280703,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -739,7 +739,7 @@
                       "seed": 33,
                       "objective": -17974.54175381134,
                       "converged": true,
-                      "seconds": 0.044970083981752396,
+                      "seconds": 0.04411829193122685,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -860,7 +860,7 @@
                       "seed": 11,
                       "objective": -24507.03568232612,
                       "converged": true,
-                      "seconds": 0.007843167055398226,
+                      "seconds": 0.007824749918654561,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -931,7 +931,7 @@
                       "seed": 11,
                       "objective": -20551.969311564317,
                       "converged": true,
-                      "seconds": 0.03696454199962318,
+                      "seconds": 0.036875458201393485,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -939,7 +939,7 @@
                       "seed": 22,
                       "objective": -20551.969311564317,
                       "converged": true,
-                      "seconds": 0.036430916050449014,
+                      "seconds": 0.03665795805864036,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -947,7 +947,7 @@
                       "seed": 33,
                       "objective": -20551.969311564317,
                       "converged": true,
-                      "seconds": 0.036923417123034596,
+                      "seconds": 0.036767249926924706,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -1045,7 +1045,7 @@
                       "seed": 11,
                       "objective": -21588.00245052718,
                       "converged": true,
-                      "seconds": 0.009722915943711996,
+                      "seconds": 0.009711417136713862,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -1116,7 +1116,7 @@
                       "seed": 11,
                       "objective": -18581.8239246905,
                       "converged": true,
-                      "seconds": 0.03647850011475384,
+                      "seconds": 0.03608908294700086,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -1124,7 +1124,7 @@
                       "seed": 22,
                       "objective": -18581.8239246905,
                       "converged": true,
-                      "seconds": 0.03610212495550513,
+                      "seconds": 0.03591012512333691,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -1132,7 +1132,7 @@
                       "seed": 33,
                       "objective": -18581.8239246905,
                       "converged": true,
-                      "seconds": 0.03734162519685924,
+                      "seconds": 0.03579574986360967,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -1264,7 +1264,7 @@
                       "seed": 11,
                       "objective": -22323.638711748656,
                       "converged": true,
-                      "seconds": 0.007576917065307498,
+                      "seconds": 0.007505832938477397,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -1335,7 +1335,7 @@
                       "seed": 11,
                       "objective": -20088.808758356703,
                       "converged": false,
-                      "seconds": 0.14444462512619793,
+                      "seconds": 0.14195233397185802,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -1343,7 +1343,7 @@
                       "seed": 22,
                       "objective": -20088.808758356703,
                       "converged": false,
-                      "seconds": 0.14159299992024899,
+                      "seconds": 0.1418240419588983,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -1351,7 +1351,7 @@
                       "seed": 33,
                       "objective": -20088.808758356703,
                       "converged": false,
-                      "seconds": 0.1422637919895351,
+                      "seconds": 0.1420996249653399,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -1449,7 +1449,7 @@
                       "seed": 11,
                       "objective": -21308.151757010117,
                       "converged": true,
-                      "seconds": 0.009319166885688901,
+                      "seconds": 0.009274000069126487,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -1520,7 +1520,7 @@
                       "seed": 11,
                       "objective": -18449.77276326882,
                       "converged": true,
-                      "seconds": 0.026185665978118777,
+                      "seconds": 0.02561779203824699,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -1528,7 +1528,7 @@
                       "seed": 22,
                       "objective": -18449.77276326882,
                       "converged": true,
-                      "seconds": 0.025500375078991055,
+                      "seconds": 0.02549095801077783,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -1536,7 +1536,7 @@
                       "seed": 33,
                       "objective": -18449.77276326882,
                       "converged": true,
-                      "seconds": 0.025543833151459694,
+                      "seconds": 0.025692166993394494,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -1675,7 +1675,7 @@
                       "seed": 11,
                       "objective": -21705.461850191485,
                       "converged": true,
-                      "seconds": 0.007950166938826442,
+                      "seconds": 0.00803633313626051,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -1754,7 +1754,7 @@
                       "seed": 11,
                       "objective": -18917.72126060772,
                       "converged": true,
-                      "seconds": 0.03204458300024271,
+                      "seconds": 0.03199487505480647,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -1762,7 +1762,7 @@
                       "seed": 22,
                       "objective": -18917.72126060772,
                       "converged": true,
-                      "seconds": 0.03175804181955755,
+                      "seconds": 0.03182374988682568,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -1770,7 +1770,7 @@
                       "seed": 33,
                       "objective": -18917.72126060772,
                       "converged": true,
-                      "seconds": 0.03180162515491247,
+                      "seconds": 0.03157208301126957,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -1857,7 +1857,7 @@
                       "seed": 11,
                       "objective": -18837.30740667468,
                       "converged": true,
-                      "seconds": 0.009836459066718817,
+                      "seconds": 0.009695583954453468,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -1936,7 +1936,7 @@
                       "seed": 11,
                       "objective": -18850.881901250075,
                       "converged": true,
-                      "seconds": 0.0519746660720557,
+                      "seconds": 0.05198604194447398,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -1944,7 +1944,7 @@
                       "seed": 22,
                       "objective": -18850.881901250075,
                       "converged": true,
-                      "seconds": 0.05160841695033014,
+                      "seconds": 0.05155520816333592,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -1952,7 +1952,7 @@
                       "seed": 33,
                       "objective": -18850.881901250075,
                       "converged": true,
-                      "seconds": 0.051832917146384716,
+                      "seconds": 0.05151887494139373,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -2073,7 +2073,7 @@
                       "seed": 11,
                       "objective": -21082.242436098113,
                       "converged": true,
-                      "seconds": 0.007483583176508546,
+                      "seconds": 0.007386083947494626,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -2152,7 +2152,7 @@
                       "seed": 11,
                       "objective": -18070.89373981503,
                       "converged": true,
-                      "seconds": 0.06325504113920033,
+                      "seconds": 0.05515904212370515,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -2160,7 +2160,7 @@
                       "seed": 22,
                       "objective": -18070.89373981503,
                       "converged": true,
-                      "seconds": 0.05644629197195172,
+                      "seconds": 0.0556110420729965,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -2168,7 +2168,7 @@
                       "seed": 33,
                       "objective": -18070.89373981503,
                       "converged": true,
-                      "seconds": 0.05680450005456805,
+                      "seconds": 0.05494220810942352,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -2255,7 +2255,7 @@
                       "seed": 11,
                       "objective": -18003.69350265642,
                       "converged": true,
-                      "seconds": 0.013818084029480815,
+                      "seconds": 0.008909458993002772,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -2334,7 +2334,7 @@
                       "seed": 11,
                       "objective": -18002.81961159658,
                       "converged": true,
-                      "seconds": 0.05445033288560808,
+                      "seconds": 0.07018145802430809,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -2342,7 +2342,7 @@
                       "seed": 22,
                       "objective": -18002.81961159658,
                       "converged": true,
-                      "seconds": 0.05304837506264448,
+                      "seconds": 0.053282167064026,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -2350,7 +2350,7 @@
                       "seed": 33,
                       "objective": -18002.81961159658,
                       "converged": true,
-                      "seconds": 0.05287229083478451,
+                      "seconds": 0.052919542184099555,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -2471,7 +2471,7 @@
                       "seed": 11,
                       "objective": -24507.03568232612,
                       "converged": true,
-                      "seconds": 0.01024025003425777,
+                      "seconds": 0.007793541997671127,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -2542,7 +2542,7 @@
                       "seed": 11,
                       "objective": -20551.969311564317,
                       "converged": true,
-                      "seconds": 0.03771308297291398,
+                      "seconds": 0.036908750189468265,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -2550,7 +2550,7 @@
                       "seed": 22,
                       "objective": -20551.969311564317,
                       "converged": true,
-                      "seconds": 0.03713875007815659,
+                      "seconds": 0.03662991686724126,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -2558,7 +2558,7 @@
                       "seed": 33,
                       "objective": -20551.969311564317,
                       "converged": true,
-                      "seconds": 0.03661845903843641,
+                      "seconds": 0.036373083014041185,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -2656,7 +2656,7 @@
                       "seed": 11,
                       "objective": -21608.557551047998,
                       "converged": true,
-                      "seconds": 0.009390499908477068,
+                      "seconds": 0.009629291016608477,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -2727,7 +2727,7 @@
                       "seed": 11,
                       "objective": -18621.167790377134,
                       "converged": true,
-                      "seconds": 0.0311789580155164,
+                      "seconds": 0.03117091697640717,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -2735,7 +2735,7 @@
                       "seed": 22,
                       "objective": -18621.167790377134,
                       "converged": true,
-                      "seconds": 0.03126141685061157,
+                      "seconds": 0.03100399998947978,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -2743,7 +2743,7 @@
                       "seed": 33,
                       "objective": -18621.167790377134,
                       "converged": true,
-                      "seconds": 0.031084999907761812,
+                      "seconds": 0.031184124993160367,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -2875,7 +2875,7 @@
                       "seed": 11,
                       "objective": -22323.638711748656,
                       "converged": true,
-                      "seconds": 0.007440249901264906,
+                      "seconds": 0.0075073339976370335,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -2946,7 +2946,7 @@
                       "seed": 11,
                       "objective": -20088.808758356703,
                       "converged": false,
-                      "seconds": 0.14266524999402463,
+                      "seconds": 0.14410975016653538,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -2954,7 +2954,7 @@
                       "seed": 22,
                       "objective": -20088.808758356703,
                       "converged": false,
-                      "seconds": 0.14940875000320375,
+                      "seconds": 0.14205016708001494,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -2962,7 +2962,7 @@
                       "seed": 33,
                       "objective": -20088.808758356703,
                       "converged": false,
-                      "seconds": 0.14275745791383088,
+                      "seconds": 0.1416094161104411,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -3060,7 +3060,7 @@
                       "seed": 11,
                       "objective": -21321.193946113774,
                       "converged": true,
-                      "seconds": 0.00948129198513925,
+                      "seconds": 0.009200625121593475,
                       "glm_stalled": 0,
                       "failure": null
                     }
@@ -3131,7 +3131,7 @@
                       "seed": 11,
                       "objective": -18479.03875724223,
                       "converged": true,
-                      "seconds": 0.02574408403597772,
+                      "seconds": 0.025553124956786633,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -3139,7 +3139,7 @@
                       "seed": 22,
                       "objective": -18479.03875724223,
                       "converged": true,
-                      "seconds": 0.025506624951958656,
+                      "seconds": 0.02519350009970367,
                       "glm_stalled": 0,
                       "failure": null
                     },
@@ -3147,7 +3147,7 @@
                       "seed": 33,
                       "objective": -18479.03875724223,
                       "converged": true,
-                      "seconds": 0.025322375120595098,
+                      "seconds": 0.02518991706892848,
                       "glm_stalled": 0,
                       "failure": null
                     }

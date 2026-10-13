@@ -684,7 +684,13 @@ def figures(records):
         ylabel="Rate (Hz)",
     )
     axes[1, 1].legend()
-    fig.savefig(REPORT / "directional-comparison.svg")
+    svg = REPORT / "directional-comparison.svg"
+    fig.savefig(svg)
+    # Matplotlib puts spaces at the ends of SVG path lines; keep the tracked
+    # scientific artifact clean under the repository's whitespace checks.
+    svg.write_text(
+        "\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n"
+    )
     fig.savefig(REPORT / "directional-comparison.png", dpi=150)
     plt.close(fig)
 
