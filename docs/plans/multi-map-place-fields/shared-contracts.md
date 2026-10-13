@@ -78,7 +78,10 @@ penalized objective. SGD warm starts preserve exact probability support.
 
 Label convention: map 0 is the most-occupied map (`smoothed_map_prob_.sum(0)` descending,
 ties by original index). Phase 1b adds `transition_logits_` `(n_maps, n_maps - 1)` and
-`transition_weights_` `(n_maps, n_maps - 1, d_h)` and keeps every row above unchanged.
+`transition_weights_` `(d_h, n_maps, n_maps - 1)` and keeps every row above unchanged.
+This feature-first layout consumes the shared recurrent-transition contract.
+With covariates, the prior uses mean log transitions over real edges and L2 is
+scaled by the edge count, matching its shared M-step and SGD objective.
 Phase 1a expands the design columns, not the map axis; `n_basis_` includes directional
 columns. In phase 4's sequential analysis, persistent identifiers are separate from
 this per-fit display order; never infer a new identity from an occupancy rank change.

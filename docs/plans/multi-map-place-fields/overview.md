@@ -13,8 +13,11 @@ comparison, retaining incomplete-coverage failures. The
 [stationary follow-up](../../validation/multi-map-place-fields/stationary-real-data/README.md)
 adds observed stationary spatial tuning and a contiguous J16 route comparison,
 preserving pauses and retaining the lack of a selected-model test improvement.
-Phases 1b, 2, 3 and 4 have not
-started. Phase 2's masks, visits and streamed fitting are next; the general 2D
+Phase 1b event/history transitions are implemented on
+`feature/multi-map-event-transitions` and independently reviewed (`cb91278`, `20353d2`). The user
+approved extracting the shared prerequisite separately; other switching-family
+integrations remain open. Phases 2, 3 and 4 have not started. Phase 2's masks, visits and
+streamed fitting are next; the general 2D
 heading/local-direction adapter remains in phase 3.
 Static-field state inference is exact conditional on fitted parameters; field
 uncertainty, biological mechanism discrimination and chronic-scale execution
@@ -125,9 +128,9 @@ current source and API guide before extending it.
   `:2275-2287` (discrete-transition MAP and initial-probability update) is the pattern the
   transition M-step mirrors ([designs E](designs.md#e-transition-and-initial-state-m-step-occupancy-ordering)).
 - `src/state_space_practice/contingency_belief.py:200-222` (`get_transition_prior`):
-  reused for the Dirichlet pseudo-counts. Phase 1b additionally reuses
-  `compute_input_output_transition_matrix` (`:173-197`), `centered_softmax_inverse`
-  (`:115-130`) and `_optimize_transition_rows` (`:804-846`).
+  reused for the Dirichlet pseudo-counts. Phase 1b consumes the shared `discrete_transitions` primitive, extracted
+  from the contingency-belief softmax and optimizer helpers. Their original
+  contingency-belief imports remain available.
 - `src/state_space_practice/point_process_kalman.py:589-610` (`_safe_expected_count`):
   a legacy-model safeguard. The multi-map model uses its own unclipped Poisson
   objective with matching derivatives and finite-result/line-search checks.
@@ -196,7 +199,7 @@ current source and API guide before extending it.
 - Phase 1a: stable directional fields via a shared spatial component plus
   position-dependent directional contrast, partial pooling and direction-conditioned
   predictions. Direction is observed; K counts latent maps, not travel directions.
-- Phase 1b (gated): learning- and event-dependent transitions through the recurrent
+- Phase 1b: learning- and event-dependent transitions through the recurrent
   interface, with speed as a minimal fixture/nuisance covariate. Test encounter,
   reward/error history and experience effects with valid information cutoffs.
 - Phase 2: shared static maps across visits/sessions with per-neuron masks, independent
@@ -250,7 +253,9 @@ graph basis stays behind the existing `spatial` extra. Sibling plans this one to
   `transition_covariates=` / `transition_weights=` interface. Phase 1 designs the
   transition input as "a `(K, K)` matrix or a `(n_time - 1, K, K)` stack"
   ([contract](shared-contracts.md#hmm-forward-backward)) so plugging it in is additive.
-  **Gate:** phase 1b does not start until that plan's phase 1 has merged.
+  **Dependency decision (2026-10-13):** the user approved extracting the shared
+  primitive and Viterbi support first; full switching-family integration remains
+  in the sibling plan. No upstream merge is claimed.
 - `docs/plans/masks-and-multi-sequence/` — shared mask/sequence contracts and helpers
   gate phase 2; the multi-map adapter is implemented here, not by that sibling plan.
   Its phase 5 gates the multi-session `PlaceFieldModel` comparison in phase 3.
@@ -389,7 +394,7 @@ in complex geometry and grows with the model and the 24 GB/A100 workload ladder.
 
 All at once per phase, purely additive: a new module, new `utils` functions, a new
 simulator, a lazy export. No existing public behaviour changes, so no deprecation window.
-Phase 1b is gated on the sibling plan and lands as its own PR; `fit(...,
+Phase 1b lands separately after the approved shared-prerequisite extraction; `fit(...,
 transition_covariates=None)` defaults preserve phase-1 behaviour exactly.
 The chronic-recording path is phase 1 → phase 1a → phase 2 → phase 3 → phase 4.
 Phase 2's mask work can proceed alongside 1a, with directional sequence integration
@@ -429,10 +434,10 @@ Items 1–5 record implemented choices; later items retain follow-on design ques
 6. **Drift follow-on.** Small [joint comparison](drift-and-discrete-states.md) in
    phase 3; production-scale inference remains gated in
    [designs K](designs.md#k-slow-per-map-drift--sketch-not-scheduled).
-7. **Phase 1b parametrisation.** Assumed to be the centered-softmax (last map as reference)
-   of `contingency_belief.compute_input_output_transition_matrix`; if the merged
-   recurrent-transitions interface differs, phase 1b adopts that plan's parametrisation and
-   only the M-step reshaping changes.
+7. **Phase 1b parametrisation.** Resolved: centered softmax with the last map
+   as reference and shared feature-first weights `(F,K,K-1)`. The shared M-step
+   uses mean-log smoothing and edge-count-scaled L2. Display-label sorting
+   preserves the original penalty reference.
 8. **Unknown/changing K.** Decided sequence: fixed-K blocked/joint drift comparison,
    capped Bayesian count uncertainty with drift sensitivity, then sequential
    recruitment/reactivation. The

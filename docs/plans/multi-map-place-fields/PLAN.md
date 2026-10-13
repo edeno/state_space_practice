@@ -1,7 +1,11 @@
 # Multi-Map Place Fields Implementation Plan
 
 **Status updated 2026-10-13:** Phases 1 and 1a are complete and independently reviewed
-on `feature/multi-map-place-fields-reference`; phases 1b, 2, 3 and 4 remain open.
+on `feature/multi-map-place-fields-reference`; Phase 1b is complete and independently reviewed on
+`feature/multi-map-event-transitions`; phases 2, 3 and 4 remain open.
+Phase 1b's shared primitive is in `cb91278` and its fitting/covariate implementation
+is in `20353d2`; the [transition report](../../validation/multi-map-place-fields/event-transitions/README.md)
+records frozen controls, retained failures and completion review (`10d7643`).
 The final validation/evaluator changes are in `25f1bd5`; acceptance updates and
 review evidence are in `876b47c`. These are feature-branch completion checkpoints.
 Phase 1a's adapter, simulator and regression tests are in `cbb8eba`; its
@@ -12,7 +16,7 @@ records the frozen comparison and final review.
 | --- | --- | --- |
 | [1 — Static maps](phase-1-static-maps-hmm.md) | Complete; independently reviewed | Exact conditional HMM inference, penalized EM/SGD, spline/graph fields, fixed-K selection, simulation/evaluation and read-only J16 smoke. |
 | [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional and explicit stationary spatial contrasts, causal movement validity, condition-specific support/predictions, frozen simulation comparisons and restricted read-only J16 route pilot. |
-| [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Not started; gated | Requires this phase 1 and the recurrent-transitions prerequisite to be merged; separate optional transition extension. |
+| [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Complete; independently reviewed | Shared prerequisite extracted with user approval; optional EM/SGD event/history transitions, causal timing, frozen controls and J16 API smoke. |
 | [2 — Long recordings](phase-2-long-recording-support.md) | Not started | Masks, multiple visits, disk-backed inputs/outputs, exact chunked inference, streamed fitting and measured population scale. Sparse graph setup and row caching are already delivered reference improvements. |
 | [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Not started | Direction/heading and drift/local-change/gain competitors, recurrence tests, field uncertainty and small joint prototypes. |
 | [4 — Unknown repertoire](phase-4-unknown-map-repertoire.md) | Not started | Capped-library count uncertainty and sequential discovery/reactivation after the mechanism-comparison gates. |
@@ -153,7 +157,7 @@ For agent invocation, **load only the slice you need**:
 - Phases (each ships as a separable PR):
   - [phase-1-static-maps-hmm.md](phase-1-static-maps-hmm.md) — the complete static-maps model: `utils` HMM helpers, `MultiMapPlaceFieldModel` (EM + SGD), simulator, model selection, behaviour helpers, tests, docs, real-data smoke script
   - [phase-1a-directional-fields.md](phase-1a-directional-fields.md) — shared spatial fields plus position-dependent directional contrasts, partial pooling, direction-conditioned predictions and confounding checks
-  - [phase-1b-speed-gated-transitions.md](phase-1b-speed-gated-transitions.md) — learning- and event-dependent transitions (speed, encounter, reward/error history, experience); gated on `docs/plans/recurrent-switching-transitions/` phase 1
+  - [phase-1b-speed-gated-transitions.md](phase-1b-speed-gated-transitions.md) — completed learning- and event-dependent transitions (speed, encounter, reward/error history, experience); shared prerequisite extracted under the approved dependency decision
   - [phase-2-long-recording-support.md](phase-2-long-recording-support.md) — shared static maps across visits/sessions, masks, exact chunked inference, disk-backed inputs/outputs and measured fixed-K population scale; consumes the masks plan's shared helpers
   - [phase-3-recurrence-versus-drift.md](phase-3-recurrence-versus-drift.md) — stable/evolving directional, drifting, switching and small joint comparisons; held-out-neuron recurrence and learning/barrier tests, shared-support versus first-visit evaluation
   - [phase-4-unknown-map-repertoire.md](phase-4-unknown-map-repertoire.md) — prototype posterior uncertainty over map count, capacity/prior sensitivity, then sequential discovery versus reactivation; no automatic biological birth/death interpretation

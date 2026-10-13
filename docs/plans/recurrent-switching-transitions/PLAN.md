@@ -1,6 +1,12 @@
 # Recurrent Switching Transitions Implementation Plan
 
-**Status:** Not started.
+**Status updated 2026-10-13:** shared primitive and HMM Viterbi stack support
+extracted on `feature/multi-map-event-transitions` for the multi-map extension,
+with explicit user approval to deliver that prerequisite separately. Gaussian,
+point-process and choice family integrations remain not started; this does not
+complete the full phase 1a or phase 1. The shared primitive reuses the existing
+contingency-belief helpers and preserves their import paths. See the
+[multi-map transition report](../../validation/multi-map-place-fields/event-transitions/README.md).
 
 Lets the discrete-state transition probabilities of the three switching families
 (`switching_kalman` Gaussian, `switching_point_process` spikes,

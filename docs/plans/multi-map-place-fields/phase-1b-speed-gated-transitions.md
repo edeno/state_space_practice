@@ -2,17 +2,19 @@
 
 [← back to PLAN.md](PLAN.md) · [overview](overview.md) · [designs](designs.md) · [contracts](shared-contracts.md)
 
-**Status (2026-10-13): not started; gated.** The static-map reference is complete
-and independently reviewed on its feature branch. This transition extension
-still requires the merged prerequisites below.
+**Status (2026-10-13): complete; independently reviewed.** The shared
+transition primitive (`cb91278`), Viterbi stack branch and multi-map integration (`20353d2`) are delivered
+on `feature/multi-map-event-transitions`. See the
+[transition report](../../validation/multi-map-place-fields/event-transitions/README.md).
 
-**Gate:** do not start until `docs/plans/recurrent-switching-transitions/` phase 1 (the
-`transition_covariates=` / `transition_weights=` interface) and this plan's
-[phase 1](phase-1-static-maps-hmm.md) have both merged. Consume that interface; do not
-restate or re-implement it. If its transition parametrisation differs from the
-centered-softmax convention assumed below (`contingency_belief.compute_input_output_transition_matrix`,
-last state as reference), adopt its parametrisation — only the M-step reshaping in this
-file changes ([overview open question 7](overview.md#open-questions)).
+**Dependency decision, explicitly approved by the user:** the upstream recurrent
+implementation was absent locally and on the remote. Extract the reusable shared
+transition primitive and Viterbi support first, then implement this extension;
+leave Gaussian, point-process and choice-family integrations for their own phases.
+This replaces the original requirement that both full prerequisite phases merge
+before starting. No upstream merge or full recurrent phase completion is claimed.
+The shared recurrent contract is authoritative: feature-first weights `(F,K,K-1)`,
+mean-log transition smoothing and edge-count-scaled L2 are adopted below.
 
 Low et al. (2021) report that map switching covaries with running speed. Speed remains
 the minimal recovery fixture. This phase also tests learning history and environmental
@@ -35,7 +37,7 @@ that batched covariate sufficient statistics equal explicit per-sequence sums.
 
 **Inputs to read first:**
 
-- `docs/plans/recurrent-switching-transitions/` — the merged interface (argument names, shapes, parametrisation, any shared M-step helper). Authoritative over this file where they differ.
+- `docs/plans/recurrent-switching-transitions/` — the shared interface (argument names, shapes, parametrisation, any shared M-step helper). Authoritative over this file where they differ.
 - `src/state_space_practice/multi_map_place_field.py` (phase 1) — `fit`, `_e_step`, `_m_step`, `_build_param_spec`, `_sgd_loss_fn`, `_finalize_fit`, `viterbi_path`.
 - `src/state_space_practice/utils.py` — `hmm_forward_backward` / `hmm_filter` stack input ([contract](shared-contracts.md#hmm-forward-backward)); `hmm_viterbi` `:1769-1824` (the backward step at `:1801-1805` indexes a constant `log_transition_matrix`; the prerequisite's `(T, K, K)` stack branch indexes `[t + 1]`).
 - `src/state_space_practice/contingency_belief.py:84-98` `centered_log_softmax`, `:115-130` `centered_softmax_inverse`, `:173-197` `compute_input_output_transition_matrix`, `:226-278` `dirichlet_neg_log_likelihood` (per-sample averaged loss with `alpha - 1` pseudo-counts), `:804-846` `_optimize_transition_rows` (vmapped BFGS over from-states), `:1296-1320` how `_m_step` reshapes coefficients `(n_coef, S, S-1) ↔ (S, n_coef (S-1))` and pairs `xi[t]` with design row `t + 1` (`:1298-1302`).
@@ -87,30 +89,28 @@ that batched covariate sufficient statistics equal explicit per-sequence sums.
   against the likelihood time axis so a missing placeholder fails clearly.
 
 - **Model parameters and `fit(..., transition_covariates=None)`.** New attributes
-  `transition_logits_` `(K, K-1)` and `transition_weights_` `(K, K-1, d_h)`, initialised
+  `transition_logits_` `(K, K-1)` and `transition_weights_` `(d_h, K, K-1)`, initialised
   from `transition_matrix_` via `centered_softmax_inverse` and zeros. Store the covariates
   `(n_time, d_h)` (validated finite; caller standardises them) for the fit. Build the stack
-  with `jax.vmap(compute_input_output_transition_matrix, in_axes=(None, None, 0))(logits,
-  weights, covariates[1:])` → `(n_time - 1, K, K)` (row `t` uses `h_{t+1}`, the covariate at
+  with `transition_matrix_stack(baseline, covariates, weights)[1:]` → `(n_time - 1, K, K)` (row `t` uses `h_{t+1}`, the covariate at
   the bin entered, matching `contingency_belief.py:1298-1302`). `_e_step` passes the stack
   to `hmm_forward_backward`; `transition_matrix_` is refreshed as
   `centered_softmax(transition_logits_)` after every M-step so phase-1 consumers keep
   working. With `transition_covariates=None` nothing changes: the phase-1 code path runs
   (test pins the LL equality).
 
-- **Transition M-step with covariates.** Prefer the shared M-step helper the
-  recurrent-transitions plan ships. Fallback (documented): design
-  `D = [1, h_t]` for `t = 1..n_time-1`, shape `(n_time - 1, 1 + d_h)`; coefficients
-  `(1 + d_h, K, K-1)` with row 0 = logits, rows 1.. = weights; `x0_all =
-  coefficients.transpose(1, 0, 2).reshape(K, -1)`; `response_all = xi.transpose(1, 0, 2)`;
-  `alpha = get_transition_prior(concentration, stickiness, K)`; call
-  `_optimize_transition_rows(x0_all, response_all, alpha, D, l2)` and reshape back exactly
-  as `contingency_belief.py:1304-1320`. `l2` = new constructor argument
-  `transition_regularization: float = 1e-5` (only the covariate weights are penalised, as
-  in `dirichlet_neg_log_likelihood` `:276-277`). `_log_prior` gains the matching
-  `-l2 * sum(weights**2)` term so EM's reported objective and the SGD loss agree; the
-  Dirichlet term is evaluated on the *baseline* matrix (document this — with covariates the
-  pseudo-count prior is a regulariser, not a conjugate prior, as `:239-244` notes).
+- **Transition M-step with covariates.** Consume the shared
+  `maximize_transition_coefficients` helper, pairing `xi[t]` with `h[t+1]`.
+  Transition weights are `(d_h,K,K-1)`. Use diagonal pseudo-count exponents
+  from the existing `transition_pseudocount` argument and nonnegative
+  `transition_regularization` (default `1e-5`) on non-intercept coefficients.
+  For `N=T-1` edges, report the matching mean-log smoothing term and
+  `-N*l2*sum(weights**2)` in both EM and SGD. This adopts the authoritative
+  recurrent contract instead of the earlier baseline-only prior sketch.
+  Preserve the original penalty reference when occupancy sorting changes the
+  displayed last-state reference. Underoccupied rows keep old coefficients;
+  no-edge and single-map sequences avoid empty optimization. The shared
+  intercept-only path uses the exact count update and preserves structural zeros.
 
 - **SGD path.** When covariates are present, `_build_param_spec` exposes
   `transition_logits` and `transition_weights` as `UNCONSTRAINED` instead of
@@ -154,7 +154,7 @@ that batched covariate sufficient statistics equal explicit per-sequence sums.
 | `test_utils.py::...::test_hmm_viterbi_preserves_structural_zero_transitions` (existing, `:703`) | unchanged and passing |
 | `test_multi_map_place_field.py::test_zero_transition_weights_match_static_fit` | `from_parameters` with covariates and `transition_weights_ = 0`: `predict_map_posterior` LL and posteriors equal the static model's (`1e-12`) |
 | `::test_covariate_pairing_uses_destination_bin` | a covariate that is huge at exactly one bin `t*` (forcing a switch into `t*`) moves `switch_probability_` mass to index `t* - 1`, not `t*` |
-| `::test_speed_gated_fit_recovers_positive_gain` (slow) | `simulate_multi_map_session(transition_covariate=c, transition_gain=1.0)` with `c` standardised AR(1): fitted `transition_weights_[0, 0, 0] < -0.3` and `transition_weights_[1, 0, 0] > 0.3` (for K = 2, centered softmax: row 0's logit is `log P(0→0)/P(0→1)`, which falls with the hazard; row 1's logit `log P(1→0)/P(1→1)` rises); `switch_hazard` is increasing in `c` for both maps; Viterbi accuracy ≥ 0.9 |
+| `::test_speed_gated_fit_recovers_positive_gain` (slow) | `simulate_multi_map_session(transition_covariate=c, transition_gain=1.0)` with `c` standardised AR(1): fitted `transition_weights_[0, 0, 0] < -0.3` and `transition_weights_[0, 1, 0] > 0.3` (for K = 2, centered softmax: row 0's logit is `log P(0→0)/P(0→1)`, which falls with the hazard; row 1's logit `log P(1→0)/P(1→1)` rises); `switch_hazard` is increasing in `c` for both maps; Viterbi accuracy ≥ 0.9 |
 | `::test_speed_gated_fit_with_no_effect_recovers_near_zero_gain` (slow) | `transition_gain=0.0`: `\|transition_weights_\| < 0.2`; held-out LL of the covariate model within `2 * d_h * K * (K-1)` nats of the static model (no spurious gain) |
 | `::test_covariate_fit_objective_monotone` (slow) | `assert_ll_monotonic(log_likelihood_history_, tol=1e-6 * \|LL\|)` — the BFGS row optimiser is approximate; the tolerance is looser than phase 1's and the reason is stated in the test docstring |
 | `::test_fit_sgd_with_covariates_matches_em` (slow) | small problem: SGD final objective within `1e-3` relative of EM's; `transition_weights_` signs agree |
@@ -188,4 +188,4 @@ Before opening the PR for this phase, dispatch `code-reviewer` (or equivalent in
 - Docstrings, test names, and module names don't reference this plan or its milestones.
 - Old code paths flagged for removal in this phase are actually removed (no orphans left behind). (None; confirm the 2-D `hmm_viterbi` path is unchanged and the `transition_covariates=None` path reproduces phase-1 numbers exactly.)
 - User-facing documentation listed as tasks is updated, not deferred.
-- Additionally: the interface consumed is the merged recurrent-transitions one (names, shapes, parametrisation), not a local re-implementation.
+- Additionally: the interface consumed is the shared recurrent-transitions one extracted under the approved dependency decision (names, shapes, parametrisation), not a local re-implementation.

@@ -117,7 +117,78 @@ HMM mixtures. BIC is supplementary to blocked prediction and seed sensitivity.
 An extra map can approximate drift, local field changes or directionality;
 a larger K alone supplies no biological evidence for discrete remapping.
 
+## Covariate-dependent map transitions
+
+Pass a finite `(T,F)` matrix to `fit` or `fit_sgd` to fit speed, event or history
+effects on transitions. No intercept column is needed. Scale using training data
+only and reuse that scaling on new segments:
+
+```python
+from state_space_practice.transition_covariates import TransitionCovariateScaling
+
+scaling = TransitionCovariateScaling.fit(raw_covariates, training_stop)
+H = scaling.transform(raw_covariates)
+model.fit(Z_train, y_train, transition_covariates=H[:training_stop])
+posterior = model.predict_map_posterior(Z_test, y_test, transition_covariates=H_test)
+test_score = model.score(Z_test, y_test, transition_covariates=H_test)
+hazard = model.switch_hazard(scaling.transform(raw_supported_grid))  # (values,K)
+```
+
+`transition_logits_` has shape `(K,K-1)` and `transition_weights_` has the shared
+feature-first shape `(F,K,K-1)`. The last destination map is the reference:
+`A_t = centered_softmax(transition_logits_ + einsum('f,fij->ij', H[t], weights))`.
+`transition_matrix_` is the zero-covariate baseline. Covariate row `t` drives the
+step into bin `t`; `pairwise_map_prob_[t]` pairs with row `t+1`. Row zero is
+ignored because the first bin starts from an initial prior. Covariate-model
+prediction requires explicit covariates; it never reuses training rows silently.
+
+For continuation scoring, first form the predictive prior using the transition
+at the first target bin, then pass it as `initial_probs`. The shared stack builder
+can evaluate that matrix by prepending an ignored row to the target covariate.
+`fit_over_n_maps` accepts training `transition_covariates` and separate
+`held_out_transition_covariates`; it still selects starts from training only.
+Nominal parameter counts add `F*K*(K-1)`.
+
+With `N=T-1` real edges, both fitters use exactly the same transition terms:
+`transition_pseudocount * sum_i mean_t log(A_t[i,i])`
+minus `N * transition_regularization * sum(transition_weights**2)`.
+The pseudo-count term is a regularizer over covariate-conditioned transitions,
+with Dirichlet MAP meaning only on the constant path. The non-intercept penalty
+retains its original reference category when displayed maps are sorted by
+occupancy. These conventions follow the shared transition contract, correcting
+the earlier multi-map sketch's baseline-only prior and unscaled L2.
+
+No covariates preserves the original fitting path and structural zeros. The
+covariate path requires a strictly positive baseline. K=1 and T=1 are supported.
+Warm SGD preserves learned coefficients and requires matching feature columns.
+An EM refit initializes a new model; supplying initial responsibilities to SGD
+also explicitly resets it.
+
+An outcome known at bin end must be lagged before predictive use. The
+`lagged_reward_history` helper supplies the previous reward and a discounted
+Beta success index from past outcomes. `fit_reward_history_discount` selects
+its discount using behavioral training scores alone. Marginal quantile curves
+support sensitivity analysis; they do not identify the animal's learning state.
+Record units, encodings, availability times and chosen columns alongside a fit.
+Events between independent visits have no within-sequence edge; visit/session
+handling is still separate work.
+
+These transition features supplement directional and stationary emission fields.
+Direct behavioral effects on firing, unsupported position/condition combinations
+and drift can still produce misleading extra states or coefficients. Use supported
+covariate grids, constant/speed controls and blocked prediction. The
+[transition report](validation/multi-map-place-fields/event-transitions/README.md)
+records those comparisons, uncertainty sensitivity and retained failures.
+
+Run the synthetic comparison with
+`uv run --no-sync python notebooks/multi_map_transition_validation.py`.
+The existing J16 smoke accepts `--speed-gated` and prints a hazard table. Its
+exported speed is smoothed tracking, so it is a retrospective association check.
+
 ## Directional fields within a map
+
+See [covariate-dependent transitions](#covariate-dependent-map-transitions) for
+optional event/history effects on switching alongside these emission fields.
 
 `BidirectionalDesign` adds observed travel direction to the spatial design:
 `[Z, d*Z]`, with `d` exactly -1 or +1 in a declared route orientation. Each map

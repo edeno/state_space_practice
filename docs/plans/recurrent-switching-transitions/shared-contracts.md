@@ -120,7 +120,9 @@ specs are unchanged. Tests in every phase assert this (fast).
 New module `src/state_space_practice/discrete_transitions.py`; added to
 `[tool.mypy] files` in `pyproject.toml`; imports only `jax`, `jax.numpy`,
 `numpy` (validation) and `state_space_practice.utils` (never `switching_kalman`,
-which imports it). Full code in [designs.md A/E](designs.md).
+which imports it) at module load. The extracted coefficient helper imports its
+existing occupancy utilities locally at call time, as in designs E, avoiding
+a module-load cycle. Full code in [designs.md A/E](designs.md).
 
 ```python
 def centered_log_softmax(logits: Array) -> Array          # (..., S-1) -> (..., S)   moved verbatim
@@ -209,9 +211,11 @@ compile-once test only needs its monkeypatch target moved).
   count-based MAP `(counts + alpha - 1)` row-normalised (a required test). The
   pseudo-count term remains the documented approximation of
   `contingency_belief.py:239-244` once covariates enter (not a conjugate prior).
-- Solver: per-row BFGS via `jax.scipy.optimize.minimize` (`maxiter=50`), warm-started
+- Solver: per-row BFGS via `jax.scipy.optimize.minimize` (`maxiter=100`, `gtol=1e-9` in the extracted reference), warm-started
   from the current coefficients — the request's "gradient ascent" default,
   refined to the quasi-Newton solver the repo already uses for this objective.
+  The extracted reference keeps a warm start if a candidate is nonfinite or
+  worsens its row objective; independent SciPy checks verify the resulting optimum.
 - Identifiability gate: `row_occupancy[i] = sum_t sum_j xi[t, i, j]` (expected
   transitions out of `i`). Rows with `row_occupancy < minimum_state_occupancy(n_coef)`
   (`n_coef = 1 + n_features (+ n_cont_states)`, i.e. regressors + 1,
