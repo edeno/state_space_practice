@@ -1,0 +1,116 @@
+{
+  "date": "2026-10-13",
+  "base_commit": "1c92a63",
+  "branch": "feature/multi-map-place-fields-reference",
+  "focused": {
+    "passed": 121,
+    "seconds": 36.81,
+    "includes_affected_slow_tests": true,
+    "under_one_minute": true
+  },
+  "broad_fast": {
+    "passed": 2668,
+    "skipped": 1,
+    "slow_deselected": 1064,
+    "seconds": 190.9,
+    "cache": "/private/tmp/ssp-phase1-audit-jax"
+  },
+  "mypy": {
+    "passed": true,
+    "source_files": 54
+  },
+  "ruff_check": true,
+  "ruff_format": {
+    "passed": true,
+    "files": 187
+  },
+  "timing_acceptance": "Prior explicit user approval: focused checks; track repository-wide speed separately",
+  "old_static_and_bidirectional_source_byte_identical": true,
+  "input_sha256": "60383b394b597e2900545548ecac7c53a8601038ace9dbeb42d7f9a5fe1c93b3",
+  "input_and_paper_index_hashes_verified": true,
+  "paper_status_unchanged": true,
+  "recording": {
+    "bins": 17695,
+    "stationary_bins": 6830,
+    "selected_units": 16,
+    "stationary_bins_retained_as_observations": true,
+    "no_disjoint_intervals_joined": true
+  },
+  "saved_fitted_and_observation_artifacts": {
+    "count": 10,
+    "all_hashes_match": true
+  },
+  "real_data_report_sha256": "45e5824cd6d2647446115d9f7e5501e375719f81d0ccaa2906694dad39a5f77d",
+  "source_sha256": {
+    "src/state_space_practice/movement_condition.py": "67fedaea1825d687045c6d0bb40b5e1c567dfb4c2922fad76f61cb87df8344ce",
+    "src/state_space_practice/multi_map_place_field.py": "971e82ed610abab0636ad4190fb4a79be9efe3ea739ba280eb9e256d0a86c72b",
+    "src/state_space_practice/preprocessing.py": "e0c53542ca0ca28e54bd1065c18dde703d1dfc70d8022054bb034089907cd233",
+    "notebooks/multi_map_stationary_ca1_smoke.py": "f4bb1392cffd8840802136ea8b5e22a4c66a989d8b0a9a479f6cb0e06efed436",
+    "src/state_space_practice/tests/test_movement_condition.py": "da33eb619d77e5b138eb6a586b8a32730d4867ba6d298c9bd9e4a3b7dc8daf76",
+    "src/state_space_practice/tests/test_stationary_ca1_smoke.py": "041d5e4354d142fa27534d69aa1855d65407b3e54060966e73c68178a8d8e447",
+    "docs/multi-map-place-fields.md": "55c3513b9acd96a75909abb6591a16e9b3c8473e095b5399a04bd312c4c45d31",
+    "docs/plans/multi-map-place-fields/PLAN.md": "c3701fefd653113dd0c2ea169f40479eff960d29dcf93c370bb46142571ceda9",
+    "docs/plans/multi-map-place-fields/phase-1a-directional-fields.md": "1032d80b2f43e5d47854aa97c81406f560dc815dbeb488c90c152f400695546e",
+    "docs/plans/multi-map-place-fields/shared-contracts.md": "4fe9dd4c9a7e555b4dc7b8b63f267b62b884f9d7922b14c56596cdfffd02dc67",
+    "docs/plans/multi-map-place-fields/phase-2-long-recording-support.md": "2b6ffe44320734ae530c10fc8d849668f0494c92f61450b11fa67431e361ccf1",
+    "docs/plans/multi-map-place-fields/overview.md": "e39a6c004f26f413a24066228ce0c906d2bbca79785fbde70d0c4ea58be84f56",
+    "CHANGELOG.md": "8d01dc23905c497016cd936143a2b99fbbb91f4819bad7441b306a8442df3b2f"
+  },
+  "report_files_sha256": {
+    "README.md": "ba85e86f43a868e5c2924e9cb1b91cd290668e60df833ca058474ffcdc810516",
+    "stationary-j16-pilot.svg": "1c69af96ef5ac5f18e0ec44966e2d4eda2dbb406ee5a4fb5ee4cb284be6bf79f"
+  },
+  "stationary_matched_model_recovery": {
+    "seed": 820,
+    "rate_correlation": [
+      0.9998144438044148,
+      0.9972838647220321
+    ],
+    "normalized_rmse": 0.05896879903348787,
+    "gate": "both correlations>0.9 and normalizedRMSE<0.2"
+  },
+  "independent_review": {
+    "agent": "directional_review",
+    "read_only": true,
+    "findings_resolved": [
+      "Half-open training screen excludes first validation-edge spikes",
+      "Readonly Git status uses --no-optional-locks and checks index hash",
+      "Mixed-condition zero-contrast parity",
+      "Stationary support distinct from moving exposure",
+      "Observed visit epochs ignore pause/sign jitter",
+      "Upstream smoothing availability caveat",
+      "Per-condition predictive mixtures and unchanged paper input"
+    ],
+    "raw_preparation_replay": "Independent preparation exactly reproduces stored inputs, selected units/rates/splits and6830 stationary bins",
+    "final_disposition": "Approved for stationary-field extension and restricted J16 pilot; no blocking findings remain",
+    "new_tests_passed": 13,
+    "saved_model_replays": 9,
+    "max_abs_rate_probability_predictive_score_error": 7.8e-16,
+    "max_abs_weighted_exposure_error": 3.6e-15,
+    "qualified_support_matches_exactly": true,
+    "local_document_links_verified": 125,
+    "svg_parses_and_renders": true
+  },
+  "commands": [
+    "uv run --no-sync python notebooks/multi_map_stationary_ca1_smoke.py --input /path/to/statespacecheck-paper/data/j1620210710_02_r1_figure04_inputs.npz",
+    "uv run --no-sync pytest src/state_space_practice/tests/test_multi_map_recovery.py src/state_space_practice/tests/test_multi_map_api.py src/state_space_practice/tests/test_multi_map_ca1_smoke.py src/state_space_practice/tests/test_multi_map_simulator_api.py src/state_space_practice/tests/test_multi_map_place_field.py src/state_space_practice/tests/test_simulate_multi_map.py src/state_space_practice/tests/test_multi_map_evaluation.py src/state_space_practice/tests/test_graph_basis_sparse.py src/state_space_practice/tests/test_package.py src/state_space_practice/tests/test_directional_place_field.py src/state_space_practice/tests/test_simulate_directional_multi_map.py src/state_space_practice/tests/test_movement_condition.py src/state_space_practice/tests/test_stationary_ca1_smoke.py -q",
+    "uv run --no-sync pytest -m 'not slow' -q --durations=10",
+    "uv run --no-sync mypy",
+    "uv run --no-sync ruff check src/ notebooks/ scripts/",
+    "uv run --no-sync ruff format --check src/ notebooks/ scripts/",
+    "git diff --check"
+  ],
+  "limits": [
+    "Retrospective conditioned on upstream smoothed tracking; no raw prospective availability claim",
+    "Route-progress stationarity is not head orientation or complete bodily immobility",
+    "Selected models choose upper grid boundaryK3; no biological count inference",
+    "Explicit stationary contrast does not improve selected-model untouched test score",
+    "Unsupported field combinations and nonconverged start retained",
+    "No field posterior, multi-session/obs-mask implementation or chronic hardware claim",
+    "Unaffected full slow suite not run"
+  ],
+  "git_diff_check": true,
+  "local_document_links_verified": true,
+  "matched_stationary_field_recovery_assertions_pass_in_affected_suite": true,
+  "implementation_commit": "5f3baff17371db4167398003f4a518984a1a6aa2"
+}

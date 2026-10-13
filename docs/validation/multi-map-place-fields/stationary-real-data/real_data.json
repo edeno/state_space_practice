@@ -1,0 +1,1022 @@
+{
+  "settings": {
+    "route_nodes": [
+      4,
+      8,
+      5
+    ],
+    "dt_seconds": 0.02,
+    "stationary_speed_cm_s": 2.0,
+    "tracking_max_gap_seconds": 0.02,
+    "head_tracking_margin_cm": 30.0,
+    "train_fraction": 0.6,
+    "validation_fraction": 0.2,
+    "rate_screen_hz": [
+      0.1,
+      10
+    ],
+    "max_units": 16,
+    "unit_selection_seed": 0,
+    "n_interior_knots": 4,
+    "n_maps": [
+      1,
+      2,
+      3
+    ],
+    "initialization_seeds": [
+      0,
+      1,
+      2
+    ],
+    "max_em_iterations": 50,
+    "em_tolerance": 1e-06,
+    "initial_window_bins": 200,
+    "direction_penalty_multiplier": 4.0,
+    "stationary_penalty_multiplier": 4.0,
+    "selection_tolerance_nats": 1.0,
+    "transition_pseudocount": 0.0,
+    "support_seconds": 1.0,
+    "support_visits": 2,
+    "support_map_probability": 0.8,
+    "condition_confounded_fraction": 0.95,
+    "visit_endpoint_fraction": 0.15
+  },
+  "input_file": "j1620210710_02_r1_figure04_inputs.npz",
+  "input_sha256": "60383b394b597e2900545548ecac7c53a8601038ace9dbeb42d7f9a5fe1c93b3",
+  "source_sha256": {
+    "src/state_space_practice/movement_condition.py": "67fedaea1825d687045c6d0bb40b5e1c567dfb4c2922fad76f61cb87df8344ce",
+    "src/state_space_practice/multi_map_place_field.py": "971e82ed610abab0636ad4190fb4a79be9efe3ea739ba280eb9e256d0a86c72b",
+    "src/state_space_practice/preprocessing.py": "e0c53542ca0ca28e54bd1065c18dde703d1dfc70d8022054bb034089907cd233",
+    "notebooks/multi_map_stationary_ca1_smoke.py": "f4bb1392cffd8840802136ea8b5e22a4c66a989d8b0a9a479f6cb0e06efed436"
+  },
+  "recording": {
+    "route_length": 111.90392040915415,
+    "route_edge_ids": [
+      4,
+      5
+    ],
+    "interval": {
+      "candidate_intervals": 8,
+      "duration_seconds": 353.92187452316284
+    },
+    "start_elapsed_seconds": 1064.7176225185394,
+    "geometry_id": "J16-route-4-8-5",
+    "orientation": "positive travel follows recorded route4 ->8 ->5",
+    "train_end": 10617,
+    "validation_end": 14156,
+    "eligible_units": 58
+  },
+  "n_time": 17695,
+  "unit_ids": [
+    0,
+    1,
+    15,
+    25,
+    43,
+    48,
+    72,
+    86,
+    87,
+    102,
+    103,
+    119,
+    138,
+    156,
+    179,
+    194
+  ],
+  "training_rates_hz": [
+    1.4787604790756477,
+    0.17895827453781724,
+    5.594800793445444,
+    5.52415936928578,
+    0.9277573706302631,
+    1.158519356218501,
+    1.624752755672288,
+    3.1082226630252467,
+    0.11773570693277449,
+    0.3249505511344576,
+    0.15541113315126234,
+    1.5352736184033795,
+    5.152114535378212,
+    2.4630309890336424,
+    2.50070641525213,
+    2.2511067165546486
+  ],
+  "condition_counts": {
+    "train": {
+      "-1": 3188,
+      "1": 3124,
+      "0": 4305
+    },
+    "validation": {
+      "-1": 987,
+      "1": 1088,
+      "0": 1464
+    },
+    "test": {
+      "-1": 1230,
+      "1": 1248,
+      "0": 1061
+    }
+  },
+  "observations": {
+    "path": "output/multi-map-place-fields/stationary-real-data/observations.npz",
+    "sha256": "c4551f9e5db4f8539df7caf92d509ea86260d31939a36ddc650511f2bfe48c46",
+    "bytes": 865375
+  },
+  "arms": {
+    "spatial": {
+      "selected_k": 3,
+      "selection_failure": null,
+      "rows": [
+        {
+          "n_maps": 1,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -24176.891198387613,
+              "seconds": 0.7355489591136575,
+              "converged": true,
+              "failure": null
+            }
+          ],
+          "failure": null,
+          "converged": true,
+          "bic": 49084.16104275239,
+          "held_out_log_likelihood": -7602.39549045689,
+          "test_log_likelihood": -9843.908561932525,
+          "test_nats_per_entry": -0.17384692995783635,
+          "basis_columns": 8,
+          "condition_fractions_by_map": [
+            [
+              0.3002731468399736
+            ],
+            [
+              0.2942450786474522
+            ],
+            [
+              0.40548177451257417
+            ]
+          ],
+          "test_unsupported_posterior_mass_by_condition": {
+            "-1": 0.11951219512195121,
+            "1": 0.19310897435897437,
+            "0": 0.1536286522148916
+          },
+          "condition_exclusive_maps": [
+            false
+          ],
+          "condition_confounded_maps": [
+            false
+          ],
+          "test_nats_per_entry_by_condition": {
+            "-1": -0.20798392102332194,
+            "1": -0.18203623207585062,
+            "0": -0.1246398158637467
+          },
+          "supported_grid_bins_by_condition_map": [
+            [
+              20
+            ],
+            [
+              21
+            ],
+            [
+              7
+            ]
+          ],
+          "switching": {
+            "transition_matrix": [
+              [
+                1.0
+              ]
+            ],
+            "posterior_switches_per_second": 0.0,
+            "viterbi_switches_per_second": 0.0,
+            "median_interior_dwell_seconds": null
+          },
+          "artifact": {
+            "path": "output/multi-map-place-fields/stationary-real-data/spatial-k1.npz",
+            "sha256": "d61c4483b56060c60c74c29f5cdaaa80ce06f576c8385cc6ed32692d2b6e1b54",
+            "bytes": 40113
+          }
+        },
+        {
+          "n_maps": 2,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -21677.07550506021,
+              "seconds": 1.835855291923508,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -21799.788462098026,
+              "seconds": 1.1898548749741167,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 2,
+              "objective": -21677.07439606824,
+              "seconds": 1.122967833187431,
+              "converged": true,
+              "failure": null
+            }
+          ],
+          "failure": null,
+          "converged": true,
+          "bic": 45092.27471711098,
+          "held_out_log_likelihood": -6828.844685353855,
+          "test_log_likelihood": -8773.51571301386,
+          "test_nats_per_entry": -0.15494341115099355,
+          "basis_columns": 8,
+          "condition_fractions_by_map": [
+            [
+              0.16591407560314797,
+              0.7754450022820629
+            ],
+            [
+              0.3612437104889692,
+              0.07393884071200364
+            ],
+            [
+              0.47284221390788284,
+              0.15061615700593334
+            ]
+          ],
+          "test_unsupported_posterior_mass_by_condition": {
+            "-1": 0.35218183709650547,
+            "1": 0.277671223853756,
+            "0": 0.16289605770094603
+          },
+          "condition_exclusive_maps": [
+            false,
+            false
+          ],
+          "condition_confounded_maps": [
+            false,
+            false
+          ],
+          "test_nats_per_entry_by_condition": {
+            "-1": -0.18121015790913816,
+            "1": -0.16298249993166147,
+            "0": -0.1150368312162232
+          },
+          "supported_grid_bins_by_condition_map": [
+            [
+              6,
+              17
+            ],
+            [
+              21,
+              1
+            ],
+            [
+              7,
+              3
+            ]
+          ],
+          "switching": {
+            "transition_matrix": [
+              [
+                0.9860134458738563,
+                0.013986554126143597
+              ],
+              [
+                0.0445079032478849,
+                0.9554920967521151
+              ]
+            ],
+            "posterior_switches_per_second": 1.0666301585382922,
+            "viterbi_switches_per_second": 0.7064142413111049,
+            "median_interior_dwell_seconds": 0.5
+          },
+          "artifact": {
+            "path": "output/multi-map-place-fields/stationary-real-data/spatial-k2.npz",
+            "sha256": "f8547a58246a6247ba2c36e514f299aff589f36b62688c185c77ca43e9c8a612",
+            "bytes": 308376
+          }
+        },
+        {
+          "n_maps": 3,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -20849.41328193614,
+              "seconds": 2.288592749973759,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -20985.97483528718,
+              "seconds": 1.2552017499692738,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 2,
+              "objective": -20849.417337208954,
+              "seconds": 1.3459781671408564,
+              "converged": true,
+              "failure": null
+            }
+          ],
+          "failure": null,
+          "converged": true,
+          "bic": 44688.09613191476,
+          "held_out_log_likelihood": -6453.109990964056,
+          "test_log_likelihood": -8551.885456112785,
+          "test_nats_per_entry": -0.15102934190648462,
+          "basis_columns": 8,
+          "condition_fractions_by_map": [
+            [
+              0.21224974550390233,
+              0.8124076809453471,
+              0.04154476301930954
+            ],
+            [
+              0.21700033932813026,
+              0.07828655834564258,
+              0.799297834991223
+            ],
+            [
+              0.5707499151679674,
+              0.10930576070901038,
+              0.1591574019894675
+            ]
+          ],
+          "test_unsupported_posterior_mass_by_condition": {
+            "-1": 0.3724686723132674,
+            "1": 0.41208737066488654,
+            "0": 0.18599459448913175
+          },
+          "condition_exclusive_maps": [
+            false,
+            false,
+            false
+          ],
+          "condition_confounded_maps": [
+            false,
+            false,
+            false
+          ],
+          "test_nats_per_entry_by_condition": {
+            "-1": -0.17933167365133612,
+            "1": -0.15540225741960645,
+            "0": -0.11307527347430399
+          },
+          "supported_grid_bins_by_condition_map": [
+            [
+              7,
+              17,
+              0
+            ],
+            [
+              9,
+              1,
+              12
+            ],
+            [
+              7,
+              2,
+              2
+            ]
+          ],
+          "switching": {
+            "transition_matrix": [
+              [
+                0.9732208626120402,
+                0.012490774034501093,
+                0.014288363353458667
+              ],
+              [
+                0.03471415484932196,
+                0.9652605260177799,
+                2.5319132898103437e-05
+              ],
+              [
+                0.04567450308326784,
+                0.00030258091447379253,
+                0.9540229160022584
+              ]
+            ],
+            "posterior_switches_per_second": 1.6073222173527724,
+            "viterbi_switches_per_second": 1.134972214373175,
+            "median_interior_dwell_seconds": 0.41000000000000003
+          },
+          "artifact": {
+            "path": "output/multi-map-place-fields/stationary-real-data/spatial-k3.npz",
+            "sha256": "e65fc6e190ceff27d163d82c68064cbbcda17023d8d06e04be27c8fafb0c72fc",
+            "bytes": 455665
+          }
+        }
+      ]
+    },
+    "directional_shared_stationary": {
+      "selected_k": 3,
+      "selection_failure": null,
+      "rows": [
+        {
+          "n_maps": 1,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -22384.02072005809,
+              "seconds": 0.5398782920092344,
+              "converged": true,
+              "failure": null
+            }
+          ],
+          "failure": null,
+          "converged": true,
+          "bic": 46641.59221837106,
+          "held_out_log_likelihood": -6884.307144803578,
+          "test_log_likelihood": -9189.300715095096,
+          "test_nats_per_entry": -0.1622863223208374,
+          "basis_columns": 16,
+          "condition_fractions_by_map": [
+            [
+              0.3002731468399736
+            ],
+            [
+              0.2942450786474522
+            ],
+            [
+              0.40548177451257417
+            ]
+          ],
+          "test_unsupported_posterior_mass_by_condition": {
+            "-1": 0.11951219512195121,
+            "1": 0.19310897435897437,
+            "0": 0.1536286522148916
+          },
+          "condition_exclusive_maps": [
+            false
+          ],
+          "condition_confounded_maps": [
+            false
+          ],
+          "test_nats_per_entry_by_condition": {
+            "-1": -0.19226056737871877,
+            "1": -0.16618815900283376,
+            "0": -0.12294813796614795
+          },
+          "supported_grid_bins_by_condition_map": [
+            [
+              20
+            ],
+            [
+              21
+            ],
+            [
+              7
+            ]
+          ],
+          "switching": {
+            "transition_matrix": [
+              [
+                1.0
+              ]
+            ],
+            "posterior_switches_per_second": 0.0,
+            "viterbi_switches_per_second": 0.0,
+            "median_interior_dwell_seconds": null
+          },
+          "artifact": {
+            "path": "output/multi-map-place-fields/stationary-real-data/directional_shared_stationary-k1.npz",
+            "sha256": "8b221e453fedbd4234675d6bcbc410a2961f4ff2ae2d32a7500ef1ca0393f19c",
+            "bytes": 55882
+          }
+        },
+        {
+          "n_maps": 2,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -21167.060988008725,
+              "seconds": 1.944228291977197,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -21190.145752863264,
+              "seconds": 1.9043903748970479,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 2,
+              "objective": -21167.054790588583,
+              "seconds": 1.8786688749678433,
+              "converged": true,
+              "failure": null
+            }
+          ],
+          "failure": null,
+          "converged": true,
+          "bic": 46482.47482799962,
+          "held_out_log_likelihood": -6559.881410517707,
+          "test_log_likelihood": -8639.249835156106,
+          "test_nats_per_entry": -0.15257222794497222,
+          "basis_columns": 16,
+          "condition_fractions_by_map": [
+            [
+              0.1809287584401268,
+              0.6531176006314128
+            ],
+            [
+              0.35303844563869374,
+              0.1345698500394633
+            ],
+            [
+              0.4660327959211796,
+              0.21231254932912394
+            ]
+          ],
+          "test_unsupported_posterior_mass_by_condition": {
+            "-1": 0.3562640622076002,
+            "1": 0.32099923367010147,
+            "0": 0.1661295779468479
+          },
+          "condition_exclusive_maps": [
+            false,
+            false
+          ],
+          "condition_confounded_maps": [
+            false,
+            false
+          ],
+          "test_nats_per_entry_by_condition": {
+            "-1": -0.18248711103088963,
+            "1": -0.15591879877936252,
+            "0": -0.11395599175553059
+          },
+          "supported_grid_bins_by_condition_map": [
+            [
+              6,
+              16
+            ],
+            [
+              19,
+              3
+            ],
+            [
+              7,
+              3
+            ]
+          ],
+          "switching": {
+            "transition_matrix": [
+              [
+                0.9843011014264273,
+                0.015698898573572675
+              ],
+              [
+                0.03995625695324758,
+                0.9600437430467524
+              ]
+            ],
+            "posterior_switches_per_second": 1.1292990848664006,
+            "viterbi_switches_per_second": 0.6969953847602901,
+            "median_interior_dwell_seconds": 0.64
+          },
+          "artifact": {
+            "path": "output/multi-map-place-fields/stationary-real-data/directional_shared_stationary-k2.npz",
+            "sha256": "30c4eebd5e727f47b5c8ee6bbab04576dfb2f61e8e089cc610f0f174e3f7616e",
+            "bytes": 342819
+          }
+        },
+        {
+          "n_maps": 3,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -20765.945372243397,
+              "seconds": 3.4069469168316573,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -20618.85101080255,
+              "seconds": 2.0569418750237674,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 2,
+              "objective": -20704.139527507672,
+              "seconds": 3.7039996250532568,
+              "converged": false,
+              "failure": null
+            }
+          ],
+          "failure": null,
+          "converged": true,
+          "bic": 47730.08469457766,
+          "held_out_log_likelihood": -6440.323578698511,
+          "test_log_likelihood": -8563.81739382511,
+          "test_nats_per_entry": -0.1512400641746452,
+          "basis_columns": 16,
+          "condition_fractions_by_map": [
+            [
+              0.20688812896922323,
+              0.14240394783221713,
+              0.6905151267375307
+            ],
+            [
+              0.27210552027357116,
+              0.44483609446598515,
+              0.12919051512673754
+            ],
+            [
+              0.5210063507572057,
+              0.4127599577017977,
+              0.18029435813573177
+            ]
+          ],
+          "test_unsupported_posterior_mass_by_condition": {
+            "-1": 0.39887532617203814,
+            "1": 0.5169951346830547,
+            "0": 0.1777712772516759
+          },
+          "condition_exclusive_maps": [
+            false,
+            false,
+            false
+          ],
+          "condition_confounded_maps": [
+            false,
+            false,
+            false
+          ],
+          "test_nats_per_entry_by_condition": {
+            "-1": -0.1800610610108535,
+            "1": -0.15604407071905804,
+            "0": -0.11217764544140908
+          },
+          "supported_grid_bins_by_condition_map": [
+            [
+              6,
+              1,
+              17
+            ],
+            [
+              8,
+              7,
+              2
+            ],
+            [
+              5,
+              3,
+              3
+            ]
+          ],
+          "switching": {
+            "transition_matrix": [
+              [
+                0.9760564668381095,
+                0.015673167052859416,
+                0.008270366109030935
+              ],
+              [
+                0.01712930787266891,
+                0.9691313394812932,
+                0.013739352646037976
+              ],
+              [
+                0.02004785349556529,
+                0.009199950462834445,
+                0.9707521960416002
+              ]
+            ],
+            "posterior_switches_per_second": 1.3733834155211169,
+            "viterbi_switches_per_second": 0.8853725157765847,
+            "median_interior_dwell_seconds": 0.6
+          },
+          "artifact": {
+            "path": "output/multi-map-place-fields/stationary-real-data/directional_shared_stationary-k3.npz",
+            "sha256": "7887231598c56b9b39b5f794ffabe0618a8e9d77701864d21f938baed4af4faf",
+            "bytes": 503973
+          }
+        }
+      ]
+    },
+    "directional_stationary": {
+      "selected_k": 3,
+      "selection_failure": null,
+      "rows": [
+        {
+          "n_maps": 1,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -22249.604576570942,
+              "seconds": 0.5476427499670535,
+              "converged": true,
+              "failure": null
+            }
+          ],
+          "failure": null,
+          "converged": true,
+          "bic": 47548.57707336885,
+          "held_out_log_likelihood": -6868.645611475008,
+          "test_log_likelihood": -9190.79867545691,
+          "test_nats_per_entry": -0.16231277683415002,
+          "basis_columns": 24,
+          "condition_fractions_by_map": [
+            [
+              0.3002731468399736
+            ],
+            [
+              0.2942450786474522
+            ],
+            [
+              0.40548177451257417
+            ]
+          ],
+          "test_unsupported_posterior_mass_by_condition": {
+            "-1": 0.11951219512195121,
+            "1": 0.19310897435897437,
+            "0": 0.1536286522148916
+          },
+          "condition_exclusive_maps": [
+            false
+          ],
+          "condition_confounded_maps": [
+            false
+          ],
+          "test_nats_per_entry_by_condition": {
+            "-1": -0.19515328623034692,
+            "1": -0.16555942375779553,
+            "0": -0.12042244514891744
+          },
+          "supported_grid_bins_by_condition_map": [
+            [
+              20
+            ],
+            [
+              21
+            ],
+            [
+              7
+            ]
+          ],
+          "switching": {
+            "transition_matrix": [
+              [
+                1.0
+              ]
+            ],
+            "posterior_switches_per_second": 0.0,
+            "viterbi_switches_per_second": 0.0,
+            "median_interior_dwell_seconds": null
+          },
+          "artifact": {
+            "path": "output/multi-map-place-fields/stationary-real-data/directional_stationary-k1.npz",
+            "sha256": "16bdb5d68521adf368d4555bb2a455255384ef42643e959dd5784cbbaf821620",
+            "bytes": 61996
+          }
+        },
+        {
+          "n_maps": 2,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -21014.87381914052,
+              "seconds": 1.9366457911673933,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -21096.24387983409,
+              "seconds": 1.1491323339287192,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 2,
+              "objective": -21159.92194566832,
+              "seconds": 1.3116001659072936,
+              "converged": true,
+              "failure": null
+            }
+          ],
+          "failure": null,
+          "converged": true,
+          "bic": 48520.836337544984,
+          "held_out_log_likelihood": -6532.037791691594,
+          "test_log_likelihood": -8644.349235367858,
+          "test_nats_per_entry": -0.15266228516826535,
+          "basis_columns": 24,
+          "condition_fractions_by_map": [
+            [
+              0.18336115748469672,
+              0.6494320407363886
+            ],
+            [
+              0.3512799109627157,
+              0.13944379161770468
+            ],
+            [
+              0.4653589315525876,
+              0.21112416764590683
+            ]
+          ],
+          "test_unsupported_posterior_mass_by_condition": {
+            "-1": 0.36600102708503646,
+            "1": 0.30906585156183364,
+            "0": 0.1682660594871362
+          },
+          "condition_exclusive_maps": [
+            false,
+            false
+          ],
+          "condition_confounded_maps": [
+            false,
+            false
+          ],
+          "test_nats_per_entry_by_condition": {
+            "-1": -0.1844353331604739,
+            "1": -0.15664571390923948,
+            "0": -0.11114280533871579
+          },
+          "supported_grid_bins_by_condition_map": [
+            [
+              6,
+              16
+            ],
+            [
+              19,
+              3
+            ],
+            [
+              7,
+              3
+            ]
+          ],
+          "switching": {
+            "transition_matrix": [
+              [
+                0.985042622823722,
+                0.01495737717627791
+              ],
+              [
+                0.037078149967673245,
+                0.9629218500323267
+              ]
+            ],
+            "posterior_switches_per_second": 1.0655989369318137,
+            "viterbi_switches_per_second": 0.7064142413111049,
+            "median_interior_dwell_seconds": 0.6
+          },
+          "artifact": {
+            "path": "output/multi-map-place-fields/stationary-real-data/directional_stationary-k2.npz",
+            "sha256": "23b571a5d0c711972de813d3f23464b0c7ac6975992dc165318f67f48954a0cc",
+            "bytes": 354375
+          }
+        },
+        {
+          "n_maps": 3,
+          "starts": [
+            {
+              "seed": 0,
+              "objective": -20722.645558193082,
+              "seconds": 2.4726735420990735,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 1,
+              "objective": -20500.772271624122,
+              "seconds": 2.2413102500140667,
+              "converged": true,
+              "failure": null
+            },
+            {
+              "seed": 2,
+              "objective": -20722.384757615586,
+              "seconds": 2.326799707952887,
+              "converged": true,
+              "failure": null
+            }
+          ],
+          "failure": null,
+          "converged": true,
+          "bic": 51043.53479346037,
+          "held_out_log_likelihood": -6412.072935010601,
+          "test_log_likelihood": -8612.12296668874,
+          "test_nats_per_entry": -0.1520931577897842,
+          "basis_columns": 24,
+          "condition_fractions_by_map": [
+            [
+              0.2104334677419354,
+              0.14704855047153334,
+              0.6568778979907264
+            ],
+            [
+              0.27973790322580644,
+              0.45232273838630804,
+              0.1294435857805255
+            ],
+            [
+              0.5098286290322581,
+              0.4006287111421586,
+              0.21367851622874806
+            ]
+          ],
+          "test_unsupported_posterior_mass_by_condition": {
+            "-1": 0.3991423111091429,
+            "1": 0.48609099724811133,
+            "0": 0.17511701046130704
+          },
+          "condition_exclusive_maps": [
+            false,
+            false,
+            false
+          ],
+          "condition_confounded_maps": [
+            false,
+            false,
+            false
+          ],
+          "test_nats_per_entry_by_condition": {
+            "-1": -0.18127650145019247,
+            "1": -0.15671155475867418,
+            "0": -0.1128289993359887
+          },
+          "supported_grid_bins_by_condition_map": [
+            [
+              6,
+              2,
+              17
+            ],
+            [
+              8,
+              7,
+              2
+            ],
+            [
+              4,
+              4,
+              3
+            ]
+          ],
+          "switching": {
+            "transition_matrix": [
+              [
+                0.9773635916903699,
+                0.017103636113707424,
+                0.005532772195922847
+              ],
+              [
+                0.016831427383293636,
+                0.9686517751931633,
+                0.014516797423542884
+              ],
+              [
+                0.01573479962946553,
+                0.008249140288235346,
+                0.9760160600822991
+              ]
+            ],
+            "posterior_switches_per_second": 1.2844889028895934,
+            "viterbi_switches_per_second": 0.8524065178487331,
+            "median_interior_dwell_seconds": 0.65
+          },
+          "artifact": {
+            "path": "output/multi-map-place-fields/stationary-real-data/directional_stationary-k3.npz",
+            "sha256": "79f86a6bdb5b6fe67fbf2064130f6bb3b4d5ea399177a3f753ef9dcb86a8a4b9",
+            "bytes": 521751
+          }
+        }
+      ]
+    }
+  },
+  "tracking_provenance": "Exported LED head positions were smoothed, upsampled and NaN rows removed upstream. Current/past differences here are causal relative to export; raw-tracking prospective availability cannot be established.",
+  "stationarity_definition": "Absolute backward route-coordinate speed<2cm/s. Known low route progress, not unknown direction, raw head immobility or head orientation.",
+  "support_visit_definition": "Behavior-only endpoint epochs; ID advances after departure from a newly reached opposite endpoint band. Stops/sign jitter do not define visits; endpoint fraction0.15. Initial/final epochs may be partial.",
+  "selection": "One geometry-declared route, longest continuous occupancy chosen by tracking alone; all arms share60/20/20chronological rows/units. Starts by training objective; K by validation, test unused for selection.",
+  "boundaries": "Carry filtered probability through learned transition at train/validation/test boundaries; no joining separate intervals.",
+  "cell_type_status": "Unclassified; provisional0.1\u201310Hz training-rate screen and uniform seed0cap16; no waveform labels.",
+  "runtime_seconds": 40.3477312088944,
+  "process_peak_rss_mib": 1474.640625,
+  "environment": {
+    "jax": "0.10.2",
+    "dtype": "float64",
+    "devices": [
+      "cpu:0"
+    ]
+  },
+  "limits": "Restricted retrospective single-route pilot, not biological map-count/recurrence evidence; no field uncertainty, general heading or multi-session/chronic qualification.",
+  "input_unchanged": true,
+  "paper_repository_status_unchanged": true,
+  "paper_repository_index_sha256_unchanged": "69c0efb557d91c62270b73faadaff2201a5137ab50cb04a979a0ca9c8d42a94a"
+}
