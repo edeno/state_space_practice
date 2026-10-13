@@ -1,0 +1,160 @@
+{
+  "date": "2026-10-13",
+  "base_commit": "3017a17",
+  "implementation_commit": "cbb8eba79dc24cdd0ac7a7d4a976f0535950a4f4",
+  "branch": "feature/multi-map-place-fields-reference",
+  "affected_suite": {
+    "passed": 108,
+    "seconds": 31.94,
+    "includes_affected_slow_tests": true,
+    "under_one_minute": true
+  },
+  "final_directional_tests": {
+    "passed": 14,
+    "seconds": 7.4,
+    "adds_nonvacuous_training_and_validation_A_B_assertions": true
+  },
+  "broad_fast": {
+    "passed": 2660,
+    "skipped": 1,
+    "deselected_slow": 1059,
+    "seconds": 194.23,
+    "cache": "/private/tmp/ssp-phase1-audit-jax"
+  },
+  "timing_acceptance": "Prior explicit user approval: focused checks; repository-wide speed tracked separately",
+  "mypy": {
+    "passed": true,
+    "source_files": 53
+  },
+  "ruff_check": true,
+  "ruff_format_check": {
+    "passed": true,
+    "files": 183
+  },
+  "existing_static_definitions": {
+    "compared_to": "3017a17",
+    "count": 23,
+    "AST_unchanged": true
+  },
+  "frozen_protocol_and_source_hashes_match": true,
+  "saved_artifact_hashes": {
+    "count": 336,
+    "all_match": true,
+    "evaluation_count": 288
+  },
+  "aba_nonvacuous_state_accuracy_ranges": {
+    "reference": {
+      "training": {
+        "0": [
+          0.996875,
+          1.0
+        ],
+        "1": [
+          0.9991666666666666,
+          1.0
+        ]
+      },
+      "validation": {
+        "0": [
+          0.9541666666666667,
+          1.0
+        ],
+        "1": [
+          0.9958333333333333,
+          1.0
+        ]
+      },
+      "test_A_accuracy": [
+        1.0,
+        1.0
+      ]
+    },
+    "held-out-width8": {
+      "training": {
+        "0": [
+          0.9973958333333334,
+          1.0
+        ],
+        "1": [
+          0.9708333333333333,
+          1.0
+        ]
+      },
+      "validation": {
+        "0": [
+          0.9416666666666667,
+          0.9916666666666667
+        ],
+        "1": [
+          1.0,
+          1.0
+        ]
+      },
+      "test_A_accuracy": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "all_late_first_reverse_visits_flagged": true,
+  "evaluation_report_sha256": "54db6463e4466ecba6a9cb22f8ca91dbba5a30e40c91ab3a3bcecc0efb58ecdb",
+  "development_report_sha256": "7f68ece0bdb6ee6505f58daaf5fe81be1385376ab9f481af8f9aa6656f5f6bab",
+  "source_sha256": {
+    "src/state_space_practice/multi_map_place_field.py": "971e82ed610abab0636ad4190fb4a79be9efe3ea739ba280eb9e256d0a86c72b",
+    "src/state_space_practice/simulate/directional_multi_map.py": "0109fd415977f525fb099c42504b7ca733e451bafe0c047ec499e68087a1fa1a",
+    "src/state_space_practice/simulate/multi_map_evaluation.py": "0a71bd0cf42831a88554fd6d3ea38ef977f6cf5effb8a468c782336f2510ed65",
+    "src/state_space_practice/utils.py": "a310799f94b2ed5ecdadb2e7beaa1b2b68a89522c99fc77b386f6ec95ac7ad4b",
+    "notebooks/multi_map_directional_validation.py": "c7f489ea7ffecfa36c7a806c53686eb227e2722640470d310aed6ee090bdb012",
+    "src/state_space_practice/tests/test_directional_place_field.py": "a1e4762eb059b68164bddf1e447ff473ac3d829f85a19e581e29694af68dd639",
+    "src/state_space_practice/tests/test_simulate_directional_multi_map.py": "a1d1f76cd5c0f2740b273e1b03b4415442c3db01467c5bdef8a205616c684fbb",
+    "docs/plans/multi-map-place-fields/PLAN.md": "6ae20e822de73a59d02abcf0dcadf1179ec1a9d39279674dd18646644d2b3e24",
+    "docs/plans/multi-map-place-fields/phase-1a-directional-fields.md": "f24b44d15e2bfbcb37b13cfeb0465e22c1169da1594ec1f6279a8381c77dd1a0",
+    "docs/plans/multi-map-place-fields/overview.md": "a53d85e134290a2a778d4ec2673926251087598b5e855a41cc65bab183c1b453",
+    "docs/plans/multi-map-place-fields/simulation-and-validation.md": "461a4df25ab78aa6896195ec94c22026e21611cdfaf7445172c8908479e1a1b6",
+    "docs/multi-map-place-fields.md": "e4b8380675ebe77ec7549d6e465a2f2c5e876a89b8a39f2e2889401a34df9f5b",
+    "CHANGELOG.md": "aef3e5f86b274fa35abeafb5cc4a4fe9b4cdce790a8637d71df38a01bbbac86c"
+  },
+  "environment": {
+    "python": "3.11.15",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "jax": "0.10.2",
+    "dtype": "float64",
+    "device": "cpu"
+  },
+  "independent_review": {
+    "agent": "directional_review",
+    "read_only": true,
+    "findings_resolved": [
+      "Exact-duration support floating accumulation",
+      "Fitted rates/parameters/full-support artifacts",
+      "Practical direction-confounding fractions",
+      "Predeclared held-out field-width regime",
+      "Nonvacuous A/B and held-out return diagnostics"
+    ],
+    "artifact_replay": "Independent models reconstructed from saved weights/A/pi/penalty reproduced rates/contrasts/posteriors and boundary-carried test evidence with zero error",
+    "final_disposition": "Approved for Phase 1a completion; no blocking findings remain",
+    "final_artifact_and_documentation_audit": true,
+    "independent_directional_tests_passed": 14,
+    "independent_late_visit_fit_diagnostics_verified": 48
+  },
+  "commands": [
+    "uv run --no-sync python notebooks/multi_map_directional_validation.py --stage all",
+    "uv run --no-sync pytest src/state_space_practice/tests/test_multi_map_recovery.py src/state_space_practice/tests/test_multi_map_api.py src/state_space_practice/tests/test_multi_map_ca1_smoke.py src/state_space_practice/tests/test_multi_map_simulator_api.py src/state_space_practice/tests/test_multi_map_place_field.py src/state_space_practice/tests/test_simulate_multi_map.py src/state_space_practice/tests/test_multi_map_evaluation.py src/state_space_practice/tests/test_graph_basis_sparse.py src/state_space_practice/tests/test_package.py src/state_space_practice/tests/test_directional_place_field.py src/state_space_practice/tests/test_simulate_directional_multi_map.py -q",
+    "uv run --no-sync pytest src/state_space_practice/tests/test_directional_place_field.py src/state_space_practice/tests/test_simulate_directional_multi_map.py -q",
+    "uv run --no-sync pytest -m 'not slow' -q --durations=10",
+    "uv run --no-sync mypy",
+    "uv run --no-sync ruff check src/ notebooks/ scripts/",
+    "uv run --no-sync ruff format --check src/ notebooks/ scripts/",
+    "git diff --check"
+  ],
+  "limits": [
+    "Bidirectional stable MAP reference; no arbitrary circular heading",
+    "All neurons observed; intervals fitted independently before Phase2",
+    "No calibrated field/extrapolation uncertainty",
+    "Descriptive smoothing is not held-out-neuron or prospective recurrence evidence",
+    "Small replicate budget cannot establish rare-error rates",
+    "Sampling/late-coverage false extra-map calls and nonconvergence retained",
+    "No biological map-count claim or chronic hardware scale result",
+    "Unaffected full slow suite not run"
+  ]
+}

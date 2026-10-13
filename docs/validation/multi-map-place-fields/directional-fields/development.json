@@ -1,0 +1,3319 @@
+{
+  "provenance": {
+    "source_sha256": {
+      "src/state_space_practice/multi_map_place_field.py": "971e82ed610abab0636ad4190fb4a79be9efe3ea739ba280eb9e256d0a86c72b",
+      "src/state_space_practice/simulate/directional_multi_map.py": "0109fd415977f525fb099c42504b7ca733e451bafe0c047ec499e68087a1fa1a",
+      "src/state_space_practice/simulate/multi_map_evaluation.py": "0a71bd0cf42831a88554fd6d3ea38ef977f6cf5effb8a468c782336f2510ed65",
+      "src/state_space_practice/utils.py": "a310799f94b2ed5ecdadb2e7beaa1b2b68a89522c99fc77b386f6ec95ac7ad4b",
+      "notebooks/multi_map_directional_validation.py": "c7f489ea7ffecfa36c7a806c53686eb227e2722640470d310aed6ee090bdb012"
+    },
+    "jax": "0.10.2",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "devices": [
+      "cpu:0"
+    ],
+    "dtype": "float64"
+  },
+  "candidates": [
+    {
+      "multiplier": 1.0,
+      "mean_validation_nats_per_entry": -0.7520376428713088,
+      "calibration_failure": null,
+      "records": [
+        {
+          "scenario": "stable_directional",
+          "seed": 700,
+          "configuration": {
+            "scenario": "stable_directional",
+            "seed": 700,
+            "n_neurons": 8,
+            "n_traversals": 24,
+            "samples_per_traversal": 240,
+            "dt": 0.05,
+            "length_cm": 80.0,
+            "field_width_cm": 12.0,
+            "n_grid": 21,
+            "n_interior_knots": 4
+          },
+          "artifacts": {
+            "observations": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-700/observations.npz",
+              "sha256": "b806aa4e4b3d24f1f526020c482b6887bd3c07e3b072869e82ffd916e80ae114",
+              "bytes": 42490
+            },
+            "truth": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-700/truth.npz",
+              "sha256": "9b0953e31e81331d79d80d32ccf48245b5151c88b35ee1e9a7773ea5e0304d41",
+              "bytes": 3744
+            }
+          },
+          "train_end": 3120,
+          "validation_end": 4080,
+          "n_time": 5760,
+          "sampling_change_time": null,
+          "arms": {
+            "nondirectional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -21705.461850191485,
+                      "converged": true,
+                      "seconds": 0.9719532080926001,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -21705.461850191485,
+                  "converged": true,
+                  "held_out_log_likelihood": -6611.57153064686,
+                  "test_log_likelihood": -11343.37307321815,
+                  "test_nats_per_entry": -0.8440009727096838,
+                  "bic": 43866.24416304019,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "rate_nrmse": 0.5263364340051082,
+                    "supported_rate_nrmse": 0.5263364340051082
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-700/nondirectional-k1.npz",
+                    "sha256": "af78896835badc7506bce6fedb27e5540a5449f44429d4f3802c5a123822084b",
+                    "bytes": 6599
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18917.72126060772,
+                      "converged": true,
+                      "seconds": 0.7491015000268817,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -18917.72126060772,
+                      "converged": true,
+                      "seconds": 0.03368058381602168,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -18917.72126060772,
+                      "converged": true,
+                      "seconds": 0.032060750061646104,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18917.72126060772,
+                  "converged": true,
+                  "held_out_log_likelihood": -5758.578715126111,
+                  "test_log_likelihood": -9780.630147519536,
+                  "test_nats_per_entry": -0.7277254574047274,
+                  "bic": 38764.91537884618,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        0,
+                        20
+                      ],
+                      [
+                        21,
+                        0
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        0.6800631458696038,
+                        71.31993685413039
+                      ],
+                      [
+                        83.80665888287207,
+                        0.19334111712793
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        0.15000000000000002,
+                        70.95000000000002
+                      ],
+                      [
+                        83.70000000000002,
+                        0.05
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.0017889087656529515,
+                        0.9992957746478873
+                      ],
+                      [
+                        0.9982110912343469,
+                        0.000704225352112676
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      true,
+                      true
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-700/nondirectional-k2.npz",
+                    "sha256": "185f8bd84e9d9970591b2cedf47f660966b333b8a504b633f76fb2d2d0d213d8",
+                    "bytes": 88208
+                  }
+                }
+              ]
+            },
+            "directional": {
+              "selected_k": 1,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18823.481154103116,
+                      "converged": true,
+                      "seconds": 0.5187357920221984,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18823.481154103116,
+                  "converged": true,
+                  "held_out_log_likelihood": -5743.312286971234,
+                  "test_log_likelihood": -9743.23102188433,
+                  "test_nats_per_entry": -0.7249427843663936,
+                  "bic": 38606.17896004416,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "rate_nrmse": 0.0524425208135495,
+                    "supported_rate_nrmse": 0.0524425208135495
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-700/directional-k1.npz",
+                    "sha256": "27feafacc1b66651a88f9b11c12c9d64bac814a4d6c39a95d8f36e10ff6b4c2b",
+                    "bytes": 9642
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18827.361611369994,
+                      "converged": true,
+                      "seconds": 0.18951741699129343,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -18827.361611369994,
+                      "converged": true,
+                      "seconds": 0.043439208064228296,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -18827.361611369994,
+                      "converged": true,
+                      "seconds": 0.04163679201155901,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18827.361611369994,
+                  "converged": true,
+                  "held_out_log_likelihood": -5753.914506394502,
+                  "test_log_likelihood": -9748.349896316531,
+                  "test_nats_per_entry": -0.7253236529997419,
+                  "bic": 39618.344726229494,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21,
+                        0
+                      ],
+                      [
+                        21,
+                        0
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        68.2421733222507,
+                        3.757826677749311
+                      ],
+                      [
+                        71.9999975518317,
+                        12.000002448168285
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        68.05000000000001,
+                        3.5500000000000007
+                      ],
+                      [
+                        72.0,
+                        11.999999999999998
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.48589789360942526,
+                        0.22829581993569137
+                      ],
+                      [
+                        0.5141021063905747,
+                        0.7717041800643086
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-700/directional-k2.npz",
+                    "sha256": "d1da2e7a5998ac505b8eb7468afddd81fe5414bae3ee8c7a88948327f4396235",
+                    "bytes": 88050
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "scenario": "stable_directional",
+          "seed": 701,
+          "configuration": {
+            "scenario": "stable_directional",
+            "seed": 701,
+            "n_neurons": 8,
+            "n_traversals": 24,
+            "samples_per_traversal": 240,
+            "dt": 0.05,
+            "length_cm": 80.0,
+            "field_width_cm": 12.0,
+            "n_grid": 21,
+            "n_interior_knots": 4
+          },
+          "artifacts": {
+            "observations": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-701/observations.npz",
+              "sha256": "71022758d98817a66e65addb4fb937139eeeb2e83c53748ab10ce1199232a44f",
+              "bytes": 42191
+            },
+            "truth": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-701/truth.npz",
+              "sha256": "3310ba440bb015d95384e40f48c1654ca0c3500e8b5687c7ce38a43fde62dcd3",
+              "bytes": 3745
+            }
+          },
+          "train_end": 3120,
+          "validation_end": 4080,
+          "n_time": 5760,
+          "sampling_change_time": null,
+          "arms": {
+            "nondirectional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -21082.242436098113,
+                      "converged": true,
+                      "seconds": 0.007940833922475576,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -21082.242436098113,
+                  "converged": true,
+                  "held_out_log_likelihood": -6471.153654358857,
+                  "test_log_likelihood": -11664.389418491237,
+                  "test_nats_per_entry": -0.8678861174472646,
+                  "bic": 42614.44449492473,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "rate_nrmse": 0.5360585232417643,
+                    "supported_rate_nrmse": 0.5360585232417643
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-701/nondirectional-k1.npz",
+                    "sha256": "726000b08b438ff4e0d395c2013e4d6f37e508bd747ca6da05b5765f40f9a1c6",
+                    "bytes": 6592
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18070.89373981503,
+                      "converged": true,
+                      "seconds": 0.05655624996870756,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -18070.89373981503,
+                      "converged": true,
+                      "seconds": 0.05700054089538753,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -18070.89373981503,
+                      "converged": true,
+                      "seconds": 0.05589891690760851,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18070.89373981503,
+                  "converged": true,
+                  "held_out_log_likelihood": -5605.129073179879,
+                  "test_log_likelihood": -10097.5084254322,
+                  "test_nats_per_entry": -0.75130271022561,
+                  "bic": 37065.57803518266,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        1,
+                        21
+                      ],
+                      [
+                        20,
+                        0
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        2.3079005861117974,
+                        69.69209941388822
+                      ],
+                      [
+                        81.87927041978028,
+                        2.1207295802197397
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        2.0,
+                        69.35000000000002
+                      ],
+                      [
+                        80.75000000000003,
+                        1.25
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.024169184290030205,
+                        0.9822946175637394
+                      ],
+                      [
+                        0.9758308157099698,
+                        0.017705382436260617
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      true,
+                      true
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-701/nondirectional-k2.npz",
+                    "sha256": "7a9c5b0d110a203b9410619eccee72c0e9f66644f10d65465bc99c8cee90561c",
+                    "bytes": 89212
+                  }
+                }
+              ]
+            },
+            "directional": {
+              "selected_k": 1,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -17986.784862635694,
+                      "converged": true,
+                      "seconds": 0.009731583995744586,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -17986.784862635694,
+                  "converged": true,
+                  "held_out_log_likelihood": -5591.340603384027,
+                  "test_log_likelihood": -10072.424955209453,
+                  "test_nats_per_entry": -0.7494363805959414,
+                  "bic": 36928.96079497051,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "rate_nrmse": 0.05900605067496024,
+                    "supported_rate_nrmse": 0.05900605067496024
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-701/directional-k1.npz",
+                    "sha256": "afacd7cbc84b2ca37e959cc9bc219d06a3347cb77adc3832cebe40a88c213c61",
+                    "bytes": 9644
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -17974.54175381134,
+                      "converged": true,
+                      "seconds": 0.04679641709662974,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -17974.54175381134,
+                      "converged": true,
+                      "seconds": 0.04745087493211031,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -17974.54175381134,
+                      "converged": true,
+                      "seconds": 0.044970083981752396,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -17974.54175381134,
+                  "converged": true,
+                  "held_out_log_likelihood": -5603.035798911362,
+                  "test_log_likelihood": -10070.850289346912,
+                  "test_nats_per_entry": -0.7493192179573596,
+                  "bic": 37900.852799577995,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21,
+                        0
+                      ],
+                      [
+                        21,
+                        0
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        65.88718939760554,
+                        6.112810602394455
+                      ],
+                      [
+                        71.99999947194733,
+                        12.000000528052649
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        65.7,
+                        6.050000000000001
+                      ],
+                      [
+                        72.0,
+                        11.999999999999998
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.47712418300653603,
+                        0.3351800554016621
+                      ],
+                      [
+                        0.5228758169934641,
+                        0.6648199445983379
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/stable_directional-701/directional-k2.npz",
+                    "sha256": "39e52c3f1e4e389a0f0153ce01de30457842ddf62fae136f76a5c0fa42657f31",
+                    "bytes": 88169
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "scenario": "aba",
+          "seed": 700,
+          "configuration": {
+            "scenario": "aba",
+            "seed": 700,
+            "n_neurons": 8,
+            "n_traversals": 24,
+            "samples_per_traversal": 240,
+            "dt": 0.05,
+            "length_cm": 80.0,
+            "field_width_cm": 12.0,
+            "n_grid": 21,
+            "n_interior_knots": 4
+          },
+          "artifacts": {
+            "observations": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-700/observations.npz",
+              "sha256": "c5e39d39721363080459d18358d1612c1b74990a37c4018d62b8a75fbb6d27df",
+              "bytes": 42294
+            },
+            "truth": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-700/truth.npz",
+              "sha256": "9fa36d3179197db426279ec4aa0e61f67118418669694ea2ad2cff22b81460cf",
+              "bytes": 6321
+            }
+          },
+          "train_end": 3120,
+          "validation_end": 4080,
+          "n_time": 5760,
+          "sampling_change_time": null,
+          "arms": {
+            "nondirectional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -24507.03568232612,
+                      "converged": true,
+                      "seconds": 0.007843167055398226,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -24507.03568232612,
+                  "converged": true,
+                  "held_out_log_likelihood": -7390.366960626959,
+                  "test_log_likelihood": -12971.21684791469,
+                  "test_nats_per_entry": -0.9651203011841287,
+                  "bic": 49473.49434981328,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-700/nondirectional-k1.npz",
+                    "sha256": "75739ea5ab1846fefe9e3e20bfc99b80100ffe5f0030e884ebe38e3ca01c9818",
+                    "bytes": 6568
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -20551.969311564317,
+                      "converged": true,
+                      "seconds": 0.03696454199962318,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -20551.969311564317,
+                      "converged": true,
+                      "seconds": 0.036430916050449014,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -20551.969311564317,
+                      "converged": true,
+                      "seconds": 0.036923417123034596,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -20551.969311564317,
+                  "converged": true,
+                  "held_out_log_likelihood": -6590.670137591351,
+                  "test_log_likelihood": -10730.322232629876,
+                  "test_nats_per_entry": -0.7983870708801991,
+                  "bic": 42010.57483870212,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21,
+                        12
+                      ],
+                      [
+                        10,
+                        20
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        55.271291158601635,
+                        16.728708841398362
+                      ],
+                      [
+                        23.90603237137706,
+                        60.09396762862295
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        55.05,
+                        16.55
+                      ],
+                      [
+                        23.650000000000002,
+                        59.849999999999966
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.6994917407878017,
+                        0.21662303664921478
+                      ],
+                      [
+                        0.30050825921219826,
+                        0.7833769633507853
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0,
+                      1
+                    ],
+                    "state_accuracy": 0.7863095238095238,
+                    "training_accuracy_by_planted_map": {
+                      "0": 0.7489583333333333,
+                      "1": 0.88
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 0.5208333333333334,
+                      "1": 0.7875
+                    },
+                    "rate_nrmse": 0.6752543818308778,
+                    "supported_rate_nrmse": 0.3990480044946039
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-700/nondirectional-k2.npz",
+                    "sha256": "40b6b715e28ed7eba0856f146281ba02fe4dff6dde40c6a823913d121b5bdf8e",
+                    "bytes": 87459
+                  }
+                }
+              ]
+            },
+            "directional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -21588.00245052718,
+                      "converged": true,
+                      "seconds": 0.009722915943711996,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -21588.00245052718,
+                  "converged": true,
+                  "held_out_log_likelihood": -6904.124678992654,
+                  "test_log_likelihood": -11204.093917140046,
+                  "test_nats_per_entry": -0.8336379402633963,
+                  "bic": 44132.15718462249,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-700/directional-k1.npz",
+                    "sha256": "58f6bb618cd9b9708815361c30469896b1f1ec7ea961a7a68fdd05974d5c2442",
+                    "bytes": 9642
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18581.8239246905,
+                      "converged": true,
+                      "seconds": 0.03647850011475384,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -18581.8239246905,
+                      "converged": true,
+                      "seconds": 0.03610212495550513,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -18581.8239246905,
+                      "converged": true,
+                      "seconds": 0.03734162519685924,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18581.8239246905,
+                  "converged": true,
+                  "held_out_log_likelihood": -5551.20740432184,
+                  "test_log_likelihood": -10062.270190502484,
+                  "test_nats_per_entry": -0.7486808177457206,
+                  "bic": 39097.36471336416,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21,
+                        19
+                      ],
+                      [
+                        21,
+                        19
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        47.99999962516028,
+                        24.000000374839697
+                      ],
+                      [
+                        48.89619910579605,
+                        35.10380089420396
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        47.999999999999986,
+                        23.999999999999993
+                      ],
+                      [
+                        48.749999999999986,
+                        35.0
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.49612403100775193,
+                        0.40677966101694907
+                      ],
+                      [
+                        0.5038759689922481,
+                        0.5932203389830509
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0,
+                      1
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0,
+                      "1": 0.9858333333333333
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 0.9916666666666667,
+                      "1": 1.0
+                    },
+                    "rate_nrmse": 0.06965200201401102,
+                    "supported_rate_nrmse": 0.06802405269634543
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-700/directional-k2.npz",
+                    "sha256": "c7a586c3a02682a102f96ae60f8d5d9f9108de6a8aa12cf669082dd72f8b6f34",
+                    "bytes": 64406
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "scenario": "aba",
+          "seed": 701,
+          "configuration": {
+            "scenario": "aba",
+            "seed": 701,
+            "n_neurons": 8,
+            "n_traversals": 24,
+            "samples_per_traversal": 240,
+            "dt": 0.05,
+            "length_cm": 80.0,
+            "field_width_cm": 12.0,
+            "n_grid": 21,
+            "n_interior_knots": 4
+          },
+          "artifacts": {
+            "observations": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-701/observations.npz",
+              "sha256": "57707accf76c08ed8145e629530c35f10103435650a1efd88a7ba391a337c3cc",
+              "bytes": 42567
+            },
+            "truth": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-701/truth.npz",
+              "sha256": "dfb0f1cdd96af9b433139af7d5b347bef476cdd92b4de6253fc9c57156303281",
+              "bytes": 6325
+            }
+          },
+          "train_end": 3120,
+          "validation_end": 4080,
+          "n_time": 5760,
+          "sampling_change_time": null,
+          "arms": {
+            "nondirectional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -22323.638711748656,
+                      "converged": true,
+                      "seconds": 0.007576917065307498,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -22323.638711748656,
+                  "converged": true,
+                  "held_out_log_likelihood": -7425.536497363205,
+                  "test_log_likelihood": -11579.732957801736,
+                  "test_nats_per_entry": -0.8615872736459625,
+                  "bic": 45103.53473151718,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-701/nondirectional-k1.npz",
+                    "sha256": "6f1e34150101dd96d8cfe4b1f3fb337cd2398ac1ab3b0f488b152a4bdc4f163a",
+                    "bytes": 6585
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -20088.808758356703,
+                      "converged": false,
+                      "seconds": 0.14444462512619793,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -20088.808758356703,
+                      "converged": false,
+                      "seconds": 0.14159299992024899,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -20088.808758356703,
+                      "converged": false,
+                      "seconds": 0.1422637919895351,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -20088.808758356703,
+                  "converged": false,
+                  "held_out_log_likelihood": -6821.890655075207,
+                  "test_log_likelihood": -10343.096053998092,
+                  "test_nats_per_entry": -0.7695755992558104,
+                  "bic": 41084.868712335534,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        20,
+                        18
+                      ],
+                      [
+                        20,
+                        20
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        45.94208516597133,
+                        26.057914834028672
+                      ],
+                      [
+                        38.35315638935935,
+                        45.64684361064064
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        44.79999999999998,
+                        24.89999999999999
+                      ],
+                      [
+                        37.2,
+                        44.54999999999999
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.5463414634146341,
+                        0.3585313174946004
+                      ],
+                      [
+                        0.453658536585366,
+                        0.6414686825053996
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "training_label_permutation": [
+                      1,
+                      0
+                    ],
+                    "state_accuracy": 0.4494047619047619,
+                    "training_accuracy_by_planted_map": {
+                      "0": 0.5005208333333333,
+                      "1": 0.6083333333333333
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 0.8708333333333333,
+                      "1": 0.4527777777777778
+                    },
+                    "rate_nrmse": 0.7116386611443487,
+                    "supported_rate_nrmse": 0.7102661528028386
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-701/nondirectional-k2.npz",
+                    "sha256": "a25dedd1976fa6abc5eeb3b7278cd65fa079001fbfc1b77226dd75338e7c47df",
+                    "bytes": 91320
+                  }
+                }
+              ]
+            },
+            "directional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -21308.151757010117,
+                      "converged": true,
+                      "seconds": 0.009319166885688901,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -21308.151757010117,
+                  "converged": true,
+                  "held_out_log_likelihood": -7292.348578750159,
+                  "test_log_likelihood": -10698.628709861137,
+                  "test_nats_per_entry": -0.796028921864668,
+                  "bic": 43572.33922743735,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-701/directional-k1.npz",
+                    "sha256": "783f8e9f6fb4aa3b44251d898e4eff0dfc309bf96378887befed25065132c2cf",
+                    "bytes": 9640
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18449.77276326882,
+                      "converged": true,
+                      "seconds": 0.026185665978118777,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -18449.77276326882,
+                      "converged": true,
+                      "seconds": 0.025500375078991055,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -18449.77276326882,
+                      "converged": true,
+                      "seconds": 0.025543833151459694,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18449.77276326882,
+                  "converged": true,
+                  "held_out_log_likelihood": -6216.736094329502,
+                  "test_log_likelihood": -9684.510433775951,
+                  "test_nats_per_entry": -0.7205736929892821,
+                  "bic": 38834.31216522935,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        20,
+                        19
+                      ],
+                      [
+                        21,
+                        19
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        47.93739392294094,
+                        24.062606077059055
+                      ],
+                      [
+                        48.00152327317436,
+                        35.99847672682565
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        47.84999999999999,
+                        23.999999999999993
+                      ],
+                      [
+                        47.99999999999999,
+                        36.0
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.49921752738654146,
+                        0.3999999999999999
+                      ],
+                      [
+                        0.5007824726134585,
+                        0.6000000000000001
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0,
+                      1
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0,
+                      "1": 1.0
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 0.9958333333333333,
+                      "1": 1.0
+                    },
+                    "rate_nrmse": 0.06613065576229037,
+                    "supported_rate_nrmse": 0.06369926788601483
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-1/aba-701/directional-k2.npz",
+                    "sha256": "980c72f1b04a45f382a454d27f42384b3f7670f7e471c6f3ce900e2d316028ad",
+                    "bytes": 74593
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "multiplier": 4.0,
+      "mean_validation_nats_per_entry": -0.7514923944805614,
+      "calibration_failure": null,
+      "records": [
+        {
+          "scenario": "stable_directional",
+          "seed": 700,
+          "configuration": {
+            "scenario": "stable_directional",
+            "seed": 700,
+            "n_neurons": 8,
+            "n_traversals": 24,
+            "samples_per_traversal": 240,
+            "dt": 0.05,
+            "length_cm": 80.0,
+            "field_width_cm": 12.0,
+            "n_grid": 21,
+            "n_interior_knots": 4
+          },
+          "artifacts": {
+            "observations": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-700/observations.npz",
+              "sha256": "b806aa4e4b3d24f1f526020c482b6887bd3c07e3b072869e82ffd916e80ae114",
+              "bytes": 42490
+            },
+            "truth": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-700/truth.npz",
+              "sha256": "9b0953e31e81331d79d80d32ccf48245b5151c88b35ee1e9a7773ea5e0304d41",
+              "bytes": 3744
+            }
+          },
+          "train_end": 3120,
+          "validation_end": 4080,
+          "n_time": 5760,
+          "sampling_change_time": null,
+          "arms": {
+            "nondirectional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -21705.461850191485,
+                      "converged": true,
+                      "seconds": 0.007950166938826442,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -21705.461850191485,
+                  "converged": true,
+                  "held_out_log_likelihood": -6611.57153064686,
+                  "test_log_likelihood": -11343.37307321815,
+                  "test_nats_per_entry": -0.8440009727096838,
+                  "bic": 43866.24416304019,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "rate_nrmse": 0.5263364340051082,
+                    "supported_rate_nrmse": 0.5263364340051082
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-700/nondirectional-k1.npz",
+                    "sha256": "af78896835badc7506bce6fedb27e5540a5449f44429d4f3802c5a123822084b",
+                    "bytes": 6599
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18917.72126060772,
+                      "converged": true,
+                      "seconds": 0.03204458300024271,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -18917.72126060772,
+                      "converged": true,
+                      "seconds": 0.03175804181955755,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -18917.72126060772,
+                      "converged": true,
+                      "seconds": 0.03180162515491247,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18917.72126060772,
+                  "converged": true,
+                  "held_out_log_likelihood": -5758.578715126111,
+                  "test_log_likelihood": -9780.630147519536,
+                  "test_nats_per_entry": -0.7277254574047274,
+                  "bic": 38764.91537884618,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        0,
+                        20
+                      ],
+                      [
+                        21,
+                        0
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        0.6800631458696038,
+                        71.31993685413039
+                      ],
+                      [
+                        83.80665888287207,
+                        0.19334111712793
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        0.15000000000000002,
+                        70.95000000000002
+                      ],
+                      [
+                        83.70000000000002,
+                        0.05
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.0017889087656529515,
+                        0.9992957746478873
+                      ],
+                      [
+                        0.9982110912343469,
+                        0.000704225352112676
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      true,
+                      true
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-700/nondirectional-k2.npz",
+                    "sha256": "185f8bd84e9d9970591b2cedf47f660966b333b8a504b633f76fb2d2d0d213d8",
+                    "bytes": 88208
+                  }
+                }
+              ]
+            },
+            "directional": {
+              "selected_k": 1,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18837.30740667468,
+                      "converged": true,
+                      "seconds": 0.009836459066718817,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18837.30740667468,
+                  "converged": true,
+                  "held_out_log_likelihood": -5743.056646720031,
+                  "test_log_likelihood": -9740.630749669102,
+                  "test_nats_per_entry": -0.7247493117313321,
+                  "bic": 38617.3117777619,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "rate_nrmse": 0.05012177426712418,
+                    "supported_rate_nrmse": 0.05012177426712418
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-700/directional-k1.npz",
+                    "sha256": "7d7c3abcfce000afb3dbc7e8165bfa47b145458ed5385f308eadba39263fa3ac",
+                    "bytes": 9676
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18850.881901250075,
+                      "converged": true,
+                      "seconds": 0.0519746660720557,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -18850.881901250075,
+                      "converged": true,
+                      "seconds": 0.05160841695033014,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -18850.881901250075,
+                      "converged": true,
+                      "seconds": 0.051832917146384716,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18850.881901250075,
+                  "converged": true,
+                  "held_out_log_likelihood": -5760.507132398703,
+                  "test_log_likelihood": -9745.378174822896,
+                  "test_nats_per_entry": -0.7251025427695607,
+                  "bic": 39637.39569965154,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21,
+                        0
+                      ],
+                      [
+                        21,
+                        0
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        68.25731749064457,
+                        3.742682509355428
+                      ],
+                      [
+                        72.00000012588005,
+                        11.999999874119965
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        68.05000000000001,
+                        3.5500000000000007
+                      ],
+                      [
+                        72.0,
+                        11.999999999999998
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.48589789360942526,
+                        0.22829581993569137
+                      ],
+                      [
+                        0.5141021063905747,
+                        0.7717041800643086
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-700/directional-k2.npz",
+                    "sha256": "8eaa9cc96962c76e91b745826f3ce3d8caf3618aab20da18c8f5ac3133285ec2",
+                    "bytes": 83788
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "scenario": "stable_directional",
+          "seed": 701,
+          "configuration": {
+            "scenario": "stable_directional",
+            "seed": 701,
+            "n_neurons": 8,
+            "n_traversals": 24,
+            "samples_per_traversal": 240,
+            "dt": 0.05,
+            "length_cm": 80.0,
+            "field_width_cm": 12.0,
+            "n_grid": 21,
+            "n_interior_knots": 4
+          },
+          "artifacts": {
+            "observations": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-701/observations.npz",
+              "sha256": "71022758d98817a66e65addb4fb937139eeeb2e83c53748ab10ce1199232a44f",
+              "bytes": 42191
+            },
+            "truth": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-701/truth.npz",
+              "sha256": "3310ba440bb015d95384e40f48c1654ca0c3500e8b5687c7ce38a43fde62dcd3",
+              "bytes": 3745
+            }
+          },
+          "train_end": 3120,
+          "validation_end": 4080,
+          "n_time": 5760,
+          "sampling_change_time": null,
+          "arms": {
+            "nondirectional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -21082.242436098113,
+                      "converged": true,
+                      "seconds": 0.007483583176508546,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -21082.242436098113,
+                  "converged": true,
+                  "held_out_log_likelihood": -6471.153654358857,
+                  "test_log_likelihood": -11664.389418491237,
+                  "test_nats_per_entry": -0.8678861174472646,
+                  "bic": 42614.44449492473,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "rate_nrmse": 0.5360585232417643,
+                    "supported_rate_nrmse": 0.5360585232417643
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-701/nondirectional-k1.npz",
+                    "sha256": "726000b08b438ff4e0d395c2013e4d6f37e508bd747ca6da05b5765f40f9a1c6",
+                    "bytes": 6592
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18070.89373981503,
+                      "converged": true,
+                      "seconds": 0.06325504113920033,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -18070.89373981503,
+                      "converged": true,
+                      "seconds": 0.05644629197195172,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -18070.89373981503,
+                      "converged": true,
+                      "seconds": 0.05680450005456805,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18070.89373981503,
+                  "converged": true,
+                  "held_out_log_likelihood": -5605.129073179879,
+                  "test_log_likelihood": -10097.5084254322,
+                  "test_nats_per_entry": -0.75130271022561,
+                  "bic": 37065.57803518266,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        1,
+                        21
+                      ],
+                      [
+                        20,
+                        0
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        2.3079005861117974,
+                        69.69209941388822
+                      ],
+                      [
+                        81.87927041978028,
+                        2.1207295802197397
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        2.0,
+                        69.35000000000002
+                      ],
+                      [
+                        80.75000000000003,
+                        1.25
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.024169184290030205,
+                        0.9822946175637394
+                      ],
+                      [
+                        0.9758308157099698,
+                        0.017705382436260617
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      true,
+                      true
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-701/nondirectional-k2.npz",
+                    "sha256": "7a9c5b0d110a203b9410619eccee72c0e9f66644f10d65465bc99c8cee90561c",
+                    "bytes": 89212
+                  }
+                }
+              ]
+            },
+            "directional": {
+              "selected_k": 1,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18003.69350265642,
+                      "converged": true,
+                      "seconds": 0.013818084029480815,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18003.69350265642,
+                  "converged": true,
+                  "held_out_log_likelihood": -5588.25916814869,
+                  "test_log_likelihood": -10070.352151311807,
+                  "test_nats_per_entry": -0.7492821541154618,
+                  "bic": 36941.04855969055,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 1.0
+                    },
+                    "rate_nrmse": 0.05666725953081869,
+                    "supported_rate_nrmse": 0.05666725953081869
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-701/directional-k1.npz",
+                    "sha256": "1e25b1af2fcbc3768b0ef5ca13996865dcbddfc947d94654e1edd58e096a56c1",
+                    "bytes": 9675
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18002.81961159658,
+                      "converged": true,
+                      "seconds": 0.05445033288560808,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -18002.81961159658,
+                      "converged": true,
+                      "seconds": 0.05304837506264448,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -18002.81961159658,
+                      "converged": true,
+                      "seconds": 0.05287229083478451,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18002.81961159658,
+                  "converged": true,
+                  "held_out_log_likelihood": -5592.05014619424,
+                  "test_log_likelihood": -10073.389870735557,
+                  "test_nats_per_entry": -0.7495081749059194,
+                  "bic": 37932.47390573162,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21,
+                        0
+                      ],
+                      [
+                        21,
+                        0
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        67.57180045509637,
+                        4.4281995449036495
+                      ],
+                      [
+                        71.96017191957262,
+                        12.039828080427382
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        67.2,
+                        4.0
+                      ],
+                      [
+                        72.0,
+                        11.999999999999998
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.48275862068965525,
+                        0.25000000000000006
+                      ],
+                      [
+                        0.5172413793103449,
+                        0.75
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/stable_directional-701/directional-k2.npz",
+                    "sha256": "52d36e4dd207c3ebde163d49237f6cc71beef390b056445539d704dd98950468",
+                    "bytes": 98340
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "scenario": "aba",
+          "seed": 700,
+          "configuration": {
+            "scenario": "aba",
+            "seed": 700,
+            "n_neurons": 8,
+            "n_traversals": 24,
+            "samples_per_traversal": 240,
+            "dt": 0.05,
+            "length_cm": 80.0,
+            "field_width_cm": 12.0,
+            "n_grid": 21,
+            "n_interior_knots": 4
+          },
+          "artifacts": {
+            "observations": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-700/observations.npz",
+              "sha256": "c5e39d39721363080459d18358d1612c1b74990a37c4018d62b8a75fbb6d27df",
+              "bytes": 42294
+            },
+            "truth": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-700/truth.npz",
+              "sha256": "9fa36d3179197db426279ec4aa0e61f67118418669694ea2ad2cff22b81460cf",
+              "bytes": 6321
+            }
+          },
+          "train_end": 3120,
+          "validation_end": 4080,
+          "n_time": 5760,
+          "sampling_change_time": null,
+          "arms": {
+            "nondirectional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -24507.03568232612,
+                      "converged": true,
+                      "seconds": 0.01024025003425777,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -24507.03568232612,
+                  "converged": true,
+                  "held_out_log_likelihood": -7390.366960626959,
+                  "test_log_likelihood": -12971.21684791469,
+                  "test_nats_per_entry": -0.9651203011841287,
+                  "bic": 49473.49434981328,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-700/nondirectional-k1.npz",
+                    "sha256": "75739ea5ab1846fefe9e3e20bfc99b80100ffe5f0030e884ebe38e3ca01c9818",
+                    "bytes": 6568
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -20551.969311564317,
+                      "converged": true,
+                      "seconds": 0.03771308297291398,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -20551.969311564317,
+                      "converged": true,
+                      "seconds": 0.03713875007815659,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -20551.969311564317,
+                      "converged": true,
+                      "seconds": 0.03661845903843641,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -20551.969311564317,
+                  "converged": true,
+                  "held_out_log_likelihood": -6590.670137591351,
+                  "test_log_likelihood": -10730.322232629876,
+                  "test_nats_per_entry": -0.7983870708801991,
+                  "bic": 42010.57483870212,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21,
+                        12
+                      ],
+                      [
+                        10,
+                        20
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        55.271291158601635,
+                        16.728708841398362
+                      ],
+                      [
+                        23.90603237137706,
+                        60.09396762862295
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        55.05,
+                        16.55
+                      ],
+                      [
+                        23.650000000000002,
+                        59.849999999999966
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.6994917407878017,
+                        0.21662303664921478
+                      ],
+                      [
+                        0.30050825921219826,
+                        0.7833769633507853
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0,
+                      1
+                    ],
+                    "state_accuracy": 0.7863095238095238,
+                    "training_accuracy_by_planted_map": {
+                      "0": 0.7489583333333333,
+                      "1": 0.88
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 0.5208333333333334,
+                      "1": 0.7875
+                    },
+                    "rate_nrmse": 0.6752543818308778,
+                    "supported_rate_nrmse": 0.3990480044946039
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-700/nondirectional-k2.npz",
+                    "sha256": "40b6b715e28ed7eba0856f146281ba02fe4dff6dde40c6a823913d121b5bdf8e",
+                    "bytes": 87459
+                  }
+                }
+              ]
+            },
+            "directional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -21608.557551047998,
+                      "converged": true,
+                      "seconds": 0.009390499908477068,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -21608.557551047998,
+                  "converged": true,
+                  "held_out_log_likelihood": -6903.713850409124,
+                  "test_log_likelihood": -11201.849545582478,
+                  "test_nats_per_entry": -0.8334709483320296,
+                  "bic": 44145.00172343463,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-700/directional-k1.npz",
+                    "sha256": "99cbce9b8cd7282e50e63276055ef9b62e2f7f2da285f4775f676585a4a3f0bf",
+                    "bytes": 9670
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18621.167790377134,
+                      "converged": true,
+                      "seconds": 0.0311789580155164,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -18621.167790377134,
+                      "converged": true,
+                      "seconds": 0.03126141685061157,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -18621.167790377134,
+                      "converged": true,
+                      "seconds": 0.031084999907761812,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18621.167790377134,
+                  "converged": true,
+                  "held_out_log_likelihood": -5541.5554881791995,
+                  "test_log_likelihood": -10059.187539211307,
+                  "test_nats_per_entry": -0.7484514538103652,
+                  "bic": 39131.79432917463,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21,
+                        19
+                      ],
+                      [
+                        21,
+                        19
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        47.999999773346154,
+                        24.000000226653828
+                      ],
+                      [
+                        48.95512648033506,
+                        35.04487351966493
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        47.999999999999986,
+                        23.999999999999993
+                      ],
+                      [
+                        48.749999999999986,
+                        34.900000000000006
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.49612403100775193,
+                        0.4074702886247877
+                      ],
+                      [
+                        0.5038759689922481,
+                        0.5925297113752124
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0,
+                      1
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0,
+                      "1": 0.985
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 0.9958333333333333,
+                      "1": 1.0
+                    },
+                    "rate_nrmse": 0.06735151531010944,
+                    "supported_rate_nrmse": 0.06597255981004366
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-700/directional-k2.npz",
+                    "sha256": "9e17f9bbba3abf55487c2e5120d88b8afebcd5029e5d8ebcb62ec1deab5ece17",
+                    "bytes": 68270
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "scenario": "aba",
+          "seed": 701,
+          "configuration": {
+            "scenario": "aba",
+            "seed": 701,
+            "n_neurons": 8,
+            "n_traversals": 24,
+            "samples_per_traversal": 240,
+            "dt": 0.05,
+            "length_cm": 80.0,
+            "field_width_cm": 12.0,
+            "n_grid": 21,
+            "n_interior_knots": 4
+          },
+          "artifacts": {
+            "observations": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-701/observations.npz",
+              "sha256": "57707accf76c08ed8145e629530c35f10103435650a1efd88a7ba391a337c3cc",
+              "bytes": 42567
+            },
+            "truth": {
+              "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-701/truth.npz",
+              "sha256": "dfb0f1cdd96af9b433139af7d5b347bef476cdd92b4de6253fc9c57156303281",
+              "bytes": 6325
+            }
+          },
+          "train_end": 3120,
+          "validation_end": 4080,
+          "n_time": 5760,
+          "sampling_change_time": null,
+          "arms": {
+            "nondirectional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -22323.638711748656,
+                      "converged": true,
+                      "seconds": 0.007440249901264906,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -22323.638711748656,
+                  "converged": true,
+                  "held_out_log_likelihood": -7425.536497363205,
+                  "test_log_likelihood": -11579.732957801736,
+                  "test_nats_per_entry": -0.8615872736459625,
+                  "bic": 45103.53473151718,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-701/nondirectional-k1.npz",
+                    "sha256": "6f1e34150101dd96d8cfe4b1f3fb337cd2398ac1ab3b0f488b152a4bdc4f163a",
+                    "bytes": 6585
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -20088.808758356703,
+                      "converged": false,
+                      "seconds": 0.14266524999402463,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -20088.808758356703,
+                      "converged": false,
+                      "seconds": 0.14940875000320375,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -20088.808758356703,
+                      "converged": false,
+                      "seconds": 0.14275745791383088,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -20088.808758356703,
+                  "converged": false,
+                  "held_out_log_likelihood": -6821.890655075207,
+                  "test_log_likelihood": -10343.096053998092,
+                  "test_nats_per_entry": -0.7695755992558104,
+                  "bic": 41084.868712335534,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        20,
+                        18
+                      ],
+                      [
+                        20,
+                        20
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        45.94208516597133,
+                        26.057914834028672
+                      ],
+                      [
+                        38.35315638935935,
+                        45.64684361064064
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        44.79999999999998,
+                        24.89999999999999
+                      ],
+                      [
+                        37.2,
+                        44.54999999999999
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.5463414634146341,
+                        0.3585313174946004
+                      ],
+                      [
+                        0.453658536585366,
+                        0.6414686825053996
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "training_label_permutation": [
+                      1,
+                      0
+                    ],
+                    "state_accuracy": 0.4494047619047619,
+                    "training_accuracy_by_planted_map": {
+                      "0": 0.5005208333333333,
+                      "1": 0.6083333333333333
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 0.8708333333333333,
+                      "1": 0.4527777777777778
+                    },
+                    "rate_nrmse": 0.7116386611443487,
+                    "supported_rate_nrmse": 0.7102661528028386
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-701/nondirectional-k2.npz",
+                    "sha256": "a25dedd1976fa6abc5eeb3b7278cd65fa079001fbfc1b77226dd75338e7c47df",
+                    "bytes": 91320
+                  }
+                }
+              ]
+            },
+            "directional": {
+              "selected_k": 2,
+              "selection_failure": null,
+              "fits": [
+                {
+                  "n_maps": 1,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -21321.193946113774,
+                      "converged": true,
+                      "seconds": 0.00948129198513925,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -21321.193946113774,
+                  "converged": true,
+                  "held_out_log_likelihood": -7290.7923865152015,
+                  "test_log_likelihood": -10694.873879976372,
+                  "test_nats_per_entry": -0.7957495446410991,
+                  "bic": 43583.65450691335,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        21
+                      ],
+                      [
+                        21
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        71.9999999999999
+                      ],
+                      [
+                        83.99999999999986
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        72.0
+                      ],
+                      [
+                        84.00000000000001
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.46153846153846156
+                      ],
+                      [
+                        0.5384615384615385
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false
+                    ],
+                    "rate_nrmse": null,
+                    "supported_rate_nrmse": null,
+                    "state_accuracy": null,
+                    "rate_metric_reason": "No one-to-one mapping between fitted maps and planted map count"
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-701/directional-k1.npz",
+                    "sha256": "2465552d168e234de312de889a931b4b71d2115b186665558140b054bc76023c",
+                    "bytes": 9668
+                  }
+                },
+                {
+                  "n_maps": 2,
+                  "starts": [
+                    {
+                      "seed": 11,
+                      "objective": -18479.03875724223,
+                      "converged": true,
+                      "seconds": 0.02574408403597772,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 22,
+                      "objective": -18479.03875724223,
+                      "converged": true,
+                      "seconds": 0.025506624951958656,
+                      "glm_stalled": 0,
+                      "failure": null
+                    },
+                    {
+                      "seed": 33,
+                      "objective": -18479.03875724223,
+                      "converged": true,
+                      "seconds": 0.025322375120595098,
+                      "glm_stalled": 0,
+                      "failure": null
+                    }
+                  ],
+                  "failure": null,
+                  "objective": -18479.03875724223,
+                  "converged": true,
+                  "held_out_log_likelihood": -6212.975055394926,
+                  "test_log_likelihood": -9681.975211151464,
+                  "test_nats_per_entry": -0.7203850603535316,
+                  "bic": 38855.786055616976,
+                  "diagnostics": {
+                    "direction_exclusive_confident_maps": [
+                      false,
+                      false
+                    ],
+                    "supported_position_bins_by_direction_map": [
+                      [
+                        20,
+                        19
+                      ],
+                      [
+                        21,
+                        19
+                      ]
+                    ],
+                    "weighted_seconds_by_direction_map": [
+                      [
+                        47.93713602234942,
+                        24.062863977650576
+                      ],
+                      [
+                        48.00178694711939,
+                        35.9982130528806
+                      ]
+                    ],
+                    "confident_seconds_by_direction_map": [
+                      [
+                        47.84999999999999,
+                        23.999999999999993
+                      ],
+                      [
+                        47.99999999999999,
+                        36.0
+                      ]
+                    ],
+                    "support_arrays": "fitted NPZ artifact: (position,direction,neuron,map); identical exposure for fully observed neurons",
+                    "geometry_id": "horizontal-route-0-80-cm-v1",
+                    "confident_direction_fractions": [
+                      [
+                        0.49921752738654146,
+                        0.3999999999999999
+                      ],
+                      [
+                        0.5007824726134585,
+                        0.6000000000000001
+                      ]
+                    ],
+                    "direction_confounded_maps": [
+                      false,
+                      false
+                    ],
+                    "training_label_permutation": [
+                      0,
+                      1
+                    ],
+                    "state_accuracy": 1.0,
+                    "training_accuracy_by_planted_map": {
+                      "0": 1.0,
+                      "1": 1.0
+                    },
+                    "validation_accuracy_by_planted_map": {
+                      "0": 0.9958333333333333,
+                      "1": 1.0
+                    },
+                    "rate_nrmse": 0.06350565793287832,
+                    "supported_rate_nrmse": 0.06115498706610205
+                  },
+                  "artifact": {
+                    "path": "output/multi-map-place-fields/directional-fields/development-contrast-4/aba-701/directional-k2.npz",
+                    "sha256": "a144dfa823a4b76aa1e3ac10bfbb464fff4ae742a3680fd73abd5b4f859db02f",
+                    "bytes": 75086
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "frozen": {
+    "direction_penalty_multiplier": 4.0,
+    "selection_tolerance_nats": 1.0,
+    "source": "development validation only; frozen before independent evaluation",
+    "protocol": {
+      "version": 2,
+      "development_seeds": [
+        700,
+        701
+      ],
+      "evaluation_seeds": [
+        710,
+        711,
+        712,
+        713,
+        714,
+        715
+      ],
+      "regimes": {
+        "reference": {
+          "field_width_cm": 12.0,
+          "seeds": [
+            710,
+            711,
+            712,
+            713,
+            714,
+            715
+          ]
+        },
+        "held-out-width8": {
+          "field_width_cm": 8.0,
+          "seeds": [
+            720,
+            721,
+            722,
+            723,
+            724,
+            725
+          ]
+        }
+      },
+      "scenarios": [
+        "stable_directional",
+        "aba",
+        "barrier_sampling",
+        "late_reverse"
+      ],
+      "n_maps_grid": [
+        1,
+        2
+      ],
+      "direction_penalty_candidates": [
+        1.0,
+        4.0
+      ],
+      "initialization_seeds": [
+        11,
+        22,
+        33
+      ],
+      "initial_window_bins": 480,
+      "max_em_iterations": 40,
+      "em_tolerance": 1e-07,
+      "penalty": "shared=0.1*I+0.5*D2.T@D2; contrast=multiplier*shared, separate blocks",
+      "selection": "starts by training MAP objective; K by validation evidence with smallest-K tolerance",
+      "boundary": "carry training/validation filtered probability through learned transition, never reset within recording",
+      "support": "training only; >=1 confident second and >=2 observed traversals with probability>=0.8",
+      "direction_confounded_fraction": 0.95,
+      "direction_measurement": "instantaneous signed travel velocity available at current bin; not heading or destination; idealized turnarounds",
+      "minimum_speed_cm_per_second": 2.0,
+      "tracking_quality": "all observed bins valid in these idealized scenarios; position-derived fallback is tested separately",
+      "labels": "one descriptive permutation from training truth; never used by fitting/K selection",
+      "calibration": "direction shrinkage by development validation score; smallest tolerance covering stable-development score gaps, minimum1nat",
+      "limits": "pilot6independentrecordings/scenario/regime, staticMAPfields, no field uncertainty, bidirectional reference only"
+    }
+  }
+}

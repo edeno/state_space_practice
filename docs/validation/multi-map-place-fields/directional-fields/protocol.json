@@ -1,0 +1,77 @@
+{
+  "direction_penalty_multiplier": 4.0,
+  "selection_tolerance_nats": 1.0,
+  "source": "development validation only; frozen before independent evaluation",
+  "protocol": {
+    "version": 2,
+    "development_seeds": [
+      700,
+      701
+    ],
+    "evaluation_seeds": [
+      710,
+      711,
+      712,
+      713,
+      714,
+      715
+    ],
+    "regimes": {
+      "reference": {
+        "field_width_cm": 12.0,
+        "seeds": [
+          710,
+          711,
+          712,
+          713,
+          714,
+          715
+        ]
+      },
+      "held-out-width8": {
+        "field_width_cm": 8.0,
+        "seeds": [
+          720,
+          721,
+          722,
+          723,
+          724,
+          725
+        ]
+      }
+    },
+    "scenarios": [
+      "stable_directional",
+      "aba",
+      "barrier_sampling",
+      "late_reverse"
+    ],
+    "n_maps_grid": [
+      1,
+      2
+    ],
+    "direction_penalty_candidates": [
+      1.0,
+      4.0
+    ],
+    "initialization_seeds": [
+      11,
+      22,
+      33
+    ],
+    "initial_window_bins": 480,
+    "max_em_iterations": 40,
+    "em_tolerance": 1e-07,
+    "penalty": "shared=0.1*I+0.5*D2.T@D2; contrast=multiplier*shared, separate blocks",
+    "selection": "starts by training MAP objective; K by validation evidence with smallest-K tolerance",
+    "boundary": "carry training/validation filtered probability through learned transition, never reset within recording",
+    "support": "training only; >=1 confident second and >=2 observed traversals with probability>=0.8",
+    "direction_confounded_fraction": 0.95,
+    "direction_measurement": "instantaneous signed travel velocity available at current bin; not heading or destination; idealized turnarounds",
+    "minimum_speed_cm_per_second": 2.0,
+    "tracking_quality": "all observed bins valid in these idealized scenarios; position-derived fallback is tested separately",
+    "labels": "one descriptive permutation from training truth; never used by fitting/K selection",
+    "calibration": "direction shrinkage by development validation score; smallest tolerance covering stable-development score gaps, minimum1nat",
+    "limits": "pilot6independentrecordings/scenario/regime, staticMAPfields, no field uncertainty, bidirectional reference only"
+  }
+}
