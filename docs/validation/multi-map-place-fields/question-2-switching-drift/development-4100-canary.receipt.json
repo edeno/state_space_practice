@@ -1,0 +1,20 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "notebooks/multi_map_phase3_q2_probe.py",
+    "--config",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/development-4100-config.json",
+    "--output",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/development-4100-canary.json"
+  ],
+  "started_unix": 1792006645.54394,
+  "wall_seconds": 14.191106796264648,
+  "exit_code": 0,
+  "capped": false,
+  "cap_seconds": 180,
+  "child_user_cpu_seconds": 27.27488,
+  "child_system_cpu_seconds": 1.837609,
+  "max_rss_bytes": 2229551104,
+  "platform": "macOS local CPU; BLAS/OpenMP1; no hardcoreisolation",
+  "breeze_used": false
+}

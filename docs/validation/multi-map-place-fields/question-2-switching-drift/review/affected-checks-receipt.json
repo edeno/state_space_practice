@@ -1,0 +1,39 @@
+{
+  "schema": "phase3-question2-affected-checks-v1",
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "src/state_space_practice/tests/test_multi_map_field_uncertainty.py",
+    "src/state_space_practice/tests/test_phase3_q2.py",
+    "src/state_space_practice/tests/test_phase3_q2_probe.py",
+    "src/state_space_practice/tests/test_phase3_q2_diagnose.py",
+    "src/state_space_practice/tests/test_phase3_q2_report.py"
+  ],
+  "environment": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "LOKY_MAX_CPU_COUNT": "4",
+    "JAX_PLATFORMS": "cpu",
+    "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false",
+    "PYTHONPATH": "src:notebooks"
+  },
+  "exit_code": 0,
+  "passed": 73,
+  "wall_seconds": 69.09,
+  "source_hashes": {
+    "src/state_space_practice/multi_map_field_uncertainty.py": "214c0cbf933278808741b464709998143e9b58188c19ca92778a568489425556",
+    "src/state_space_practice/tests/test_multi_map_field_uncertainty.py": "3d371c13a0e67f63914af113bdd89b73a086a81310ed830ae347d37cd4908759",
+    "notebooks/multi_map_phase3_q2.py": "5a8c61f58d514621e2d41399b0c7a356e987ef686059e26f5e910e10f690eb5f",
+    "notebooks/multi_map_phase3_q2_probe.py": "52291e6eae93752f46ca82007fcec6fcbcba310ada56e33e19bd1671d5706a97",
+    "notebooks/multi_map_phase3_q2_diagnose.py": "1b44512d39d8269d0add192dba6bdeaf4c551891bf5925224d98daf0d61191d1",
+    "src/state_space_practice/tests/test_phase3_q2.py": "47f95a4e88256bb62d281b0a9216fdd5b4202741396e1d2988aff40139a07867",
+    "src/state_space_practice/tests/test_phase3_q2_probe.py": "97093bdda4a66515b17398ea516b8a040168b662104488c6c1ffeb88965ef356",
+    "src/state_space_practice/tests/test_phase3_q2_diagnose.py": "e4e965efb21d1beeb4da2a0601d0a321700b56344d3b6e2cd8b2a5616d0f649c",
+    "src/state_space_practice/tests/test_phase3_q2_report.py": "1590f3e42daeae1bb56c835388723de312fdb9042cda76501d877a6cd7d1591d"
+  },
+  "tested_report_source_sha256": "3ae0eb8287a554175e043a7da66e07d80a65398e407fab63e7cf8e29bb602d1d",
+  "note": "Full affected suite passed before final MC-error presentation correction; reporter independently reruns all6 report guards after that formatting-only edit. No fits rerun."
+}

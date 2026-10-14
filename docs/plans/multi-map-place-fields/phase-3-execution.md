@@ -231,6 +231,31 @@ The [terminal resource check](../../validation/multi-map-place-fields/full-phase
 verified **zero active fits or monitors** at 17:00:42 UTC; the original eight queue
 dispatchers remain stopped. Neither the timing canaries nor the pilot have been dispatched.
 
+## Scientific questions, in the selected order
+
+The user selected one question at a time. The original four core questions are
+recorded here so later execution preserves their scope and order:
+
+1. **Does an earlier population map return?** Learn early templates; infer later
+   states from one neuron panel and predict the other, requiring an observed
+   intervening different pattern and common position/direction support.
+2. **Can we distinguish switching from continuous change—and recognize when both
+   occur?** Compare static maps, continuous spatial/directional drift, and maps
+   with within-map drift on identical observations. Simulate pure switching,
+   pure drift, developing directionality and switching plus drift. Measure
+   held-out prediction, false recurrence calls, missed returns and ambiguity.
+3. **Is a shared population map needed, or can local changes explain the
+   activity?** Compare independent/grouped field changes, gain and shared noise
+   with the shared-state explanation, including partial remapping and held-out
+   neurons.
+4. **How much apparent change reflects changing map usage versus changing
+   fields?** Fix a position/direction reference, separate occupancy changes from
+   within-map changes, and validate the decomposition with uncertainty.
+
+Question 1's bounded study is delivered with its limitations below. The user
+explicitly chose to move to Question 2 before refining Question 1 further. This
+does not turn Question 1's failed or unresolved controls into qualification passes.
+
 ## Question-by-question execution: Question 1
 
 The user subsequently asked to answer the scientific questions one at a time,
@@ -284,3 +309,82 @@ zero cap hits and **zero breeze dispatches**. Runner/report checks pass 34 tests
 independent source and result reviews accompany the evidence. This bounded study
 is delivered. Phase 3, the broader recurrence qualification and the other questions
 remain open.
+
+## Question-by-question execution: Question 2
+
+Question 2's bounded study is delivered with **all four confirmation mechanism
+comparisons unresolved**. The [report](../../validation/multi-map-place-fields/question-2-switching-drift/README.md)
+retains the numerical failures, qualified pairwise contrasts and complete budget.
+The broad stopped workload was not restarted. Unlike Question 1's conditional fitted-field test,
+this comparison uses the existing proper-prior `FieldDriftReference` for all
+static, switching, drift and joint arms, integrating field/trajectory uncertainty
+in the same held-out-neuron score. An unqualified integral cannot support a
+scientific mechanism ranking.
+
+The first canary uses a fresh development seed, four neurons, four spatial basis
+functions, eight physical visits with movement reversals and pauses, and a
+switching-plus-drift simulation. The training visits are 0–3 and validation is
+4–5; query visits 6–7 remain unused. Population spatial/directional deformation
+modes allow conditioning neurons to inform target neurons. Map-specific modes
+retain separate drift for each template. This is a restricted continuous family,
+not arbitrary cellwise drift. Prediction targets use a common training-derived
+measured-coverage mask; map-specific support separately qualifies any recurrence
+interpretation, since a continuous-only case may have no identifiable second map.
+
+One complete largest-model fit plus an A-to-B validation prediction is capped at
+180 seconds, with unchanged numerical acceptance rules. The initial active-run
+budget is 900 seconds, local only, with no breeze dispatch. Scientific expansion
+requires numerical convergence, sufficient importance-sampling precision, and
+measured complete-record costs that fit the remaining budget with a 50% buffer.
+The canary alone is not a complete-record time estimate or scientific confirmation.
+Failures, caps and incomplete comparisons remain explicit; final outcomes will be
+recorded below before any subsequent question is started.
+
+The first Q2 canary failed its second predictive-proposal start in 14.19 seconds;
+a 7.25-second checkpoint replay diagnosed a condition number of 2.93×10⁷ and a
+Newton step of 30.95. A reviewed bounded Newton refinement preserves the objective
+and strict acceptance rules. The repaired development canary passed in 21.78
+seconds, with effective sample sizes 317/319; both failed starts needed two
+refinement steps. This does not retroactively qualify the earlier large reference.
+
+The first complete four-family validation attempt (mixed, seed 4200) reached its
+180-second cap before completion. Repeated predictions each cost 12–14 seconds;
+their source creates new compiled closures even for different sampling seeds on
+identical data. The partial result and source snapshots remain preserved. Total
+active-run spending was 223.30 seconds at that checkpoint; no confirmation had
+been admitted. A reviewed performance revision now passes arrays dynamically to
+reusable compiled kernels, without changing statistical operations or numerical
+gates. Analytic, quadrature and dynamic-array checks qualify the change.
+
+A fresh complete validation recording (mixed, 4201) passed all four families and
+all 16 prediction repeats in 63.34 seconds of cold-process wall time. Its minimum
+importance-sampling effective sample size was 302.5. The preconfirmation freeze
+admitted one untouched paired seed block (4300) across pure switching, spatial
+drift, developing directionality and switching plus drift. Its 380.05-second
+forecast, including a 50% buffer, fit the 613.35 seconds then remaining. A second
+seed block did not fit the forecast; reserved seed 4301 was not admitted or run.
+
+All four confirmation cases finished in 247.82 seconds, with unchanged sources
+and parameters. Static K=2 improves over static K=1 by 0.13296 nats per target
+entry in pure switching. Drift K=1 improves over static K=1 by 0.03608 in spatial
+drift, 0.00859 in developing directionality, and 0.01800 in switching plus drift.
+However, the joint K=2 predictive integrals fail in all four cases, and static
+K=2 also fails numerical qualification in the latter three. These surviving
+contrasts cannot choose a mechanism against unqualified alternatives. The
+validation mixed recording alone prefers the joint family; it is not confirmation.
+
+Thus there is one attempted and completed independent confirmation seed block,
+**zero comparison-qualified blocks** and four unresolved mechanism comparisons.
+All confirmation return-label diagnostics are also unqualified; empty false-call
+or missed-return lists do not certify specificity or sensitivity. No outcome was
+used to retune or retry a case. This is a four-neuron, fixed-precision/fixed-q,
+coordinated-drift reference, not a population-level or biological conclusion.
+
+The final resource total includes every failed, repaired and capped attempt:
+**534.47 seconds (8m54s) of the 900-second active-run wall budget**, 22.92 local
+CPU-minutes and a 4.49 GiB child RSS high-water mark. There was one cap hit, no
+remaining dispatched fits and **zero breeze jobs**. Design, tests and review are
+outside the active-run budget. Numerical, source, report and result reviews are
+retained with the report. The campaign has stopped without spending the remaining
+allowance on outcome-driven retries. Phase 3 remains open; Questions 3 and 4 and
+the larger workload have not started.

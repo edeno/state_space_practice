@@ -2,6 +2,16 @@
 
 [← back to PLAN.md](PLAN.md) · [overview](overview.md#scientific-target-and-literature) · [contracts](shared-contracts.md#scientific-comparison-contract)
 
+**Current execution (2026-10-14): one scientific question at a time; broad Breeze
+execution is stopped.** The [execution ledger](phase-3-execution.md) records the
+four questions. Question 1's bounded study retains specificity and stationary
+limitations. The user then selected Question 2: its [bounded local study](../../validation/multi-map-place-fields/question-2-switching-drift/README.md)
+is delivered, but all four confirmation mechanism comparisons remain unresolved
+because some K=2 predictive integrals fail qualification. Total active-run cost
+was 8m54s, including failed/capped attempts, with zero Breeze dispatches. Questions
+3–4 and the broader Phase 3 qualification remain open. The report below describes
+the earlier bounded implementation and evidence, not completion of these gates.
+
 **Status: bounded implementation and authorized synthetic/J16 study delivered on
 `feature/multi-map-place-fields-reference` after the reviewed Phase 2 merge `74b55af`;
 corrected evaluation/report uses `f32b71a`.** The user selected synthetic validation and J16 smoke;

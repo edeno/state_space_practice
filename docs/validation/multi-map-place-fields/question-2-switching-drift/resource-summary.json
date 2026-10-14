@@ -1,0 +1,112 @@
+{
+  "schema": "phase3-question2-resource-summary-v1",
+  "scope": "Every Q2 active canary, diagnostic replay, capped validation and admitted confirmation; excludes design, tests, report and review",
+  "budget_seconds": 900,
+  "active_run_wall_seconds": 534.4655156135559,
+  "remaining_unspent_seconds": 365.5344843864441,
+  "confirmation_wall_seconds": 247.82006978988647,
+  "active_cpu_seconds": 1375.037245,
+  "observed_child_rss_high_water_bytes": 4816404480,
+  "rss_scope": "macOS child resource high-water marks; sequential campaign records share controller high-water, not per-child peaks",
+  "attempt_count": 9,
+  "cap_hits": 1,
+  "process_failures": 1,
+  "scientific_qualification_scope": "Zero process exit code can include failed integrals; see raw outcomes and report",
+  "breeze_dispatches": 0,
+  "execution": "Local CPU, one recording process at a time; BLAS/OpenMP threads1; no hard affinity",
+  "confirmation_seed_blocks_attempted": 1,
+  "confirmation_seed_blocks_completed": 1,
+  "confirmation_seed_blocks_comparison_qualified": 0,
+  "receipts": [
+    {
+      "path": "confirmation-4300-directional_learning.receipt.json",
+      "sha256": "abc14f264d9bd2fa38b1dc5c4297df9f6b57ecd72f74d3ef237952944173ed1e",
+      "wall_seconds": 65.4164981842041,
+      "exit_code": 0,
+      "capped": false,
+      "max_rss_bytes": 4706189312,
+      "breeze_used": false,
+      "cpu_seconds": 168.75427100000002
+    },
+    {
+      "path": "confirmation-4300-drift.receipt.json",
+      "sha256": "534cb61f3129797c5d6d1d3fe36b8e870c1ca262c92cce30c8e65548be91bded",
+      "wall_seconds": 66.21076703071594,
+      "exit_code": 0,
+      "capped": false,
+      "max_rss_bytes": 4706189312,
+      "breeze_used": false,
+      "cpu_seconds": 178.44433
+    },
+    {
+      "path": "confirmation-4300-mixed.receipt.json",
+      "sha256": "44c8dda3b420123fdedbb4b30d8edf6e3885bede98529996fb2bac2fe2e72ca0",
+      "wall_seconds": 58.17105770111084,
+      "exit_code": 0,
+      "capped": false,
+      "max_rss_bytes": 4706189312,
+      "breeze_used": false,
+      "cpu_seconds": 155.45416199999997
+    },
+    {
+      "path": "confirmation-4300-return.receipt.json",
+      "sha256": "283a3a87cb21f242c3b090811736dfce93a1ff0bca775be18dff0e10ace76577",
+      "wall_seconds": 58.02174687385559,
+      "exit_code": 0,
+      "capped": false,
+      "max_rss_bytes": 4706189312,
+      "breeze_used": false,
+      "cpu_seconds": 150.88379
+    },
+    {
+      "path": "development-4100-canary.receipt.json",
+      "sha256": "38bf8e7c2741d921b631d1bfdb84ea96aaa0aa7ff592723cbf2e3f6f8cd02f0f",
+      "wall_seconds": 14.191106796264648,
+      "exit_code": 0,
+      "capped": false,
+      "max_rss_bytes": 2229551104,
+      "breeze_used": false,
+      "cpu_seconds": 29.112489
+    },
+    {
+      "path": "development-4100-proposal-diagnosis.receipt.json",
+      "sha256": "c44f62f35fcc3387e430636b04c2a3d3952193a696578b18ca86dbedf86aa3f4",
+      "wall_seconds": 7.245699167251587,
+      "exit_code": 0,
+      "capped": false,
+      "max_rss_bytes": 1513963520,
+      "breeze_used": false,
+      "cpu_seconds": 14.636095999999998
+    },
+    {
+      "path": "development-4100-repaired-canary.receipt.json",
+      "sha256": "b1379806216d263a5ff782a50a72be91cd1085f64650e33ccac86e4492a45ed8",
+      "wall_seconds": 21.784541130065918,
+      "exit_code": 0,
+      "capped": false,
+      "max_rss_bytes": 2284126208,
+      "breeze_used": false,
+      "cpu_seconds": 48.742397
+    },
+    {
+      "path": "validation-4200-mixed.receipt.json",
+      "sha256": "d7aa5d03ceeeaaa5e7b0b8c2f01d5b53483b46a8c1dcfecf69138ed563bc4d0d",
+      "wall_seconds": 180.08311080932617,
+      "exit_code": -15,
+      "capped": true,
+      "max_rss_bytes": 3001073664,
+      "breeze_used": false,
+      "cpu_seconds": 459.850038
+    },
+    {
+      "path": "validation-4201-mixed.receipt.json",
+      "sha256": "754996bd2971233103b01431ef165c8f9d59e9032a0346ee59d4e0f52386d95e",
+      "wall_seconds": 63.34098792076111,
+      "exit_code": 0,
+      "capped": false,
+      "max_rss_bytes": 4816404480,
+      "breeze_used": false,
+      "cpu_seconds": 169.159672
+    }
+  ]
+}

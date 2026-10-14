@@ -1,0 +1,8 @@
+{
+  "spent_active_run_seconds": 223.30445790290833,
+  "remaining_initial_budget_seconds": 676.6955420970917,
+  "cap_hits": 1,
+  "breeze_jobs": 0,
+  "status": "complete-cost-canary-capped-before-scientific-expansion",
+  "note": "4200 partial is immutable and remains on original source. Dynamic argument kernel caching is a numerical performance revision, not a method/target/acceptance change. Fresh validation4201 required before confirmation admission."
+}

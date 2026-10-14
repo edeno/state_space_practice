@@ -1,0 +1,39 @@
+{
+  "reviewer": "independent agent /root/q1_design_review",
+  "status": "pass_for_bounded_checkpoint_replay",
+  "source_sha256": {
+    "src/state_space_practice/multi_map_field_uncertainty.py": "708240515dc70548abcc5e0c1fbda385194ef2a7e3300d793d2a96ad2513e9db",
+    "src/state_space_practice/tests/test_multi_map_field_uncertainty.py": "4beff60b02eab780a6704fa3eb46f428edc7387b63682360ad29a30fbe39357d"
+  },
+  "original_failed_production_commit": "2617361",
+  "unchanged_function_ast_checks": {
+    "qualified_stationarity": true,
+    "checked_covariance": true,
+    "_mode_objective": true,
+    "_array_sequence_statistics": true
+  },
+  "change": "After an unqualified L-BFGS-B proposal stop, apply at most20 exact Newton steps with at most20 Armijo backtracks per step, preserving the original objective/prior and optimizer termination fields. Accept only the pre-existing strict stationarity branch and checked positive curvature.",
+  "independent_tests": {
+    "passed": 4,
+    "elapsed_seconds": 1.38,
+    "names": [
+      "test_newton_polish_recovers_ill_conditioned_gaussian_after_lbfgs_limit",
+      "test_newton_polish_poisson_matches_quadrature_and_backtracks",
+      "test_newton_polish_preserves_rejection_for_stall_and_negative_curvature",
+      "test_newton_polish_is_never_used_for_already_qualified_mode"
+    ]
+  },
+  "test_meaning": [
+    "Known ill-conditioned Gaussian normalizer after a forced optimizer iteration limit; original failed result remains unchanged.",
+    "Proper nonlinear Poisson integral agrees with independent scalar quadrature and actually requires backtracking.",
+    "Stalled/non-positive-curvature cases remain rejected.",
+    "Already qualified modes are untouched."
+  ],
+  "acceptance_relaxed": false,
+  "covariance_ridge_or_objective_change": false,
+  "limitations": [
+    "The original development canary remains a retained failure.",
+    "A successful checkpoint replay is needed before admitting a complete four-family service-time recording.",
+    "Actual optimizer diagnostics must be captured by the replay observer because IntegratedPrediction does not forward GaussianIntegral.mode_optimizer_diagnostics."
+  ]
+}

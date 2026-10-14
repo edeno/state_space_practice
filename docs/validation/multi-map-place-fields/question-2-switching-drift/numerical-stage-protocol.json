@@ -1,0 +1,31 @@
+{
+  "schema": "phase3-question2-numerical-admission-v1",
+  "created_utc": "2026-10-14T19:36:58.313547+00:00",
+  "question": "Can we distinguish switching from continuous change\u2014and recognize when both occur?",
+  "status": "numerical_canary_only",
+  "canary_config": "development-4100-config.json",
+  "config_sha256": "94673d3a28f850445857e394d94a82d49f3907a943412bbf51b233a48484a88b",
+  "probe_source_sha256": "52291e6eae93752f46ca82007fcec6fcbcba310ada56e33e19bd1671d5706a97",
+  "cold_canary_cap_seconds": 180,
+  "initial_active_run_budget_seconds": 900,
+  "concurrency": 1,
+  "local_cpu_only": true,
+  "breeze_jobs": 0,
+  "forecast_safety_factor": 1.5,
+  "qualification": "Converged jointfit AND both predictive normalizers, ESS>=16 for each, MCSE pertargetentry<=.001; no tolerance relaxation or automatic retries.",
+  "admission": "Before scientific expansion measure complete-record costs with all4families and bothneuronfolds. Preserve every failure/incompletecomparison; no mechanism conclusion from numericalcanary.",
+  "planned_families": [
+    "integrated_static_K1",
+    "integrated_static_K2",
+    "integrated_continuous_K1_shared_spatial_directional",
+    "integrated_joint_K2_shared_within_map_independent_between_maps"
+  ],
+  "planned_truths": [
+    "return",
+    "drift",
+    "directional_learning",
+    "mixed"
+  ],
+  "prerequisite_tests": "Independent quadrature, q0 nesting, target-count invariance and sequential/parallel derivative controls passed; largest-family numerical gate still pending.",
+  "scope": "Training-learned drift basis and point transition parameters, proper integrated field/trajectory posterior. Restricted low-dimensional shared deformation family; no general biological claim."
+}

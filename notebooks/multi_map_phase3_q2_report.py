@@ -430,7 +430,7 @@ def draw_matrix(records, path):
             if name in scores:
                 values[index, column] = scores[name] - best
                 annotations[index, column] = (
-                    f"{values[index, column]:+.3f}\n±{errors[name]:.4f} MC"
+                    f"{values[index, column]:+.3f}\n±{errors[name]:.1e} MC"
                 )
             else:
                 annotations[index, column] = "failed / incomplete"

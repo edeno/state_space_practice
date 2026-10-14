@@ -1,0 +1,23 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "notebooks/multi_map_phase3_q2.py",
+    "--scenario",
+    "mixed",
+    "--seed",
+    "4200",
+    "--role",
+    "validation",
+    "--output",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/validation-4200-mixed.json"
+  ],
+  "started_unix": 1792007511.1362581,
+  "wall_seconds": 180.08311080932617,
+  "exit_code": -15,
+  "capped": true,
+  "cap_seconds": 180,
+  "child_user_cpu_seconds": 448.58353,
+  "child_system_cpu_seconds": 11.266508,
+  "max_rss_bytes": 3001073664,
+  "breeze_used": false
+}

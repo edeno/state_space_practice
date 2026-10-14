@@ -1,0 +1,159 @@
+{
+  "checks": [
+    {
+      "input": "docs/validation/multi-map-place-fields/question-2-switching-drift/validation-4201-mixed.json",
+      "input_sha256": "49607a9275b38f1cb4c25eca663570e8a36971ca9e06e0421f9e122045ddd2de",
+      "measured_and_behavior_hashes_checked": true,
+      "target_mask_sha256_matches": true,
+      "source_inventory_matches": true,
+      "parameter_hashes_match": true,
+      "independent_raw_log_normalizer_score_reconstruction_matches": true,
+      "query_coverage": [
+        0.9416666666666667,
+        0.9583333333333334
+      ],
+      "comparison_status": "resolved_predictive_comparison",
+      "qualified_scores": {
+        "static_k1": -1.2407886333684055,
+        "static_k2": -1.0260437288138977,
+        "drift_k1": -1.1985842855999844,
+        "drift_k2": -0.9847073911047401
+      },
+      "query_support_by_stationarity": {
+        "moving": {
+          "target_entries": 9004,
+          "observed_entries": 9004,
+          "fraction": 1.0
+        },
+        "stationary": {
+          "target_entries": 116,
+          "observed_entries": 596,
+          "fraction": 0.19463087248322147
+        }
+      }
+    },
+    {
+      "input": "docs/validation/multi-map-place-fields/question-2-switching-drift/confirmation-4300-return.json",
+      "input_sha256": "e0a7404cfbc6c5b33324b0706bbf97479a2b133d9e4ef23671544c80099142e3",
+      "measured_and_behavior_hashes_checked": true,
+      "target_mask_sha256_matches": true,
+      "source_inventory_matches": true,
+      "parameter_hashes_match": true,
+      "independent_raw_log_normalizer_score_reconstruction_matches": true,
+      "query_coverage": [
+        0.9825,
+        0.925
+      ],
+      "comparison_status": "unresolved",
+      "qualified_scores": {
+        "static_k1": -1.1431111658383426,
+        "static_k2": -1.0101525237803533,
+        "drift_k1": -1.1503835607398658
+      },
+      "query_support_by_stationarity": {
+        "moving": {
+          "target_entries": 8968,
+          "observed_entries": 8968,
+          "fraction": 1.0
+        },
+        "stationary": {
+          "target_entries": 188,
+          "observed_entries": 632,
+          "fraction": 0.2974683544303797
+        }
+      }
+    },
+    {
+      "input": "docs/validation/multi-map-place-fields/question-2-switching-drift/confirmation-4300-drift.json",
+      "input_sha256": "448ba8655401054331a88787c077a0f7042b3b4a6df1b60d020768963e0831ac",
+      "measured_and_behavior_hashes_checked": true,
+      "target_mask_sha256_matches": true,
+      "source_inventory_matches": true,
+      "parameter_hashes_match": true,
+      "independent_raw_log_normalizer_score_reconstruction_matches": true,
+      "query_coverage": [
+        0.9825,
+        0.925
+      ],
+      "comparison_status": "unresolved",
+      "qualified_scores": {
+        "static_k1": -1.029846365465948,
+        "drift_k1": -0.9937693490994874
+      },
+      "query_support_by_stationarity": {
+        "moving": {
+          "target_entries": 8968,
+          "observed_entries": 8968,
+          "fraction": 1.0
+        },
+        "stationary": {
+          "target_entries": 188,
+          "observed_entries": 632,
+          "fraction": 0.2974683544303797
+        }
+      }
+    },
+    {
+      "input": "docs/validation/multi-map-place-fields/question-2-switching-drift/confirmation-4300-directional_learning.json",
+      "input_sha256": "0fa52fcfe94a8fcd398d0b0ac3ac8cd388ae342712c169c1c29ddfa6444c79c9",
+      "measured_and_behavior_hashes_checked": true,
+      "target_mask_sha256_matches": true,
+      "source_inventory_matches": true,
+      "parameter_hashes_match": true,
+      "independent_raw_log_normalizer_score_reconstruction_matches": true,
+      "query_coverage": [
+        0.9825,
+        0.925
+      ],
+      "comparison_status": "unresolved",
+      "qualified_scores": {
+        "static_k1": -0.9951047812748546,
+        "drift_k1": -0.9865162686211997
+      },
+      "query_support_by_stationarity": {
+        "moving": {
+          "target_entries": 8968,
+          "observed_entries": 8968,
+          "fraction": 1.0
+        },
+        "stationary": {
+          "target_entries": 188,
+          "observed_entries": 632,
+          "fraction": 0.2974683544303797
+        }
+      }
+    },
+    {
+      "input": "docs/validation/multi-map-place-fields/question-2-switching-drift/confirmation-4300-mixed.json",
+      "input_sha256": "c00f0afbeb8828d160b4e52bd7373fb1a1e668a8b139122d7ef151edc3f35601",
+      "measured_and_behavior_hashes_checked": true,
+      "target_mask_sha256_matches": true,
+      "source_inventory_matches": true,
+      "parameter_hashes_match": true,
+      "independent_raw_log_normalizer_score_reconstruction_matches": true,
+      "query_coverage": [
+        0.9825,
+        0.925
+      ],
+      "comparison_status": "unresolved",
+      "qualified_scores": {
+        "static_k1": -1.1652206624576422,
+        "drift_k1": -1.147223110048214
+      },
+      "query_support_by_stationarity": {
+        "moving": {
+          "target_entries": 8968,
+          "observed_entries": 8968,
+          "fraction": 1.0
+        },
+        "stationary": {
+          "target_entries": 188,
+          "observed_entries": 632,
+          "fraction": 0.2974683544303797
+        }
+      }
+    }
+  ],
+  "resource_sum_wall_seconds": 534.4655156135559,
+  "resource_sum_cpu_seconds": 1375.037245
+}

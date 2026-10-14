@@ -1,0 +1,31 @@
+{
+  "reviewer": "independent agent /root/q1_design_review",
+  "status": "pass_for_one_complete_validation_service_cost_recording",
+  "scope": "One mixed validation recording4200, with an external180second cap; not confirmation admission.",
+  "source_sha256": {
+    "notebooks/multi_map_phase3_q2.py": "8217b776c407f6c8b281db0c75eea1c22b142edbd9c796f1d67370f0793856b5",
+    "src/state_space_practice/tests/test_phase3_q2.py": "347c5c6ff80bd48a355f699a1985d608c94d144a4520e6ca964ff5b1b09857bf",
+    "src/state_space_practice/multi_map_field_uncertainty.py": "708240515dc70548abcc5e0c1fbda385194ef2a7e3300d793d2a96ad2513e9db"
+  },
+  "independent_tests": {
+    "passed": 16,
+    "elapsed_seconds": 1.45,
+    "note": "Before the final reporting-only rename; the rename was reviewed separately and the author reran all16 tests afterward."
+  },
+  "reviewed_checks": [
+    "Four fixed families only: static K1/K2 and coordinated spatial+directional drift K1/K2, one q and proper precision.",
+    "Warm starts are chosen by the actual training masked likelihood minus the fixed quadratic penalty; query and reserved visits do not select starts.",
+    "Exact parallel sequence kernel is explicitly declared and carried into train/query metadata.",
+    "EM must converge and every supported field GLM must converge; matching Boolean support/convergence masks and at least one supported entry are required. Unsupported fields remain proper-prior integrals, with boundary/reachability diagnostics recorded.",
+    "Both complementary neuron folds and two independent Monte Carlo seeds are required; normalizers are pooled separately before taking the conditional ratio.",
+    "Per-repeat ESS/error/target-entry guards, between-repeat agreement, common target masks and complete comparator availability gate the ranking.",
+    "Score qualification is separate from label alignment. Recurrence support is explicitly not evaluated, and prior-only maps cannot support state interpretation.",
+    "Source end guards, immutable outputs and explicit preconfirmation source/protocol/admitted-seed bindings are present."
+  ],
+  "limitations": [
+    "The common target domain is pooled measured-context support; map-specific recurrence support remains unevaluated.",
+    "An unused extra-state boundary or a tied family score does not establish switching.",
+    "One validation recording measures service cost only; confirmation requires a new frozen admission and a50percent buffered cost forecast within remaining active-run budget.",
+    "Paired mechanisms and neuron folds are not independent recordings."
+  ]
+}

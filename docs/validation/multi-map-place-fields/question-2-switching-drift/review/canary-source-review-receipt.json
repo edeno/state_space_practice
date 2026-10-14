@@ -1,0 +1,83 @@
+{
+  "reviewer": "independent agent /root/q1_design_review",
+  "status": "pass_for_single_bounded_development_numerical_canary",
+  "question": "Can we distinguish switching from continuous change\u2014and recognize when both occur?",
+  "scope": "Read-only source review plus focused existing numerical controls and no-fit canary guards; no new scientific recording fits or breeze operations performed by reviewer",
+  "source_sha256": {
+    "notebooks/multi_map_phase3_q2_probe.py": "52291e6eae93752f46ca82007fcec6fcbcba310ada56e33e19bd1671d5706a97",
+    "src/state_space_practice/tests/test_phase3_q2_probe.py": "97093bdda4a66515b17398ea516b8a040168b662104488c6c1ffeb88965ef356",
+    "src/state_space_practice/multi_map_field_uncertainty.py": "e8001866a9f599e2c63bebfbaa902b560b9855a90e566246375d18bc2e11aee9",
+    "src/state_space_practice/tests/test_multi_map_field_uncertainty.py": "a75a7c6dc9834920b9c2cfb9d042293ef4a5ed6cf6174beca83573b37471c3cf"
+  },
+  "frozen_protocol_sha256": "e6f37d5637907ec79f473df93d5f5c2d1511418a05f536fc7b3b13275dd942a4",
+  "tests": [
+    {
+      "path": "src/state_space_practice/tests/test_multi_map_field_uncertainty.py",
+      "selected": [
+        "test_importance_matches_independent_normal_poisson_quadrature",
+        "test_end_to_end_training_and_future_integral_matches_scalar_quadrature",
+        "test_field_uncertainty_survives_unobserved_component_and_zero_drift_nests",
+        "test_joint_sequence_kernel_matches_hmm_and_verified_derivatives"
+      ],
+      "passed": 4,
+      "deselected": 14,
+      "elapsed_seconds": 11.68
+    },
+    {
+      "path": "src/state_space_practice/tests/test_multi_map_field_uncertainty.py",
+      "selected": [
+        "test_parallel_whole_visit_density_gradient_hessian_and_zero_edges"
+      ],
+      "passed": 1,
+      "deselected": 17,
+      "elapsed_seconds": 11.2
+    },
+    {
+      "path": "src/state_space_practice/tests/test_phase3_q2_probe.py",
+      "passed": 10,
+      "elapsed_seconds": 1.25,
+      "scope": "No model fits; fixed config, measured-only split, mode sharing, eligibility, receipt retention and transparent instrumentation guards"
+    }
+  ],
+  "review_checks": [
+    "One fixed development seed4100 and joint family only; no implicit grid or resume/retry.",
+    "Warm starts and empirical deformation directions depend only on measured training visits0\u20133.",
+    "Validation visits4\u20135 feed one proper-prior integrated A\u2192B score; heldout visits6\u20137 counts are neither scored nor hashed.",
+    "Shared within-map spatial/directional amplitudes allow conditioning neurons to inform heldout-neuron drift; map-specific columns preserve separate dormant-map uncertainty.",
+    "Full Gaussian static-field uncertainty and future drift innovations are integrated; no point-field substitution.",
+    "A and AB normalizer timing wrapper preserves identical helper arguments, return values and errors and restores the helper in finally.",
+    "Both normalizers, ESS and normalized Monte Carlo standard error are recorded; source start/end hashes and failed phases are retained.",
+    "External watchdog must enforce the180second whole-process cap."
+  ],
+  "parameter_dimensions": {
+    "field_coefficients": 136,
+    "drift_columns": 4,
+    "training_coordinates": 148,
+    "prediction_coordinates": 156
+  },
+  "limitations": [
+    "These primitive controls do not clear the earlier648-dimensional joint predictive-proposal failure.",
+    "The canary contains one family, one neuron fold and one importance seed; it cannot establish mechanism discrimination or full numerical stability.",
+    "Pooled measured-context support is appropriate only for this numerical diagnostic; scientific scores require a common training-derived map-qualified target domain.",
+    "Whole-record cost, both neuron folds, independent integration replication and fresh mechanism confirmations remain prerequisites for a scientific comparison."
+  ],
+  "diagnostic_replay_source_review": {
+    "status": "pass_for_one_checkpoint_replay_capped_at_60_seconds",
+    "sources": {
+      "notebooks/multi_map_phase3_q2_diagnose.py": "1b44512d39d8269d0add192dba6bdeaf4c551891bf5925224d98daf0d61191d1",
+      "src/state_space_practice/tests/test_phase3_q2_diagnose.py": "e4e965efb21d1beeb4da2a0601d0a321700b56344d3b6e2cd8b2a5616d0f649c"
+    },
+    "focused_test": {
+      "passed": 1,
+      "elapsed_seconds": 0.73
+    },
+    "checks": [
+      "No static or joint model fitting call; saved FieldDriftReference parameters are restored from the checksum-bound checkpoint.",
+      "Original numerical source inventory, training data and validation data must match before replay.",
+      "Same target masks, neuron fold, draws, Monte Carlo seed, priors and optimizer settings are retained.",
+      "The stationarity observer returns the original acceptance decision, records optimizer termination, gradient, covariance condition, Newton step and decrement, and restores the helper in finally.",
+      "Original canary and checkpoint are not overwritten."
+    ],
+    "scope": "Development diagnosis only; no new numerical method, acceptance relaxation or scientific result."
+  }
+}

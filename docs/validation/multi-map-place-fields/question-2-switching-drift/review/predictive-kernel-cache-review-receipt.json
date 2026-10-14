@@ -1,0 +1,39 @@
+{
+  "reviewer": "independent agent /root/q1_design_review",
+  "created_utc": "2026-10-14T20:00:34.170801+00:00",
+  "status": "pass_for_fresh_source_bound_service_validation",
+  "scope": "Dynamic-array predictive-kernel reuse only; no scientific confirmation admission. Preserve the capped validation4200 and use a fresh validation4201 after a new source freeze.",
+  "source_sha256": {
+    "src/state_space_practice/multi_map_field_uncertainty.py": "214c0cbf933278808741b464709998143e9b58188c19ca92778a568489425556",
+    "src/state_space_practice/tests/test_multi_map_field_uncertainty.py": "027e3803ca45511aa518931cdaa49e6821fc862b6e97bc2b5848e63223d3d43a"
+  },
+  "independent_tests": {
+    "passed": 21,
+    "deselected": 19,
+    "elapsed_seconds": 58.47,
+    "selection": "dynamic_predictive_kernel or cached_predictive_arrays or importance_matches_independent_normal_poisson_quadrature or end_to_end_training_and_future_integral_matches_scalar_quadrature or field_uncertainty_survives_unobserved_component_and_zero_drift_nests",
+    "scope": "18 cache equivalence/mutation cases plus independent normal-Poisson quadrature, end-to-end scalar conditional quadrature, and q0/unobserved-field uncertainty nesting. Tiny existing test-fixture fits only, no reviewer scientific study fits."
+  },
+  "reviewed_checks": [
+    "Exact old training likelihood, Gaussian prior correction, Cholesky Jacobian and shared past/future drift trajectory retained.",
+    "Separate training/query block flags, probability algorithms and continuation state prior preserved; axes and chronology checks remain.",
+    "A stable structural partial selects the callable. Counts, masks, posterior mean/factor, transforms, modes, transitions, initial probabilities and elapsed drift scales are runtime arguments.",
+    "Value, gradient and Hessian agree with the legacy closure for K1/K2, q0/positive drift, blocked and continuous-session cases. Same-shape runtime mutations agree with a newly evaluated legacy closure.",
+    "Bounded32 transform cache; legacy closures with empty arguments are uncached and therefore do not retain entire recordings. The final uncached legacy path was inspected after the independent test process imported the earlier equivalent bounded-cache version; author regression rerun covers the final path.",
+    "Existing Newton-polishing objective and strict stationarity acceptance are unchanged by this cache change."
+  ],
+  "limitations": [
+    "This qualification concerns mathematical equivalence and stale-data avoidance, not a completed scientific mechanism comparison or a speed guarantee.",
+    "A fresh full four-family validation must measure actual service cost and numerical resolution before confirmation admission.",
+    "Comparisons remain conditional on training-learned drift directions and point transition parameters; general field/trajectory uncertainty is integrated within this restricted model family."
+  ],
+  "author_final_source_checks": {
+    "existing_integrator_tests_passed": 22,
+    "existing_integrator_tests_seconds": 25.34,
+    "new_cache_tests_passed": 18,
+    "new_cache_tests_seconds": 51.38,
+    "ruff": "pass",
+    "mypy": "pass",
+    "note": "Author-reported on the final source hash; independent cache and quadrature coverage recorded separately above."
+  }
+}
