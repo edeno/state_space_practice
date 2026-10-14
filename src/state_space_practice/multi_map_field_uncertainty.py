@@ -183,9 +183,11 @@ def drift_modes(
 ) -> FloatArray:
     """Training-only deformation directions in fixed coefficient coordinates.
 
-    Spatial deformations are neuron-specific periodic derivatives; directional
-    contrast modes change each neuron's heading modulation. Shared gain is a single
-    population nuisance. Map-specific derivative amplitudes share a physical clock.
+    Spatial deformations use periodic derivatives or a supplied geometry operator;
+    directional modes change each neuron's heading modulation. One amplitude per
+    neuron drives all of its map templates. ``shared=True`` uses one population
+    amplitude instead. Shared gain is a single population nuisance. Independent
+    per-map amplitudes require separately supplied modes.
     """
     n, b, _ = weights.shape
     if kind not in ("spatial", "directional", "gain") or not 1 <= spatial_rank <= b:

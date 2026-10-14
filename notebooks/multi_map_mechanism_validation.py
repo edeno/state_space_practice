@@ -185,7 +185,7 @@ def support_masks(
 def map_support_fraction(
     obs, train, train_probabilities, final_probabilities, targets, final_masks
 ):
-    """A-only assignment and position × condition × neuron × map support."""
+    """A-only support for all compared maps at the same measured context."""
     k = train_probabilities[0].shape[1]
     graph = len(obs.grid_position) == 10
     nc = 10 if graph else 16
@@ -214,23 +214,30 @@ def map_support_fraction(
     qualified = (exposure >= PROTOCOL["support_seconds"] - 1e-10) & (
         visits >= PROTOCOL["support_visits"]
     )
-    count, denominator = 0, 0
+    shared_map_support = qualified.all(axis=0)
+    count, assigned_count, denominator = 0, 0, 0
     for index, gamma in enumerate(final_probabilities):
         v = index + 5
         loc = obs.location_bins[v] if graph else obs.location_bins[v] // 4
         # Use the same pooled-support entry denominator as primary comparisons.
         observed = final_masks[index][:, targets]
-        valid = qualified[gamma.argmax(1), loc, condition(v)][:, targets]
-        valid &= (gamma.max(1) >= 0.8)[:, None]
+        confident = (gamma.max(1) >= 0.8)[:, None]
+        assigned = qualified[gamma.argmax(1), loc, condition(v)][:, targets] & confident
+        valid = shared_map_support[loc, condition(v)][:, targets] & confident
         count += int((valid & observed).sum())
+        assigned_count += int((assigned & observed).sum())
         denominator += int(observed.sum())
     return dict(
         map_qualified_target_entries=count,
+        assigned_map_qualified_target_entries=assigned_count,
+        assigned_map_fraction=assigned_count / denominator if denominator else None,
         primary_target_entries=denominator,
         fraction=count / denominator if denominator else None,
         minimum_fraction=0.8,
         minimum_entries=100,
         training_map_supported_cells=int(qualified.sum()),
+        training_cross_map_supported_cells=int(shared_map_support.sum()),
+        contrast_support="all compared maps at the same position and condition",
     )
 
 

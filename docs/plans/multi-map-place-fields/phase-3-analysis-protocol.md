@@ -1,6 +1,8 @@
 # Phase 3 analysis protocol
 
-Declared before final synthetic evaluation. Work follows the reviewed Phase 2
+The fitting/scoring settings below were declared before final synthetic evaluation.
+The separately versioned support-contract correction at the end preserves those
+fits, scores and original calls. Work follows the reviewed Phase 2
 merge at `74b55af` on `feature/multi-map-place-fields-reference`. The user selected
 synthetic validation and read-only J16 smoke; chronic biological validation remains
 open. Physical 24 GB and full chronic/comparator scale qualification remain open.
@@ -130,3 +132,23 @@ affinity on breeze. A100 replicas use allocation fraction 0.28 and measured peak
 memory against 24 GiB; a physical 24 GB device remains untested. Per-fit and score
 times include compilation; a separate compile/I/O decomposition and full chronic
 comparator scaling remain open. No chronic biological claim follows from this pilot.
+
+## Shared-map support contract correction
+
+The frozen v1 diagnostic checked exposure only for the map assigned at a query
+location. Review found that this can qualify a state that merely partitions
+locations: each state has adequate exposure at its own location, yet there is no
+map contrast at the same position/condition/cell. The
+[sampling contract](sampling-and-barriers.md#learning-and-intervention-benchmark)
+requires exposure under both compared maps. A separated-location counterexample
+and a balanced same-location control now test this distinction.
+
+Preserve every frozen fit, prediction, model choice and legacy call. A separate
+`shared-map-support-contract-correction-v1` replays only the already selected static
+training fit and verifies its frozen conditional score to 1e-7. It requires both
+maps at each counted position × condition × target cell, using the original one
+second/two training visits, 80% fraction and 100-entry thresholds in both folds.
+The correction can only retain a legacy call or mark it unresolved. It never tunes
+K, priors, clocks, starts or fields using final counts. Failed replay remains
+unresolved and retains its denominator. Reproduction uses
+`notebooks/multi_map_shared_support_qualification.py` before the report script.

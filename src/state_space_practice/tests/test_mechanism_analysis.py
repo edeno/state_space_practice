@@ -87,6 +87,41 @@ def test_binwise_returns_count_independent_map_visits_not_bins():
     assert_array_equal(presence.sum(0), [1, 1])
 
 
+def test_location_partition_is_not_a_shared_map_contrast(analysis):
+    train = ComparisonVisits(
+        tuple(np.ones((20, 1)) for _ in range(4)),
+        tuple(np.zeros((20, 2)) for _ in range(4)),
+        tuple(np.ones((20, 2), bool) for _ in range(4)),
+        0.1,
+        np.arange(4, dtype=float),
+    )
+    obs = SimpleNamespace(
+        grid_position=np.ones((64, 2)),
+        location_bins=tuple(np.full(20, 0 if v % 2 == 0 else 32) for v in range(7)),
+        stationary=tuple(np.zeros(20, bool) for _ in range(7)),
+        heading=tuple(np.zeros(20) for _ in range(7)),
+    )
+    probabilities = tuple(
+        np.tile([1.0, 0.0] if v % 2 == 0 else [0.0, 1.0], (20, 1)) for v in range(7)
+    )
+    result = analysis.map_support_fraction(
+        obs, train, probabilities[:4], probabilities[5:], (1,), train.masks[:2]
+    )
+    # Each assigned map is well trained at its own location, but neither location
+    # supplies a contrast between maps. Repeating laps cannot repair that absence.
+    assert result["assigned_map_qualified_target_entries"] == 40
+    assert result["assigned_map_fraction"] == 1
+    assert result["map_qualified_target_entries"] == 0
+    assert result["fraction"] == 0
+
+    obs.location_bins = tuple(np.zeros(20, int) for _ in range(7))
+    balanced = analysis.map_support_fraction(
+        obs, train, probabilities[:4], probabilities[5:], (1,), train.masks[:2]
+    )
+    assert balanced["map_qualified_target_entries"] == 40
+    assert balanced["fraction"] == 1
+
+
 def test_real_short_runner_dispatch_reaches_predictive_scoring(analysis, monkeypatch):
     # Exercise actual fits/dispatch without duplicating the scorer or mocking success.
     monkeypatch.setitem(analysis.PROTOCOL, "k", [1])
