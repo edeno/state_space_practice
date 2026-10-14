@@ -69,30 +69,66 @@ def _sequence_statistics(
     w = jnp.asarray(weights)
     if w.ndim == 3:
         w = jnp.broadcast_to(w, (len(field_clocks(data)), *w.shape))
-    a, pi = jnp.asarray(transition), jnp.asarray(initial)
+    rows = tuple(
+        jnp.asarray(np.where(np.asarray(m.any(1), bool)[:, None], z, 0))
+        for z, m in zip(data.design, data.masks, strict=True)
+    )
+    counts = tuple(
+        jnp.asarray(np.where(mask, y, 0))
+        for y, mask in zip(data.counts, masks, strict=True)
+    )
+    observed = tuple(jnp.asarray(mask) for mask in masks)
+    ids = tuple(
+        jnp.asarray(x)
+        for x in data.metadata.get(
+            "drift_blocks", [np.zeros(len(z), int) for z in data.design]
+        )
+    )
+    return _array_sequence_statistics(
+        w,
+        rows,
+        counts,
+        observed,
+        ids,
+        jnp.asarray(transition),
+        jnp.asarray(initial),
+        data.dt,
+        blocked="drift_blocks" in data.metadata,
+        algorithm=data.metadata.get("field_probability_algorithm", "sequential"),
+    )
+
+
+def _array_sequence_statistics(
+    w: jax.Array,
+    rows: tuple[jax.Array, ...],
+    counts: tuple[jax.Array, ...],
+    masks: tuple[jax.Array, ...],
+    ids: tuple[jax.Array, ...],
+    a: jax.Array,
+    pi: jax.Array,
+    dt: float,
+    *,
+    blocked: bool,
+    algorithm: str,
+) -> tuple[jax.Array, jax.Array]:
     # Structural zeros stay impossible, including identity-transition visit maps.
     loga = jnp.log(jnp.where(a > 0, a, 1)) + jnp.where(a > 0, 0, -jnp.inf)
     logpi = jnp.log(jnp.where(pi > 0, pi, 1)) + jnp.where(pi > 0, 0, -jnp.inf)
     total = jnp.asarray(0.0)
-    for visit, (z, y, mask) in enumerate(
-        zip(data.design, data.counts, masks, strict=True)
-    ):
-        observed_rows = np.asarray(data.masks[visit].any(1), dtype=bool)
-        zz = jnp.asarray(np.where(observed_rows[:, None], z, 0))
-        yy = jnp.asarray(np.where(mask, y, 0))
-        if "drift_blocks" in data.metadata:
-            selected = w[jnp.asarray(data.metadata["drift_blocks"][visit])]
+    for visit, (zz, yy, mask) in enumerate(zip(rows, counts, masks, strict=True)):
+        if blocked:
+            selected = w[ids[visit]]
             eta = jnp.einsum("tb,tnbk->tnk", zz, selected)
         else:
             eta = jnp.einsum("tb,nbk->tnk", zz, w[visit])
         eta = jnp.where(jnp.asarray(mask)[..., None], eta, 0)
         terms = (
-            yy[..., None] * (eta + np.log(data.dt))
-            - data.dt * jnp.exp(eta)
+            yy[..., None] * (eta + jnp.log(dt))
+            - dt * jnp.exp(eta)
             - jax.scipy.special.gammaln(yy[..., None] + 1)
         )
         ell = jnp.sum(jnp.where(jnp.asarray(mask)[..., None], terms, 0), axis=1)
-        if data.metadata.get("field_probability_algorithm", "sequential") == "parallel":
+        if algorithm == "parallel":
             # Exact scaled log-semiring product. Safe unreachable sums also
             # preserve derivatives for identity/zero-probability transitions.
             def product(
@@ -469,6 +505,60 @@ def gaussian_importance_integral(
     )
 
 
+def _mode_objective(
+    x: jax.Array,
+    rows: tuple[jax.Array, ...],
+    counts: tuple[jax.Array, ...],
+    masks: tuple[jax.Array, ...],
+    ids: tuple[jax.Array, ...],
+    transform: jax.Array,
+    directions: jax.Array,
+    rho: jax.Array,
+    sd: jax.Array,
+    transition: jax.Array,
+    initial: jax.Array,
+    dt: float,
+    *,
+    blocked: bool,
+    algorithm: str,
+) -> jax.Array:
+    shape = directions.shape[:3]
+    size = int(np.prod(shape))
+    static = jnp.einsum("bc,nck->nbk", transform, x[:size].reshape(shape))
+    innovations = x[size:].reshape(len(rho), directions.shape[-1])
+
+    def step(
+        previous: jax.Array, values: tuple[jax.Array, jax.Array, jax.Array]
+    ) -> tuple[jax.Array, jax.Array]:
+        innovation, gain, scale = values
+        current = gain * previous + scale * innovation
+        return current, current
+
+    _, dev = jax.lax.scan(step, jnp.zeros(directions.shape[-1]), (innovations, rho, sd))
+    dev = jnp.concatenate([jnp.zeros((1, directions.shape[-1])), dev])
+    weights = static[None] + jnp.einsum("nbkr,sr->snbk", directions, dev)
+    return -_array_sequence_statistics(
+        weights,
+        rows,
+        counts,
+        masks,
+        ids,
+        transition,
+        initial,
+        dt,
+        blocked=blocked,
+        algorithm=algorithm,
+    )[0] + 0.5 * jnp.sum(x**2)
+
+
+_mode_value_grad = jax.jit(
+    jax.value_and_grad(_mode_objective), static_argnames=("blocked", "algorithm")
+)
+_mode_hessian = jax.jit(
+    jax.hessian(_mode_objective), static_argnames=("blocked", "algorithm")
+)
+
+
 @dataclass
 class FieldDriftReference:
     """Proper-prior joint static-field and continuous drift analysis reference.
@@ -558,44 +648,54 @@ class FieldDriftReference:
                 f"Bounded reference has {size} parameters; cap is {max_parameters}"
             )
 
-        def field_values(x: jax.Array) -> jax.Array:
-            static = jnp.einsum(
-                "bc,nck->nbk",
-                jnp.asarray(transform),
-                x[: weights.size].reshape(weights.shape),
+        algorithm = data.metadata.get("field_probability_algorithm", "sequential")
+        blocked = "drift_blocks" in data.metadata
+        rows = tuple(
+            jnp.asarray(np.where(np.asarray(m.any(1), bool)[:, None], z, 0))
+            for z, m in zip(data.design, data.masks, strict=True)
+        )
+        counts = tuple(
+            jnp.asarray(np.where(m, y, 0))
+            for y, m in zip(data.counts, data.masks, strict=True)
+        )
+        masks = tuple(jnp.asarray(m) for m in data.masks)
+        ids = tuple(
+            jnp.asarray(x)
+            for x in data.metadata.get(
+                "drift_blocks", [np.zeros(len(z), int) for z in data.design]
             )
-            innovations = x[weights.size :].reshape(
-                len(clocks) - 1, directions.shape[-1]
+        )
+        delta = np.diff(clocks)
+        rho = np.exp(-mean_reversion * delta)
+        sd = (
+            np.sqrt(q * delta)
+            if mean_reversion == 0
+            else np.sqrt(
+                q * (-np.expm1(-2 * mean_reversion * delta)) / (2 * mean_reversion)
             )
-            deviations = jnp.concatenate(
-                [
-                    jnp.zeros((1, directions.shape[-1])),
-                    propagate_deviations(
-                        innovations,
-                        np.diff(clocks),
-                        q,
-                        mean_reversion,
-                        jnp.zeros(directions.shape[-1]),
-                    ),
-                ]
-            )
-            return static[None] + jnp.einsum(
-                "nbkr,sr->snbk", jnp.asarray(directions), deviations
-            )
-
-        def objective(x: jax.Array) -> jax.Array:
-            return -sequence_log_probability(
-                data, field_values(x), model.transition_matrix_, model.init_map_prob_
-            ) + 0.5 * jnp.sum(x**2)
-
+        )
+        arguments = (
+            rows,
+            counts,
+            masks,
+            ids,
+            jnp.asarray(transform),
+            jnp.asarray(directions),
+            jnp.asarray(rho),
+            jnp.asarray(sd),
+            jnp.asarray(model.transition_matrix_),
+            jnp.asarray(model.init_map_prob_),
+            data.dt,
+        )
         initial = np.r_[
             np.einsum("bc,nck->nbk", np.linalg.inv(transform), weights).ravel(),
             np.zeros(size - weights.size),
         ]
-        value_grad = jax.jit(jax.value_and_grad(objective))
 
         def evaluate(x: FloatArray) -> tuple[float, FloatArray]:
-            value, gradient = value_grad(jnp.asarray(x))
+            value, gradient = _mode_value_grad(
+                jnp.asarray(x), *arguments, blocked=blocked, algorithm=algorithm
+            )
             return float(value), np.asarray(gradient, float)
 
         result = minimize(
@@ -608,7 +708,14 @@ class FieldDriftReference:
         if not np.isfinite(result.fun):
             raise ValueError("Nonfinite training field/drift objective")
         covariance = checked_covariance(
-            np.asarray(jax.jit(jax.hessian(objective))(jnp.asarray(result.x)))
+            np.asarray(
+                _mode_hessian(
+                    jnp.asarray(result.x),
+                    *arguments,
+                    blocked=blocked,
+                    algorithm=algorithm,
+                )
+            )
         )
         converged = qualified_stationarity(result, covariance)
         if not converged:
