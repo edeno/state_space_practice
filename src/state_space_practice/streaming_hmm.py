@@ -28,7 +28,9 @@ from state_space_practice.fitted_state import is_set
 from state_space_practice.recordings import (
     RecordingReader,
     identity_overlap_connected,
+    read_mapped_block,
     recording_schema,
+    write_mapped_block,
 )
 from state_space_practice.utils import (
     typed_jit,
@@ -477,10 +479,10 @@ def infer_recording(
             mode_scores = previous
             for block in range(n_chunks):
                 start, stop = block * chunk_size, min((block + 1) * chunk_size, length)
-                checkpoints[block] = np.asarray(previous)
+                write_mapped_block(checkpoints, block, np.asarray(previous))
                 ll = emission_block(model, reader, visit, start, stop)
                 edges = transition_block(model, reader, visit, start, stop)
-                checksums[block] = _digest(ll, edges).encode()
+                write_mapped_block(checksums, block, _digest(ll, edges).encode())
                 previous, filters, increments = forward(
                     previous, edges, ll, jnp.asarray(start == 0)
                 )
@@ -501,14 +503,20 @@ def infer_recording(
                     )
                 )
                 if emission_disk is not None:
-                    emission_disk[start:stop] = np.asarray(ll)
+                    write_mapped_block(
+                        emission_disk, slice(start, stop), np.asarray(ll)
+                    )
                 if filters_disk is not None:
-                    filters_disk[start:stop] = np.exp(np.asarray(filters))
+                    write_mapped_block(
+                        filters_disk, slice(start, stop), np.exp(np.asarray(filters))
+                    )
                 if pointers is not None:
                     mode_scores, parents = viterbi_chunk(
                         mode_scores, edges, ll, jnp.asarray(start == 0)
                     )
-                    pointers[start:stop] = np.asarray(parents)
+                    write_mapped_block(
+                        pointers, slice(start, stop), np.asarray(parents)
+                    )
             next_beta = jnp.zeros(k)
             next_ll = jnp.zeros(k)
             next_edge = jnp.eye(k)
@@ -516,10 +524,13 @@ def infer_recording(
                 start, stop = block * chunk_size, min((block + 1) * chunk_size, length)
                 ll = emission_block(model, reader, visit, start, stop)
                 edges = transition_block(model, reader, visit, start, stop)
-                if _digest(ll, edges).encode() != checksums[block]:
+                if _digest(ll, edges).encode() != read_mapped_block(checksums, block):
                     raise ValueError("Recording reader changed on replay")
                 _, filters, _ = forward(
-                    jnp.asarray(checkpoints[block]), edges, ll, jnp.asarray(start == 0)
+                    jnp.asarray(read_mapped_block(checkpoints, block)),
+                    edges,
+                    ll,
+                    jnp.asarray(start == 0),
                 )
                 next_emissions = jnp.concatenate([ll[1:], next_ll[None]])
                 next_edges = jnp.concatenate([edges[1:], next_edge[None]])
@@ -529,15 +540,17 @@ def infer_recording(
                 )
                 next_ll, next_edge = ll[0], edges[0]
                 gg, xx = np.asarray(gamma), np.asarray(xi)
-                gamma_disk[start:stop] = gg
+                write_mapped_block(gamma_disk, slice(start, stop), gg)
                 occupancy += gg.sum(0)
                 counts += xx.sum(0)
                 if start == 0:
                     initial[visit] = gg[0]
                 if xi_disk is not None:
-                    xi_disk[start : min(stop, length - 1)] = xx[
-                        : min(stop, length - 1) - start
-                    ]
+                    write_mapped_block(
+                        xi_disk,
+                        slice(start, min(stop, length - 1)),
+                        xx[: min(stop, length - 1) - start],
+                    )
                 observed = np.zeros(stop - start, dtype=bool)
                 for n in range(0, reader.n_neurons, model.neuron_batch_size):
                     neurons = slice(
@@ -563,12 +576,12 @@ def infer_recording(
                         block * chunk_size,
                         min((block + 1) * chunk_size, length),
                     )
-                    parent_rows = np.asarray(pointers[start:stop])
+                    parent_rows = read_mapped_block(pointers, slice(start, stop))
                     values = np.empty(stop - start, dtype=np.int32)
                     for index in reversed(range(stop - start)):
                         values[index] = state
                         state = int(parent_rows[index, state])
-                    path[start:stop] = values
+                    write_mapped_block(path, slice(start, stop), values)
                 path.flush()
                 del path, pointers
                 (directory / "parents.npy").unlink()

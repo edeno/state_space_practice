@@ -261,10 +261,13 @@ def transition_weights(obs_mask: ArrayLike) -> jax.Array:
 def observed_bin_weights(obs_mask: ArrayLike) -> jax.Array:
     """Float ``(n_sequences, n_time_max)``: 1.0 where any entry of the bin is observed."""
 
-def n_observed_bins(obs_mask: ArrayLike | None, n_time: int) -> int:
+def n_observed_bins(obs_mask: ArrayLike | None, n_time: int, *, batched: bool = False) -> int:
     """Number of bins with at least one observed entry (``n_time`` when ``obs_mask`` is None).
 
     Sums over a leading sequence axis when present. Host-side (returns ``int``).
+    Canonical ``(S,T,N)`` masks have an unambiguous entry axis. Set
+    ``batched=True`` for a whole-bin ``(S,T)`` mask; the same 2-D shape otherwise
+    denotes single-sequence ``(T,N)`` entries and cannot be inferred from shape.
     """
 
 def canonicalize_sequences(

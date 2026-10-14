@@ -44,3 +44,16 @@ def test_observed_bins_exclude_missing_entries_and_padding():
     )
     assert n_observed_bins(mask, 6) == 3
     assert_array_equal(sequence_lengths(mask), [3, 1])
+
+
+def test_observed_bins_disambiguate_whole_bin_and_per_entry_axes():
+    mask = np.array([[True, False, True], [True, True, False]])
+    assert n_observed_bins(mask, 6, batched=True) == 4
+    assert n_observed_bins(np.repeat(mask[:, :, None], 2, axis=2), 6) == 4
+    # The identical 2-D values can instead be two bins and three neurons.
+    assert n_observed_bins(mask, 2, batched=False) == 2
+    assert n_observed_bins(None, 6, batched=True) == 6
+    with pytest.raises(ValueError, match="axes"):
+        n_observed_bins(np.array([True]), 1, batched=True)
+    with pytest.raises(ValueError, match="axes"):
+        n_observed_bins(np.ones((1, 1, 1, 1), bool), 1)

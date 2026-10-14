@@ -32,8 +32,9 @@ from state_space_practice.recording_support import recording_support
 from state_space_practice.recordings import (
     RecordingReader,
     identity_overlap_connected,
+    read_mapped_block,
     recording_schema,
-    release_mapped_pages,
+    write_mapped_block,
 )
 from state_space_practice.streaming_hmm import StreamingResult, infer_recording
 from state_space_practice.switching_point_process import _ridged_newton_direction
@@ -311,7 +312,7 @@ def initialize_recording(
                 raise ValueError(
                     "Initial reader must return normalized (C,K) responsibilities"
                 )
-            gamma[start:stop] = responsibilities
+            write_mapped_block(gamma, slice(start, stop), responsibilities)
             gram += z.T @ z
             constant_rhs += z.sum(0)
             for n in range(0, reader.n_neurons, model.neuron_batch_size):
@@ -382,9 +383,8 @@ def update_recording_weights(
                         raise ValueError("Reader exact row IDs are invalid")
                     block = reader.read_counts(visit, start, stop, neurons)
                     gamma = jnp.asarray(
-                        np.array(gamma_arrays[visit][start:stop], copy=True)
+                        read_mapped_block(gamma_arrays[visit], slice(start, stop))
                     )
-                    release_mapped_pages(gamma_arrays[visit])
                     contribution = jnp.asarray(block.mask)[:, :, None] * gamma[:, None]
                     exposure += jax.ops.segment_sum(
                         contribution, jnp.asarray(ids), num_segments=len(grid)
@@ -432,12 +432,13 @@ def update_recording_weights(
                             jnp.asarray(block.counts),
                             jnp.asarray(block.mask),
                             jnp.asarray(
-                                np.array(gamma_arrays[visit][start:stop], copy=True)
+                                read_mapped_block(
+                                    gamma_arrays[visit], slice(start, stop)
+                                )
                             ),
                             w,
                             model.dt,
                         )
-                        release_mapped_pages(gamma_arrays[visit])
                         total = GLMStatistics(
                             *(a + b for a, b in zip(total, values, strict=True))
                         )
@@ -601,9 +602,9 @@ def update_recording_transitions(
                     design = jnp.concatenate(
                         [jnp.ones((stop - start, 1)), jnp.asarray(u)], axis=1
                     )
-                    q = np.asarray(pairs[start - 1 : stop - 1, perm[source]])[
-                        :, perm
-                    ].copy()
+                    q = read_mapped_block(
+                        pairs, (slice(start - 1, stop - 1), perm[source])
+                    )[:, perm].copy()
                     q[:, source] += model.transition_pseudocount / n_edges
                     ll, g, h = _transition_statistics(w, design, jnp.asarray(q))
                     loss += ll
@@ -742,11 +743,18 @@ def load_checkpoint(
             raise ValueError(
                 "Checkpoint configuration/source differs from recording or model"
             )
+        # Restore a complete checkpoint-owned state, including absent optional
+        # fields. Reusing a fitted model must equal restoring into a fresh one.
+        model._bind_transition_covariates(None, 1, reset=True)
+        for name in ("glm_converged_", "glm_stalled_", "glm_supported_"):
+            if name not in saved.files and is_set(model, name):
+                delattr(model, name)
         for name in saved.files:
             if name != "manifest":
                 setattr(model, name, jnp.asarray(saved[name]))
         model._transition_penalty_reference = manifest["penalty_reference"]
         if is_set(model, "transition_weights_"):
+            model._transition_covariates = jnp.zeros((1, config["n_covariates"]))
             model.transition_logits_ = centered_softmax_inverse(
                 model.transition_matrix_, minimum_probability=0.0
             )

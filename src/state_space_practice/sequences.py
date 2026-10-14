@@ -52,14 +52,24 @@ def observed_bin_weights(obs_mask: ArrayLike) -> Array:
     return _observed(obs_mask).astype(float)
 
 
-def n_observed_bins(obs_mask: ArrayLike | None, n_time: int) -> int:
-    """Host-side count of bins with any observed entry across sequences."""
+def n_observed_bins(
+    obs_mask: ArrayLike | None, n_time: int, *, batched: bool = False
+) -> int:
+    """Count observed bins, with an explicit convention for ambiguous 2-D masks.
+
+    Canonical ``(S,T,N)`` and single ``(T,)``/``(T,N)`` masks are unambiguous.
+    Pass ``batched=True`` for a whole-bin ``(S,T)`` mask. It cannot be inferred
+    from shape alone. ``n_time`` supplies the count only when the mask is None.
+    """
     if obs_mask is None:
         return n_time
     mask = np.asarray(obs_mask)
     if mask.dtype != np.bool_:
         raise ValueError("obs_mask must be boolean")
-    return int(np.count_nonzero(mask if mask.ndim == 1 else np.any(mask, axis=-1)))
+    if mask.ndim not in (1, 2, 3) or (batched and mask.ndim == 1):
+        raise ValueError("obs_mask must match single or batched time/entry axes")
+    whole_bins = mask.ndim == 1 or (mask.ndim == 2 and batched)
+    return int(np.count_nonzero(mask if whole_bins else np.any(mask, axis=-1)))
 
 
 def canonicalize_sequences(

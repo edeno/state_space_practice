@@ -19,11 +19,39 @@ from numpy.typing import NDArray
 FloatArray = NDArray[np.float64]
 
 
+def read_mapped_block(
+    array: NDArray[Any], selection: Any, *, dtype: Any = None
+) -> NDArray[Any]:
+    """Copy a block through a temporary mapping, then unmap its source pages.
+
+    Closing the mapping bounds resident file pages on Darwin and Linux without
+    relying on platform-specific madvise behavior. The original NPY mappings
+    provide headers/coordinates but are not touched by time-dependent reads.
+    Pass an original, complete NPY memmap, not a sliced memmap view.
+    """
+    if not isinstance(array, np.memmap):
+        return np.array(array[selection], dtype=dtype, copy=True)
+    if array.filename is None:
+        raise ValueError("Bounded NPY reads require a named source file")
+    mapped = np.memmap(
+        array.filename,
+        dtype=array.dtype,
+        mode="r",
+        offset=array.offset,
+        shape=array.shape,
+        order="F" if array.flags.f_contiguous and not array.flags.c_contiguous else "C",
+    )
+    try:
+        return np.array(mapped[selection], dtype=dtype, copy=True)
+    finally:
+        cast(Any, mapped)._mmap.close()
+
+
 def release_mapped_pages(array: NDArray[Any]) -> None:
     """Release clean mapped pages after a bounded copy, retaining OS file cache.
 
-    This bounds reader RSS on platforms supporting madvise. Mapping addresses
-    stay valid. Disk-backed output writers must flush before invoking it.
+    This is best-effort and does not guarantee an RSS bound on Darwin. Readers
+    use temporary mappings instead. Writers must flush before invoking it.
     """
     mapping = getattr(array, "_mmap", None)
     if (
@@ -32,6 +60,28 @@ def release_mapped_pages(array: NDArray[Any]) -> None:
         and hasattr(mmap, "MADV_DONTNEED")
     ):
         mapping.madvise(mmap.MADV_DONTNEED)
+
+
+def write_mapped_block(array: NDArray[Any], selection: Any, values: Any) -> None:
+    """Write a bounded block through a temporary mapping and flush/unmap it."""
+    if not isinstance(array, np.memmap):
+        array[selection] = values
+        return
+    if array.filename is None:
+        raise ValueError("Bounded NPY writes require a named source file")
+    mapped = np.memmap(
+        array.filename,
+        dtype=array.dtype,
+        mode="r+",
+        offset=array.offset,
+        shape=array.shape,
+        order="F" if array.flags.f_contiguous and not array.flags.c_contiguous else "C",
+    )
+    try:
+        mapped[selection] = values
+        mapped.flush()
+    finally:
+        cast(Any, mapped)._mmap.close()
 
 
 def identity_overlap_connected(overlap: NDArray[Any]) -> bool:
@@ -183,7 +233,11 @@ class ArrayRecording:
                 raise ValueError("Covariate shape must match visits")
         self.lengths = tuple(lengths)
         self.metadata = dict(metadata or {})
-        self.fingerprint = _hash_arrays(
+
+    @property
+    def fingerprint(self) -> str:
+        """Recheck resident source content, including masks and metadata."""
+        return _hash_arrays(
             [*self._design, *self._counts, *self._mask, *(self._covariates or [])],
             self.metadata,
         )
@@ -308,14 +362,16 @@ class NpyRecording:
                     columns = slice(neuron, min(neuron + 64, self.n_neurons))
                     v = self._visits[visit]
                     mask = (
-                        np.array(v["mask"][start:stop, columns], copy=True)
+                        read_mapped_block(v["mask"], (slice(start, stop), columns))
                         if "mask" in v
                         else np.ones((stop - start, columns.stop - neuron), bool)
                     )
                     if "availability" in v:
-                        mask &= v["availability"][columns][None]
+                        mask &= read_mapped_block(v["availability"], columns)[None]
                     if "tracking" in v:
-                        mask &= v["tracking"][start:stop, None]
+                        mask &= read_mapped_block(v["tracking"], slice(start, stop))[
+                            :, None
+                        ]
                     observed |= mask.any(1)
                     if observed[-1]:
                         break
@@ -345,43 +401,51 @@ class NpyRecording:
 
     def read_design(self, visit: int, start: int, stop: int) -> FloatArray:
         v = self._visits[visit]
-        z = (
-            v["design"][start:stop]
-            if self._grid is None
-            else self._grid[self.read_indices(visit, start, stop)]
-        )
-        result = np.array(z, dtype=float, copy=True)
         if self._grid is None:
-            release_mapped_pages(v["design"])
-        return result
+            return cast(
+                FloatArray,
+                read_mapped_block(v["design"], slice(start, stop), dtype=float),
+            )
+        return cast(
+            FloatArray,
+            np.array(
+                self._grid[self.read_indices(visit, start, stop)],
+                dtype=float,
+                copy=True,
+            ),
+        )
 
     def read_counts(
         self, visit: int, start: int, stop: int, neurons: slice
     ) -> CountBlock:
         v = self._visits[visit]
         mask = (
-            v["mask"][start:stop, neurons]
+            read_mapped_block(v["mask"], (slice(start, stop), neurons))
             if "mask" in v
             else np.ones((stop - start, v["counts"][:, neurons].shape[1]), dtype=bool)
         )
         if "availability" in v:
-            mask = mask & v["availability"][neurons][None]
+            mask = mask & read_mapped_block(v["availability"], neurons)[None]
         if "tracking" in v:
-            mask = mask & v["tracking"][start:stop, None]
+            mask = mask & read_mapped_block(v["tracking"], slice(start, stop))[:, None]
         result = CountBlock(
-            np.where(mask, v["counts"][start:stop, neurons], 0),
+            np.where(
+                mask, read_mapped_block(v["counts"], (slice(start, stop), neurons)), 0
+            ),
             np.array(mask, copy=True),
         )
-        for key in ("counts", "mask", "tracking"):
-            if key in v:
-                release_mapped_pages(v[key])
         return result
 
     def read_covariates(self, visit: int, start: int, stop: int) -> FloatArray | None:
         return (
             None
             if not self.n_covariates
-            else np.asarray(self._visits[visit]["covariates"][start:stop], dtype=float)
+            else cast(
+                FloatArray,
+                read_mapped_block(
+                    self._visits[visit]["covariates"], slice(start, stop), dtype=float
+                ),
+            )
         )
 
     def design_grid(self) -> FloatArray | None:
@@ -393,8 +457,7 @@ class NpyRecording:
         if self._grid is None:
             return None
         array = self._visits[visit]["indices"]
-        result = np.array(array[start:stop], dtype=np.int64, copy=True)
-        release_mapped_pages(array)
+        result = read_mapped_block(array, slice(start, stop), dtype=np.int64)
         if np.any(result < 0) or np.any(result >= len(self._grid)):
             raise ValueError("Exact row IDs are out of range")
         return result
@@ -418,7 +481,27 @@ class VisitSubset:
             reader.n_basis,
             reader.n_covariates,
         )
-        self.metadata = {**reader.metadata, "selected_visits": visits}
+        self.metadata = dict(reader.metadata)
+        for key in ("visit_ids", "session_ids", "timestamps", "visit_metadata"):
+            if key in self.metadata:
+                values = self.metadata[key]
+                if len(values) != len(reader.lengths):
+                    raise ValueError(f"{key} must have one entry per visit")
+                self.metadata[key] = [values[v] for v in visits]
+        # Custom visit-axis values are declared explicitly, avoiding accidental
+        # slicing of a neuron/grid axis when its size happens to equal S.
+        if "per_visit" in self.metadata:
+            selected = {}
+            for key, values in self.metadata["per_visit"].items():
+                if len(values) != len(reader.lengths):
+                    raise ValueError(f"per_visit.{key} must have one entry per visit")
+                selected[key] = [values[v] for v in visits]
+            self.metadata["per_visit"] = selected
+        source_indices = reader.metadata.get(
+            "source_visit_indices", tuple(range(len(reader.lengths)))
+        )
+        self.metadata["source_visit_indices"] = [source_indices[v] for v in visits]
+        self.metadata["selected_visits"] = visits
 
     @property
     def fingerprint(self) -> str:

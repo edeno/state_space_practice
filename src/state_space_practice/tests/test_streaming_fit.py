@@ -10,7 +10,7 @@ from numpy.testing import assert_allclose, assert_array_equal
 from state_space_practice import MultiMapPlaceFieldModel
 from state_space_practice.fitted_state import is_set
 from state_space_practice.multi_map_place_field import update_map_weights
-from state_space_practice.recordings import ArrayRecording, NpyRecording
+from state_space_practice.recordings import ArrayRecording, NpyRecording, VisitSubset
 from state_space_practice.streaming_fit import (
     glm_block_statistics,
     update_recording_weights,
@@ -262,3 +262,143 @@ def test_disjoint_panels_flag_insufficient_map_identity_and_schema_mismatch(tmp_
     )
     with pytest.raises(ValueError, match="schema differs"):
         model.predict_recording(mismatched)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("covariates", [False, True])
+def test_checkpoint_replaces_optional_state_on_reused_model(
+    recording, tmp_path, covariates
+):
+    _, z, y, mask, gamma, _ = recording
+    kwargs = dict(penalty=0.6, neuron_batch_size=2, transition_pseudocount=0.2)
+    reader = ArrayRecording(
+        z,
+        y,
+        masks=mask,
+        covariates=[np.linspace(-1, 1, len(v))[:, None] for v in z]
+        if covariates
+        else None,
+    )
+    fit_kwargs = dict(chunk_size=7, tol=1e-12)
+    saved = MultiMapPlaceFieldModel(2, 0.2, **kwargs).fit_recording(
+        reader,
+        work_dir=tmp_path / "fit",
+        max_iter=1,
+        initial=lambda v, s, e: gamma[v][s:e],
+        **fit_kwargs,
+    )
+    # Begin in the opposite transition mode, exercising replacement, not merely
+    # a fresh-model restore. A retained dense fit also leaves private covariates.
+    reused = MultiMapPlaceFieldModel.from_parameters(
+        saved.weights_,
+        saved.transition_matrix_,
+        saved.init_map_prob_,
+        0.2,
+        transition_weights=None if covariates else np.zeros((1, 2, 1)),
+        **kwargs,
+    )
+    if not covariates:
+        reused._transition_covariates = jnp.full((17, 1), 123.0)
+    reused.fit_recording(
+        reader, work_dir=tmp_path / "fit", resume=True, max_iter=2, **fit_kwargs
+    )
+    fresh = MultiMapPlaceFieldModel(2, 0.2, **kwargs).fit_recording(
+        reader, work_dir=tmp_path / "fit", resume=True, max_iter=2, **fit_kwargs
+    )
+    assert_allclose(reused.weights_, fresh.weights_, rtol=1e-12, atol=1e-12)
+    assert_allclose(
+        reused.log_likelihood_history_, fresh.log_likelihood_history_, rtol=1e-12
+    )
+    assert is_set(reused, "transition_weights_") == covariates
+    assert is_set(reused, "transition_logits_") == covariates
+    if covariates:
+        assert_allclose(
+            reused.transition_weights_, fresh.transition_weights_, rtol=1e-12
+        )
+    else:
+        assert reused._transition_covariates is None
+
+
+def test_visit_subset_aligns_retained_metadata_and_nested_provenance(tmp_path):
+    reader = ArrayRecording(
+        [np.ones((4, 1)) for _ in range(3)],
+        [np.zeros((4, 1)) for _ in range(3)],
+        metadata={
+            "neuron_ids": ["cell"],
+            "visit_ids": ["a", "b", "c"],
+            "timestamps": [10, 20, 30],
+            "session_ids": ["s1", "s1", "s2"],
+            "per_visit": {"geometry": ["g1", "g2", "g3"]},
+        },
+    )
+    subset = VisitSubset(reader, (2, 0))
+    nested = VisitSubset(subset, (1,))
+    assert nested.metadata["source_visit_indices"] == [0]
+    assert nested.metadata["visit_ids"] == ["a"]
+    assert reader.metadata["visit_ids"] == ["a", "b", "c"]
+    model = MultiMapPlaceFieldModel.from_parameters(
+        np.zeros((1, 1, 1)), [[1]], [1], 0.1
+    )
+    result = model.predict_recording(
+        subset, retention="disk", output=tmp_path / "result", chunk_size=2
+    )
+    metadata = json.loads((result.path / "result.json").read_text())["metadata"]
+    assert metadata["visit_ids"] == ["c", "a"]
+    assert metadata["timestamps"] == [30, 10]
+    assert metadata["session_ids"] == ["s2", "s1"]
+    assert metadata["per_visit"]["geometry"] == ["g3", "g1"]
+
+
+@pytest.mark.parametrize("fortran", [False, True])
+def test_npy_covariate_reads_are_owned_bounded_copies(tmp_path, fortran):
+    covariates = np.arange(120).reshape(30, 4).astype(float)
+    if fortran:
+        covariates = np.asfortranarray(covariates)
+    for name, values in [
+        ("covariates", covariates),
+        ("counts", np.zeros((30, 1))),
+        ("design", np.ones((30, 1))),
+    ]:
+        np.save(tmp_path / f"{name}.npy", values)
+    manifest = dict(
+        fingerprint="owned-block",
+        n_basis=1,
+        n_covariates=4,
+        metadata=dict(neuron_ids=["cell"]),
+        visits=[
+            dict(
+                length=30,
+                counts="counts.npy",
+                design="design.npy",
+                covariates="covariates.npy",
+            )
+        ],
+    )
+    (tmp_path / "recording.json").write_text(json.dumps(manifest))
+    reader = NpyRecording(tmp_path / "recording.json")
+    block = reader.read_covariates(0, 7, 12)
+    assert block.flags.owndata
+    assert not isinstance(block, np.memmap)
+    assert not np.shares_memory(block, reader._visits[0]["covariates"])
+    assert_array_equal(block, covariates[7:12])
+    block[:] = -999
+    assert_array_equal(reader.read_covariates(0, 7, 12), covariates[7:12])
+
+
+@pytest.mark.slow
+def test_array_source_edit_rejects_restart(recording, tmp_path):
+    reader, _, _, _, gamma, _ = recording
+    kwargs = dict(chunk_size=7, max_iter=1, tol=1e-12)
+    model = MultiMapPlaceFieldModel(2, 0.2, neuron_batch_size=2).fit_recording(
+        reader,
+        work_dir=tmp_path / "fit",
+        initial=lambda v, s, e: gamma[v][s:e],
+        **kwargs,
+    )
+    before = reader.fingerprint
+    reader._counts[0][0, 0] += 1
+    assert reader.fingerprint != before
+    old_weights = np.array(model.weights_)
+    with pytest.raises(ValueError, match="configuration/source"):
+        model.fit_recording(reader, work_dir=tmp_path / "fit", resume=True, **kwargs)
+    assert_array_equal(model.weights_, old_weights)

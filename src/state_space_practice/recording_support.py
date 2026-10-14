@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from state_space_practice.recordings import RecordingReader
+from state_space_practice.recordings import RecordingReader, read_mapped_block
 
 
 @dataclass(frozen=True)
@@ -67,32 +67,35 @@ def recording_support(
         or minimum_visit_seconds <= 0
     ):
         raise ValueError("Invalid support paths/thresholds")
-    gamma_arrays = [
-        np.load(path, mmap_mode="r", allow_pickle=False) for path in gamma_paths
-    ]
-    k = gamma_arrays[0].shape[-1]
+    first = np.load(gamma_paths[0], mmap_mode="r", allow_pickle=False)
+    k = first.shape[-1]
+    first._mmap.close()
     shape = (len(grid), len(neuron_indices), k)
     exposure = np.zeros(shape)
     confident = np.zeros(shape)
     visits = np.zeros(shape, dtype=np.int32)
     for visit, length in enumerate(reader.lengths):
         visit_exposure = np.zeros(shape)
-        for start in range(0, length, chunk_size):
-            stop = min(start + chunk_size, length)
-            ids = reader.read_indices(visit, start, stop)
-            if ids is None or np.any(ids < 0) or np.any(ids >= len(grid)):
-                raise ValueError("Invalid exact row IDs")
-            gamma = np.asarray(gamma_arrays[visit][start:stop])
-            for selected, neuron in enumerate(neuron_indices):
-                mask = reader.read_counts(
-                    visit, start, stop, slice(neuron, neuron + 1)
-                ).mask[:, 0]
-                amount = mask[:, None] * gamma * dt
-                np.add.at(exposure[:, selected], ids, amount)
-                good = amount * (gamma >= confident_probability)
-                np.add.at(confident[:, selected], ids, good)
-                np.add.at(visit_exposure[:, selected], ids, good)
-        visits += (visit_exposure >= minimum_visit_seconds).astype(np.int32)
+        gamma_array = np.load(gamma_paths[visit], mmap_mode="r", allow_pickle=False)
+        with gamma_array._mmap:
+            if gamma_array.shape != (length, k):
+                raise ValueError("Support gamma must match each real visit/map axis")
+            for start in range(0, length, chunk_size):
+                stop = min(start + chunk_size, length)
+                ids = reader.read_indices(visit, start, stop)
+                if ids is None or np.any(ids < 0) or np.any(ids >= len(grid)):
+                    raise ValueError("Invalid exact row IDs")
+                gamma = read_mapped_block(gamma_array, slice(start, stop))
+                for selected, neuron in enumerate(neuron_indices):
+                    mask = reader.read_counts(
+                        visit, start, stop, slice(neuron, neuron + 1)
+                    ).mask[:, 0]
+                    amount = mask[:, None] * gamma * dt
+                    np.add.at(exposure[:, selected], ids, amount)
+                    good = amount * (gamma >= confident_probability)
+                    np.add.at(confident[:, selected], ids, good)
+                    np.add.at(visit_exposure[:, selected], ids, good)
+            visits += (visit_exposure >= minimum_visit_seconds).astype(np.int32)
     accessible = np.asarray(
         reader.metadata.get("accessible_design_rows", np.ones(len(grid), bool)),
         dtype=bool,
