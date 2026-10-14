@@ -1,8 +1,8 @@
 # Phase 3 analysis protocol
 
-The fitting/scoring settings below were declared before final synthetic evaluation.
-The separately versioned support-contract correction at the end preserves those
-fits, scores and original calls. Work follows the reviewed Phase 2
+The v2 fitting/scoring settings below are frozen before its final evaluation.
+The earlier v1 pilot is retained as superseded evidence: review corrected both
+shared-map support and the defensive importance proposal. Work follows the reviewed Phase 2
 merge at `74b55af` on `feature/multi-map-place-fields-reference`. The user selected
 synthetic validation and read-only J16 smoke; chronic biological validation remains
 open. Physical 24 GB and full chronic/comparator scale qualification remain open.
@@ -55,8 +55,8 @@ fluctuations, local barrier responses and zero shared support.
 
 ## Evaluation and qualification
 
-Development seeds are 1000–1003. Validation seeds are 1100–1105. Final seeds start at
-1200 and are disjoint from both. Use six independent recording seeds per scenario
+Development includes seeds 1000–1205 from the superseded v1 work. Corrected validation
+seeds are 1300–1305. Corrected final seeds 1400–1405 are disjoint from both. Use six independent recording seeds per scenario
 for the small mechanism ensemble, two complementary neuron panels, and recording-level
 uncertainty. This pilot cannot tightly bound rare false calls. Never bootstrap bins
 or count neuron folds as independent recording replicates.
@@ -96,8 +96,8 @@ without cell-type labels or a cross-day recurrence claim.
 
 Each primary record has eight neurons, seven irregularly spaced visits, 600 bins per
 visit at 0.1 seconds, and fitted spatial rank four. The physical generator does not
-use that fitted rank. Final seeds 1200–1205 cross all eighteen declared scenarios
-(108 records). Validation uses the same six seed roles 1100–1105, spanning stable
+use that fitted rank. Final seeds 1400–1405 cross all eighteen declared scenarios
+(108 records). Validation uses six disjoint seeds 1300–1305, spanning stable
 directional, return, drift, developing directionality, local change and shared noise.
 Each recording also has its own chronological validation visit for candidate choice.
 A separate clean-observation Markov-return control uses six final seeds and 1,000
@@ -105,7 +105,8 @@ bins per visit; it measures power with adequate coverage. It cannot replace the
 corrupted primary records. Six strict-registration refits use threshold 0.98.
 
 Integration uses 256 draws, a normalized mixture of 90% optimized Gaussian modes
-(covariance inflation 1.05) and 10% standard-normal reference coordinates. K=2 uses
+(covariance inflation 1.05) and 10% of the original proper field/innovation prior,
+transformed into affine proposal coordinates. K=2 uses
 two label-swapped starts. Exact training-density correction replaces the training
 Gaussian approximation; the approximation is only a proposal. ESS must be at least
 16 for both integrals and Monte Carlo error per entry at most 0.001. The return
@@ -148,7 +149,31 @@ Preserve every frozen fit, prediction, model choice and legacy call. A separate
 training fit and verifies its frozen conditional score to 1e-7. It requires both
 maps at each counted position × condition × target cell, using the original one
 second/two training visits, 80% fraction and 100-entry thresholds in both folds.
-The correction can only retain a legacy call or mark it unresolved. It never tunes
+The sidecar correction can only retain a legacy call or mark it unresolved. It never tunes
 K, priors, clocks, starts or fields using final counts. Failed replay remains
 unresolved and retains its denominator. Reproduction uses
 `notebooks/multi_map_shared_support_qualification.py` before the report script.
+The corrected v2 runner applies both-map support directly and retains assigned-map
+coverage as a diagnostic. Gains still score the original pooled-support entries;
+the 80% both-map gate does not turn them into strictly cross-map-restricted scores.
+Such restricted scores/separation are an additional gate for stronger mechanism
+claims. The bounded report describes procedure flags and retains that limit.
+
+## Proper-prior defensive proposal correction
+
+Review showed that a Gaussian training-mode proposal plus a standard-normal affine
+reference can have infinite importance-weight variance for supported zero-count
+fields. The exact integral remains finite, but finite-sample ESS/SE cannot justify
+the previous error qualification there. Preserve the old source, completed results
+and cancellations; they are development evidence, not accepted v2 evaluation.
+
+For training coordinates `theta = mean + L xi` with proper `theta ~ N(0,I)`, the
+defensive component is `xi ~ N(-L^-1 mean, L^-1 L^-T)`; future innovation coordinates
+remain standard normal. Use its normalized density in the mixture denominator,
+keeping the exact target-density/Jacobian correction. Since normalized Poisson/HMM
+count likelihoods are at most one, the 10% proper-prior mixture bounds unnormalized
+importance weights by ten and restores a finite second moment. Finite budgets,
+mode coverage and empirical SE calibration still require qualification. Test this
+against the old tail counterexample, independent integrals and dimensional controls.
+Retest field calibration and J16 with the corrected proposal. Selected-model
+budget/seed audits change only numerical integration, never model selection.

@@ -18,10 +18,10 @@ from state_space_practice.simulate.recurrence_mechanisms import SCENARIOS
 
 def tasks(role):
     if role == "final":
-        return [(s, seed, []) for seed in range(1200, 1206) for s in SCENARIOS]
+        return [(s, seed, []) for seed in range(1400, 1406) for s in SCENARIOS]
     if role == "validation":
         return [
-            (s, 1100 + i, [])
+            (s, 1300 + i, [])
             for i, s in enumerate(
                 (
                     "static_directional",
@@ -36,16 +36,16 @@ def tasks(role):
     if role == "strict":
         return [
             ("registration_error", seed, ["--matching-threshold", "0.98"])
-            for seed in range(1200, 1206)
+            for seed in range(1400, 1406)
         ]
     if role == "clean":
         return [
             ("markov_oracle", seed, ["--bins", "1000", "--clean-observations"])
-            for seed in range(1200, 1206)
+            for seed in range(1400, 1406)
         ]
     return [
-        ("return", 1200, []),
-        ("markov_oracle", 1200, ["--bins", "1000", "--clean-observations"]),
+        ("return", 1400, []),
+        ("markov_oracle", 1400, ["--bins", "1000", "--clean-observations"]),
     ]
 
 
@@ -74,6 +74,9 @@ def main():
     )
     manifest = dict(
         role=args.role,
+        source_commit=Path("SOURCE_COMMIT").read_text().strip()
+        if Path("SOURCE_COMMIT").exists()
+        else None,
         worker=args.worker,
         workers=args.workers,
         tasks=specifications,

@@ -43,7 +43,7 @@ from state_space_practice.simulate.recurrence_mechanisms import (
 )
 
 PROTOCOL = dict(
-    version="mechanism-pilot-v1",
+    version="mechanism-pilot-v2-proper-prior-shared-map-support",
     training_visits=[0, 1, 2, 3],
     validation_visits=[4],
     final_visits=[5, 6],
@@ -241,6 +241,28 @@ def map_support_fraction(
     )
 
 
+def measured_input_sha256(obs):
+    digest = hashlib.sha256()
+    for array in (
+        *obs.spatial_design,
+        *obs.counts,
+        *obs.masks,
+        *obs.heading,
+        *obs.speed,
+        *obs.stationary,
+        *obs.valid_behavior,
+        *obs.location_bins,
+        obs.calendar_days,
+        obs.experience,
+        obs.grid_position,
+        obs.grid_design,
+        obs.spatial_precision,
+    ):
+        digest.update(np.ascontiguousarray(array).tobytes())
+    digest.update(json.dumps(obs.metadata, sort_keys=True).encode())
+    return digest.hexdigest()
+
+
 def panels(n: int) -> tuple[tuple[tuple[int, ...], tuple[int, ...]], ...]:
     even, odd = tuple(range(0, n, 2)), tuple(range(1, n, 2))
     return ((even, odd), (odd, even))
@@ -351,24 +373,6 @@ def evaluate_record(
     final = supported.take_visits((5, 6))
     attempts: list[dict[str, Any]] = []
     fitted: dict[str, Any] = {}
-    input_hash = hashlib.sha256()
-    for array in (
-        *obs.spatial_design,
-        *obs.counts,
-        *obs.masks,
-        *obs.heading,
-        *obs.speed,
-        *obs.stationary,
-        *obs.valid_behavior,
-        *obs.location_bins,
-        obs.calendar_days,
-        obs.experience,
-        obs.grid_position,
-        obs.grid_design,
-        obs.spatial_precision,
-    ):
-        input_hash.update(np.ascontiguousarray(array).tobytes())
-    input_hash.update(json.dumps(obs.metadata, sort_keys=True).encode())
     report: dict[str, Any] = dict(
         config=asdict(config),
         protocol=PROTOCOL,
@@ -377,7 +381,7 @@ def evaluate_record(
         attempts=attempts,
         metadata=obs.metadata,
         interpretation="pending",
-        input_sha256=input_hash.hexdigest(),
+        input_sha256=measured_input_sha256(obs),
     )
 
     def checkpoint() -> None:
@@ -1095,6 +1099,11 @@ def main() -> None:
         config, continuous=not args.static_only, progress_path=args.output
     )
     result["source_hashes"] = source_hashes
+    result["source_commit"] = (
+        Path("SOURCE_COMMIT").read_text().strip()
+        if Path("SOURCE_COMMIT").exists()
+        else None
+    )
     result["source_changed_during_run"] = any(
         hashlib.sha256(p.read_bytes()).hexdigest() != source_hashes[str(p)]
         for p in source_paths

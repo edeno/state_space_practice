@@ -18,6 +18,7 @@ from multi_map_mechanism_validation import (
     ComparisonVisits,
     MultiMapPlaceFieldModel,
     map_support_fraction,
+    measured_input_sha256,
     measured_design,
     panels,
     save,
@@ -32,6 +33,8 @@ from state_space_practice.simulate.recurrence_mechanisms import (
 
 
 def qualify(record):
+    if record.get("source_changed_during_run") is not False:
+        raise ValueError("Cannot qualify a changing or incomplete source snapshot")
     legacy = record.get("supported_recurrence_call")
     result = dict(legacy_call=legacy, qualified_call=None, status="pending")
     selected = record.get("selected", {}).get("static-h1-k2", {})
@@ -48,6 +51,8 @@ def qualify(record):
     config = MechanismConfig(**record["config"])
     PROTOCOL["matching_confidence"] = record["protocol"]["matching_confidence"]
     observations = simulate_mechanism(config).observations
+    if measured_input_sha256(observations) != record["input_sha256"]:
+        raise ValueError("Regenerated measured input hash mismatch")
     directional, _, prior = measured_design(observations, 1, "elapsed")
     shared, _ = support_masks(observations, directional.masks)
     train = directional.take_visits((0, 1, 2, 3))

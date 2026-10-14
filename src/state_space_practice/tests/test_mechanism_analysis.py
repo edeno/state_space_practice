@@ -174,3 +174,29 @@ def test_fitted_return_workflow_collects_only_final_integrated_states(analysis):
     assert calls == [False, False, True, True]
     assert len(collected["folds"][0]["conditioning_probabilities"]) == 1
     assert ordinary["folds"][0]["conditioning_probabilities"] == ()
+
+
+def test_replay_rejects_mutated_support_metadata_and_source(analysis, monkeypatch):
+    from dataclasses import asdict
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[3] / "notebooks"))
+    import multi_map_shared_support_qualification as qualifier
+
+    config = MechanismConfig(n_neurons=2, spatial_rank=2, bins_per_visit=160)
+    experiment = simulate_mechanism(config)
+    record = dict(
+        source_changed_during_run=False,
+        config=asdict(config),
+        protocol=dict(analysis.PROTOCOL),
+        input_sha256=analysis.measured_input_sha256(experiment.observations),
+        selected={"static-h1-k2": {"name": "static-h1-k2-p0.5-s0"}},
+    )
+    # Metadata can change exposure/identity qualification without changing any
+    # count or design row. Frozen score equality alone cannot detect that change.
+    experiment.observations.metadata["matching_confidence"][0][0] = 0.5
+    monkeypatch.setattr(qualifier, "simulate_mechanism", lambda _: experiment)
+    with pytest.raises(ValueError, match="measured input hash mismatch"):
+        qualifier.qualify(record)
+    record["source_changed_during_run"] = True
+    with pytest.raises(ValueError, match="changing or incomplete source"):
+        qualifier.qualify(record)

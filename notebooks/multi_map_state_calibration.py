@@ -105,7 +105,7 @@ def calibrate(seed: int, n: int, noisy: bool) -> dict:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--first-seed", type=int, default=1200)
+    parser.add_argument("--first-seed", type=int, default=1400)
     args = parser.parse_args()
     results = [
         calibrate(seed, n, noisy)
