@@ -1,0 +1,54 @@
+{
+  "schema": "phase3-actual-stage0-snapshot-independent-review-v1",
+  "reviewer": "/root/phase3_minimal_scope_review",
+  "reviewed_utc": "2026-10-14T16:57:58.392006+00:00",
+  "disposition": "actual_launched_diagnostic_snapshot_approved",
+  "scientific_qualified": false,
+  "remote_calls": false,
+  "model_fits": false,
+  "scope": "Review and lightweight tests against the immutable local snapshot matching the uploaded/launched tooling receipt. Remote state is supplied by the bound launch receipt and parent observation; not independently queried.",
+  "actual_snapshot": {
+    "path": "/private/tmp/ssp-phase3-staged-v1/tooling/multi_map_phase3_stage0_probe.py",
+    "sha256": "b552ee477ab2c3ec3c0d48c36aee0aa6c3d5bdd02304826a1923b5407dbca608",
+    "archive_path": "/private/tmp/ssp-phase3-staged-v1/stage0-tooling.tar.gz",
+    "archive_sha256": "2f28631874b1d41140ca4245e8cc8ad7ac324d43cce77a59369406c4a2badaef",
+    "launch_receipt_path": "docs/validation/multi-map-place-fields/full-phase3/staged-execution/stage0-launch-receipt.json",
+    "launch_receipt_sha256": "5a30349e4aec0964f8a89fee26f089520ae92c33f199f622cae07d31892f2fbc"
+  },
+  "current_repository": {
+    "path": "notebooks/multi_map_phase3_stage0_probe.py",
+    "sha256": "3109013c03a7146271ad100ecbf6bfe1ff25ee150a945af6ab07c5225ffe82f1"
+  },
+  "differences": [
+    {
+      "location": "parse_cpus",
+      "current_only": "Reject an over-eight-CPU range before expanding it and reject combined ranges exceeding eight immediately",
+      "effect_on_launched_run": "No effect: declared CPUs88\u201395 contain exactly eight; launched worker/main retain final <=8 validation"
+    },
+    {
+      "location": "controller failed-training ladder",
+      "current_only": "Stop explicitly on a failed optimizer with missing/nonfinite objective or maximum gradient",
+      "effect_on_launched_run": "No effect on the parent-reported finite300-iteration training pass and current prediction. Launched failure ladder remains capped at150/300/600 and20minutes/probe/1hour total. This guard does not change fit or predictive methods."
+    }
+  ],
+  "unchanged": [
+    "worker/controller/checkpoint source and data binding",
+    "fixture and all optimizer/prediction methods/tolerances",
+    "UID/PID-start descendant cleanup and inherited resource-monitored process group",
+    "verified <=1h/64GiB/24GiB frozen monitor ancestor",
+    "program_qualified=false and diagnostic-only interpretation"
+  ],
+  "tests": {
+    "test_path": "src/state_space_practice/tests/test_phase3_stage0_probe.py",
+    "test_sha256": "08a6d00938c40e7d8be65d8d0b9b3b2465713aec7562e4f1666c1302933b7f7c",
+    "target_sha256": "b552ee477ab2c3ec3c0d48c36aee0aa6c3d5bdd02304826a1923b5407dbca608",
+    "method": "pytest collection plugin replaces test module probe with an import of the immutable actual snapshot; snapshot SHA asserted before collection",
+    "passed": 7,
+    "seconds": 5.25,
+    "platform": "macOS",
+    "process_inspection": "approved local access",
+    "model_fits": false
+  },
+  "safety_assessment": "No material missing guard threatens the reported current diagnostic. This review does not equate the launched source with the latest repository script. Runtime CUDA helper affinity enforcement is an external operational intervention, not a modification to the immutable snapshot.",
+  "unified_diff": "--- actual-launched-b552ee47\n+++ repository-3109013c\n@@ -671,11 +671,13 @@\n     for item in value.split(\",\"):\n         if \"-\" in item:\n             first, last = (int(x) for x in item.split(\"-\"))\n-            if first < 0 or last < first:\n+            if first < 0 or last < first or last - first >= 8:\n                 raise ValueError(\"CPU ranges must be nonnegative and increasing\")\n             cpus.update(range(first, last + 1))\n         else:\n             cpus.add(int(item))\n+        if len(cpus) > 8:\n+            raise ValueError(\"At most eight CPUs are allowed\")\n     return cpus\n \n \n@@ -777,6 +779,12 @@\n         if not current.get(\"optimizer\"):\n             result[\"stop_reason\"] = \"training_failed_before_joint_optimizer_completed\"\n             break\n+        if any(\n+            current[\"optimizer\"].get(key) is None\n+            for key in (\"objective\", \"max_gradient\")\n+        ):\n+            result[\"stop_reason\"] = \"nonfinite_joint_optimization\"\n+            break\n         previous = current\n     if checkpoint is not None:\n         child_out = artifacts / \"prediction-512-fold0-seed71.json\"\n"
+}

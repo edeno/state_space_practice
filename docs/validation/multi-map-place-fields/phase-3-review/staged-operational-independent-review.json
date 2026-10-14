@@ -1,0 +1,174 @@
+{
+  "schema": "phase3-staged-operational-independent-review-v1",
+  "reviewer": "/root/phase3_minimal_scope_review",
+  "reviewed_utc": "2026-10-14T16:51:26.984823+00:00",
+  "disposition": "bounded_operational_tooling_approved_pilot_remains_held",
+  "scientific_qualified": false,
+  "scope": "Local fit-free source/protocol/fixture review and lightweight process lifecycle tests. No model fits, remote calls, native Breeze source re-verification or scientific evaluation.",
+  "source_sha256": {
+    "notebooks/multi_map_phase3_stage0_probe.py": "3109013c03a7146271ad100ecbf6bfe1ff25ee150a945af6ab07c5225ffe82f1",
+    "src/state_space_practice/tests/test_phase3_stage0_probe.py": "08a6d00938c40e7d8be65d8d0b9b3b2465713aec7562e4f1666c1302933b7f7c",
+    "scripts/phase3_staged_queue.py": "f0aa9e85c233c36c6fb5df4eae4751730918b771ed3c8aa179835657beb677d0",
+    "src/state_space_practice/tests/test_phase3_staged_queue.py": "11235df4fe68ee0754d96e15054b33eea8bbe98af024c1670c749bd964d3f605",
+    "docs/plans/multi-map-place-fields/phase-3-execution.md": "ebbe354c012711f72bfa5e51a9ca343d3011f4824594f5b375439e1155c25c01",
+    "docs/validation/multi-map-place-fields/full-phase3/reference-manifest.json": "5d35b6959436a45e2835f7c941f5bc24e97dc585d7790aa73a28e4360e58fde5",
+    "docs/validation/multi-map-place-fields/full-phase3/staged-execution/canary-manifest.json": "bdf4f8bd2b9e1d67579396b46fe6a2cc17cd6cb43b7834e1e38c376f212fc703",
+    "docs/validation/multi-map-place-fields/full-phase3/staged-execution/pilot-manifest.json": "010a5e964c4fc0b36a677a567cf6b0508417cc620ea2f17a8df17ae6fa398a81",
+    "docs/validation/multi-map-place-fields/full-phase3/staged-execution/timing-balanced-positive-seed2100.json": "b36f552f3c56bf10d621705a7d0b6ee806d3b5cd1e02c06af794b9026a457f9d",
+    "docs/validation/multi-map-place-fields/full-phase3/staged-execution/timing-drift-seed2100.json": "c0cd937a4f1b305cf7edc31063ef235b56246d451844ea244ab23b13a6a34715"
+  },
+  "tests": [
+    {
+      "path": "src/state_space_practice/tests/test_phase3_stage0_probe.py",
+      "passed": 7,
+      "seconds": 5.25,
+      "platform": "macOS",
+      "process_inspection": "approved local access",
+      "target_path": "/private/tmp/ssp-phase3-staged-v1/tooling/multi_map_phase3_stage0_probe.py",
+      "target_sha256": "b552ee477ab2c3ec3c0d48c36aee0aa6c3d5bdd02304826a1923b5407dbca608",
+      "source_receipt": "actual-stage0-snapshot-independent-review.json"
+    },
+    {
+      "path": "src/state_space_practice/tests/test_phase3_staged_queue.py",
+      "passed": 16,
+      "seconds": 1.5,
+      "platform": "macOS",
+      "process_inspection": "approved local access",
+      "target_sha256": "f0aa9e85c233c36c6fb5df4eae4751730918b771ed3c8aa179835657beb677d0"
+    }
+  ],
+  "total_focused_checks": 23,
+  "sandbox_probe": {
+    "outcome": "process-dependent tests fail closed before spawning when ps inspection denied",
+    "affected_checks": 3
+  },
+  "fixture_equivalence": {
+    "method": "Executed only fixture-construction assignments extracted from frozen numerical-audit source, then compared Stage0.fixture(); no fit methods executed",
+    "training_sha256": "848d90bddcd013097a192eee55bcb4d49cec9d3f5e8317c2a44de031ece89bdd",
+    "query_sha256": "31e05aa04a005b097c1784ef3fbcd2f463942917de05aff48b16783b90ab9bb5",
+    "training_query_prior_basis_equal": true,
+    "frozen_sources": {
+      "notebooks/multi_map_phase3_numerical_budget.py": "eaeb84eea48f4204b56e5f16490c3035c47baf3fd172571f9183b38c64073ad2",
+      "notebooks/multi_map_mechanism_validation.py": "dc24114937b0ae81528e881e64401d80fe0189e7d31dd852e251c7222ea757fe",
+      "src/state_space_practice/simulate/recurrence_mechanisms.py": "702c8a8dda3a105294a0006fe12a923bb83efda02d79a2ba0107af4660d0672e",
+      "src/state_space_practice/multi_map_field_uncertainty.py": "e8001866a9f599e2c63bebfbaa902b560b9855a90e566246375d18bc2e11aee9"
+    }
+  },
+  "manifest_checks": {
+    "parent_jobs": 208,
+    "pilot_jobs": 24,
+    "pilot_jobs_unique": true,
+    "pilot_job_dictionaries_identical_to_parent": true,
+    "deferred_jobs": 184,
+    "canary_jobs": 2,
+    "canary_config_hashes_match": true,
+    "canaries_validation_role": true,
+    "pilot_receipts_unpinned_and_held": true
+  },
+  "reviewed_remediations": [
+    {
+      "issue": "Stage0 timeout could leave a TERM-ignoring descendant after leader exit",
+      "resolution": "Inherited monitored process group; UID/PID-start descendant tracking and unconditional TERM/KILL cleanup, including captured detached descendants; focused tests pass"
+    },
+    {
+      "issue": "Detached worker sessions hid RSS/GPU allocation from frozen group monitor",
+      "resolution": "Workers inherit controller group; Linux launch requires an exact frozen monitor ancestor with whole-process <=1h/64GiB/24GiB bounds"
+    },
+    {
+      "issue": "Queue normal-return path could orphan a separate fit session",
+      "resolution": "Tracked descendant cleanup on all return/timeout/exception paths; Linux subreaper supports orphan adoption; normal-return and timeout tests pass"
+    },
+    {
+      "issue": "Process exit success could falsely admit incomplete canary timings",
+      "resolution": "Require executed matching result with exact full arm names, x64, config/protocol/role and final diagnostics; incomplete core-fit return rejects"
+    },
+    {
+      "issue": "Partial/duplicated draw grid could look like a complete numerical audit",
+      "resolution": "Require exact unique 512/2048/8192 x71/83 x2-fold grid and declared largest K3 fixture, bound receipt/result checksums; duplicate grid rejects"
+    },
+    {
+      "issue": "Controller identity could become stale relative to workers",
+      "resolution": "Check worker/controller hashes and final controller source hash; checkpoint source/data/hash/status binding retained"
+    },
+    {
+      "issue": "Strict uniqueness rejected a legitimately imported resumed pilot journal",
+      "resolution": "Cold canaries remain strict; explicitly imported pilot journals retain abandoned attempt history and require latest terminal attempt for every frozen arm. Resumed fragments cannot supply full canary timings; targeted test passes"
+    },
+    {
+      "issue": "CUDA helper threads can widen inherited CPU affinity after initialization",
+      "resolution": "Queue periodically reapplies/validates the requested CPU set only for captured UID/start-verified owned threads, records adjusted/check counts, and fails closed on unsuccessful restriction. Two focused fake-proc checks pass; actual Breeze hardware coverage remains separately recorded."
+    }
+  ],
+  "numerical_contract": {
+    "objective_prior_likelihood_and_tolerances_unchanged": true,
+    "optimizer_ladder": [
+      150,
+      300,
+      600
+    ],
+    "ladder_diagnostic_only": true,
+    "stage0_program_qualified_always_false": true,
+    "original_failed_audit_retained": true,
+    "full_audit_and_other_scientific_gates_still_required": true
+  },
+  "planning_contract": {
+    "stage_seconds": [
+      3600,
+      14400,
+      86400
+    ],
+    "ceilings_not_etas": true,
+    "complete_canaries_required_for_projection": true,
+    "projection": "1.5*(6*positive_service_seconds+18*null_service_seconds)",
+    "record_limit_seconds": 7200,
+    "concurrent_fit_processes": 1,
+    "max_shared_cpus": 8,
+    "no_automatic_timeout_retry": true
+  },
+  "limits": [
+    "Local tests do not verify Linux affinity/subreaper/monitor behavior on Breeze hardware; remote launch must retain pinned native frozen source and configured resource wrapper.",
+    "Stage0 handles captured detached descendants; it does not claim an arbitrary adversarial quick-fork guarantee. Actual numerical workers are long-lived and retain the inherited monitored group.",
+    "Operational approval does not establish passed model fits, qualified scientific recurrence, canary completion, a pilot ETA, or completed Phase3.",
+    "Periodic thread-affinity checks can leave brief intervals between helper widening and the next poll; no claim of an instantaneous cgroup CPU ceiling is made."
+  ],
+  "frozen_archive_canary_dry_run": {
+    "status": "passed",
+    "source_root": "/private/tmp/ssp-phase3-reference-frozen1/with-sidecars",
+    "source_inventory_sha256": "5e71f6d3f7d1ae13536aaac0689e3e996231a091b37cc226cfa8ac53ac182e9a",
+    "source_files": 492,
+    "canary_jobs": 2,
+    "concurrency": 1,
+    "cpu_list": [
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95
+    ],
+    "stage_hours": 4,
+    "record_hours": 2,
+    "no_children_started": true
+  },
+  "prior_verified_check_summary": {
+    "stage0": 7,
+    "queue": 14,
+    "total": 21,
+    "scope": "Prior revision; final queue source identity refreshed below"
+  },
+  "actual_launched_stage0_review_receipt": {
+    "path": "actual-stage0-snapshot-independent-review.json",
+    "sha256": "60abf7e0bfabf0f9a1c5c758ef21e7c5ce1be8e05c41219581403841fc1bc285",
+    "actual_tool_sha256": "b552ee477ab2c3ec3c0d48c36aee0aa6c3d5bdd02304826a1923b5407dbca608",
+    "current_tool_sha256": "3109013c03a7146271ad100ecbf6bfe1ff25ee150a945af6ab07c5225ffe82f1",
+    "same_source": false
+  },
+  "thread_affinity_review": {
+    "checked_and_adjusted_counts": "cumulative sampling/adjustment events, not unique thread IDs",
+    "scope": "Captured UID/start-verified owned processes only; already narrower thread masks retained; periodic .05s startup/.5s later polling, with possible widening intervals between polls",
+    "new_focused_checks": 2,
+    "failed_restriction": "fail closed"
+  }
+}
