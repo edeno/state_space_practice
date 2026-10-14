@@ -5,7 +5,26 @@
 Fit one set of static maps to repeated visits with missing observations and changing
 neuron availability. This phase supplies the data semantics needed for chronic
 recordings; it does not introduce drift within maps or infer activity during overnight
-gaps. **Status: not started.**
+gaps. **Status: implementation delivered; qualification open on `feature/multi-map-long-recordings` (2026-10-13).**
+Masked independent visits, exact disk/checkpoint HMM, streamed EM and durable restart
+are implemented. The focused CPU/A100 checks and broad regression suite pass.
+See the [validation report](../../validation/multi-map-place-fields/long-recordings/README.md).
+The user approved an A100 allocation-budget run while keeping physical 24 GB hardware
+validation open.
+
+
+Delivered checkpoints: `b1f0f7a` (shared mask/sequence helpers), `6133ca7`
+(masked visits, recording inference/fitting/support/restart), `92d11cc`
+(deterministic simulation and executable validation). The final focused suite passes
+49 tests on CPU and A100; the broad fast suite passes 2,731 tests with one skip.
+Full A100 fits converge for 1,000 units × 1 hour and 3,000 units × 6 hours. A budgeted
+30-visit/3,000-unit pilot covers six hours total with changing availability.
+
+**Remaining qualification:** physical 24 GB throughput/capacity, the provisional
+30 × 6-hour chronic target and wider rank/K/resolution/stress ladder, and independent
+subagent completion review. Large-recording SGD has its own unimplemented derivative
+and resource gate. The user approved keeping the physical-device gate open; these
+measurements do not silently close the remaining exit criteria.
 
 **Scale target:** thousands of simultaneous units on 24 GB GPUs and A100s, across long
 recordings and repeated days. Read the

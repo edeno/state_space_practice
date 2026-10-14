@@ -1,7 +1,7 @@
 # Static population place-field maps
 
-`MultiMapPlaceFieldModel` fits a supplied number of spatial maps to one contiguous,
-fully observed recording. A shared hidden state chooses a map for the population
+`MultiMapPlaceFieldModel` fits a supplied number of spatial maps to masked recordings
+and independent visits sharing a neuron axis and spatial basis. A shared hidden state chooses a map for the population
 at each bin. Position is observed: counts follow
 `Poisson(dt * exp(design_matrix[t] @ weights[n, :, state[t]]))`.
 
@@ -30,6 +30,109 @@ and `true_rate` for evaluation; fitting uses only the design matrix and spikes.
 The branching/looping scenarios in `simulate.multi_map` provide the larger
 benchmark with explicitly separate observations and truth.
 
+## Missing neurons and independent visits
+
+`obs_mask=True` means observed, including zero spikes. Missing entries may contain
+NaN; they contribute neither counts nor exposure. Invalid position or movement
+condition masks all neurons at that bin. Known stationarity keeps its own spatial
+contrast and observed spikes. Retain the original time grid through interior gaps.
+
+Single inputs use `Z:(T,B), y:(T,N)`; independent visits use `(S,T,B)` and `(S,T,N)`.
+Right-padding is all-False. Trailing fully missing bins are excluded from fitting
+statistics; interior missing bins remain latent states connected to their neighbors.
+Every visit needs an observed entry. Initial probabilities are pooled once per visit,
+transition counts only within visits, and parameter priors enter the total objective
+once. The existing single unmasked path and all-True single masks preserve the
+reference arithmetic.
+
+```python
+from state_space_practice.sequences import pad_sequences
+
+Y, observed = pad_sequences(visit_counts, visit_masks)
+Z, _ = pad_sequences(visit_designs)
+model.fit(Z, Y, obs_mask=observed, max_iter=50)
+model.fit_sgd(Z, Y, obs_mask=observed, num_steps=100)  # resident-data objective
+probabilities = model.map_time_series(sequence=1)
+switches = model.switch_time_series(sequence=1)
+path = model.viterbi_path(sequence=1)
+```
+
+Stored dense posteriors keep the sequence axis. Accessors trim `sequence_lengths_`.
+Labels have one global training-occupancy order. `observed_exposure_` reports seconds
+per neuron/map; `glm_supported_` flags insufficient effective observed bins. Unsupported
+GLMs keep their previous weights. `identity_overlap_connected_` flags disconnected
+registered populations: a confident state trace cannot establish shared identity
+between disjoint panels. Connected overlap is necessary evidence, not sufficient
+biological recurrence evidence. Use `obs_mask=` with directional/stationary support
+helpers too; missing neurons must not inherit another neuron's exposure.
+
+Transition covariates use `(S,T,F)`. Each visit's row zero is ignored. Fit
+`TransitionCovariateScaling.fit_sequences(training_values, real_lengths)` or
+`.fit_recording(training_reader)` on training edges, then reuse the frozen transform.
+Covariates on real interior missing bins still need finite, available values.
+
+## Replayable recordings and durable restart
+
+The dense APIs are references for manageable arrays. `RecordingReader` provides
+bounded design/covariate and neuron count/mask reads for declared visits. `NpyRecording`
+reads a manifest with memory-mapped counts and either design rows or exact common-grid
+row IDs; its reads release clean mapped pages where supported. Complete grid rows
+include direction/stationary interactions. Repeated rows aggregate exactly during
+frozen-responsibility GLM updates. Continuous designs replay Newton and line-search
+passes with bounded curvature batches.
+
+```python
+from state_space_practice.recordings import NpyRecording
+
+recording = NpyRecording("recording/recording.json")
+model = MultiMapPlaceFieldModel(2, dt, neuron_batch_size=64)
+model.fit_recording(
+    recording, work_dir="output/map-fit", chunk_size=8192,
+    hmm_algorithm="parallel", max_iter=50, support_neurons=(0, 1),
+)
+# A fresh model with the same configuration resumes the last accepted iteration.
+model.fit_recording(
+    recording, work_dir="output/map-fit", chunk_size=8192,
+    hmm_algorithm="parallel", max_iter=60, support_neurons=(0, 1), resume=True,
+)
+score = model.score_recording(heldout_recording, algorithm="parallel")
+```
+
+`max_iter` counts accepted E-step objectives, including the initialization objective
+and resumed iterations. The checkpoint atomically saves accepted parameters, history,
+configuration, source identity and original transition-penalty reference. An interrupted
+M-step replays from that checkpoint; it does not apply its update or prior twice.
+Input/configuration mismatches reject restart. A compute chunk never restarts a visit.
+Both sequential and parallel chunk scans support event-dependent transitions and exact
+structural zeros. Large-recording SGD remains unimplemented pending checkpointed
+likelihood-gradient validation; resetting arbitrary time chunks is not valid SGD.
+
+Streamed fits expose `streaming_result_` with summaries. Dense posterior attributes
+remain unset. Use `retain_posterior=True` for an immutable disk result directory, or
+request an independent retained inference:
+
+```python
+result = model.predict_recording(
+    recording, algorithm="parallel", retention="disk", output="output/posterior",
+    retain_filtered=True, retain_pairwise=True, viterbi=True,
+)
+probabilities = result.read("smoothed", sequence=1, start=1000, stop=2000)
+path = result.read("viterbi", sequence=1, start=1000, stop=2000)
+```
+
+Existing output directories are rejected. Summary results do not pretend to contain
+time series. Requested-neuron `recording_support_` stores complete-row exposure and
+independent-visit counts from training only, including zero exposure at unvisited rows.
+Preserve geometry/accessibility, first-visit, movement and matching metadata upstream.
+Default ridge penalties are proper; zero/singular penalties do not supply field
+uncertainty or identify unobserved components. Shared neuron IDs, basis/geometry versions
+and declared transition schema are checked when available. See the
+[chronic input recipe](plans/multi-map-place-fields/chronic-input-recipe.md).
+
+The [Phase 2 report](validation/multi-map-place-fields/long-recordings/README.md)
+records numerical checks, dropout recovery, retained unsupported fields and actual
+A100 full fits. An A100 allocation budget does not measure physical 24 GB throughput.
+
 ## Spatial basis and objective
 
 Inputs are `design_matrix: (time, basis)` and `spikes: (time, neurons)`. Weights
@@ -38,9 +141,9 @@ Use `build_2d_spline_basis` and `evaluate_basis` from `place_field_model`, or
 `build_graph_basis` and `graph_design_matrix` from `graph_place_field`. Build
 knots on training data, keep the physical coordinate frame and basis fixed, and
 use the same neuron ordering on every segment. Graph rows must all be valid.
-Choose a contiguous valid interval; dropping interior tracking gaps would
-invent transitions across those gaps. Masks and multiple visits belong to the
-next implementation phase.
+Retain interior tracking gaps on the original grid and mask every neural emission
+there. Use finite placeholder design rows. Each declared visit restarts the HMM;
+compute chunks carry its messages and preserve real transitions.
 
 `penalty` accepts a nonnegative ridge scalar or a symmetric PSD matrix in the
 fitted coefficient coordinates. For square tensor-product cubic splines:

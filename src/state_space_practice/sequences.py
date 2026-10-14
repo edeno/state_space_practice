@@ -104,7 +104,9 @@ def pad_sequences(
     One-dimensional inputs have one observation; masks always return ``(S,T,N)``.
     All sequences must share trailing coordinates.
     """
-    if len(sequences) == 0 or (obs_masks is not None and len(obs_masks) != len(sequences)):
+    if len(sequences) == 0 or (
+        obs_masks is not None and len(obs_masks) != len(sequences)
+    ):
         raise ValueError("Supply nonempty sequences and matching obs_masks")
     arrays = [np.asarray(s) for s in sequences]
     if any(

@@ -2,7 +2,8 @@
 
 **Status updated 2026-10-13:** Phases 1 and 1a are complete and independently reviewed
 on `feature/multi-map-place-fields-reference`; Phase 1b is complete and independently reviewed on
-`feature/multi-map-event-transitions`; phases 2, 3 and 4 remain open.
+`feature/multi-map-event-transitions`; Phase 2 implementation is delivered on `feature/multi-map-long-recordings`, with
+resource/review qualification open; phases 3 and 4 remain open.
 Phase 1b's shared primitive is in `cb91278` and its fitting/covariate implementation
 is in `20353d2`; the [transition report](../../validation/multi-map-place-fields/event-transitions/README.md)
 records frozen controls, retained failures and completion review (`10d7643`).
@@ -17,9 +18,18 @@ records the frozen comparison and final review.
 | [1 — Static maps](phase-1-static-maps-hmm.md) | Complete; independently reviewed | Exact conditional HMM inference, penalized EM/SGD, spline/graph fields, fixed-K selection, simulation/evaluation and read-only J16 smoke. |
 | [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional and explicit stationary spatial contrasts, causal movement validity, condition-specific support/predictions, frozen simulation comparisons and restricted read-only J16 route pilot. |
 | [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Complete; independently reviewed | Shared prerequisite extracted with user approval; optional EM/SGD event/history transitions, causal timing, frozen controls and J16 API smoke. |
-| [2 — Long recordings](phase-2-long-recording-support.md) | Not started | Masks, multiple visits, disk-backed inputs/outputs, exact chunked inference, streamed fitting and measured population scale. Sparse graph setup and row caching are already delivered reference improvements. |
+| [2 — Long recordings](phase-2-long-recording-support.md) | Implementation delivered; qualification open | Masked independent visits, replayable readers, exact sequential/parallel chunk HMM, streamed EM, support and durable restart. CPU/A100 checks pass; physical 24 GB, full chronic ladder and independent completion review remain open. Sparse graph setup and row caching are already delivered reference improvements. |
 | [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Not started | Direction/heading and drift/local-change/gain competitors, recurrence tests, field uncertainty and small joint prototypes. |
 | [4 — Unknown repertoire](phase-4-unknown-map-repertoire.md) | Not started | Capped-library count uncertainty and sequential discovery/reactivation after the mechanism-comparison gates. |
+
+The [Phase 2 report](../../validation/multi-map-place-fields/long-recordings/README.md)
+records `b1f0f7a`, `6133ca7` and `92d11cc`, exact mask/chunk/restart checks, three
+A-B-A/dropout replicates and retained unsupported/near-miss fields. Final A100 full
+fits converge in 59.65 s (1,000 × 1 hour, strict allocation budget) and 761.60 s
+(3,000 × 6 hours); a 30-visit pilot covers six hours total with changing availability.
+The user explicitly kept physical 24 GB hardware validation open. The full chronic
+ladder and independent completion review remain open too; the phase is not marked
+formally complete.
 
 The [independent completion review](../../validation/multi-map-place-fields/phase-1-review/README.md)
 adds the missing calibration/recovery assertions and records the user-approved
@@ -79,14 +89,18 @@ posterior, the Viterbi map sequence, a per-transition map-switch probability, he
 align switching with behaviour (e.g. running speed), BIC / held-out likelihood for choosing
 K, and both EM and SGD fitting. K = 1 is an ordinary penalised place-field GLM fit.
 
-**Next implementation:** Phase 2 adds masks, independent visits, missing neurons,
-and exact streamed/chunked fitting. It integrates the delivered Phase 1a adapter
+**Current implementation:** Phase 2 delivers masks, independent visits, missing neurons,
+and exact streamed/chunked EM fitting on `feature/multi-map-long-recordings`. The
+[long-recording report](../../validation/multi-map-place-fields/long-recordings/README.md)
+records numerical checks, dropout recovery, retained unsupported fields and full A100
+fits. Its remaining qualification gates are explicitly open. It integrates the delivered Phase 1a adapter
 across invalid-direction gaps without joining observations across excluded time.
 The existing spatial model accepts 2D coordinates; continuous 2D travel heading
 and local edge-direction interactions remain the phase-3 extension. Per-direction
 coverage is required before interpreting additional latent states as additional maps.
 
-**Still open:** missing-neuron/session support, out-of-core chronic fitting,
+**Still open:** physical 24 GB and full chronic-ladder qualification, independent Phase 2
+completion review, checkpointed large-data SGD,
 evolving directional/heading and drifting competitors, calibrated field uncertainty, Bayesian count
 uncertainty and sequential discovery. The simulation report already shows that
 static extra maps can approximate drift/local changes. The real-data smoke and

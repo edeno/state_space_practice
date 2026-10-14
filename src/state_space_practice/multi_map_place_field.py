@@ -6,7 +6,7 @@ are MAP estimates; map-state probabilities condition on these weights.
 
 The design is basis agnostic. For splines use ``build_2d_spline_basis`` and
 ``evaluate_basis``; for graphs use ``build_graph_basis`` and
-``graph_design_matrix`` on a contiguous, fully observed interval. Supply a
+``graph_design_matrix`` with valid physical coordinates. Supply a
 PSD spatial penalty in the same coefficient coordinates. Position is observed,
 not decoded. ``BidirectionalDesign`` adds observed travel-direction interactions
 within each map; the model does not infer within-map drift.
@@ -165,7 +165,7 @@ def contiguous_valid_intervals(
 ) -> tuple[slice, ...]:
     """Original-index slices with no invalid bin or timestamp gap inside them.
 
-    Before observation masks are supported, fit/score individual contiguous
+    For analyses requiring excluded intervals, fit/score individual contiguous
     slices. Never concatenate these intervals or infer a transition between
     them. This host-side preprocessing helper retains the original time axis.
     """
@@ -242,7 +242,7 @@ class BidirectionalDesign:
     def transform(self, spatial_design: ArrayLike, direction: ArrayLike) -> Array:
         """Return [Z,d*Z] ``(T,2B)`` for finite Z ``(T,B)`` and +/-1 d ``(T,)``.
 
-        Unknown directions must be excluded via contiguous intervals, not set
+        Unknown directions must be masked with a finite design placeholder, not set
         to zero and called an average. A traced invalid direction produces a
         NaN row so jitted use cannot silently invent a valid observation.
         """
@@ -310,8 +310,7 @@ class DirectionalSupport(NamedTuple):
 
     Soft seconds describe responsibility-weighted exposure. Qualified support
     uses confident seconds and separated traversal IDs, not arbitrary tiny
-    posterior mass. All neurons must be observed; no observation-mask API is
-    implied. Direction-exclusive confident map usage flags possible confounding,
+    posterior mass. An optional observed-entry mask supplies per-neuron exposure. Direction-exclusive confident map usage flags possible confounding,
     not identified remapping. These diagnostics are not field uncertainty.
     """
 
@@ -1084,8 +1083,9 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
     Unvisited fields have no calibrated uncertainty from this MAP estimator.
 
     ``score`` restarts a segment at the fitted initial probability by default.
-    Pass an explicit initial probability for continuation prediction. Only
-    contiguous, fully observed, single-session data are supported.
+    Pass an explicit initial probability for continuation prediction. Masks and
+    independent visits share one neuron/basis axis. fit_recording uses replayable
+    input blocks and explicit summary/disk results for long recordings.
 
     Parameters
     ----------
@@ -1104,7 +1104,8 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         Nonnegative seed for initialization; use independent starts to assess
         sensitivity to local optima.
     batch_size, neuron_batch_size : int
-        Positive emission/GLM batch sizes. Full inputs/posteriors remain resident.
+        Positive emission/GLM batch sizes. Dense fit inputs/posteriors remain resident;
+        fit_recording bounds replayed blocks and stores optional time series on disk.
     transition_pseudocount : float
         Nonnegative diagonal Dirichlet exponent, shared by EM and SGD.
     transition_regularization : float

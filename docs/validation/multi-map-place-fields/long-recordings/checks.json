@@ -1,0 +1,39 @@
+{
+  "date": "2026-10-13",
+  "branch": "feature/multi-map-long-recordings",
+  "implementation_commits": [
+    "b1f0f7a",
+    "6133ca7",
+    "92d11cc"
+  ],
+  "focused_cpu": {
+    "passed": 49,
+    "seconds": 26.97
+  },
+  "focused_a100": {
+    "passed": 49,
+    "seconds": 193.17,
+    "hardware": "NVIDIA A100 80GB PCIe",
+    "jax": "0.10.2",
+    "precision": "float64/highest"
+  },
+  "affected_legacy": {
+    "passed": 53,
+    "seconds": 29.3
+  },
+  "broad_fast": {
+    "passed": 2731,
+    "skipped": 1,
+    "deselected_slow": 1083,
+    "seconds": 373.58
+  },
+  "mypy_source_modules": 64,
+  "lint": "passed",
+  "formatting": "passed",
+  "qualification_open": [
+    "Physical 24 GB GPU",
+    "Provisional 30 visits x 6 hours and wider rank/K/resolution/stress ladder",
+    "Independent subagent completion review"
+  ],
+  "large_sgd": "Not implemented; resident masked/batched SGD is tested."
+}

@@ -1,0 +1,20 @@
+{
+  "src/state_space_practice/multi_map_place_field.py": {
+    "before_source_sha256": "233d8e2a0be22795773abbe0edbb34418c5ea4f221e64358d33f9a95164265d1",
+    "after_source_sha256": "0607b687aa556c4ce061023006bea5e95dabfc9995ea0c63919265ee7e357df2",
+    "numeric_ast_sha256": "97e18a211744e563fc50131b9a38cc58d87caf32bd1c6eca9ee297c028f328e9",
+    "change": "Documentation only; AST identical after removing docstrings."
+  },
+  "src/state_space_practice/movement_condition.py": {
+    "before_source_sha256": "50dd1d1489c737c7ff8fcae563b5165f62f61a70a4e6fdb33d43a49764de52ab",
+    "after_source_sha256": "f592c1a2e167f54ff01973d04d1d272dba198d0070b61633ba87092e1f59a464",
+    "numeric_ast_sha256": "9c31f05bca34e24afa1b9203f89738c82c5d6b998ce489edc1d0b5a66b27880c",
+    "change": "Documentation only; AST identical after removing docstrings."
+  },
+  "src/state_space_practice/sequences.py": {
+    "before_source_sha256": "e3282aa9ff35605bfde8b65783c925b58ba086a20300f666a64d75c51470550f",
+    "after_source_sha256": "d84ebbe70a46358e1d9e204746ea1ecc2b02969ec2834ef569163f21acec34f9",
+    "numeric_ast_sha256": "3c88f6c72639e0b13049657225885f764809debb9f0fea3af074385c64e4997a",
+    "change": "Formatting only; AST identical."
+  }
+}

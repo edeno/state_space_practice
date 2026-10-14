@@ -238,7 +238,7 @@ def movement_condition_support(
 
     Conditions must be finite -1/+1/0; visit IDs are observed independent epochs,
     not map-state changes or individual time bins. Positions/conditions/IDs are
-    (T,) and probabilities (T,K). All neurons are observed. Call separately for
+    (T,) and probabilities (T,K). Optional obs_mask supplies per-neuron exposure. Call separately for
     distinct geometries and never include future first visits in saved support.
     """
     bins, c, gamma, visits = map(
