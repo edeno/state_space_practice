@@ -34,6 +34,199 @@ def tiny_data():
     )
 
 
+def _runtime_reference(k, q, *, blocked=False, continues=False):
+    from dataclasses import replace
+
+    train = tiny_data()
+    query = replace(tiny_data(), clocks=np.array([5.0, 8.0]))
+    metadata = {"field_probability_algorithm": "parallel"}
+    if blocked:
+        metadata |= {
+            "drift_blocks": [np.array([0, 0, 1, 1]), np.array([2, 2, 2])],
+            "drift_clocks": np.array([0.0, 1.0, 2.0]),
+        }
+    train = replace(train, metadata=metadata)
+    query = replace(
+        query,
+        metadata=metadata
+        | ({"drift_clocks": np.array([5.0, 6.0, 8.0])} if blocked else {}),
+    )
+    if continues:
+        train, query = train.take_visits((0,)), query.take_visits((0,))
+        query.metadata["continues_training"] = True
+    weights = np.linspace(-0.1, 0.4, 2 * k).reshape(2, 1, k)
+    model = MultiMapPlaceFieldModel.from_parameters(
+        weights,
+        [[1.0]] if k == 1 else [[0.8, 0.2], [0.15, 0.85]],
+        [1.0] if k == 1 else [0.55, 0.45],
+        0.2,
+    )
+    clocks = np.asarray(train.metadata.get("drift_clocks", train.clocks))
+    rank = int(q > 0)
+    mean = np.r_[weights.ravel(), np.full((len(clocks) - 1) * rank, 0.05)]
+    reference = FieldDriftReference(
+        model,
+        np.full((*weights.shape, rank), 0.12),
+        q,
+        np.eye(1),
+        clocks,
+        mean,
+        np.eye(len(mean)) * 0.08,
+        0.0,
+        True,
+        train,
+        0.15,
+    )
+    return reference, query
+
+
+def _legacy_predictive_closure(reference, data, masks):
+    """The pre-cache implementation, deliberately using the original methods."""
+    from state_space_practice.multi_map_field_uncertainty import _sequence_statistics
+
+    size = len(reference.posterior_mean)
+    factor = np.linalg.cholesky(reference.posterior_covariance)
+
+    def likelihood(x):
+        training = (
+            jnp.asarray(reference.posterior_mean) + jnp.asarray(factor) @ x[:size]
+        )
+        ll, terminal = _sequence_statistics(
+            reference.training_data,
+            reference.training_draw_weights(x[:size]),
+            reference.model.transition_matrix_,
+            reference.model.init_map_prob_,
+        )
+        correction = (
+            ll
+            - 0.5 * jnp.sum(training**2)
+            + 0.5 * jnp.sum(x[:size] ** 2)
+            + float(np.log(np.diag(factor)).sum())
+        )
+        initial = reference.model.init_map_prob_
+        if data.metadata.get("continues_training", False):
+            initial = terminal @ reference.model.transition_matrix_
+        return correction + sequence_log_probability(
+            data,
+            reference.query_weights(data, x),
+            reference.model.transition_matrix_,
+            initial,
+            masks,
+        )
+
+    return likelihood
+
+
+@pytest.mark.parametrize(
+    "k,q,blocked,continues",
+    [
+        (1, 0, False, False),
+        (2, 0, False, False),
+        (1, 0.2, False, False),
+        (2, 0.2, False, False),
+        (2, 0.2, True, False),
+        (2, 0.2, False, True),
+    ],
+)
+def test_dynamic_predictive_kernel_matches_legacy_value_gradient_hessian(
+    k, q, blocked, continues
+):
+    from state_space_practice.multi_map_field_uncertainty import (
+        _field_predictive_arguments,
+    )
+
+    reference, data = _runtime_reference(k, q, blocked=blocked, continues=continues)
+    function, args = _field_predictive_arguments(
+        reference, data, np.linalg.cholesky(reference.posterior_covariance)
+    )
+    masks = tuple(m & np.array([True, False])[None] for m in data.masks)
+    args = (*args, tuple(jnp.asarray(m) for m in masks))
+    x = jnp.linspace(
+        -0.1,
+        0.1,
+        len(reference.posterior_mean)
+        + reference.modes.shape[-1]
+        * len(np.asarray(data.metadata.get("drift_clocks", data.clocks))),
+    )
+    legacy = _legacy_predictive_closure(reference, data, masks)
+
+    def current(x):
+        return function(x, *args)
+
+    assert_allclose(current(x), legacy(x), rtol=1e-11, atol=1e-11)
+    assert_allclose(jax.grad(current)(x), jax.grad(legacy)(x), rtol=1e-10, atol=1e-11)
+    assert_allclose(
+        jax.hessian(current)(x), jax.hessian(legacy)(x), rtol=1e-9, atol=1e-10
+    )
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "query_counts",
+        "query_masks",
+        "train_counts",
+        "train_masks",
+        "mean",
+        "factor",
+        "transform",
+        "modes",
+        "transition",
+        "initial",
+        "clock",
+        "q",
+    ],
+)
+def test_cached_predictive_arrays_do_not_capture_same_shape_values(mutation):
+    from dataclasses import replace
+
+    from state_space_practice.multi_map_field_uncertainty import (
+        _field_predictive_arguments,
+        _importance_kernels,
+    )
+
+    reference, data = _runtime_reference(2, 0.2)
+    factor = np.linalg.cholesky(reference.posterior_covariance)
+    function, args = _field_predictive_arguments(reference, data, factor)
+    kernel = _importance_kernels(function)[0]
+    x = jnp.linspace(-0.1, 0.1, len(reference.posterior_mean) + 2)
+    kernel(x, (*args, tuple(jnp.asarray(m) for m in data.masks)))
+    if mutation.endswith("counts") or mutation.endswith("masks"):
+        target = data if mutation.startswith("query") else reference.training_data
+        field = "counts" if mutation.endswith("counts") else "masks"
+        values = [v.copy() for v in getattr(target, field)]
+        values[0][0, 0] = values[0][0, 0] + 2 if field == "counts" else False
+        target = replace(target, **{field: tuple(values)})
+        if mutation.startswith("query"):
+            data = target
+        else:
+            reference.training_data = target
+    elif mutation == "mean":
+        reference.posterior_mean = reference.posterior_mean + 0.3
+    elif mutation == "factor":
+        reference.posterior_covariance = reference.posterior_covariance * 1.7
+    elif mutation == "transform":
+        reference.field_transform = reference.field_transform * 1.4
+    elif mutation == "modes":
+        reference.modes = reference.modes * 1.8
+    elif mutation == "transition":
+        reference.model.transition_matrix_ = np.array([[0.65, 0.35], [0.3, 0.7]])
+    elif mutation == "initial":
+        reference.model.init_map_prob_ = np.array([0.7, 0.3])
+    elif mutation == "clock":
+        data = replace(data, clocks=data.clocks + 3)
+    else:
+        reference.q = 0.4
+    current, new_args = _field_predictive_arguments(
+        reference, data, np.linalg.cholesky(reference.posterior_covariance)
+    )
+    assert current is function
+    actual, gradient = kernel(x, (*new_args, tuple(jnp.asarray(m) for m in data.masks)))
+    legacy = _legacy_predictive_closure(reference, data, data.masks)
+    assert_allclose(actual, -legacy(x) + 0.5 * jnp.sum(x**2), rtol=1e-11, atol=1e-11)
+    assert_allclose(gradient, -jax.grad(legacy)(x) + x, rtol=1e-10, atol=1e-11)
+
+
 def test_affine_prior_draws_recover_original_training_and_future_innovations():
     mean = np.array([1.5, -0.8])
     factor = np.array([[0.3, 0.0], [0.2, 0.7]])
@@ -42,6 +235,129 @@ def test_affine_prior_draws_recover_original_training_and_future_innovations():
     reference = center + noise @ prior_factor.T
     assert_allclose(mean + reference[:, :2] @ factor.T, noise[:, :2], atol=1e-14)
     assert_allclose(reference[:, 2:], noise[:, 2:], atol=1e-14)
+
+
+def test_newton_polish_recovers_ill_conditioned_gaussian_after_lbfgs_limit(monkeypatch):
+    from copy import deepcopy
+
+    from state_space_practice import multi_map_field_uncertainty as module
+
+    precision = jnp.diag(jnp.array([1e-3, 1e3]))
+    center = jnp.array([1.5, -0.7])
+
+    def likelihood(x):
+        delta = x - center
+        return -0.5 * delta @ precision @ delta + 0.5 * x @ x
+
+    original_minimize, stops = module.minimize, []
+
+    def capture(*args, **kwargs):
+        result = original_minimize(*args, **kwargs)
+        stops.append((result, deepcopy(result)))
+        return result
+
+    monkeypatch.setattr(module, "minimize", capture)
+    estimate = gaussian_importance_integral(
+        likelihood, 2, max_iter=1, draws=4096, seed=4601
+    )
+    original, snapshot = stops[0]
+    assert not original.success and original.nit == 1
+    assert_array_equal(original.x, snapshot.x)
+    assert original.status == snapshot.status and original.message == snapshot.message
+    diagnostic = estimate.mode_optimizer_diagnostics[0]
+    assert not diagnostic["original"]["success"] and not diagnostic["final_success"]
+    assert 1 <= len(diagnostic["polish_history"]) <= 20
+    assert_allclose(
+        estimate.log_normalizer, 0.0, atol=max(0.01, 4 * estimate.relative_se)
+    )
+    assert estimate.ess > 1000
+
+
+def test_newton_polish_poisson_matches_quadrature_and_backtracks(monkeypatch):
+    from scipy.integrate import quad
+    from scipy.optimize import brentq
+
+    from state_space_practice import multi_map_field_uncertainty as module
+
+    counts = np.array([10, 10, 10])
+
+    def likelihood(x):
+        eta = 0.3 + 0.8 * x[0]
+        return jnp.sum(
+            jnp.asarray(counts) * (eta + np.log(0.2))
+            - 0.2 * jnp.exp(eta)
+            - jax.scipy.special.gammaln(jnp.asarray(counts) + 1)
+        )
+
+    original_minimize = module.minimize
+
+    def limited(*args, **kwargs):
+        kwargs["options"] = kwargs["options"] | {"maxls": 1}
+        return original_minimize(*args, **kwargs)
+
+    monkeypatch.setattr(module, "minimize", limited)
+    estimate = gaussian_importance_integral(
+        likelihood, 1, max_iter=1, starts=(np.array([-8.0]),), draws=4096, seed=4602
+    )
+    history = estimate.mode_optimizer_diagnostics[0]["polish_history"]
+    assert history and any(row["step_scale"] < 1 for row in history)
+    assert np.all(np.diff([row["objective"] for row in history]) < 0)
+    mode = brentq(lambda x: x + 0.8 * (0.6 * np.exp(0.3 + 0.8 * x) - 30), -10, 10)
+
+    def log_joint(x):
+        return float(
+            poisson.logpmf(counts, 0.2 * np.exp(0.3 + 0.8 * x)).sum() - 0.5 * x**2
+        )
+
+    offset = log_joint(mode)
+    value = quad(lambda x: np.exp(log_joint(x) - offset), -15, 15, epsabs=1e-11)[0]
+    exact = np.log(value) + offset - 0.5 * np.log(2 * np.pi)
+    assert_allclose(
+        estimate.log_normalizer, exact, atol=max(0.01, 4 * estimate.relative_se)
+    )
+
+
+def test_newton_polish_preserves_rejection_for_stall_and_negative_curvature():
+    from scipy.optimize import OptimizeResult
+
+    from state_space_practice.multi_map_field_uncertainty import (
+        _polish_proposal_mode,
+        qualified_stationarity,
+    )
+
+    result = OptimizeResult(
+        x=np.array([0.0]),
+        fun=1.0,
+        jac=np.array([1.0]),
+        success=False,
+        status=1,
+        message="retained failure",
+        nit=1,
+        nfev=2,
+    )
+    stalled, _, history = _polish_proposal_mode(
+        result, np.eye(1), lambda x: (1.0, np.ones(1)), lambda x: np.eye(1)
+    )
+    assert not qualified_stationarity(stalled, np.eye(1)) and not history
+    assert stalled.message == "retained failure" and not stalled.success
+    with pytest.raises(ValueError, match="non-positive"):
+        _polish_proposal_mode(
+            result, np.eye(1), lambda x: (0.0, np.ones(1)), lambda x: -np.eye(1)
+        )
+
+
+def test_newton_polish_is_never_used_for_already_qualified_mode(monkeypatch):
+    from state_space_practice import multi_map_field_uncertainty as module
+
+    monkeypatch.setattr(
+        module,
+        "_polish_proposal_mode",
+        lambda *a: pytest.fail("qualified mode must remain unchanged"),
+    )
+    estimate = gaussian_importance_integral(
+        lambda x: -0.5 * x[0] ** 2, 1, draws=128, seed=4603
+    )
+    assert not estimate.mode_optimizer_diagnostics[0]["polish_history"]
 
 
 def test_defensive_field_prior_bounds_weights_for_the_zero_count_tail_failure():
@@ -592,12 +908,12 @@ def test_parallel_whole_visit_density_gradient_hessian_and_zero_edges():
     for transition in (jnp.array([[0.9, 0.1], [0.2, 0.8]]), jnp.eye(2)):
         for pi in (jnp.array([0.4, 0.6]), jnp.array([1.0, 0.0])):
 
-            def sequential(x):
+            def sequential(x, transition=transition, pi=pi):
                 return sequence_log_probability(
                     data, x.reshape(w.shape), transition, pi
                 )
 
-            def concurrent(x):
+            def concurrent(x, transition=transition, pi=pi):
                 return sequence_log_probability(
                     parallel, x.reshape(w.shape), transition, pi
                 )

@@ -7,8 +7,10 @@ chain resets at real visit boundaries. It is deliberately limited to small probl
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import dataclass
+from functools import lru_cache, partial
 from itertools import permutations
 from typing import Any
 
@@ -338,6 +340,61 @@ class GaussianIntegral:
     samples: FloatArray
     normalized_weights: FloatArray
     log_normalized_weights: FloatArray
+    mode_optimizer_diagnostics: tuple[dict[str, Any], ...] = ()
+
+
+def _polish_proposal_mode(
+    result: Any,
+    covariance: FloatArray,
+    evaluate: Callable[[FloatArray], tuple[float, FloatArray]],
+    hessian: Callable[[Any], Any],
+) -> tuple[Any, FloatArray, list[dict[str, float]]]:
+    """Bounded exact Newton refinement after an unqualified L-BFGS-B stop.
+
+    Keep the optimizer's success/status/message/iteration record unchanged. Only
+    its point, objective and gradient advance; the existing strict roundoff-stop
+    stationarity criterion must qualify the refined point. No curvature ridge.
+    """
+    refined = deepcopy(result)
+    history: list[dict[str, float]] = []
+    for _ in range(20):
+        if qualified_stationarity(refined, covariance):
+            break
+        direction = -(covariance @ np.asarray(refined.jac))
+        decrement = -float(np.asarray(refined.jac) @ direction)
+        if (
+            not np.isfinite(direction).all()
+            or not np.isfinite(decrement)
+            or decrement <= 0
+        ):
+            break
+        accepted = False
+        for backtrack in range(20):
+            scale = 0.5**backtrack
+            point = refined.x + scale * direction
+            if np.array_equal(point, refined.x):
+                break
+            value, gradient = evaluate(point)
+            if (
+                np.isfinite(value)
+                and np.isfinite(gradient).all()
+                and value < refined.fun
+                and value <= refined.fun - 1e-4 * scale * decrement
+            ):
+                covariance = checked_covariance(np.asarray(hessian(jnp.asarray(point))))
+                history.append(
+                    dict(
+                        objective=float(value),
+                        step_scale=scale,
+                        max_gradient=float(np.max(np.abs(gradient))),
+                    )
+                )
+                refined.x, refined.fun, refined.jac = point, value, gradient
+                accepted = True
+                break
+        if not accepted:
+            break
+    return refined, covariance, history
 
 
 def affine_prior_proposal(
@@ -355,6 +412,23 @@ def affine_prior_proposal(
     return proposal_mean, proposal_factor
 
 
+@lru_cache(maxsize=32)
+def _importance_kernels(log_likelihood: Any) -> tuple[Any, Any, Any]:
+    """Cache transforms by callable identity; numerical inputs remain arguments."""
+
+    def objective(x: jax.Array, arguments: tuple[Any, ...]) -> jax.Array:
+        return -jnp.asarray(log_likelihood(x, *arguments)) + 0.5 * jnp.sum(x * x)
+
+    def likelihood(x: jax.Array, arguments: tuple[Any, ...]) -> jax.Array:
+        return jnp.asarray(log_likelihood(x, *arguments))
+
+    return (
+        jax.jit(jax.value_and_grad(objective)),
+        jax.jit(jax.hessian(objective)),
+        jax.jit(jax.vmap(likelihood, in_axes=(0, None))),
+    )
+
+
 def gaussian_importance_integral(
     log_likelihood: Any,
     dimension: int,
@@ -365,6 +439,7 @@ def gaussian_importance_integral(
     starts: tuple[FloatArray, ...] | None = None,
     defensive_mean: FloatArray | None = None,
     defensive_cholesky: FloatArray | None = None,
+    arguments: tuple[Any, ...] = (),
 ) -> GaussianIntegral:
     """Integrate against a standard normal prior using a normalized proposal.
 
@@ -404,17 +479,22 @@ def gaussian_importance_integral(
             "Finite defensive Gaussian with positive triangular factor required"
         )
 
-    def objective(x: jax.Array) -> jax.Array:
-        return -jnp.asarray(log_likelihood(x)) + 0.5 * jnp.sum(x * x)
-
-    value_grad = jax.jit(jax.value_and_grad(objective))
+    # Legacy closures may capture an entire recording: retain no cache reference.
+    value_grad, hessian_kernel, likelihood = (
+        _importance_kernels(log_likelihood)
+        if arguments
+        else _importance_kernels.__wrapped__(log_likelihood)
+    )
 
     def evaluate(x: FloatArray) -> tuple[float, FloatArray]:
-        value, gradient = value_grad(jnp.asarray(x))
+        value, gradient = value_grad(jnp.asarray(x), arguments)
         return float(value), np.asarray(gradient, float)
 
+    def hessian(x: Any) -> Any:
+        return hessian_kernel(x, arguments)
+
     modes: list[tuple[FloatArray, FloatArray, float]] = []
-    hessian = jax.jit(jax.hessian(objective))
+    optimizer_diagnostics: list[dict[str, Any]] = []
     for point in (np.zeros(dimension),) if starts is None else starts:
         if np.asarray(point).shape != (dimension,):
             raise ValueError("Proposal start dimension mismatch")
@@ -428,8 +508,31 @@ def gaussian_importance_integral(
         if not np.isfinite(result.fun):
             raise ValueError("Nonfinite predictive proposal objective")
         covariance = checked_covariance(np.asarray(hessian(jnp.asarray(result.x))))
+        original = dict(
+            success=bool(result.success),
+            status=int(result.status),
+            message=str(result.message),
+            iterations=int(result.nit),
+            objective=float(result.fun),
+            max_gradient=float(np.max(np.abs(result.jac))),
+        )
+        history: list[dict[str, float]] = []
         if not qualified_stationarity(result, covariance):
-            raise ValueError("Predictive integration proposal failed to converge")
+            result, covariance, history = _polish_proposal_mode(
+                result, covariance, evaluate, hessian
+            )
+        if not qualified_stationarity(result, covariance):
+            raise ValueError(
+                f"Predictive integration proposal failed to converge after {len(history)} Newton polishing steps"
+            )
+        optimizer_diagnostics.append(
+            dict(
+                original=original,
+                polish_history=history,
+                final_success=bool(result.success),
+                final_max_gradient=float(np.max(np.abs(result.jac))),
+            )
+        )
         if any(
             float((result.x - mean) @ np.linalg.solve(cov, result.x - mean)) < 1
             for mean, cov, _ in modes
@@ -474,10 +577,9 @@ def gaussian_importance_integral(
         np.stack([*components, np.log(0.1) + defensive_density]), axis=0
     )
     # A bounded vmap batch avoids an (all-draws,time,neuron,map) resident tensor.
-    likelihood = jax.jit(jax.vmap(log_likelihood))
     values = np.concatenate(
         [
-            np.asarray(likelihood(jnp.asarray(samples[i : i + 16])))
+            np.asarray(likelihood(jnp.asarray(samples[i : i + 16]), arguments))
             for i in range(0, draws, 16)
         ]
     )
@@ -502,6 +604,7 @@ def gaussian_importance_integral(
         samples,
         normalized,
         log_weights - logsumexp(log_weights),
+        tuple(optimizer_diagnostics),
     )
 
 
@@ -557,6 +660,175 @@ _mode_value_grad = jax.jit(
 _mode_hessian = jax.jit(
     jax.hessian(_mode_objective), static_argnames=("blocked", "algorithm")
 )
+
+
+def _field_predictive_log_likelihood(
+    x: jax.Array,
+    train: Any,
+    query: Any,
+    mean: jax.Array,
+    factor: jax.Array,
+    transform: jax.Array,
+    directions: jax.Array,
+    train_rho: jax.Array,
+    train_sd: jax.Array,
+    future_rho: jax.Array,
+    future_sd: jax.Array,
+    transition: jax.Array,
+    initial: jax.Array,
+    dt: float,
+    masks: Any,
+    *,
+    train_blocked: bool,
+    query_blocked: bool,
+    train_algorithm: str,
+    query_algorithm: str,
+    continues: bool,
+) -> jax.Array:
+    """Exact old predictive integrand with all fitted/data arrays supplied at runtime."""
+    size, shape = len(mean), directions.shape[:3]
+    field_size, rank = int(np.prod(shape)), directions.shape[-1]
+    training = mean + factor @ x[:size]
+    static = jnp.einsum("bc,nck->nbk", transform, training[:field_size].reshape(shape))
+    noise = jnp.concatenate([training[field_size:], x[size:]]).reshape(
+        len(train_rho) + len(future_rho), rank
+    )
+
+    def step(previous: jax.Array, values: Any) -> tuple[jax.Array, jax.Array]:
+        innovation, rho, sd = values
+        current = rho * previous + sd * innovation
+        return current, current
+
+    _, deviation = jax.lax.scan(
+        step,
+        jnp.zeros(rank),
+        (
+            noise,
+            jnp.concatenate([train_rho, future_rho]),
+            jnp.concatenate([train_sd, future_sd]),
+        ),
+    )
+    deviation = jnp.concatenate([jnp.zeros((1, rank)), deviation])
+    weights = static[None] + jnp.einsum("nbkr,sr->snbk", directions, deviation)
+    split = len(train_rho) + 1
+    training_ll, terminal = _array_sequence_statistics(
+        weights[:split],
+        train[0],
+        train[1],
+        train[2],
+        train[3],
+        transition,
+        initial,
+        dt,
+        blocked=train_blocked,
+        algorithm=train_algorithm,
+    )
+    if continues:
+        initial = terminal @ transition
+    query_ll = _array_sequence_statistics(
+        weights[split:],
+        query[0],
+        query[1],
+        masks,
+        query[3],
+        transition,
+        initial,
+        dt,
+        blocked=query_blocked,
+        algorithm=query_algorithm,
+    )[0]
+    correction = (
+        training_ll
+        - 0.5 * jnp.sum(training**2)
+        + 0.5 * jnp.sum(x[:size] ** 2)
+        + jnp.log(jnp.diag(factor)).sum()
+    )
+    return correction + query_ll
+
+
+@lru_cache(maxsize=32)
+def _field_predictive_function(
+    train_blocked: bool,
+    query_blocked: bool,
+    train_algorithm: str,
+    query_algorithm: str,
+    continues: bool,
+) -> Any:
+    return partial(
+        _field_predictive_log_likelihood,
+        train_blocked=train_blocked,
+        query_blocked=query_blocked,
+        train_algorithm=train_algorithm,
+        query_algorithm=query_algorithm,
+        continues=continues,
+    )
+
+
+def _field_predictive_arguments(
+    reference: Any, data: ComparisonVisits, factor: FloatArray
+) -> tuple[Any, tuple[Any, ...]]:
+    """Prepare arrays afresh; only structural flags select a cached callable."""
+    training = reference.training_data
+    shape = reference.model.weights_.shape
+    if (
+        data.n_neurons != shape[0]
+        or data.n_basis != shape[1]
+        or data.dt != reference.model.dt
+        or field_clocks(data)[0] <= reference.training_clocks[-1]
+    ):
+        raise ValueError("Query must follow training on the same registered axes")
+    continues = bool(data.metadata.get("continues_training", False))
+    if continues and (len(training.design) != 1 or len(data.design) != 1):
+        raise ValueError("Continuous-session adapter requires one real visit")
+
+    def arrays(visits: ComparisonVisits) -> Any:
+        return (
+            tuple(
+                jnp.asarray(np.where(np.asarray(m.any(1), bool)[:, None], z, 0))
+                for z, m in zip(visits.design, visits.masks, strict=True)
+            ),
+            tuple(
+                jnp.asarray(np.where(m, y, 0))
+                for y, m in zip(visits.counts, visits.masks, strict=True)
+            ),
+            tuple(jnp.asarray(m) for m in visits.masks),
+            tuple(
+                jnp.asarray(x)
+                for x in visits.metadata.get(
+                    "drift_blocks", [np.zeros(len(z), int) for z in visits.design]
+                )
+            ),
+        )
+
+    def scales(delta: FloatArray) -> tuple[jax.Array, jax.Array]:
+        decay, q = reference.mean_reversion, reference.q
+        variance = (
+            q * delta
+            if decay == 0
+            else q * (-np.expm1(-2 * decay * delta)) / (2 * decay)
+        )
+        return jnp.asarray(np.exp(-decay * delta)), jnp.asarray(np.sqrt(variance))
+
+    function = _field_predictive_function(
+        "drift_blocks" in training.metadata,
+        "drift_blocks" in data.metadata,
+        training.metadata.get("field_probability_algorithm", "sequential"),
+        data.metadata.get("field_probability_algorithm", "sequential"),
+        continues,
+    )
+    return function, (
+        arrays(training),
+        arrays(data),
+        jnp.asarray(reference.posterior_mean),
+        jnp.asarray(factor),
+        jnp.asarray(reference.field_transform),
+        jnp.asarray(reference.modes),
+        *scales(np.diff(reference.training_clocks)),
+        *scales(np.diff(np.r_[reference.training_clocks[-1], field_clocks(data)])),
+        jnp.asarray(reference.model.transition_matrix_),
+        jnp.asarray(reference.model.init_map_prob_),
+        data.dt,
+    )
 
 
 @dataclass
@@ -937,7 +1209,6 @@ class FieldDriftReference:
         defensive_mean, defensive_factor = affine_prior_proposal(
             self.posterior_mean, posterior_factor, dimension
         )
-        log_jacobian = float(np.log(np.diag(posterior_factor)).sum())
         starts = [np.zeros(dimension)]
         shape = self.model.weights_.shape
         if shape[-1] > 3:
@@ -956,60 +1227,29 @@ class FieldDriftReference:
                 ]
             )
 
-        def likelihood(masks: tuple[NDArray[np.bool_], ...]) -> Any:
-            def evaluate(x: jax.Array) -> jax.Array:
-                training = (
-                    jnp.asarray(self.posterior_mean)
-                    + jnp.asarray(posterior_factor) @ x[:size]
-                )
-                training_ll, terminal = _sequence_statistics(
-                    self.training_data,
-                    self.training_draw_weights(x[:size]),
-                    self.model.transition_matrix_,
-                    self.model.init_map_prob_,
-                )
-                # Jacobian and prior/proposal constants cancel across the ratio,
-                # but retain them explicitly to keep both joint integrals consistent.
-                correction = (
-                    training_ll
-                    - 0.5 * jnp.sum(training**2)
-                    + 0.5 * jnp.sum(x[:size] ** 2)
-                    + log_jacobian
-                )
-                initial = self.model.init_map_prob_
-                if data.metadata.get("continues_training", False):
-                    if len(self.training_data.design) != 1 or len(data.design) != 1:
-                        raise ValueError(
-                            "Continuous-session adapter requires one real visit"
-                        )
-                    initial = terminal @ self.model.transition_matrix_
-                return correction + sequence_log_probability(
-                    data,
-                    self.query_weights(data, x),
-                    self.model.transition_matrix_,
-                    initial,
-                    masks,
-                )
-
-            return evaluate
+        likelihood, arguments = _field_predictive_arguments(
+            self, data, posterior_factor
+        )
 
         first = gaussian_importance_integral(
-            likelihood(a),
+            likelihood,
             dimension,
             draws=draws,
             seed=seed,
             starts=tuple(starts),
             defensive_mean=defensive_mean,
             defensive_cholesky=defensive_factor,
+            arguments=(*arguments, tuple(jnp.asarray(m) for m in a)),
         )
         joint = gaussian_importance_integral(
-            likelihood(union),
+            likelihood,
             dimension,
             draws=draws,
             seed=seed + 1,
             starts=tuple(starts),
             defensive_mean=defensive_mean,
             defensive_cholesky=defensive_factor,
+            arguments=(*arguments, tuple(jnp.asarray(m) for m in union)),
         )
         probabilities, ambiguous = (
             self._integrated_states(data, a, first)
