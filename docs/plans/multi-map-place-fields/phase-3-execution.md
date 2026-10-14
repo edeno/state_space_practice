@@ -388,3 +388,39 @@ outside the active-run budget. Numerical, source, report and result reviews are
 retained with the report. The campaign has stopped without spending the remaining
 allowance on outcome-driven retries. Phase 3 remains open; Questions 3 and 4 and
 the larger workload have not started.
+
+### Authorized Question 2 numerical diagnosis
+
+The user approved the proposed five-minute local diagnosis, using saved fits
+and no training refit or Breeze work. A source-reviewed, frozen observer replayed
+exactly two declared cases with 60-second process caps. All ten focused checks
+pass, including bit-identical legacy/cached numerical paths, unchanged curvature
+rejection and actual watchdog stopping controls. Both experimental replays
+reproduce their original outcomes exactly.
+
+The [diagnostic report](../../validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/README.md)
+locates the curvature failure at the second A-only proposal start: it reaches
+300 iterations with maximum gradient 20.919 and minimum Hessian eigenvalue
+−0.0008423. AB is never executed. This is an unfinished optimizer endpoint,
+not evidence of intrinsic physical nonidentifiability. The low-ESS case is
+separate: one first-mode draw carries 97.00%/89.06% of represented AB weight in
+the original repeats, with joint ESS 1.063/1.260. Local proposal mismatch is
+demonstrated; heavy tails or undiscovered global modes remain hypotheses.
+
+Diagnosis cost **27.57 seconds** (10.42 + 17.15), with zero caps, training refits,
+production changes or Breeze dispatches. Combined active-run spending is
+**562.03 seconds (9m22s)**, leaving **337.97 seconds (5m38s)** of the original
+900-second campaign allowance. Independent review verifies all raw array hashes,
+the exact mixture/importance-weight arithmetic, source/parameter bindings and
+resource sums. The historical scientific record and review remain at `cf93412`;
+this diagnostic stage has its own freeze and review.
+
+The costed next proposal is one solver/proposal repair pilot capped at 180 active
+seconds, followed by one separately admitted complete four-family development
+record capped at 120 seconds only if measured repaired costs fit with a 50%
+buffer. These are ceilings, not dispatched jobs or completion promises. A new
+four-case confirmation block does not fit the remaining original allowance at
+the measured buffered cost, even before repair/development. No repair or new
+scientific case was executed in this stage. Question 2 and the wider Phase 3
+gates remain unresolved; Question 3's fitted comparisons should wait for reliable
+two-map integrals.

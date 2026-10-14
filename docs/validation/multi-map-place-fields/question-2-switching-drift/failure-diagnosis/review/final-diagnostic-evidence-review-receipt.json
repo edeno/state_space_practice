@@ -1,0 +1,122 @@
+{
+  "reviewer": "independent agent /root/q1_design_review",
+  "created_utc": "2026-10-14T20:41:12.013101+00:00",
+  "status": "pass_for_diagnostic_evidence_integrity_interpretation_and_costed_proposal",
+  "scientific_question_2_status": "unchanged and unresolved; no repaired scientific calculation or new confirmation executed",
+  "files_sha256": {
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/README.md": "ada85aea340ed675bd643bacdc6c4840dc8c6077c94768d6ad4ecaf324088040",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/stage-protocol.json": "ff8972ffaa8a1c87933399fc68fcb7b3d8f22609decde03dc596e2ae63f64ad4",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/diagnostic-source-freeze.json": "bd08f756f67d9edf63ea961c767cde77bf4991a41e2f235bf6721d666ab66a47",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/run_stage.py": "9067b0cf84f3a9e6e3443a06a95fc671dc1accb076bda0b973a0589b6fff7b4e",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/resource-summary.json": "614e5369a985b6f57e831cad9ed8630ffe73842a313087eecc3ef8bde5d475d2",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/checks-receipt.json": "b48c17dd93293facc0fc107ce82b28e03144670da41d97625980b2875f9b4d3b",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/curvature.json": "bb665920593ba009dbe785d606016bef3dc0b19317317524879a17cd82387e2b",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/low-ess.json": "3d348961bdffcbddd07759ccbd7f76255f292a9379ae8105fcc148cb54ba138c",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/curvature.receipt.json": "7270b4b16c7ec728b68840ab99a7b6aa1c11a3d0d072dedd55b1936f7988b37e",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/low-ess.receipt.json": "effba45d4ef805ea3ea5a4910d2ab4fc4076b7cb2dfd30c710a96c0b1380f027",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/README.md": "491c06e381ccb111dbeb178f6f212cd0f73e429312145d806c1cedf0abe76fb2",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/resource-summary.json": "8dce6bac5507686bb2fc9b026ab5a30e16408050de059110cee6e0bc6de14b80",
+    "docs/plans/multi-map-place-fields/PLAN.md": "9596e527a6b426d391f25b9272b4d86d749ebf9be0571b610a0c605a96eed7c2",
+    "docs/plans/multi-map-place-fields/phase-3-execution.md": "aa1916ce5b71ff5f50d01e7d232d6b06584e688bc5b94653084cbdbbabce8e75",
+    "docs/plans/multi-map-place-fields/phase-3-recurrence-versus-drift.md": "9e1d6f661e2692a917d201a46adfffede30e9164f10c71d88da3397629434ee8",
+    "notebooks/multi_map_phase3_q2_failure_diagnose.py": "d6974fa84b1830ac61192007a3ea6a846fdc65e010a915072c27645043d0ddb5",
+    "src/state_space_practice/tests/test_phase3_q2_failure_diagnose.py": "f56682120652b42a45257e9a16f1d3cb094e1d7c7c345c846d0ad6c7d18f3a3c",
+    "src/state_space_practice/tests/test_phase3_q2_failure_stage.py": "cdc6141f01ebd8d7b327a285fdb19503cac91abcfc1b00cbfa1c99f3cdc20c57",
+    "src/state_space_practice/multi_map_field_uncertainty.py": "214c0cbf933278808741b464709998143e9b58188c19ca92778a568489425556",
+    "notebooks/multi_map_phase3_q2.py": "5a8c61f58d514621e2d41399b0c7a356e987ef686059e26f5e910e10f690eb5f",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/confirmation-4300-return.json": "e0a7404cfbc6c5b33324b0706bbf97479a2b133d9e4ef23671544c80099142e3",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/curvature-seed71-A.npz": "5474b82f668609f24abad36954d47d79e938d207913f19ef73ebdf147bd176f3",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/confirmation-4300-drift.json": "448ba8655401054331a88787c077a0f7042b3b4a6df1b60d020768963e0831ac",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/low-ess-seed71-A.npz": "4aa5a815facd1f12844a6f78a2ba6459f694bb24ed67454da8206281a5e316b3",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/low-ess-seed72-AB.npz": "3c3d1e0ac4239f9b62429a184913f03779a479b97d2517297c9f506c466f123e",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/low-ess-seed1071-A.npz": "adfcf6c0c1916fcba7e557bd9888472175233b0a01269cfddea9c2af83e00930",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/low-ess-seed1072-AB.npz": "0d903ded953ad7426ef876b1dd3e78c59d2daef545e4c1b46fb5cf5f2ad2028b",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/review/diagnostic-source-review-receipt.json": "a4b0f38da408d33744881583286e8dfd5ff39548f1f87e7d5f3f906fb2392d73",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/review/final-diagnostic-evidence-review.md": "ac8477f9f2cec8a9da7c6d6db734ca55ec6ff51425846e09fff3cfd4320d1b80",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/review/raw-trace-array-checks.json": "b788a84092d664185e3567e32099966ca386dc8b362bf200961f98029ea853cb"
+  },
+  "review_scope": "Source/guard inspection and arithmetic on saved arrays only. No reviewer objective evaluations, fits, diagnostic replays or new samples.",
+  "evidence_checks": {
+    "source_and_input_inventory_match": true,
+    "original_frozen_parameter_digests_match": true,
+    "curvature_exception_reproduced": true,
+    "low_ess_replay_scalar_differences_all_zero": true,
+    "captured_npz_files": 5,
+    "all_npz_hashes_match": true,
+    "mixture_log_density_and_logweight_arithmetic_exact": true,
+    "normalizer_reconstruction_exact": true,
+    "maximum_independent_ess_roundoff": 3.552713678800501e-15,
+    "raw_details": "raw-trace-array-checks.json"
+  },
+  "findings": {
+    "curvature": {
+      "normalizer": "A",
+      "proposal_start": 1,
+      "optimizer_iterations": 300,
+      "maximum_gradient": 20.91877353545449,
+      "minimum_hessian_eigenvalue": -0.0008423489906860959,
+      "sampling_executed": false,
+      "AB_executed": false,
+      "interpretation": "Unfinished optimization at a nonstationary endpoint; not evidence of intrinsic weak identification or negative curvature at a verified posterior mode."
+    },
+    "weight_degeneracy": {
+      "prediction_seeds": [
+        71,
+        1071
+      ],
+      "AB_integral_seeds": [
+        72,
+        1072
+      ],
+      "AB_ess": [
+        1.0627462537076344,
+        1.2595046256535951
+      ],
+      "AB_top1_weights": [
+        0.9699800710118779,
+        0.8905991266220541
+      ],
+      "AB_top1_squared_mahalanobis": [
+        174.9756002784541,
+        172.77556892609405
+      ],
+      "AB_mode0_median_squared_mahalanobis": [
+        155.93776135845286,
+        158.29025529230458
+      ],
+      "dimension": 156,
+      "interpretation": "Severe concentration among draws from the main Gaussian proposal, at ordinary radial distances. The second mode Laplace proposal-mass estimate and zero represented defensive-draw weights do not certify true posterior mass or global mode coverage."
+    }
+  },
+  "resources": {
+    "stage_active_wall_seconds": 27.565442374907434,
+    "combined_active_wall_seconds": 562.0309579884633,
+    "combined_budget_seconds": 900,
+    "remaining_combined_seconds": 337.96904201153666,
+    "stage_budget_seconds": 300,
+    "cap_hits": 0,
+    "breeze_dispatches": 0,
+    "training_refits": 0,
+    "automatic_retries": 0,
+    "receipt_sums_exact": true
+  },
+  "focused_tests": {
+    "passed": 10,
+    "seconds": 1.7,
+    "execution": "Author/root; source/tests independently inspected.",
+    "receipt": "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/checks-receipt.json"
+  },
+  "costed_proposal_review": [
+    "Clearly marked proposed and not executed.",
+    "One bounded robust-optimization and normalized-mixture proposal candidate, not a grid or suppressed starts.",
+    "Final curvature/stationarity remain verified; no ridge acceptance or weakened numerical gates.",
+    "Exact target and mixture density retained, Student-t scale convention must be declared before testing.",
+    "Analytic/quadrature/curved-target controls precede retained-failure development replays.",
+    "180second repair ceiling plus separately gated120second full development recording fits remaining337.97seconds in principle, but costs are not measured guarantees.",
+    "Fresh four-truth confirmation needs fresh seeds, new measured admission and additional allowance; old buffered6\u20137minute forecast exceeds remaining original budget.",
+    "Q3 design can proceed; fitted mechanism comparisons wait for reliable K2 integration."
+  ],
+  "remaining_actionable_integrity_findings": [],
+  "staging": "On-disk hashes; verify staged blob bytes after staging. This receipt does not hash itself.",
+  "artifact_scope_note": "Empty ignored stdout logs remain local and are omitted from hash bindings; incremental JSON traces, resource receipts and all five NPZ captures contain the diagnostic evidence."
+}

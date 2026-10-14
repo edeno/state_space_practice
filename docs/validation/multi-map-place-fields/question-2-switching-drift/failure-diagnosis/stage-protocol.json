@@ -1,0 +1,56 @@
+{
+  "schema": "phase3-question2-failure-diagnosis-stage-v1",
+  "created_utc": "2026-10-14T20:27:15.198978+00:00",
+  "authorization": "User approved the proposed local numerical diagnosis and costed repair proposal; no production repair or scientific grid in this stage",
+  "questions": [
+    "At which A/AB proposal start does curvature fail, and is the point stationary?",
+    "Which samples/components dominate low-ESS integrals, and do the original independent MC repeats agree?",
+    "What bounded repair experiment, if any, is justified next?"
+  ],
+  "cases": [
+    {
+      "name": "curvature",
+      "input": "docs/validation/multi-map-place-fields/question-2-switching-drift/confirmation-4300-return.json",
+      "input_sha256": "e0a7404cfbc6c5b33324b0706bbf97479a2b133d9e4ef23671544c80099142e3",
+      "family": "drift_k2",
+      "fold": 0,
+      "mc_seeds": [
+        71
+      ],
+      "expected_original_failure": "curvature_exception"
+    },
+    {
+      "name": "low-ess",
+      "input": "docs/validation/multi-map-place-fields/question-2-switching-drift/confirmation-4300-drift.json",
+      "input_sha256": "448ba8655401054331a88787c077a0f7042b3b4a6df1b60d020768963e0831ac",
+      "family": "drift_k2",
+      "fold": 0,
+      "mc_seeds": [
+        71,
+        1071
+      ],
+      "expected_original_failure": "low_effective_sample_size"
+    }
+  ],
+  "active_run_wall_budget_seconds": 300,
+  "per_case_process_cap_seconds": 60,
+  "graceful_kill_seconds": 3,
+  "previous_campaign_active_seconds": 534.4655156135559,
+  "previous_unspent_seconds": 365.5344843864441,
+  "combined_campaign_budget_seconds": 900,
+  "execution": "Local CPU, one cold process per case; no Breeze, no training refit, no grid or retries",
+  "unchanged": [
+    "Production source",
+    "Saved training reference and fitted parameters",
+    "Prediction objective, RNG, draw counts, A/AB masks and seeds",
+    "Numerical qualification gates"
+  ],
+  "instrumentation": "Observer wrappers and frame-local snapshots; exact original numerical calls and results retained",
+  "limits": [
+    "Selected cases are post-hoc diagnostic data, not fresh scientific confirmation",
+    "Curvature/residual and weight concentration can locate numerical failure without proving global posterior mode coverage",
+    "A fixed diagnostic budget does not authorize expansion to a repaired confirmation study"
+  ],
+  "stop_rule": "Stop after the two declared cases, any integrity failure, or total/per-case cap; retain partial traces and no automatic retry",
+  "source_freeze": "Write diagnostic-source-freeze.json after independent source review and before either replay"
+}

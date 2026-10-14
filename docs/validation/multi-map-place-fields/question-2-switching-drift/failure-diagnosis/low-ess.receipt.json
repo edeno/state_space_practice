@@ -1,0 +1,31 @@
+{
+  "case": "low-ess",
+  "command": [
+    "/Users/edeno/Documents/GitHub/state_space_practice/.venv/bin/python",
+    "notebooks/multi_map_phase3_q2_failure_diagnose.py",
+    "--input",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/confirmation-4300-drift.json",
+    "--family",
+    "drift_k2",
+    "--fold",
+    "0",
+    "--seeds",
+    "71",
+    "1071",
+    "--output",
+    "/Users/edeno/Documents/GitHub/state_space_practice/docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/low-ess.json"
+  ],
+  "started_utc": "2026-10-14T20:34:56.014613+00:00",
+  "wall_seconds": 17.14718716708012,
+  "cap_seconds": 60,
+  "capped": false,
+  "exit_code": 0,
+  "child_user_cpu_seconds": 31.867773,
+  "child_system_cpu_seconds": 4.840336,
+  "max_rss_bytes": 1596522496,
+  "rss_scope": "Sequential-controller child high-water mark, not per-child peak",
+  "source_freeze_sha256": "bd08f756f67d9edf63ea961c767cde77bf4991a41e2f235bf6721d666ab66a47",
+  "input_sha256": "448ba8655401054331a88787c077a0f7042b3b4a6df1b60d020768963e0831ac",
+  "output_sha256": "3d348961bdffcbddd07759ccbd7f76255f292a9379ae8105fcc148cb54ba138c",
+  "breeze_used": false
+}

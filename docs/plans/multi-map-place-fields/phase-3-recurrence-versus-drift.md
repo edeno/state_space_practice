@@ -9,7 +9,11 @@ limitations. The user then selected Question 2: its [bounded local study](../../
 is delivered, but all four confirmation mechanism comparisons remain unresolved
 because some K=2 predictive integrals fail qualification. Total active-run cost
 was 8m54s, including failed/capped attempts, with zero Breeze dispatches. Questions
-3–4 and the broader Phase 3 qualification remain open. The report below describes
+3–4 and the broader Phase 3 qualification remain open. A subsequent user-approved
+[numerical diagnosis](../../validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/README.md)
+reproduced an unfinished optimizer start and importance-weight concentration in
+27.57 seconds. Combined active-run cost is now 9m22s; no production repair or new
+scientific confirmation was launched. The report below describes
 the earlier bounded implementation and evidence, not completion of these gates.
 
 **Status: bounded implementation and authorized synthetic/J16 study delivered on

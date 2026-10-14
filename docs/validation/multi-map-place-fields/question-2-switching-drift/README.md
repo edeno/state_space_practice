@@ -195,3 +195,21 @@ Independent source, numerical, admission and final evidence reviews are retained
 under [review/](review/). The final affected-check run and final review receipt
 record validation of the committed implementation and report. Phase 3 and its
 larger numerical and mechanism-qualification gates remain open.
+
+## Authorized follow-up: numerical failure diagnosis
+
+The user subsequently approved a bounded diagnosis using the saved fits. The
+[diagnostic report](failure-diagnosis/README.md) reproduces the two selected
+failures exactly in **27.57 seconds**, with no training refit or production change.
+The curvature failure is an unfinished second A-only optimizer start; the low-ESS
+case concentrates 89–97% of represented joint-integral weight on one draw. These
+identify distinct solver/proposal problems, not a physical-map explanation.
+
+Combined active-run spending is now **562.03 seconds (9m22s)**, with **337.97
+seconds** of the original 900 remaining and zero Breeze dispatches. Ten diagnostic
+checks and independent source/result review pass. The report proposes a capped
+solver/proposal repair pilot and separately gated development validation; neither
+has been launched. Fresh four-case confirmation does not fit the remaining budget
+at the measured buffered service cost. The original scientific evidence and its
+review remain preserved at `cf93412`, and all four scientific comparisons remain
+unresolved.

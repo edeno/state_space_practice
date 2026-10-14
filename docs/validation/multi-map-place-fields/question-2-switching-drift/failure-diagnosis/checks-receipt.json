@@ -1,0 +1,30 @@
+{
+  "schema": "phase3-question2-failure-diagnosis-checks-v1",
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "src/state_space_practice/tests/test_phase3_q2_failure_diagnose.py",
+    "src/state_space_practice/tests/test_phase3_q2_failure_stage.py"
+  ],
+  "passed": 10,
+  "seconds": 1.7,
+  "exit_code": 0,
+  "coverage": [
+    "Bitwise observer equivalence on legacy and cached dynamic likelihood paths",
+    "Unchanged saddle rejection with prechecker spectrum retained",
+    "Weight concentration and exact decomposition",
+    "Reconstruction tamper/no-training-fit controls",
+    "Original-failure/scalar-replay agreement",
+    "Real dummy subprocess completion/error/timeout and no-overwrite/source freeze controls"
+  ],
+  "source_hashes": {
+    "notebooks/multi_map_phase3_q2_failure_diagnose.py": "d6974fa84b1830ac61192007a3ea6a846fdc65e010a915072c27645043d0ddb5",
+    "src/state_space_practice/tests/test_phase3_q2_failure_diagnose.py": "f56682120652b42a45257e9a16f1d3cb094e1d7c7c345c846d0ad6c7d18f3a3c",
+    "src/state_space_practice/tests/test_phase3_q2_failure_stage.py": "cdc6141f01ebd8d7b327a285fdb19503cac91abcfc1b00cbfa1c99f3cdc20c57",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/run_stage.py": "9067b0cf84f3a9e6e3443a06a95fc671dc1accb076bda0b973a0589b6fff7b4e"
+  },
+  "ruff": "All four new Python files pass",
+  "scope": "Mechanical/tiny numerical tests only; no saved scientific case replay and no model training fits"
+}
