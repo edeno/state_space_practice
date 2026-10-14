@@ -16,7 +16,7 @@ from typing import Any, cast
 import numpy as np
 from numpy.typing import NDArray
 
-from state_space_practice.recordings import CountBlock, release_mapped_pages
+from state_space_practice.recordings import CountBlock, write_mapped_block
 
 
 class ChronicMultiMapRecording:
@@ -33,16 +33,19 @@ class ChronicMultiMapRecording:
         dt: float = 0.02,
         seed: int = 1,
         dropout: bool = True,
+        dwell_bins: int = 1600,
     ) -> None:
         if (
             min(n_neurons, n_basis, n_grid, n_maps, *lengths) < 1
             or n_grid < n_basis
             or dt <= 0
+            or dwell_bins < 1
         ):
             raise ValueError("Positive dimensions/dt and grid >= basis required")
         self.n_neurons, self.n_basis, self.n_covariates = n_neurons, n_basis, 0
         self.lengths = lengths
         self.dt, self.seed, self.n_maps, self.dropout = dt, seed, n_maps, dropout
+        self.dwell_bins = dwell_bins
         x = np.arange(n_grid) / n_grid
         centers = np.arange(n_basis) / n_basis
         distance = np.abs(x[:, None] - centers[None])
@@ -68,6 +71,8 @@ class ChronicMultiMapRecording:
             seed=seed,
             n_maps=n_maps,
             dropout=dropout,
+            dwell_bins=dwell_bins,
+            generator_version="chronic-matched-v2",
         )
         self.fingerprint = hashlib.sha256(
             json.dumps(
@@ -96,10 +101,9 @@ class ChronicMultiMapRecording:
     def true_states(self, visit: int, start: int, stop: int) -> NDArray[np.int64]:
         # Real independent visits return A-B-A, with repeated within-visit switches
         # on long scale workloads. Synthetic truth is never passed to the fitter.
-        dwell = max(1, min(self.lengths) // 2)
-        return ((np.arange(start, stop) // dwell + visit) % self.n_maps).astype(
-            np.int64
-        )
+        return (
+            (np.arange(start, stop) // self.dwell_bins + visit) % self.n_maps
+        ).astype(np.int64)
 
     def read_counts(
         self, visit: int, start: int, stop: int, neurons: slice
@@ -175,18 +179,20 @@ class ChronicMultiMapRecording:
             )
             for start in range(0, length, chunk_size):
                 stop = min(start + chunk_size, length)
-                indices[start:stop] = self.read_indices(visit, start, stop)
+                write_mapped_block(
+                    indices, slice(start, stop), self.read_indices(visit, start, stop)
+                )
                 for neuron in range(0, self.n_neurons, neuron_batch_size):
                     neurons = slice(
                         neuron, min(neuron + neuron_batch_size, self.n_neurons)
                     )
-                    counts[start:stop, neurons] = self.read_counts(
-                        visit, start, stop, neurons
-                    ).counts
+                    write_mapped_block(
+                        counts,
+                        (slice(start, stop), neurons),
+                        self.read_counts(visit, start, stop, neurons).counts,
+                    )
                 counts.flush()
                 indices.flush()
-                release_mapped_pages(counts)
-                release_mapped_pages(indices)
             availability = (
                 np.ones(self.n_neurons, bool)
                 if not self.dropout

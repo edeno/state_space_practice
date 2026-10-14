@@ -61,6 +61,7 @@ def main() -> None:
         "--hmm-algorithm", choices=["sequential", "parallel"], default="parallel"
     )
     parser.add_argument("--seed", type=int, default=717)
+    parser.add_argument("--dwell-seconds", type=float, default=30.0)
     parser.add_argument("--dropout", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
@@ -78,6 +79,7 @@ def main() -> None:
         dt=args.dt,
         seed=args.seed,
         dropout=args.dropout,
+        dwell_bins=max(1, int(round(args.dwell_seconds / args.dt))),
     )
     start = time.perf_counter()
     manifest = (
@@ -95,7 +97,9 @@ def main() -> None:
     source = NpyRecording(manifest)
     if source.declared_fingerprint != generator.fingerprint:
         raise ValueError(
-            "Input manifest does not match the declared generator configuration"
+            "Input manifest does not match the declared generator configuration. "
+            "Legacy manifests predate explicit dwell_bins; regenerate inputs or "
+            "rerun their archived source commit. Historical reports remain unchanged."
         )
     training = VisitSubset(source, tuple(range(args.visits)))
     heldout = VisitSubset(source, (args.visits,))
