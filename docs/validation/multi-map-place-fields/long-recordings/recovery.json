@@ -1,0 +1,95 @@
+{
+  "scope": "Matched static Poisson maps; training A-B-A visits and untouched B-A visits, changing unit availability. Label permutation frozen on training visit 0. Unsupported fields remain in unconditional recovery metrics. No drift, gain, identity-error or biological-recurrence claim.",
+  "configuration": {
+    "dt": 0.1,
+    "n_neurons": 16,
+    "n_basis": 8,
+    "n_grid": 64,
+    "training_visits": 3,
+    "heldout_visits": 2,
+    "bins_per_visit": 3200
+  },
+  "results": [
+    {
+      "seed": 921,
+      "training_accuracy": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "heldout_conditional_state_accuracy": [
+        1.0,
+        1.0
+      ],
+      "minimum_qualified_field_correlation": 0.9625563588933637,
+      "minimum_unconditional_field_correlation": -0.8698233991056128,
+      "unsupported_neuron_map_count": 2,
+      "identity_overlap_connected": true,
+      "heldout_forward_score": -27149.926630685317,
+      "converged": true,
+      "accepted_objectives": [
+        -39993.25170561352,
+        -39956.3857871734,
+        -39947.853132214004,
+        -39947.078955717305,
+        -39947.07098991639
+      ],
+      "fit_seconds": 2.5427967091090977,
+      "input_fingerprint": "7bd99674f7ca0a72a55826ca88d081014978991b5f6573a5893d0a9b102c3546"
+    },
+    {
+      "seed": 922,
+      "training_accuracy": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "heldout_conditional_state_accuracy": [
+        1.0,
+        1.0
+      ],
+      "minimum_qualified_field_correlation": 0.9489887297034574,
+      "minimum_unconditional_field_correlation": -0.6965186941657036,
+      "unsupported_neuron_map_count": 2,
+      "identity_overlap_connected": true,
+      "heldout_forward_score": -27614.56160039303,
+      "converged": true,
+      "accepted_objectives": [
+        -39430.39325204249,
+        -39392.83695755817,
+        -39384.812043851205,
+        -39384.31717561882,
+        -39384.30837723463
+      ],
+      "fit_seconds": 0.9180598750244826,
+      "input_fingerprint": "ad076a6038fde7a4ae32011ce8be319ef321a751d74c445c22331f020e5def9f"
+    },
+    {
+      "seed": 923,
+      "training_accuracy": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "heldout_conditional_state_accuracy": [
+        1.0,
+        1.0
+      ],
+      "minimum_qualified_field_correlation": 0.8984642529599761,
+      "minimum_unconditional_field_correlation": -0.9009518978968285,
+      "unsupported_neuron_map_count": 2,
+      "identity_overlap_connected": true,
+      "heldout_forward_score": -26982.33356154522,
+      "converged": true,
+      "accepted_objectives": [
+        -40085.90585522598,
+        -40047.21109443052,
+        -40039.64415455175,
+        -40039.2732093375,
+        -40039.268786500674
+      ],
+      "fit_seconds": 0.9090757081285119,
+      "input_fingerprint": "16b77437843d01dea573de50b1868659de42caa4aa41fb4e60f1a409af767740"
+    }
+  ]
+}
