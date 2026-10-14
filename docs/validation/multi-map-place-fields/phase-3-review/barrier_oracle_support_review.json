@@ -1,0 +1,2203 @@
+{
+  "schema": "phase3-barrier-oracle-support-review-v1",
+  "scope": "Fit-free true-state context exposure; no fitted recovery, final score selection, remote calls or benchmark dispatch",
+  "manifest_sha256": "5d35b6959436a45e2835f7c941f5bc24e97dc585d7790aa73a28e4360e58fde5",
+  "current_source_sha256": {
+    "src/state_space_practice/simulate/barrier_cycle.py": "deddc4561f474bd153b04de91fb97dd50569d7b34167dfb9447163ed1ba1beab",
+    "src/state_space_practice/multi_map_diagnostics.py": "12d775c1f44a70463a2994a9a2f243a44255beedf86da320ffc078ab1218e8e7",
+    "notebooks/multi_map_phase3_extended.py": "6044a845a10bbc2a45ea03869e079d96bdca3c1b006788aaa489bfaa723acb57"
+  },
+  "frozen_source_sha256": {
+    "src/state_space_practice/simulate/barrier_cycle.py": "deddc4561f474bd153b04de91fb97dd50569d7b34167dfb9447163ed1ba1beab",
+    "src/state_space_practice/multi_map_diagnostics.py": "12d775c1f44a70463a2994a9a2f243a44255beedf86da320ffc078ab1218e8e7",
+    "notebooks/multi_map_phase3_extended.py": "6044a845a10bbc2a45ea03869e079d96bdca3c1b006788aaa489bfaa723acb57"
+  },
+  "frozen_current_match": true,
+  "support_contract": {
+    "seconds": 1.0,
+    "independent_visits": 2,
+    "confidence": 0.8,
+    "minimum_final_fraction": 0.8,
+    "context": "physical bin \u00d7 direction/stationary \u00d7 geometry \u00d7 measured route \u00d7 phase \u00d7 speed \u00d7 registered cell"
+  },
+  "frozen_controls": [
+    {
+      "case": "barrier-return-early",
+      "role": "final",
+      "seed": 2200,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 2960,
+        "fraction": 0.7756813417190775,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 2960,
+            "fraction": 0.7756813417190775
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 7368,
+        "fraction": 0.9654088050314465,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 3816,
+            "fraction": 1.0
+          },
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3552,
+            "fraction": 0.9308176100628931
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 44,
+      "observed_training_contexts": 65
+    },
+    {
+      "case": "barrier-return-early",
+      "role": "final",
+      "seed": 2201,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3396,
+        "fraction": 0.889937106918239,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3396,
+            "fraction": 0.889937106918239
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 6996,
+        "fraction": 0.9166666666666666,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 3816,
+            "fraction": 1.0
+          },
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3180,
+            "fraction": 0.8333333333333334
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 48,
+      "observed_training_contexts": 66
+    },
+    {
+      "case": "barrier-return-late",
+      "role": "final",
+      "seed": 2200,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2200,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3012,
+        "fraction": 0.789308176100629,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 3012,
+            "fraction": 0.789308176100629
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 5784,
+        "fraction": 0.7578616352201258,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3484,
+            "fraction": 0.9129979035639413
+          },
+          "1": {
+            "entries": 3816,
+            "supported_entries": 2300,
+            "fraction": 0.6027253668763103
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": false,
+      "qualified_contexts": 42,
+      "observed_training_contexts": 67
+    },
+    {
+      "case": "barrier-return-late",
+      "role": "final",
+      "seed": 2201,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2201,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 2892,
+        "fraction": 0.7578616352201258,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 2892,
+            "fraction": 0.7578616352201258
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 6420,
+        "fraction": 0.8411949685534591,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3528,
+            "fraction": 0.9245283018867925
+          },
+          "1": {
+            "entries": 3816,
+            "supported_entries": 2892,
+            "fraction": 0.7578616352201258
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 49,
+      "observed_training_contexts": 68
+    },
+    {
+      "case": "barrier-return-sham",
+      "role": "final",
+      "seed": 2200,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2200,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 6
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3792,
+        "fraction": 0.9937106918238994,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3792,
+            "fraction": 0.9937106918238994
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 7560,
+        "fraction": 0.9905660377358491,
+        "by_geometry": {
+          "0": {
+            "entries": 7632,
+            "supported_entries": 7560,
+            "fraction": 0.9905660377358491
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 36,
+      "observed_training_contexts": 41
+    },
+    {
+      "case": "barrier-return-sham",
+      "role": "final",
+      "seed": 2201,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2201,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 6
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3792,
+        "fraction": 0.9937106918238994,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3792,
+            "fraction": 0.9937106918238994
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 7548,
+        "fraction": 0.9889937106918238,
+        "by_geometry": {
+          "0": {
+            "entries": 7632,
+            "supported_entries": 7548,
+            "fraction": 0.9889937106918238
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 36,
+      "observed_training_contexts": 42
+    },
+    {
+      "case": "barrier-return-reverse-route",
+      "role": "final",
+      "seed": 2200,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2200,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3064,
+        "fraction": 0.8029350104821803,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3064,
+            "fraction": 0.8029350104821803
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 7280,
+        "fraction": 0.9538784067085954,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 3732,
+            "fraction": 0.9779874213836478
+          },
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3548,
+            "fraction": 0.929769392033543
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 45,
+      "observed_training_contexts": 70
+    },
+    {
+      "case": "barrier-return-reverse-route",
+      "role": "final",
+      "seed": 2201,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2201,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3400,
+        "fraction": 0.8909853249475891,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3400,
+            "fraction": 0.8909853249475891
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 7068,
+        "fraction": 0.9261006289308176,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 3780,
+            "fraction": 0.9905660377358491
+          },
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3288,
+            "fraction": 0.8616352201257862
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 50,
+      "observed_training_contexts": 71
+    },
+    {
+      "case": "barrier-map_specific_drift-early",
+      "role": "final",
+      "seed": 2200,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "mechanism": "map_specific_drift"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 2960,
+        "fraction": 0.7756813417190775,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 2960,
+            "fraction": 0.7756813417190775
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 7368,
+        "fraction": 0.9654088050314465,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 3816,
+            "fraction": 1.0
+          },
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3552,
+            "fraction": 0.9308176100628931
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 44,
+      "observed_training_contexts": 65
+    },
+    {
+      "case": "barrier-map_specific_drift-early",
+      "role": "final",
+      "seed": 2201,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "mechanism": "map_specific_drift"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3396,
+        "fraction": 0.889937106918239,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3396,
+            "fraction": 0.889937106918239
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 6996,
+        "fraction": 0.9166666666666666,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 3816,
+            "fraction": 1.0
+          },
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3180,
+            "fraction": 0.8333333333333334
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 48,
+      "observed_training_contexts": 66
+    },
+    {
+      "case": "barrier-map_specific_drift-late",
+      "role": "final",
+      "seed": 2200,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2200,
+        "mechanism": "map_specific_drift"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3012,
+        "fraction": 0.789308176100629,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 3012,
+            "fraction": 0.789308176100629
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 5784,
+        "fraction": 0.7578616352201258,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3484,
+            "fraction": 0.9129979035639413
+          },
+          "1": {
+            "entries": 3816,
+            "supported_entries": 2300,
+            "fraction": 0.6027253668763103
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": false,
+      "qualified_contexts": 42,
+      "observed_training_contexts": 67
+    },
+    {
+      "case": "barrier-map_specific_drift-late",
+      "role": "final",
+      "seed": 2201,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2201,
+        "mechanism": "map_specific_drift"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 2892,
+        "fraction": 0.7578616352201258,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 2892,
+            "fraction": 0.7578616352201258
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 6420,
+        "fraction": 0.8411949685534591,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3528,
+            "fraction": 0.9245283018867925
+          },
+          "1": {
+            "entries": 3816,
+            "supported_entries": 2892,
+            "fraction": 0.7578616352201258
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 49,
+      "observed_training_contexts": 68
+    },
+    {
+      "case": "barrier-map_specific_drift-sham",
+      "role": "final",
+      "seed": 2200,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2200,
+        "mechanism": "map_specific_drift"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 6
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3792,
+        "fraction": 0.9937106918238994,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3792,
+            "fraction": 0.9937106918238994
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 7560,
+        "fraction": 0.9905660377358491,
+        "by_geometry": {
+          "0": {
+            "entries": 7632,
+            "supported_entries": 7560,
+            "fraction": 0.9905660377358491
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 36,
+      "observed_training_contexts": 41
+    },
+    {
+      "case": "barrier-map_specific_drift-sham",
+      "role": "final",
+      "seed": 2201,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2201,
+        "mechanism": "map_specific_drift"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 6
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3792,
+        "fraction": 0.9937106918238994,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3792,
+            "fraction": 0.9937106918238994
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 7548,
+        "fraction": 0.9889937106918238,
+        "by_geometry": {
+          "0": {
+            "entries": 7632,
+            "supported_entries": 7548,
+            "fraction": 0.9889937106918238
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 36,
+      "observed_training_contexts": 42
+    },
+    {
+      "case": "barrier-map_specific_drift-reverse-route",
+      "role": "final",
+      "seed": 2200,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2200,
+        "mechanism": "map_specific_drift"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3064,
+        "fraction": 0.8029350104821803,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3064,
+            "fraction": 0.8029350104821803
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 7280,
+        "fraction": 0.9538784067085954,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 3732,
+            "fraction": 0.9779874213836478
+          },
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3548,
+            "fraction": 0.929769392033543
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 45,
+      "observed_training_contexts": 70
+    },
+    {
+      "case": "barrier-map_specific_drift-reverse-route",
+      "role": "final",
+      "seed": 2201,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2201,
+        "mechanism": "map_specific_drift"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 3816,
+        "supported_entries": 3400,
+        "fraction": 0.8909853249475891,
+        "by_geometry": {
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3400,
+            "fraction": 0.8909853249475891
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 7632,
+        "supported_entries": 7068,
+        "fraction": 0.9261006289308176,
+        "by_geometry": {
+          "1": {
+            "entries": 3816,
+            "supported_entries": 3780,
+            "fraction": 0.9905660377358491
+          },
+          "0": {
+            "entries": 3816,
+            "supported_entries": 3288,
+            "fraction": 0.8616352201257862
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 50,
+      "observed_training_contexts": 71
+    },
+    {
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "seed": 2300,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2300,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 5736,
+        "supported_entries": 3620,
+        "fraction": 0.6311018131101813,
+        "by_geometry": {
+          "1": {
+            "entries": 5736,
+            "supported_entries": 3620,
+            "fraction": 0.6311018131101813
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 11472,
+        "supported_entries": 8468,
+        "fraction": 0.7381450488145049,
+        "by_geometry": {
+          "0": {
+            "entries": 5736,
+            "supported_entries": 5628,
+            "fraction": 0.9811715481171548
+          },
+          "1": {
+            "entries": 5736,
+            "supported_entries": 2840,
+            "fraction": 0.49511854951185497
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": false,
+      "qualified_contexts": 54,
+      "observed_training_contexts": 90
+    },
+    {
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "seed": 2301,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2301,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 5736,
+        "supported_entries": 3848,
+        "fraction": 0.6708507670850767,
+        "by_geometry": {
+          "1": {
+            "entries": 5736,
+            "supported_entries": 3848,
+            "fraction": 0.6708507670850767
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 11472,
+        "supported_entries": 8664,
+        "fraction": 0.7552301255230126,
+        "by_geometry": {
+          "0": {
+            "entries": 5736,
+            "supported_entries": 5688,
+            "fraction": 0.9916317991631799
+          },
+          "1": {
+            "entries": 5736,
+            "supported_entries": 2976,
+            "fraction": 0.5188284518828452
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": false,
+      "qualified_contexts": 54,
+      "observed_training_contexts": 86
+    },
+    {
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "seed": 2302,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2302,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 5736,
+        "supported_entries": 4848,
+        "fraction": 0.8451882845188284,
+        "by_geometry": {
+          "1": {
+            "entries": 5736,
+            "supported_entries": 4848,
+            "fraction": 0.8451882845188284
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 11472,
+        "supported_entries": 10180,
+        "fraction": 0.8873779637377964,
+        "by_geometry": {
+          "0": {
+            "entries": 5736,
+            "supported_entries": 5352,
+            "fraction": 0.9330543933054394
+          },
+          "1": {
+            "entries": 5736,
+            "supported_entries": 4828,
+            "fraction": 0.8417015341701534
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 52,
+      "observed_training_contexts": 84
+    },
+    {
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "seed": 2303,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2303,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 5736,
+        "supported_entries": 4952,
+        "fraction": 0.8633193863319386,
+        "by_geometry": {
+          "1": {
+            "entries": 5736,
+            "supported_entries": 4952,
+            "fraction": 0.8633193863319386
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 11472,
+        "supported_entries": 10124,
+        "fraction": 0.8824965132496513,
+        "by_geometry": {
+          "0": {
+            "entries": 5736,
+            "supported_entries": 5180,
+            "fraction": 0.903068340306834
+          },
+          "1": {
+            "entries": 5736,
+            "supported_entries": 4944,
+            "fraction": 0.8619246861924686
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 51,
+      "observed_training_contexts": 88
+    },
+    {
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "seed": 2304,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2304,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 5736,
+        "supported_entries": 4920,
+        "fraction": 0.8577405857740585,
+        "by_geometry": {
+          "1": {
+            "entries": 5736,
+            "supported_entries": 4920,
+            "fraction": 0.8577405857740585
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 11472,
+        "supported_entries": 10536,
+        "fraction": 0.9184100418410042,
+        "by_geometry": {
+          "0": {
+            "entries": 5736,
+            "supported_entries": 5592,
+            "fraction": 0.9748953974895398
+          },
+          "1": {
+            "entries": 5736,
+            "supported_entries": 4944,
+            "fraction": 0.8619246861924686
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 61,
+      "observed_training_contexts": 88
+    },
+    {
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "seed": 2305,
+      "config": {
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2305,
+        "mechanism": "return"
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 5736,
+        "supported_entries": 4948,
+        "fraction": 0.8626220362622036,
+        "by_geometry": {
+          "1": {
+            "entries": 5736,
+            "supported_entries": 4948,
+            "fraction": 0.8626220362622036
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 11472,
+        "supported_entries": 10548,
+        "fraction": 0.9194560669456067,
+        "by_geometry": {
+          "0": {
+            "entries": 5736,
+            "supported_entries": 5676,
+            "fraction": 0.9895397489539749
+          },
+          "1": {
+            "entries": 5736,
+            "supported_entries": 4872,
+            "fraction": 0.8493723849372385
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 63,
+      "observed_training_contexts": 90
+    }
+  ],
+  "validation_duration_checks": [
+    {
+      "case": "duration-check-120-early",
+      "role": "validation",
+      "seed": 2100,
+      "config": {
+        "seed": 2100,
+        "mechanism": "return",
+        "bins_per_trial": 120,
+        "counterbalanced": false,
+        "spatial_rank": 4
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 11496,
+        "supported_entries": 10876,
+        "fraction": 0.9460681976339597,
+        "by_geometry": {
+          "0": {
+            "entries": 11496,
+            "supported_entries": 10876,
+            "fraction": 0.9460681976339597
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 22992,
+        "supported_entries": 22236,
+        "fraction": 0.9671189979123174,
+        "by_geometry": {
+          "1": {
+            "entries": 11496,
+            "supported_entries": 11364,
+            "fraction": 0.988517745302714
+          },
+          "0": {
+            "entries": 11496,
+            "supported_entries": 10872,
+            "fraction": 0.9457202505219207
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 63,
+      "observed_training_contexts": 84
+    },
+    {
+      "case": "duration-check-120-early",
+      "role": "validation",
+      "seed": 2101,
+      "config": {
+        "seed": 2101,
+        "mechanism": "return",
+        "bins_per_trial": 120,
+        "counterbalanced": false,
+        "spatial_rank": 4
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 11496,
+        "supported_entries": 10848,
+        "fraction": 0.9436325678496869,
+        "by_geometry": {
+          "0": {
+            "entries": 11496,
+            "supported_entries": 10848,
+            "fraction": 0.9436325678496869
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 22992,
+        "supported_entries": 22180,
+        "fraction": 0.9646833681280446,
+        "by_geometry": {
+          "1": {
+            "entries": 11496,
+            "supported_entries": 11328,
+            "fraction": 0.9853862212943633
+          },
+          "0": {
+            "entries": 11496,
+            "supported_entries": 10852,
+            "fraction": 0.9439805149617259
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 63,
+      "observed_training_contexts": 87
+    },
+    {
+      "case": "duration-check-120-late",
+      "role": "validation",
+      "seed": 2100,
+      "config": {
+        "seed": 2100,
+        "mechanism": "return",
+        "bins_per_trial": 120,
+        "counterbalanced": true,
+        "spatial_rank": 4
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 11496,
+        "supported_entries": 10992,
+        "fraction": 0.9561586638830898,
+        "by_geometry": {
+          "1": {
+            "entries": 11496,
+            "supported_entries": 10992,
+            "fraction": 0.9561586638830898
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 22992,
+        "supported_entries": 22236,
+        "fraction": 0.9671189979123174,
+        "by_geometry": {
+          "0": {
+            "entries": 11496,
+            "supported_entries": 11292,
+            "fraction": 0.9822546972860126
+          },
+          "1": {
+            "entries": 11496,
+            "supported_entries": 10944,
+            "fraction": 0.9519832985386222
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 66,
+      "observed_training_contexts": 87
+    },
+    {
+      "case": "duration-check-120-late",
+      "role": "validation",
+      "seed": 2101,
+      "config": {
+        "seed": 2101,
+        "mechanism": "return",
+        "bins_per_trial": 120,
+        "counterbalanced": true,
+        "spatial_rank": 4
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 11496,
+        "supported_entries": 11028,
+        "fraction": 0.9592901878914405,
+        "by_geometry": {
+          "1": {
+            "entries": 11496,
+            "supported_entries": 11028,
+            "fraction": 0.9592901878914405
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 22992,
+        "supported_entries": 22296,
+        "fraction": 0.9697286012526096,
+        "by_geometry": {
+          "0": {
+            "entries": 11496,
+            "supported_entries": 11268,
+            "fraction": 0.9801670146137788
+          },
+          "1": {
+            "entries": 11496,
+            "supported_entries": 11028,
+            "fraction": 0.9592901878914405
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 66,
+      "observed_training_contexts": 87
+    },
+    {
+      "case": "duration-check-240-early",
+      "role": "validation",
+      "seed": 2100,
+      "config": {
+        "seed": 2100,
+        "mechanism": "return",
+        "bins_per_trial": 240,
+        "counterbalanced": false,
+        "spatial_rank": 4
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 23016,
+        "supported_entries": 22276,
+        "fraction": 0.9678484532499131,
+        "by_geometry": {
+          "0": {
+            "entries": 23016,
+            "supported_entries": 22276,
+            "fraction": 0.9678484532499131
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 46032,
+        "supported_entries": 45136,
+        "fraction": 0.9805352798053528,
+        "by_geometry": {
+          "1": {
+            "entries": 23016,
+            "supported_entries": 22848,
+            "fraction": 0.9927007299270073
+          },
+          "0": {
+            "entries": 23016,
+            "supported_entries": 22288,
+            "fraction": 0.9683698296836983
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 76,
+      "observed_training_contexts": 101
+    },
+    {
+      "case": "duration-check-240-early",
+      "role": "validation",
+      "seed": 2101,
+      "config": {
+        "seed": 2101,
+        "mechanism": "return",
+        "bins_per_trial": 240,
+        "counterbalanced": false,
+        "spatial_rank": 4
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "training_visits_by_geometry": {
+        "0": 2,
+        "1": 4
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 23016,
+        "supported_entries": 22256,
+        "fraction": 0.9669794925269378,
+        "by_geometry": {
+          "0": {
+            "entries": 23016,
+            "supported_entries": 22256,
+            "fraction": 0.9669794925269378
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 46032,
+        "supported_entries": 44924,
+        "fraction": 0.9759297879735835,
+        "by_geometry": {
+          "1": {
+            "entries": 23016,
+            "supported_entries": 22668,
+            "fraction": 0.9848800834202294
+          },
+          "0": {
+            "entries": 23016,
+            "supported_entries": 22256,
+            "fraction": 0.9669794925269378
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 73,
+      "observed_training_contexts": 99
+    },
+    {
+      "case": "duration-check-240-late",
+      "role": "validation",
+      "seed": 2100,
+      "config": {
+        "seed": 2100,
+        "mechanism": "return",
+        "bins_per_trial": 240,
+        "counterbalanced": true,
+        "spatial_rank": 4
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 23016,
+        "supported_entries": 22260,
+        "fraction": 0.9671532846715328,
+        "by_geometry": {
+          "1": {
+            "entries": 23016,
+            "supported_entries": 22260,
+            "fraction": 0.9671532846715328
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 46032,
+        "supported_entries": 45036,
+        "fraction": 0.9783628779979145,
+        "by_geometry": {
+          "0": {
+            "entries": 23016,
+            "supported_entries": 22908,
+            "fraction": 0.9953076120959332
+          },
+          "1": {
+            "entries": 23016,
+            "supported_entries": 22128,
+            "fraction": 0.9614181438998958
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 81,
+      "observed_training_contexts": 101
+    },
+    {
+      "case": "duration-check-240-late",
+      "role": "validation",
+      "seed": 2101,
+      "config": {
+        "seed": 2101,
+        "mechanism": "return",
+        "bins_per_trial": 240,
+        "counterbalanced": true,
+        "spatial_rank": 4
+      },
+      "geometry_epochs": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "training_visits_by_geometry": {
+        "0": 4,
+        "1": 2
+      },
+      "oracle_validation": {
+        "visits": [
+          6,
+          7
+        ],
+        "entries": 23016,
+        "supported_entries": 22116,
+        "fraction": 0.9608967674661105,
+        "by_geometry": {
+          "1": {
+            "entries": 23016,
+            "supported_entries": 22116,
+            "fraction": 0.9608967674661105
+          }
+        }
+      },
+      "oracle_final": {
+        "visits": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "entries": 46032,
+        "supported_entries": 44700,
+        "fraction": 0.9710636079249217,
+        "by_geometry": {
+          "0": {
+            "entries": 23016,
+            "supported_entries": 22632,
+            "fraction": 0.9833159541188738
+          },
+          "1": {
+            "entries": 23016,
+            "supported_entries": 22068,
+            "fraction": 0.9588112617309698
+          }
+        }
+      },
+      "meets_final_coverage_gate_with_true_states": true,
+      "qualified_contexts": 73,
+      "observed_training_contexts": 99
+    }
+  ]
+}

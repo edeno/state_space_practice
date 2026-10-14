@@ -99,7 +99,7 @@ The implementation, targeted tests and development reviews are largely finished.
 The main remaining cost is the reference ensemble, followed by unfinished
 qualification/scale jobs, final aggregation/figures and independent completion
 review. The largest joint numerical gate remains failed. A fit-free independent
-oracle support audit also found inadequate final support in late barrier seed 2200
+[oracle support audit](../../validation/multi-map-place-fields/phase-3-review/barrier-oracle-support-review.md) also found inadequate final support in late barrier seed 2200
 (75.8%) and held-out rank-10 seeds 2300/2301 (73.8%/75.5%) under the 80% support
 criterion. These truth-state exposure diagnostics do not establish fitted recovery;
 the frozen failures must remain. A separate adequately covered positive control
