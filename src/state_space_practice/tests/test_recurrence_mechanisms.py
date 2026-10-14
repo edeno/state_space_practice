@@ -171,3 +171,50 @@ def test_neuron_population_extension_preserves_observations_for_calibration():
             small.observations.masks[v], large.observations.masks[v][:, :4]
         )
         assert_array_equal(small.truth.map_rates[v], large.truth.map_rates[v][:, :4])
+
+
+def test_later_distinct_map_is_unseen_in_training_and_preserves_population_prefix():
+    cfg = MechanismConfig(
+        scenario="later_distinct_map", n_neurons=4, bins_per_visit=180
+    )
+    small = simulate_mechanism(cfg)
+    large = simulate_mechanism(replace(cfg, n_neurons=8))
+    assert set(np.concatenate(small.truth.states[:4])) == {0, 1}
+    assert_array_equal(small.truth.states[5], np.ones(cfg.bins_per_visit, int))
+    assert_array_equal(small.truth.states[6], np.full(cfg.bins_per_visit, 2))
+    for v in range(cfg.n_visits):
+        assert small.truth.map_rates[v].shape[-1] == 3
+        assert_array_equal(small.truth.map_rates[v], large.truth.map_rates[v][:, :4])
+        assert_array_equal(
+            small.observations.counts[v], large.observations.counts[v][:, :4]
+        )
+    assert (
+        np.max(
+            np.abs(
+                small.truth.map_rates[6][:, :, 2] - small.truth.map_rates[6][:, :, 0]
+            )
+        )
+        > 1
+    )
+
+
+def test_calendar_gaps_change_elapsed_drift_without_changing_motion_or_experience_drift():
+    cfg = MechanismConfig(
+        scenario="mixed", n_neurons=4, bins_per_visit=180, drift_clock="experience"
+    )
+    short = simulate_mechanism(cfg)
+    long = simulate_mechanism(replace(cfg, calendar_gap_scale=5))
+    assert_allclose(
+        long.observations.calendar_days, short.observations.calendar_days * 5
+    )
+    for v in range(cfg.n_visits):
+        assert_array_equal(short.truth.clean_position[v], long.truth.clean_position[v])
+        assert_array_equal(short.truth.realized_rates[v], long.truth.realized_rates[v])
+        assert_array_equal(short.observations.counts[v], long.observations.counts[v])
+    elapsed = simulate_mechanism(
+        replace(cfg, drift_clock="elapsed", calendar_gap_scale=5)
+    )
+    assert (
+        np.max(np.abs(elapsed.truth.realized_rates[-1] - long.truth.realized_rates[-1]))
+        > 1
+    )

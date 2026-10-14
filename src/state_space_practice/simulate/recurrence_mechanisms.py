@@ -38,6 +38,7 @@ SCENARIOS = (
     "balanced_return",
     "local_multiple",
     "local_history",
+    "later_distinct_map",
 )
 
 
@@ -63,6 +64,7 @@ class MechanismConfig:
     drift_clock: str = "elapsed"
     field_asymmetry: float = 0.0
     map_separation_scale: float = 1.0
+    calendar_gap_scale: float = 1.0
 
     def __post_init__(self) -> None:
         if self.scenario not in SCENARIOS:
@@ -94,6 +96,8 @@ class MechanismConfig:
             or not 0 <= self.direction_bias <= 1
             or not 0 <= self.map_separation_scale <= 1
             or min(self.dwell_seconds, self.dwell_shape) <= 0
+            or not np.isfinite(self.calendar_gap_scale)
+            or self.calendar_gap_scale <= 0
             or self.drift_clock not in ("elapsed", "experience")
             or not np.isfinite(
                 [
@@ -335,6 +339,7 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
     matching confidence is excluded in a separately declared sensitivity analysis.
     """
     nn, nt, nv = config.n_neurons, config.bins_per_visit, config.n_visits
+    n_maps = 3 if config.scenario == "later_distinct_map" else 2
     graph_case = config.scenario in ("barrier_local", "barrier_sampling")
     xy, adjacency = _graph() if graph_case else (None, None)
     grid_arc = np.arange(64) * 120 / 64
@@ -371,7 +376,9 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
     for n in range(nn):
         rng = np.random.default_rng(np.random.SeedSequence([config.seed, 1, n]))
         center_rows.append(
-            rng.uniform(0, 120, 2) if xy is None else rng.integers(len(xy), size=2)
+            rng.uniform(0, 120, n_maps)
+            if xy is None
+            else rng.integers(len(xy), size=n_maps)
         )
         secondary_rows.append(
             rng.uniform(0, 120) if xy is None else rng.integers(len(xy))
@@ -392,7 +399,10 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
     calendar_values = [0.0]
     for visit in range(1, nv):
         rng = np.random.default_rng(np.random.SeedSequence([config.seed, 7, visit]))
-        calendar_values.append(calendar_values[-1] + float(rng.uniform(0.5, 2.5)))
+        calendar_values.append(
+            calendar_values[-1]
+            + config.calendar_gap_scale * float(rng.uniform(0.5, 2.5))
+        )
     calendar = np.asarray(calendar_values, dtype=float)
     arrays: dict[str, list[Any]] = {
         key: []
@@ -415,6 +425,7 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
         )
     }
     has_population_state = config.scenario in (
+        "later_distinct_map",
         "balanced_return",
         "return",
         "mixed",
@@ -440,10 +451,13 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
         states = np.full(
             nt,
             visit % 2
-            if config.scenario in ("return", "mixed", "registration_error")
+            if config.scenario
+            in ("return", "mixed", "registration_error", "later_distinct_map")
             else 0,
             dtype=np.int64,
         )
+        if config.scenario == "later_distinct_map" and visit >= 6:
+            states[:] = 2
         if config.scenario in ("markov_oracle", "markov_shared_noise"):
             states[0] = int(rng.integers(2))
             for t in range(1, nt):
@@ -607,7 +621,7 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
         map_rates = np.stack(
             [
                 rates_at(pos, h, stationary, v, np.full(nt, k, dtype=int))
-                for k in range(2)
+                for k in range(n_maps)
             ],
             axis=-1,
         )
@@ -628,8 +642,11 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
             np.full(len(grid_position), 20.0),
             np.full(
                 len(grid_position),
-                visit % 2
-                if config.scenario in ("return", "mixed", "registration_error")
+                2
+                if config.scenario == "later_distinct_map" and visit >= 6
+                else visit % 2
+                if config.scenario
+                in ("return", "mixed", "registration_error", "later_distinct_map")
                 else 0,
             ),
             is_grid=True,
