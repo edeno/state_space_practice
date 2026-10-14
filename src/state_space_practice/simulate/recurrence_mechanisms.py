@@ -35,6 +35,9 @@ SCENARIOS = (
     "stationary_expanding",
     "markov_oracle",
     "markov_shared_noise",
+    "balanced_return",
+    "local_multiple",
+    "local_history",
 )
 
 
@@ -53,6 +56,13 @@ class MechanismConfig:
     strength: float = 1.0
     tracking_gap_seconds: float = 2.0
     observation_corruption: bool = True
+    dwell_seconds: float = 60.0
+    dwell_shape: float = 3.0
+    direction_bias: float = 0.5
+    drift_per_clock_cm: float = 0.9
+    drift_clock: str = "elapsed"
+    field_asymmetry: float = 0.0
+    map_separation_scale: float = 1.0
 
     def __post_init__(self) -> None:
         if self.scenario not in SCENARIOS:
@@ -81,6 +91,19 @@ class MechanismConfig:
             or self.strength < 0
             or self.tracking_gap_seconds < 0
             or not 0 <= self.remap_fraction <= 1
+            or not 0 <= self.direction_bias <= 1
+            or not 0 <= self.map_separation_scale <= 1
+            or min(self.dwell_seconds, self.dwell_shape) <= 0
+            or self.drift_clock not in ("elapsed", "experience")
+            or not np.isfinite(
+                [
+                    self.dwell_seconds,
+                    self.dwell_shape,
+                    self.direction_bias,
+                    self.drift_per_clock_cm,
+                    self.field_asymmetry,
+                ]
+            ).all()
         ):
             raise ValueError("Finite physical parameters and probability required")
 
@@ -153,6 +176,7 @@ class MechanismTruth:
     grid_rates: tuple[NDArray[np.float64], ...]
     falsely_registered_neurons: tuple[int, ...]
     map_rates: tuple[NDArray[np.float64], ...]
+    choice_probabilities: tuple[float, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -237,7 +261,7 @@ def _walk(
             else (0.0, 120.0)
         )
         arc = float(rng.uniform(low + 2, high - 2))
-        direction = 1 if rng.random() < 0.5 else -1
+        direction = 1 if rng.random() < config.direction_bias else -1
         if config.scenario == "late_reverse":
             direction = 1 if visit < 4 else -1
         positions = np.zeros((nt, 2))
@@ -247,7 +271,7 @@ def _walk(
             if pause == 0 and rng.random() < (
                 0.035 if config.scenario == "stationary_expanding" else 0.006
             ):
-                pause = int(rng.integers(10, 45))
+                pause = max(1, int(rng.uniform(1, 4.5) / config.dt))
             stationary[t] = pause > 0
             if pause:
                 pause -= 1
@@ -263,7 +287,12 @@ def _walk(
                         direction = 1
                 else:
                     arc %= 120
-                    if config.scenario != "late_reverse" and rng.random() < 0.002:
+                    if (
+                        config.scenario == "balanced_return"
+                        and t % max(1, int(12 / config.dt)) == 0
+                    ):
+                        direction *= -1
+                    elif config.scenario != "late_reverse" and rng.random() < 0.002:
                         direction *= -1
             angle = 2 * np.pi * arc / 120
             positions[t] = 120 / (2 * np.pi) * np.array([np.cos(angle), np.sin(angle)])
@@ -357,6 +386,9 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
     if graph_case and config.scenario == "barrier_local":
         centers[: min(2, nn), 0] = np.arange(min(2, nn)) + 1
     centers[~np.asarray(affected), 1] = centers[~np.asarray(affected), 0]
+    if xy is None:
+        delta = (centers[:, 1] - centers[:, 0] + 60) % 120 - 60
+        centers[:, 1] = (centers[:, 0] + config.map_separation_scale * delta) % 120
     calendar_values = [0.0]
     for visit in range(1, nv):
         rng = np.random.default_rng(np.random.SeedSequence([config.seed, 7, visit]))
@@ -383,6 +415,7 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
         )
     }
     has_population_state = config.scenario in (
+        "balanced_return",
         "return",
         "mixed",
         "registration_error",
@@ -415,8 +448,28 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
             states[0] = int(rng.integers(2))
             for t in range(1, nt):
                 states[t] = states[t - 1] if rng.random() < 0.98 else 1 - states[t - 1]
+        if config.scenario == "balanced_return":
+            # Nongeometric shared dwells independent of motion. Long visits give
+            # each template repeated physical coverage in both travel directions.
+            first, state = 0, int(rng.integers(2))
+            while first < nt:
+                duration = max(
+                    1,
+                    int(
+                        rng.gamma(
+                            config.dwell_shape,
+                            config.dwell_seconds / config.dwell_shape,
+                        )
+                        / config.dt
+                    ),
+                )
+                states[first : first + duration] = state
+                first += duration
+                state = 1 - state
         shift = (
-            config.strength * (0.9 * calendar[visit])
+            config.strength
+            * config.drift_per_clock_cm
+            * (calendar[visit] if config.drift_clock == "elapsed" else visit)
             if config.scenario in ("drift", "mixed")
             else 0.0
         )
@@ -490,21 +543,60 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
                         + distances[node, secondary.astype(int)][None],
                     )
             expression = np.ones((len(points), nn))
-            if config.scenario in ("local_independent", "local_grouped"):
+            if config.scenario in (
+                "local_independent",
+                "local_grouped",
+                "local_multiple",
+                "local_history",
+            ):
                 for n in range(nn):
-                    group = n if config.scenario == "local_independent" else n // 2
+                    group = (
+                        n
+                        if config.scenario in ("local_independent", "local_multiple")
+                        else n // 2
+                    )
                     local_rng = np.random.default_rng(
                         np.random.SeedSequence([config.seed, 9, group])
                     )
                     switch_visit = int(local_rng.integers(1, 4))
                     on = (visit + group) // switch_visit % 2
+                    if config.scenario == "local_history":
+                        on, duration = 0, 0
+                        for prior_visit in range(visit + 1):
+                            flip = coordinate_uniform(
+                                config.seed,
+                                prior_visit,
+                                np.array([group]),
+                                np.array([0]),
+                                stream=78,
+                            )[0, 0] < 0.35 * np.exp(-0.4 * duration)
+                            on = 1 - on if flip else on
+                            duration = 0 if flip else duration + 1
                     expression[:, n] = 1 - 0.75 * on
             if config.scenario == "barrier_local" and visit >= 2:
                 expression[:, : min(2, nn)] = 0.4
             bump = np.exp(-0.5 * (distance / config.field_width_cm) ** 2)
+            if xy is None and config.field_asymmetry:
+                signed = (arc[:, None] - center + 60) % 120 - 60
+                bump *= np.exp(
+                    config.field_asymmetry * np.tanh(signed / config.field_width_cm)
+                )
             other = 0.15 * np.exp(
                 -0.5 * (secondary_distance / (0.7 * config.field_width_cm)) ** 2
             )
+            if config.scenario in ("local_multiple", "local_history"):
+                # Secondary fields have their own physical expression process;
+                # suppressing one field does not mask the other or the neuron.
+                secondary_on = np.array(
+                    [
+                        coordinate_uniform(
+                            config.seed, visit, np.array([n]), np.array([0]), stream=79
+                        )[0, 0]
+                        > 0.5
+                        for n in range(nn)
+                    ]
+                )
+                other *= np.where(secondary_on, 0.25, 2.5)[None]
             direction = np.exp(contrast * projection * (~paused)[:, None])
             amplitude = np.where(paused, 0.6, 1.0)[:, None] * peaks[None]
             result = (
@@ -608,7 +700,7 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
             for day in calendar
         ],
         bin_width_seconds=config.dt,
-        generator_version="physical-mechanisms-v1",
+        generator_version="physical-mechanisms-v2-coverage-dwell-controls",
         geometry_version="ring-120cm-v1"
         if xy is None
         else "loop-branch-common-nodes-v1",
@@ -621,6 +713,13 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
         direction_encoding="measured local travel heading; known pauses retain stationary coding",
         real_boundary_semantics="independent visits; no overnight discrete edge",
     )
+    if config.scenario == "balanced_return":
+        metadata["trial_blocks"] = [
+            (np.arange(nt) // max(1, int(12 / config.dt))).tolist() for _ in range(nv)
+        ]
+        metadata["trial_semantics"] = (
+            "Known 12-second travel-direction commands; context HMM stays continuous through their boundaries"
+        )
     obs = MeasuredVisits(
         tuple(arrays["position"]),
         tuple(arrays["design"]),
