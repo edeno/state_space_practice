@@ -113,8 +113,11 @@ generation runs (16.04 s and 287.41 s). Kernel compilation is 11.48 s and 11.06 
 remaining shape-specific compilation is included in fitting stages. Prototype stage
 reporting combined initialization and its first GLM solve; its zero initialization
 entry is not a zero-cost claim. The corrected final stages report them separately.
-Only documentation/formatting changed afterward, with matching numerical ASTs
-recorded in [the source audit](documentation-only-source-changes.json).
+At the original `ea118d9` snapshot, only documentation/formatting differed from
+those runs, with matching numerical ASTs recorded in
+[the source audit](documentation-only-source-changes.json). Later remediation
+changes mapping/I/O and generator timing; those measurements remain historical
+evidence for their recorded sources rather than current throughput claims.
 
 The chronic pilot declares 30 independent 12-minute visits (six hours total), 3,000
 registered units, 20% changing availability and the same physical resolution. It is
@@ -141,12 +144,21 @@ XLA_PYTHON_CLIENT_PREALLOCATE=true uv run --no-sync python \
 Use `--input-manifest` to reuse immutable generated inputs. Reports include source
 hashes, software/hardware versions, converged/capped status and objective histories.
 One case per process isolates device allocator peaks; concurrent host activity and
-shared network storage affect timings. An [independent review](../phase-2-review/README.md)
-of `ea118d9` has now been performed. It reproduces the 49 focused tests and passes
-96 randomized HMM cases, but requests four P2 fixes: covariate/support mapped-page
-memory growth, unsliced visit-subset calendar metadata, stale optional transition
-state during checkpoint restore, and the shared observed-bin helper's whole-bin
-mask convention. The helper issue did not reproduce incorrect multi-map SGD or BIC
-values. Approval remains pending these fixes. The measured A100 cases remain
-evidence for their declared workloads; the review does not close other reader,
-support or platform memory bounds.
+shared network storage affect timings. The [original independent review](../phase-2-review/README.md)
+found four P2 issues. The [remediation review](../phase-2-review/remediation-review.md)
+now approves all fixes in `d475965`/`6209661`, including portable bounded mappings,
+visit metadata, checkpoint replacement, explicit mask axes and stable simulation
+prefixes. The parent passes 61 CPU checks, 61 A100 checks and 2,737 broad fast checks.
+The [memory follow-up](../phase-2-review/memory-followup.json) passes a 16 MiB RSS
+growth bound while reading 128 MB of covariates and 96 MB of support gamma files.
+
+The [current-source A100 report](../phase-2-review/a100-budget24-remediated-1000-1h.json)
+records a fresh 1,000-unit/hour fit with generator v2 and explicitly declared 30 s
+dwell time: converged in 94.27 s with 23,206 MiB peak GPU process memory. This is
+a revised workload/source measurement, not an isolated speed comparison with the
+old implicit schedule. The [recovery follow-up](../phase-2-review/recovery-followup.json)
+reproduces the original recovery metrics, adds amplitude errors (qualified NRMSE
+0.095–0.106), and records every outcome/field with source, support and split metadata.
+Legacy input manifests intentionally fail generator-v2 fingerprint checks: regenerate
+them with explicit `--dwell-seconds`, or rerun the archived source. All original
+resource reports and unsupported/near-miss failures are retained.

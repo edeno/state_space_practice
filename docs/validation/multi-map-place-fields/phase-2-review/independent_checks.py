@@ -1,7 +1,7 @@
 # ruff: noqa: E402
 """Independent HMM/EM checks and small probes for the review findings.
 
-Known-failure probes print actual behavior; they do not assert corrected behavior.
+Follow-up checks assert corrected behavior. Original failing probes remain in Git history.
 """
 
 import shutil
@@ -180,21 +180,22 @@ reused = MultiMapPlaceFieldModel.from_parameters(
     transition_weights=np.zeros((2, 2, 1)),
     **kw,
 )
-try:
-    reused.fit_recording(
-        reader,
-        work_dir=root / "constant",
-        chunk_size=7,
-        max_iter=2,
-        resume=True,
-        tol=1e-12,
-    )
-except Exception as e:
-    print("Reused covariate model/constant checkpoint:", type(e).__name__, str(e))
+reused.fit_recording(
+    reader,
+    work_dir=root / "constant",
+    chunk_size=7,
+    max_iter=2,
+    resume=True,
+    tol=1e-12,
+)
+assert "transition_weights_" not in vars(reused)
+assert reused._transition_covariates is None
+print("Reused covariate model/constant checkpoint: restored constant state")
 
 # Observe cached ArrayRecording identity after source edits.
 original = reader.fingerprint
 reader._counts[0][0, 0] += 1
+assert reader.fingerprint != original
 print("ArrayRecording mutated counts identity changed:", reader.fingerprint != original)
 print("review directory", root)
 
@@ -203,10 +204,11 @@ whole = np.array([[True, False, True], [True, True, False]])
 entries = np.repeat(whole[:, :, None], 2, axis=2)
 print(
     "Whole-bin mask observed count:",
-    n_observed_bins(whole, 6),
+    n_observed_bins(whole, 6, batched=True),
     "expected:",
     np.count_nonzero(whole),
 )
+assert n_observed_bins(whole, 6, batched=True) == n_observed_bins(entries, 6) == 4
 print("Equivalent per-entry mask count:", n_observed_bins(entries, 6))
 metadata_reader = ArrayRecording(
     [np.ones((4, 1)) for _ in range(3)],
@@ -230,4 +232,6 @@ print(
 print(
     "Subset IDs stored:", metadata["visit_ids"], "stored times:", metadata["timestamps"]
 )
+assert metadata["visit_ids"] == ["day-3", "day-1"]
+assert metadata["timestamps"] == ["2026-01-03", "2026-01-01"]
 shutil.rmtree(root)

@@ -4,6 +4,9 @@
 Uses Mach task_info because getrusage reports only historical peak RSS.
 """
 
+import argparse
+import hashlib
+import platform
 import shutil
 
 import jax
@@ -20,6 +23,9 @@ import numpy as np
 from state_space_practice.recording_support import recording_support
 from state_space_practice.recordings import NpyRecording, release_mapped_pages
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--output", type=Path)
+args = parser.parse_args()
 root = Path(tempfile.mkdtemp(prefix="ssp-review-memory-"))
 t, f = 2000000, 8
 for name, shape, dtype in [
@@ -160,4 +166,33 @@ print(
     + support.independent_visits.nbytes,
 )
 
+report = dict(
+    platform=platform.platform(),
+    rows=t,
+    features=f,
+    chunk_size=8192,
+    covariate_file_bytes=t * f * 8,
+    retained_covariate_rss_delta_bytes=after - baseline,
+    gamma_file_bytes=sum(p.stat().st_size for p in paths),
+    support_in_pass_rss_delta_bytes=peak[0] - base,
+    support_result_bytes=(
+        support.exposure_seconds.nbytes
+        + support.confident_seconds.nbytes
+        + support.independent_visits.nbytes
+    ),
+    allowed_rss_delta_bytes=16 * 2**20,
+    source_hashes={
+        str(p): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in [
+            Path("src/state_space_practice/recordings.py"),
+            Path("src/state_space_practice/recording_support.py"),
+        ]
+    },
+)
+assert report["retained_covariate_rss_delta_bytes"] < report["allowed_rss_delta_bytes"]
+assert report["support_in_pass_rss_delta_bytes"] < report["allowed_rss_delta_bytes"]
+if args.output:
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2) + "\n")
+print("Bounded reader/support RSS checks passed", flush=True)
 shutil.rmtree(root)

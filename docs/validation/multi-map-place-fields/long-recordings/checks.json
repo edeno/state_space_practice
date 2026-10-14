@@ -32,8 +32,7 @@
   "formatting": "passed",
   "qualification_open": [
     "Physical 24 GB GPU",
-    "Provisional 30 visits x 6 hours and wider rank/K/resolution/stress ladder",
-    "Resolve four P2 independent-review findings"
+    "Provisional 30 visits x 6 hours and wider rank/K/resolution/stress ladder"
   ],
   "large_sgd": "Not implemented; resident masked/batched SGD is tested.",
   "independent_review": {
@@ -51,5 +50,38 @@
     },
     "randomized_hmm_cases": 96,
     "implementation_changed": false
+  },
+  "remediation": {
+    "commits": [
+      "d475965",
+      "6209661"
+    ],
+    "independent_review": "../phase-2-review/remediation-review.md",
+    "disposition": "Approved for review/merge gate",
+    "focused_cpu": {
+      "passed": 61,
+      "seconds": 70.54
+    },
+    "independent_focused_cpu": {
+      "passed": 61,
+      "seconds": 69.4
+    },
+    "focused_a100": {
+      "passed": 61,
+      "seconds": 242.09,
+      "hardware": "A100 80GB PCIe",
+      "allocation_budget_gib": 24
+    },
+    "broad_fast": {
+      "passed": 2737,
+      "skipped": 1,
+      "deselected_slow": 1089,
+      "seconds": 381.83
+    },
+    "mypy_source_modules": 64,
+    "generator_version": "chronic-matched-v2",
+    "recovery_report": "../phase-2-review/recovery-followup.json",
+    "current_resource_report": "../phase-2-review/a100-budget24-remediated-1000-1h.json",
+    "historical_resource_reports": "Archived source/generator versions retained; revised mapping/I/O is measured separately."
   }
 }

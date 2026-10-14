@@ -1,5 +1,9 @@
 # Independent Phase 2 completion review
 
+**Follow-up:** all four findings below are resolved in `d475965` and `6209661`.
+The [independent remediation review](remediation-review.md) approves the review/merge
+gate. The original `ea118d9` review and failure evidence are preserved below.
+
 Reviewed on 2026-10-13, independently of the implementation rationale. The reviewed
 head is `ea118d9` on `feature/multi-map-long-recordings`, compared with
 `feature/multi-map-event-transitions` (`f0ff33a`). The review includes the complete

@@ -1,0 +1,569 @@
+{
+  "protocol": "pure-visit-recovery-v2",
+  "generator_version": "chronic-matched-v2",
+  "precision": "float64/highest",
+  "software": {
+    "python": "3.11.15",
+    "jax": "0.10.2",
+    "numpy": "2.4.6"
+  },
+  "seed_roles": {
+    "declared_recovery": [
+      921,
+      922,
+      923
+    ],
+    "tuning": "fixed legacy settings; no final-test tuning"
+  },
+  "support_thresholds": {
+    "confident_probability": 0.8,
+    "confident_seconds": 1.0,
+    "effective_bins": "B+1",
+    "repeated_visit_threshold": 2,
+    "qualification": "GLM/exposure qualification is distinct from repeated-visit support"
+  },
+  "source_hashes": {
+    "notebooks/multi_map_chronic_validation.py": "1b7f05f4af175aa3baad63a557a83f5494f4c33c8d30845bb644109dd9404f77",
+    "src/state_space_practice/simulate/chronic_multi_map.py": "a7eb68e7b9994c263a43727761db2bb91bbcfc96e373d777e6f8d4e3e574eebb",
+    "src/state_space_practice/multi_map_place_field.py": "0607b687aa556c4ce061023006bea5e95dabfc9995ea0c63919265ee7e357df2",
+    "src/state_space_practice/recordings.py": "11ce1bfe90df65ad8ecd899c4eb3a889055409a6d82dae5001752f7575e22ac7",
+    "src/state_space_practice/streaming_hmm.py": "01a16b1f41bb1f0561732619ba992b3c93a243915e721f274387881375a62ca6",
+    "src/state_space_practice/streaming_fit.py": "072b44673beb6fe039d3195e0a03699575be14cf1397fdf9cb8617c1af5a8edb",
+    "src/state_space_practice/recording_support.py": "7caa5c987b00a9c77a9824cb841c567ac1b564b3e64c5803e1fb5c9d7bd7a0c4"
+  },
+  "outcomes": {
+    "converged": 3,
+    "nonconverged": 0,
+    "unresolved": 0,
+    "failed": 0
+  },
+  "attempted": 3,
+  "scope": "Matched static Poisson maps; training A-B-A visits and untouched B-A visits, changing unit availability. Label permutation frozen on training visit 0. Unsupported fields remain in unconditional recovery metrics. No drift, gain, identity-error or biological-recurrence claim.",
+  "configuration": {
+    "dt": 0.1,
+    "n_neurons": 16,
+    "n_basis": 8,
+    "n_grid": 64,
+    "training_visits": 3,
+    "heldout_visits": 2,
+    "bins_per_visit": 3200
+  },
+  "results": [
+    {
+      "seed": 921,
+      "status": "converged",
+      "training_accuracy": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "heldout_conditional_state_accuracy": [
+        1.0,
+        1.0
+      ],
+      "minimum_qualified_field_correlation": 0.9625563588933637,
+      "qualified_field_count": 30,
+      "qualified_field_counts_by_map": [
+        16,
+        14
+      ],
+      "field_correlations": [
+        [
+          0.9940686511768988,
+          0.9957491613686172
+        ],
+        [
+          0.9761332127216178,
+          0.9699223120192293
+        ],
+        [
+          0.9962350796898192,
+          0.9949795527393461
+        ],
+        [
+          0.988805230989577,
+          0.9870437690221937
+        ],
+        [
+          0.9906813092261302,
+          0.9955891203571267
+        ],
+        [
+          0.9886302807778438,
+          0.9934503490155618
+        ],
+        [
+          0.9983099284384201,
+          0.9846046529896786
+        ],
+        [
+          0.9675121888470619,
+          -0.5460877470115996
+        ],
+        [
+          0.9966745274296245,
+          -0.8698233991056128
+        ],
+        [
+          0.9875857585550845,
+          0.9946512607436402
+        ],
+        [
+          0.9942571137085597,
+          0.9625563588933637
+        ],
+        [
+          0.9843738517611362,
+          0.9763094023683137
+        ],
+        [
+          0.9975273458821621,
+          0.9974154798773647
+        ],
+        [
+          0.9869208882182471,
+          0.9883440306269186
+        ],
+        [
+          0.9956463905622678,
+          0.999345955861562
+        ],
+        [
+          0.9913081158336672,
+          0.9981861435607433
+        ]
+      ],
+      "undefined_correlations": 0,
+      "qualified_fields": [
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ]
+      ],
+      "qualified_rate_nrmse": 0.09453420156351959,
+      "unconditional_rate_nrmse": 0.1922958057051941,
+      "maximum_independent_visits_by_map": [
+        2,
+        1
+      ],
+      "minimum_unconditional_field_correlation": -0.8698233991056128,
+      "unsupported_neuron_map_count": 2,
+      "identity_overlap_connected": true,
+      "heldout_forward_score": -27149.926630685317,
+      "converged": true,
+      "accepted_objectives": [
+        -39993.25170561352,
+        -39956.3857871734,
+        -39947.853132214004,
+        -39947.078955717305,
+        -39947.07098991639
+      ],
+      "fit_seconds": 5.373988915933296,
+      "input_fingerprint": "50f2adff06d907e2e96721f1b3b3c4dcfd9f4c37a2f03a9cd8b5ad01bc537dd7"
+    },
+    {
+      "seed": 922,
+      "status": "converged",
+      "training_accuracy": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "heldout_conditional_state_accuracy": [
+        1.0,
+        1.0
+      ],
+      "minimum_qualified_field_correlation": 0.9489887297034574,
+      "qualified_field_count": 30,
+      "qualified_field_counts_by_map": [
+        16,
+        14
+      ],
+      "field_correlations": [
+        [
+          0.9974999314009497,
+          0.9979341083731628
+        ],
+        [
+          0.996250243663432,
+          0.9635961507881067
+        ],
+        [
+          0.9969160918154482,
+          0.9721455129385217
+        ],
+        [
+          0.9890499152349528,
+          0.993204435460533
+        ],
+        [
+          0.9835328392878918,
+          0.9654503043649926
+        ],
+        [
+          0.9862023024470093,
+          0.9984262440511826
+        ],
+        [
+          0.9946096029009421,
+          0.9758630410508798
+        ],
+        [
+          0.9967884190070699,
+          -0.6965186941657036
+        ],
+        [
+          0.9994485693226426,
+          0.20372704996854113
+        ],
+        [
+          0.9968489041077659,
+          0.9905971885893032
+        ],
+        [
+          0.9829542926548372,
+          0.9683360563265498
+        ],
+        [
+          0.9489887297034574,
+          0.9782398043961948
+        ],
+        [
+          0.9907900614966032,
+          0.9885433301921686
+        ],
+        [
+          0.9898169988097434,
+          0.9657677585119312
+        ],
+        [
+          0.9832351537831823,
+          0.9695457087427252
+        ],
+        [
+          0.9913160483158007,
+          0.9904001706932037
+        ]
+      ],
+      "undefined_correlations": 0,
+      "qualified_fields": [
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ]
+      ],
+      "qualified_rate_nrmse": 0.10647109933947234,
+      "unconditional_rate_nrmse": 0.17231526674142442,
+      "maximum_independent_visits_by_map": [
+        2,
+        1
+      ],
+      "minimum_unconditional_field_correlation": -0.6965186941657036,
+      "unsupported_neuron_map_count": 2,
+      "identity_overlap_connected": true,
+      "heldout_forward_score": -27614.56160039303,
+      "converged": true,
+      "accepted_objectives": [
+        -39430.39325204249,
+        -39392.83695755817,
+        -39384.812043851205,
+        -39384.31717561882,
+        -39384.30837723463
+      ],
+      "fit_seconds": 4.034709291998297,
+      "input_fingerprint": "fe51038c714b02351956955c6793c189a5837312ecd9367e2be3325f059b6590"
+    },
+    {
+      "seed": 923,
+      "status": "converged",
+      "training_accuracy": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "heldout_conditional_state_accuracy": [
+        1.0,
+        1.0
+      ],
+      "minimum_qualified_field_correlation": 0.8984642529599761,
+      "qualified_field_count": 30,
+      "qualified_field_counts_by_map": [
+        16,
+        14
+      ],
+      "field_correlations": [
+        [
+          0.9851677621706763,
+          0.9956367943346642
+        ],
+        [
+          0.8984642529599761,
+          0.9753920316328186
+        ],
+        [
+          0.9954677302132547,
+          0.9915707024582525
+        ],
+        [
+          0.991985280634247,
+          0.9910832532607926
+        ],
+        [
+          0.9969567102509516,
+          0.9676794336378952
+        ],
+        [
+          0.9954599256297972,
+          0.9798087940079707
+        ],
+        [
+          0.9990352808279876,
+          0.9878518604323635
+        ],
+        [
+          0.994780026126098,
+          0.4881767930969828
+        ],
+        [
+          0.9979766481018774,
+          -0.9009518978968285
+        ],
+        [
+          0.9878240226366976,
+          0.9887339666097543
+        ],
+        [
+          0.9849708312060961,
+          0.9494078934215981
+        ],
+        [
+          0.9947432224776432,
+          0.9958827423942229
+        ],
+        [
+          0.9937055676097016,
+          0.99580659479371
+        ],
+        [
+          0.979133171319018,
+          0.9750489204559752
+        ],
+        [
+          0.9816607340677288,
+          0.9913257614821496
+        ],
+        [
+          0.9588278213321724,
+          0.9989448355273295
+        ]
+      ],
+      "undefined_correlations": 0,
+      "qualified_fields": [
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ]
+      ],
+      "qualified_rate_nrmse": 0.10640719642896461,
+      "unconditional_rate_nrmse": 0.17393231545054466,
+      "maximum_independent_visits_by_map": [
+        2,
+        1
+      ],
+      "minimum_unconditional_field_correlation": -0.9009518978968285,
+      "unsupported_neuron_map_count": 2,
+      "identity_overlap_connected": true,
+      "heldout_forward_score": -26982.33356154522,
+      "converged": true,
+      "accepted_objectives": [
+        -40085.90585522598,
+        -40047.21109443052,
+        -40039.64415455175,
+        -40039.2732093375,
+        -40039.268786500674
+      ],
+      "fit_seconds": 4.167253041872755,
+      "input_fingerprint": "b1ffad011733524a041bc1a47f3decf1e886140327f1a778603bc6e1d78c6a2b"
+    }
+  ]
+}

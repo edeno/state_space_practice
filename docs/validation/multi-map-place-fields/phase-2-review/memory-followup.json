@@ -1,0 +1,16 @@
+{
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "rows": 2000000,
+  "features": 8,
+  "chunk_size": 8192,
+  "covariate_file_bytes": 128000000,
+  "retained_covariate_rss_delta_bytes": 655360,
+  "gamma_file_bytes": 96000384,
+  "support_in_pass_rss_delta_bytes": 442368,
+  "support_result_bytes": 40,
+  "allowed_rss_delta_bytes": 16777216,
+  "source_hashes": {
+    "src/state_space_practice/recordings.py": "11ce1bfe90df65ad8ecd899c4eb3a889055409a6d82dae5001752f7575e22ac7",
+    "src/state_space_practice/recording_support.py": "7caa5c987b00a9c77a9824cb841c567ac1b564b3e64c5803e1fb5c9d7bd7a0c4"
+  }
+}

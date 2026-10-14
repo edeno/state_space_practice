@@ -54,6 +54,12 @@ refer to exactly identical complete rows `(G,B)`, including movement interaction
 Alternatively supply a per-visit `design` file `(T,B)` for continuous designs.
 Optional `covariates` files have `(T,F)` and matching `n_covariates`.
 
+`VisitSubset` reorders `visit_ids`, `session_ids`, `timestamps` and `visit_metadata`
+alongside its sequence axis. Declare custom visit-axis arrays in `metadata.per_visit`;
+common neuron/grid metadata is preserved. `source_visit_indices` records original
+source indices even through nested subsets. Disk reads return owned bounded copies
+from temporary mappings, so they do not retain file pages for the full recording.
+
 Invalid position/direction masks all neural observations and supplies a finite
 placeholder row. Do not concatenate valid rows across a gap. Known pauses retain
 observed counts and the stationary spatial contrast. A placeholder stationary code
