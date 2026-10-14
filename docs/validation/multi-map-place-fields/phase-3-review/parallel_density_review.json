@@ -1,0 +1,83 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "source_sha256": {
+    "src/state_space_practice/multi_map_field_uncertainty.py": "8f3340ecafb7d2d65b41639546309417f6ba527372707bafbb38322bd04f5392",
+    "src/state_space_practice/utils.py": "587667fa5da862012a604f6cbfa0d8a170d8481fdd059fc792f476cd09c3c021"
+  },
+  "jax_x64": true,
+  "devices": [
+    "cpu:0"
+  ],
+  "cases": [
+    {
+      "k": 1,
+      "transition": "cycle_zeros",
+      "density_error": -5.684341886080802e-14,
+      "gradient_max_error": 0.0,
+      "hessian_max_error": 0.0,
+      "terminal_max_error": 0.0
+    },
+    {
+      "k": 1,
+      "transition": "identity",
+      "density_error": 0.0,
+      "gradient_max_error": 0.0,
+      "hessian_max_error": 0.0,
+      "terminal_max_error": 0.0
+    },
+    {
+      "k": 2,
+      "transition": "cycle_zeros",
+      "density_error": 3.126388037344441e-13,
+      "gradient_max_error": 4.263256414560601e-14,
+      "hessian_max_error": 8.948397578478762e-14,
+      "terminal_max_error": 8.659739592076221e-15
+    },
+    {
+      "k": 2,
+      "transition": "identity",
+      "density_error": -2.842170943040401e-14,
+      "gradient_max_error": 0.0,
+      "hessian_max_error": 0.0,
+      "terminal_max_error": 0.0
+    },
+    {
+      "k": 3,
+      "transition": "cycle_zeros",
+      "density_error": 2.2737367544323206e-13,
+      "gradient_max_error": 4.3298697960381105e-14,
+      "hessian_max_error": 1.1368683772161603e-13,
+      "terminal_max_error": 1.1823875212257917e-14
+    },
+    {
+      "k": 3,
+      "transition": "identity",
+      "density_error": -1.1368683772161603e-13,
+      "gradient_max_error": 0.0,
+      "hessian_max_error": 0.0,
+      "terminal_max_error": 0.0
+    }
+  ],
+  "timings": {
+    "rows": [
+      {
+        "algorithm": "sequential",
+        "compile_and_first_seconds": 0.11881883395835757,
+        "median_warm_seconds": 0.00480824988335371,
+        "draws": 32,
+        "bins": 2048,
+        "scope": "Bounded CPU count-density timing, not A100 performance/resource qualification"
+      },
+      {
+        "algorithm": "parallel",
+        "compile_and_first_seconds": 0.7624388330150396,
+        "median_warm_seconds": 0.00717866700142622,
+        "draws": 32,
+        "bins": 2048,
+        "scope": "Bounded CPU count-density timing, not A100 performance/resource qualification"
+      }
+    ],
+    "maximum_density_difference": 1.0186340659856796e-10
+  },
+  "source_changed_during_checks": []
+}

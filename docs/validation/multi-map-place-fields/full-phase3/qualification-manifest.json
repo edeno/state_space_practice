@@ -1,0 +1,311 @@
+{
+  "schema": "phase3-qualification-freeze-v3",
+  "jobs": [
+    {
+      "name": "prediction-seed2200",
+      "case": "prediction",
+      "role": "final",
+      "seed": 2200,
+      "runner": "notebooks/multi_map_phase3_prediction.py",
+      "args": [
+        "--first-seed",
+        "2200",
+        "--seeds",
+        "1"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "gaussian-seed2200",
+      "case": "gaussian",
+      "role": "final",
+      "seed": 2200,
+      "runner": "notebooks/multi_map_phase3_gaussian_forecast.py",
+      "args": [
+        "--seed",
+        "2200",
+        "--draws",
+        "4096"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "resolution-seed2200",
+      "case": "resolution",
+      "role": "final",
+      "seed": 2200,
+      "runner": "notebooks/multi_map_phase3_resolution.py",
+      "args": [
+        "--seed",
+        "2200"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "prediction-seed2201",
+      "case": "prediction",
+      "role": "final",
+      "seed": 2201,
+      "runner": "notebooks/multi_map_phase3_prediction.py",
+      "args": [
+        "--first-seed",
+        "2201",
+        "--seeds",
+        "1"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "gaussian-seed2201",
+      "case": "gaussian",
+      "role": "final",
+      "seed": 2201,
+      "runner": "notebooks/multi_map_phase3_gaussian_forecast.py",
+      "args": [
+        "--seed",
+        "2201",
+        "--draws",
+        "4096"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "resolution-seed2201",
+      "case": "resolution",
+      "role": "final",
+      "seed": 2201,
+      "runner": "notebooks/multi_map_phase3_resolution.py",
+      "args": [
+        "--seed",
+        "2201"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "prediction-seed2202",
+      "case": "prediction",
+      "role": "final",
+      "seed": 2202,
+      "runner": "notebooks/multi_map_phase3_prediction.py",
+      "args": [
+        "--first-seed",
+        "2202",
+        "--seeds",
+        "1"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "gaussian-seed2202",
+      "case": "gaussian",
+      "role": "final",
+      "seed": 2202,
+      "runner": "notebooks/multi_map_phase3_gaussian_forecast.py",
+      "args": [
+        "--seed",
+        "2202",
+        "--draws",
+        "4096"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "resolution-seed2202",
+      "case": "resolution",
+      "role": "final",
+      "seed": 2202,
+      "runner": "notebooks/multi_map_phase3_resolution.py",
+      "args": [
+        "--seed",
+        "2202"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "prediction-seed2203",
+      "case": "prediction",
+      "role": "final",
+      "seed": 2203,
+      "runner": "notebooks/multi_map_phase3_prediction.py",
+      "args": [
+        "--first-seed",
+        "2203",
+        "--seeds",
+        "1"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "gaussian-seed2203",
+      "case": "gaussian",
+      "role": "final",
+      "seed": 2203,
+      "runner": "notebooks/multi_map_phase3_gaussian_forecast.py",
+      "args": [
+        "--seed",
+        "2203",
+        "--draws",
+        "4096"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "resolution-seed2203",
+      "case": "resolution",
+      "role": "final",
+      "seed": 2203,
+      "runner": "notebooks/multi_map_phase3_resolution.py",
+      "args": [
+        "--seed",
+        "2203"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "prediction-seed2204",
+      "case": "prediction",
+      "role": "final",
+      "seed": 2204,
+      "runner": "notebooks/multi_map_phase3_prediction.py",
+      "args": [
+        "--first-seed",
+        "2204",
+        "--seeds",
+        "1"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "gaussian-seed2204",
+      "case": "gaussian",
+      "role": "final",
+      "seed": 2204,
+      "runner": "notebooks/multi_map_phase3_gaussian_forecast.py",
+      "args": [
+        "--seed",
+        "2204",
+        "--draws",
+        "4096"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "resolution-seed2204",
+      "case": "resolution",
+      "role": "final",
+      "seed": 2204,
+      "runner": "notebooks/multi_map_phase3_resolution.py",
+      "args": [
+        "--seed",
+        "2204"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "prediction-seed2205",
+      "case": "prediction",
+      "role": "final",
+      "seed": 2205,
+      "runner": "notebooks/multi_map_phase3_prediction.py",
+      "args": [
+        "--first-seed",
+        "2205",
+        "--seeds",
+        "1"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "gaussian-seed2205",
+      "case": "gaussian",
+      "role": "final",
+      "seed": 2205,
+      "runner": "notebooks/multi_map_phase3_gaussian_forecast.py",
+      "args": [
+        "--seed",
+        "2205",
+        "--draws",
+        "4096"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "resolution-seed2205",
+      "case": "resolution",
+      "role": "final",
+      "seed": 2205,
+      "runner": "notebooks/multi_map_phase3_resolution.py",
+      "args": [
+        "--seed",
+        "2205"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "information-controls-seed2200",
+      "case": "information_controls",
+      "role": "final",
+      "seed": 2200,
+      "runner": "notebooks/multi_map_phase3_information_controls.py",
+      "args": [
+        "--seed",
+        "2200",
+        "--draws",
+        "4096"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    },
+    {
+      "name": "largest-joint-audit-seed2100",
+      "case": "numerical_audit",
+      "role": "validation",
+      "seed": 2100,
+      "runner": "notebooks/multi_map_phase3_numerical_budget.py",
+      "args": [
+        "--seed",
+        "2100"
+      ],
+      "hours": 4,
+      "host_gib": 64,
+      "gpu_gib": 24
+    }
+  ]
+}

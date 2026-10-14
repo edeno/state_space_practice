@@ -1,0 +1,11 @@
+{
+  "scenario": "static_directional",
+  "n_neurons": 4,
+  "bins_per_visit": 600,
+  "dt": 0.2,
+  "spatial_rank": 4,
+  "registration_null": true,
+  "seed": 2201,
+  "evaluation_role": "final",
+  "case_name": "registration-only-null"
+}

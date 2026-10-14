@@ -1,0 +1,3419 @@
+{
+  "schema": "phase3-reference-freeze-draft",
+  "status": "Not frozen; awaiting candidate validation and final code review",
+  "replication": "six powered-control and heldout-regime seeds; two per broad/surface/barrier cell. Records are independent; paired conditions share seed. Small budgets cannot qualify rare error rates.",
+  "records": [
+    {
+      "name": "static_directional-seed2200",
+      "case": "static_directional",
+      "role": "final",
+      "config": {
+        "scenario": "static_directional",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "static_directional"
+      }
+    },
+    {
+      "name": "static_directional-seed2201",
+      "case": "static_directional",
+      "role": "final",
+      "config": {
+        "scenario": "static_directional",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "static_directional"
+      }
+    },
+    {
+      "name": "return-seed2200",
+      "case": "return",
+      "role": "final",
+      "config": {
+        "scenario": "return",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "return"
+      }
+    },
+    {
+      "name": "return-seed2201",
+      "case": "return",
+      "role": "final",
+      "config": {
+        "scenario": "return",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "return"
+      }
+    },
+    {
+      "name": "drift-seed2200",
+      "case": "drift",
+      "role": "final",
+      "config": {
+        "scenario": "drift",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "drift"
+      }
+    },
+    {
+      "name": "drift-seed2201",
+      "case": "drift",
+      "role": "final",
+      "config": {
+        "scenario": "drift",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "drift"
+      }
+    },
+    {
+      "name": "directional_learning-seed2200",
+      "case": "directional_learning",
+      "role": "final",
+      "config": {
+        "scenario": "directional_learning",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "directional_learning"
+      }
+    },
+    {
+      "name": "directional_learning-seed2201",
+      "case": "directional_learning",
+      "role": "final",
+      "config": {
+        "scenario": "directional_learning",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "directional_learning"
+      }
+    },
+    {
+      "name": "gain-seed2200",
+      "case": "gain",
+      "role": "final",
+      "config": {
+        "scenario": "gain",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "gain"
+      }
+    },
+    {
+      "name": "gain-seed2201",
+      "case": "gain",
+      "role": "final",
+      "config": {
+        "scenario": "gain",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "gain"
+      }
+    },
+    {
+      "name": "local_independent-seed2200",
+      "case": "local_independent",
+      "role": "final",
+      "config": {
+        "scenario": "local_independent",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "local_independent"
+      }
+    },
+    {
+      "name": "local_independent-seed2201",
+      "case": "local_independent",
+      "role": "final",
+      "config": {
+        "scenario": "local_independent",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "local_independent"
+      }
+    },
+    {
+      "name": "local_grouped-seed2200",
+      "case": "local_grouped",
+      "role": "final",
+      "config": {
+        "scenario": "local_grouped",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "local_grouped"
+      }
+    },
+    {
+      "name": "local_grouped-seed2201",
+      "case": "local_grouped",
+      "role": "final",
+      "config": {
+        "scenario": "local_grouped",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "local_grouped"
+      }
+    },
+    {
+      "name": "mixed-seed2200",
+      "case": "mixed",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "mixed"
+      }
+    },
+    {
+      "name": "mixed-seed2201",
+      "case": "mixed",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "mixed"
+      }
+    },
+    {
+      "name": "coverage_only-seed2200",
+      "case": "coverage_only",
+      "role": "final",
+      "config": {
+        "scenario": "coverage_only",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "coverage_only"
+      }
+    },
+    {
+      "name": "coverage_only-seed2201",
+      "case": "coverage_only",
+      "role": "final",
+      "config": {
+        "scenario": "coverage_only",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "coverage_only"
+      }
+    },
+    {
+      "name": "late_reverse-seed2200",
+      "case": "late_reverse",
+      "role": "final",
+      "config": {
+        "scenario": "late_reverse",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "late_reverse"
+      }
+    },
+    {
+      "name": "late_reverse-seed2201",
+      "case": "late_reverse",
+      "role": "final",
+      "config": {
+        "scenario": "late_reverse",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "late_reverse"
+      }
+    },
+    {
+      "name": "registration_error-seed2200",
+      "case": "registration_error",
+      "role": "final",
+      "config": {
+        "scenario": "registration_error",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "registration_error"
+      }
+    },
+    {
+      "name": "registration_error-seed2201",
+      "case": "registration_error",
+      "role": "final",
+      "config": {
+        "scenario": "registration_error",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "registration_error"
+      }
+    },
+    {
+      "name": "shared_noise-seed2200",
+      "case": "shared_noise",
+      "role": "final",
+      "config": {
+        "scenario": "shared_noise",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "shared_noise"
+      }
+    },
+    {
+      "name": "shared_noise-seed2201",
+      "case": "shared_noise",
+      "role": "final",
+      "config": {
+        "scenario": "shared_noise",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "shared_noise"
+      }
+    },
+    {
+      "name": "barrier_local-seed2200",
+      "case": "barrier_local",
+      "role": "final",
+      "config": {
+        "scenario": "barrier_local",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier_local"
+      }
+    },
+    {
+      "name": "barrier_local-seed2201",
+      "case": "barrier_local",
+      "role": "final",
+      "config": {
+        "scenario": "barrier_local",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier_local"
+      }
+    },
+    {
+      "name": "barrier_sampling-seed2200",
+      "case": "barrier_sampling",
+      "role": "final",
+      "config": {
+        "scenario": "barrier_sampling",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier_sampling"
+      }
+    },
+    {
+      "name": "barrier_sampling-seed2201",
+      "case": "barrier_sampling",
+      "role": "final",
+      "config": {
+        "scenario": "barrier_sampling",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier_sampling"
+      }
+    },
+    {
+      "name": "no_shared_support-seed2200",
+      "case": "no_shared_support",
+      "role": "final",
+      "config": {
+        "scenario": "no_shared_support",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "no_shared_support"
+      }
+    },
+    {
+      "name": "no_shared_support-seed2201",
+      "case": "no_shared_support",
+      "role": "final",
+      "config": {
+        "scenario": "no_shared_support",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "no_shared_support"
+      }
+    },
+    {
+      "name": "stationary_expanding-seed2200",
+      "case": "stationary_expanding",
+      "role": "final",
+      "config": {
+        "scenario": "stationary_expanding",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "stationary_expanding"
+      }
+    },
+    {
+      "name": "stationary_expanding-seed2201",
+      "case": "stationary_expanding",
+      "role": "final",
+      "config": {
+        "scenario": "stationary_expanding",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "stationary_expanding"
+      }
+    },
+    {
+      "name": "markov_oracle-seed2200",
+      "case": "markov_oracle",
+      "role": "final",
+      "config": {
+        "scenario": "markov_oracle",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "markov_oracle"
+      }
+    },
+    {
+      "name": "markov_oracle-seed2201",
+      "case": "markov_oracle",
+      "role": "final",
+      "config": {
+        "scenario": "markov_oracle",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "markov_oracle"
+      }
+    },
+    {
+      "name": "markov_shared_noise-seed2200",
+      "case": "markov_shared_noise",
+      "role": "final",
+      "config": {
+        "scenario": "markov_shared_noise",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "markov_shared_noise"
+      }
+    },
+    {
+      "name": "markov_shared_noise-seed2201",
+      "case": "markov_shared_noise",
+      "role": "final",
+      "config": {
+        "scenario": "markov_shared_noise",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "markov_shared_noise"
+      }
+    },
+    {
+      "name": "local_multiple-seed2200",
+      "case": "local_multiple",
+      "role": "final",
+      "config": {
+        "scenario": "local_multiple",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "local_multiple"
+      }
+    },
+    {
+      "name": "local_multiple-seed2201",
+      "case": "local_multiple",
+      "role": "final",
+      "config": {
+        "scenario": "local_multiple",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "local_multiple"
+      }
+    },
+    {
+      "name": "local_history-seed2200",
+      "case": "local_history",
+      "role": "final",
+      "config": {
+        "scenario": "local_history",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "local_history"
+      }
+    },
+    {
+      "name": "local_history-seed2201",
+      "case": "local_history",
+      "role": "final",
+      "config": {
+        "scenario": "local_history",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "local_history"
+      }
+    },
+    {
+      "name": "balanced-positive-seed2200",
+      "case": "balanced-positive",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 8,
+        "remap_fraction": 1,
+        "observation_corruption": false,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "balanced-positive"
+      }
+    },
+    {
+      "name": "balanced-positive-seed2201",
+      "case": "balanced-positive",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 8,
+        "remap_fraction": 1,
+        "observation_corruption": false,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "balanced-positive"
+      }
+    },
+    {
+      "name": "balanced-positive-seed2202",
+      "case": "balanced-positive",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 8,
+        "remap_fraction": 1,
+        "observation_corruption": false,
+        "seed": 2202,
+        "evaluation_role": "final",
+        "case_name": "balanced-positive"
+      }
+    },
+    {
+      "name": "balanced-positive-seed2203",
+      "case": "balanced-positive",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 8,
+        "remap_fraction": 1,
+        "observation_corruption": false,
+        "seed": 2203,
+        "evaluation_role": "final",
+        "case_name": "balanced-positive"
+      }
+    },
+    {
+      "name": "balanced-positive-seed2204",
+      "case": "balanced-positive",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 8,
+        "remap_fraction": 1,
+        "observation_corruption": false,
+        "seed": 2204,
+        "evaluation_role": "final",
+        "case_name": "balanced-positive"
+      }
+    },
+    {
+      "name": "balanced-positive-seed2205",
+      "case": "balanced-positive",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 8,
+        "remap_fraction": 1,
+        "observation_corruption": false,
+        "seed": 2205,
+        "evaluation_role": "final",
+        "case_name": "balanced-positive"
+      }
+    },
+    {
+      "name": "registration-only-null-seed2200",
+      "case": "registration-only-null",
+      "role": "final",
+      "config": {
+        "scenario": "static_directional",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "registration_null": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "registration-only-null"
+      }
+    },
+    {
+      "name": "registration-only-null-seed2201",
+      "case": "registration-only-null",
+      "role": "final",
+      "config": {
+        "scenario": "static_directional",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "registration_null": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "registration-only-null"
+      }
+    },
+    {
+      "name": "strict-registration-seed2200",
+      "case": "strict-registration",
+      "role": "final",
+      "config": {
+        "scenario": "registration_error",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "matching_threshold": 0.98,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "strict-registration"
+      }
+    },
+    {
+      "name": "strict-registration-seed2201",
+      "case": "strict-registration",
+      "role": "final",
+      "config": {
+        "scenario": "registration_error",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "matching_threshold": 0.98,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "strict-registration"
+      }
+    },
+    {
+      "name": "barrier-sampling_only-early-seed2200",
+      "case": "barrier-sampling_only-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "sampling_only",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-sampling_only-early"
+      }
+    },
+    {
+      "name": "barrier-sampling_only-early-seed2201",
+      "case": "barrier-sampling_only-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "sampling_only",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-sampling_only-early"
+      }
+    },
+    {
+      "name": "barrier-sampling_only-late-seed2200",
+      "case": "barrier-sampling_only-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "sampling_only",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-sampling_only-late"
+      }
+    },
+    {
+      "name": "barrier-sampling_only-late-seed2201",
+      "case": "barrier-sampling_only-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "sampling_only",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-sampling_only-late"
+      }
+    },
+    {
+      "name": "barrier-sampling_only-sham-seed2200",
+      "case": "barrier-sampling_only-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "sampling_only",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-sampling_only-sham"
+      }
+    },
+    {
+      "name": "barrier-sampling_only-sham-seed2201",
+      "case": "barrier-sampling_only-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "sampling_only",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-sampling_only-sham"
+      }
+    },
+    {
+      "name": "barrier-sampling_only-reverse-route-seed2200",
+      "case": "barrier-sampling_only-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "sampling_only",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-sampling_only-reverse-route"
+      }
+    },
+    {
+      "name": "barrier-sampling_only-reverse-route-seed2201",
+      "case": "barrier-sampling_only-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "sampling_only",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-sampling_only-reverse-route"
+      }
+    },
+    {
+      "name": "barrier-local_response-early-seed2200",
+      "case": "barrier-local_response-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "local_response",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-local_response-early"
+      }
+    },
+    {
+      "name": "barrier-local_response-early-seed2201",
+      "case": "barrier-local_response-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "local_response",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-local_response-early"
+      }
+    },
+    {
+      "name": "barrier-local_response-late-seed2200",
+      "case": "barrier-local_response-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "local_response",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-local_response-late"
+      }
+    },
+    {
+      "name": "barrier-local_response-late-seed2201",
+      "case": "barrier-local_response-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "local_response",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-local_response-late"
+      }
+    },
+    {
+      "name": "barrier-local_response-sham-seed2200",
+      "case": "barrier-local_response-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "local_response",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-local_response-sham"
+      }
+    },
+    {
+      "name": "barrier-local_response-sham-seed2201",
+      "case": "barrier-local_response-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "local_response",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-local_response-sham"
+      }
+    },
+    {
+      "name": "barrier-local_response-reverse-route-seed2200",
+      "case": "barrier-local_response-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "local_response",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-local_response-reverse-route"
+      }
+    },
+    {
+      "name": "barrier-local_response-reverse-route-seed2201",
+      "case": "barrier-local_response-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "local_response",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-local_response-reverse-route"
+      }
+    },
+    {
+      "name": "barrier-return-early-seed2200",
+      "case": "barrier-return-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-return-early"
+      }
+    },
+    {
+      "name": "barrier-return-early-seed2201",
+      "case": "barrier-return-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-return-early"
+      }
+    },
+    {
+      "name": "barrier-return-late-seed2200",
+      "case": "barrier-return-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-return-late"
+      }
+    },
+    {
+      "name": "barrier-return-late-seed2201",
+      "case": "barrier-return-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-return-late"
+      }
+    },
+    {
+      "name": "barrier-return-sham-seed2200",
+      "case": "barrier-return-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-return-sham"
+      }
+    },
+    {
+      "name": "barrier-return-sham-seed2201",
+      "case": "barrier-return-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-return-sham"
+      }
+    },
+    {
+      "name": "barrier-return-reverse-route-seed2200",
+      "case": "barrier-return-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-return-reverse-route"
+      }
+    },
+    {
+      "name": "barrier-return-reverse-route-seed2201",
+      "case": "barrier-return-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-return-reverse-route"
+      }
+    },
+    {
+      "name": "barrier-gradual_learning-early-seed2200",
+      "case": "barrier-gradual_learning-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "gradual_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-gradual_learning-early"
+      }
+    },
+    {
+      "name": "barrier-gradual_learning-early-seed2201",
+      "case": "barrier-gradual_learning-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "gradual_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-gradual_learning-early"
+      }
+    },
+    {
+      "name": "barrier-gradual_learning-late-seed2200",
+      "case": "barrier-gradual_learning-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "gradual_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-gradual_learning-late"
+      }
+    },
+    {
+      "name": "barrier-gradual_learning-late-seed2201",
+      "case": "barrier-gradual_learning-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "gradual_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-gradual_learning-late"
+      }
+    },
+    {
+      "name": "barrier-gradual_learning-sham-seed2200",
+      "case": "barrier-gradual_learning-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "gradual_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-gradual_learning-sham"
+      }
+    },
+    {
+      "name": "barrier-gradual_learning-sham-seed2201",
+      "case": "barrier-gradual_learning-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "gradual_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-gradual_learning-sham"
+      }
+    },
+    {
+      "name": "barrier-gradual_learning-reverse-route-seed2200",
+      "case": "barrier-gradual_learning-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "gradual_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-gradual_learning-reverse-route"
+      }
+    },
+    {
+      "name": "barrier-gradual_learning-reverse-route-seed2201",
+      "case": "barrier-gradual_learning-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "gradual_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-gradual_learning-reverse-route"
+      }
+    },
+    {
+      "name": "barrier-map_specific_drift-early-seed2200",
+      "case": "barrier-map_specific_drift-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "map_specific_drift",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-map_specific_drift-early"
+      }
+    },
+    {
+      "name": "barrier-map_specific_drift-early-seed2201",
+      "case": "barrier-map_specific_drift-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "map_specific_drift",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-map_specific_drift-early"
+      }
+    },
+    {
+      "name": "barrier-map_specific_drift-late-seed2200",
+      "case": "barrier-map_specific_drift-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "map_specific_drift",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-map_specific_drift-late"
+      }
+    },
+    {
+      "name": "barrier-map_specific_drift-late-seed2201",
+      "case": "barrier-map_specific_drift-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "map_specific_drift",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-map_specific_drift-late"
+      }
+    },
+    {
+      "name": "barrier-map_specific_drift-sham-seed2200",
+      "case": "barrier-map_specific_drift-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "map_specific_drift",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-map_specific_drift-sham"
+      }
+    },
+    {
+      "name": "barrier-map_specific_drift-sham-seed2201",
+      "case": "barrier-map_specific_drift-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "map_specific_drift",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-map_specific_drift-sham"
+      }
+    },
+    {
+      "name": "barrier-map_specific_drift-reverse-route-seed2200",
+      "case": "barrier-map_specific_drift-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "map_specific_drift",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-map_specific_drift-reverse-route"
+      }
+    },
+    {
+      "name": "barrier-map_specific_drift-reverse-route-seed2201",
+      "case": "barrier-map_specific_drift-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "map_specific_drift",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-map_specific_drift-reverse-route"
+      }
+    },
+    {
+      "name": "barrier-latent_learning-early-seed2200",
+      "case": "barrier-latent_learning-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "latent_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-latent_learning-early"
+      }
+    },
+    {
+      "name": "barrier-latent_learning-early-seed2201",
+      "case": "barrier-latent_learning-early",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "latent_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-latent_learning-early"
+      }
+    },
+    {
+      "name": "barrier-latent_learning-late-seed2200",
+      "case": "barrier-latent_learning-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "latent_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-latent_learning-late"
+      }
+    },
+    {
+      "name": "barrier-latent_learning-late-seed2201",
+      "case": "barrier-latent_learning-late",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "latent_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "counterbalanced": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-latent_learning-late"
+      }
+    },
+    {
+      "name": "barrier-latent_learning-sham-seed2200",
+      "case": "barrier-latent_learning-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "latent_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-latent_learning-sham"
+      }
+    },
+    {
+      "name": "barrier-latent_learning-sham-seed2201",
+      "case": "barrier-latent_learning-sham",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "latent_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "sham": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-latent_learning-sham"
+      }
+    },
+    {
+      "name": "barrier-latent_learning-reverse-route-seed2200",
+      "case": "barrier-latent_learning-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "latent_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "barrier-latent_learning-reverse-route"
+      }
+    },
+    {
+      "name": "barrier-latent_learning-reverse-route-seed2201",
+      "case": "barrier-latent_learning-reverse-route",
+      "role": "final",
+      "config": {
+        "barrier_mechanism": "latent_learning",
+        "n_neurons": 4,
+        "bins_per_trial": 40,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "reverse_routes": true,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "barrier-latent_learning-reverse-route"
+      }
+    },
+    {
+      "name": "surface-map_separation_scale-0.0-seed2200",
+      "case": "surface-map_separation_scale-0.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 0.0,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-map_separation_scale-0.0"
+      }
+    },
+    {
+      "name": "surface-map_separation_scale-0.0-seed2201",
+      "case": "surface-map_separation_scale-0.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 0.0,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-map_separation_scale-0.0"
+      }
+    },
+    {
+      "name": "surface-map_separation_scale-0.3-seed2200",
+      "case": "surface-map_separation_scale-0.3",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 0.3,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-map_separation_scale-0.3"
+      }
+    },
+    {
+      "name": "surface-map_separation_scale-0.3-seed2201",
+      "case": "surface-map_separation_scale-0.3",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 0.3,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-map_separation_scale-0.3"
+      }
+    },
+    {
+      "name": "surface-map_separation_scale-0.6-seed2200",
+      "case": "surface-map_separation_scale-0.6",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 0.6,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-map_separation_scale-0.6"
+      }
+    },
+    {
+      "name": "surface-map_separation_scale-0.6-seed2201",
+      "case": "surface-map_separation_scale-0.6",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 0.6,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-map_separation_scale-0.6"
+      }
+    },
+    {
+      "name": "surface-dwell_seconds-12.0-seed2200",
+      "case": "surface-dwell_seconds-12.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_seconds": 12.0,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-dwell_seconds-12.0"
+      }
+    },
+    {
+      "name": "surface-dwell_seconds-12.0-seed2201",
+      "case": "surface-dwell_seconds-12.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_seconds": 12.0,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-dwell_seconds-12.0"
+      }
+    },
+    {
+      "name": "surface-dwell_seconds-120.0-seed2200",
+      "case": "surface-dwell_seconds-120.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_seconds": 120.0,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-dwell_seconds-120.0"
+      }
+    },
+    {
+      "name": "surface-dwell_seconds-120.0-seed2201",
+      "case": "surface-dwell_seconds-120.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_seconds": 120.0,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-dwell_seconds-120.0"
+      }
+    },
+    {
+      "name": "surface-dwell_shape-1.0-seed2200",
+      "case": "surface-dwell_shape-1.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_shape": 1.0,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-dwell_shape-1.0"
+      }
+    },
+    {
+      "name": "surface-dwell_shape-1.0-seed2201",
+      "case": "surface-dwell_shape-1.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_shape": 1.0,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-dwell_shape-1.0"
+      }
+    },
+    {
+      "name": "surface-dwell_shape-6.0-seed2200",
+      "case": "surface-dwell_shape-6.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_shape": 6.0,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-dwell_shape-6.0"
+      }
+    },
+    {
+      "name": "surface-dwell_shape-6.0-seed2201",
+      "case": "surface-dwell_shape-6.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_shape": 6.0,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-dwell_shape-6.0"
+      }
+    },
+    {
+      "name": "surface-remap_fraction-0.25-seed2200",
+      "case": "surface-remap_fraction-0.25",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "remap_fraction": 0.25,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-remap_fraction-0.25"
+      }
+    },
+    {
+      "name": "surface-remap_fraction-0.25-seed2201",
+      "case": "surface-remap_fraction-0.25",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "remap_fraction": 0.25,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-remap_fraction-0.25"
+      }
+    },
+    {
+      "name": "surface-remap_fraction-0.5-seed2200",
+      "case": "surface-remap_fraction-0.5",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "remap_fraction": 0.5,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-remap_fraction-0.5"
+      }
+    },
+    {
+      "name": "surface-remap_fraction-0.5-seed2201",
+      "case": "surface-remap_fraction-0.5",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "remap_fraction": 0.5,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-remap_fraction-0.5"
+      }
+    },
+    {
+      "name": "surface-field_width_cm-6.0-seed2200",
+      "case": "surface-field_width_cm-6.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_width_cm": 6.0,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-field_width_cm-6.0"
+      }
+    },
+    {
+      "name": "surface-field_width_cm-6.0-seed2201",
+      "case": "surface-field_width_cm-6.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_width_cm": 6.0,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-field_width_cm-6.0"
+      }
+    },
+    {
+      "name": "surface-field_width_cm-28.0-seed2200",
+      "case": "surface-field_width_cm-28.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_width_cm": 28.0,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-field_width_cm-28.0"
+      }
+    },
+    {
+      "name": "surface-field_width_cm-28.0-seed2201",
+      "case": "surface-field_width_cm-28.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_width_cm": 28.0,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-field_width_cm-28.0"
+      }
+    },
+    {
+      "name": "surface-direction_bias-0.1-seed2200",
+      "case": "surface-direction_bias-0.1",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "direction_bias": 0.1,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-direction_bias-0.1"
+      }
+    },
+    {
+      "name": "surface-direction_bias-0.1-seed2201",
+      "case": "surface-direction_bias-0.1",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "direction_bias": 0.1,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-direction_bias-0.1"
+      }
+    },
+    {
+      "name": "surface-direction_bias-0.9-seed2200",
+      "case": "surface-direction_bias-0.9",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "direction_bias": 0.9,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-direction_bias-0.9"
+      }
+    },
+    {
+      "name": "surface-direction_bias-0.9-seed2201",
+      "case": "surface-direction_bias-0.9",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "direction_bias": 0.9,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-direction_bias-0.9"
+      }
+    },
+    {
+      "name": "surface-spatial_rank-2-seed2200",
+      "case": "surface-spatial_rank-2",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 2,
+        "observation_corruption": false,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-spatial_rank-2"
+      }
+    },
+    {
+      "name": "surface-spatial_rank-2-seed2201",
+      "case": "surface-spatial_rank-2",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 2,
+        "observation_corruption": false,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-spatial_rank-2"
+      }
+    },
+    {
+      "name": "surface-spatial_rank-8-seed2200",
+      "case": "surface-spatial_rank-8",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 8,
+        "observation_corruption": false,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-spatial_rank-8"
+      }
+    },
+    {
+      "name": "surface-spatial_rank-8-seed2201",
+      "case": "surface-spatial_rank-8",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 8,
+        "observation_corruption": false,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-spatial_rank-8"
+      }
+    },
+    {
+      "name": "surface-bins_per_visit-300-seed2200",
+      "case": "surface-bins_per_visit-300",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 300,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-bins_per_visit-300"
+      }
+    },
+    {
+      "name": "surface-bins_per_visit-300-seed2201",
+      "case": "surface-bins_per_visit-300",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 300,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-bins_per_visit-300"
+      }
+    },
+    {
+      "name": "surface-bins_per_visit-2400-seed2200",
+      "case": "surface-bins_per_visit-2400",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-bins_per_visit-2400"
+      }
+    },
+    {
+      "name": "surface-bins_per_visit-2400-seed2201",
+      "case": "surface-bins_per_visit-2400",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-bins_per_visit-2400"
+      }
+    },
+    {
+      "name": "surface-n_neurons-4-seed2200",
+      "case": "surface-n_neurons-4",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 4,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-n_neurons-4"
+      }
+    },
+    {
+      "name": "surface-n_neurons-4-seed2201",
+      "case": "surface-n_neurons-4",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 4,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-n_neurons-4"
+      }
+    },
+    {
+      "name": "surface-dt-0.1-seed2200",
+      "case": "surface-dt-0.1",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.1,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-dt-0.1"
+      }
+    },
+    {
+      "name": "surface-dt-0.1-seed2201",
+      "case": "surface-dt-0.1",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.1,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-dt-0.1"
+      }
+    },
+    {
+      "name": "surface-field_asymmetry-0.7-seed2200",
+      "case": "surface-field_asymmetry-0.7",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_asymmetry": 0.7,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-field_asymmetry-0.7"
+      }
+    },
+    {
+      "name": "surface-field_asymmetry-0.7-seed2201",
+      "case": "surface-field_asymmetry-0.7",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_asymmetry": 0.7,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-field_asymmetry-0.7"
+      }
+    },
+    {
+      "name": "surface-drift_per_clock_cm-0.2-seed2200",
+      "case": "surface-drift_per_clock_cm-0.2",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 0.2,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-drift_per_clock_cm-0.2"
+      }
+    },
+    {
+      "name": "surface-drift_per_clock_cm-0.2-seed2201",
+      "case": "surface-drift_per_clock_cm-0.2",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 0.2,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-drift_per_clock_cm-0.2"
+      }
+    },
+    {
+      "name": "surface-drift_per_clock_cm-3.0-seed2200",
+      "case": "surface-drift_per_clock_cm-3.0",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 3.0,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-drift_per_clock_cm-3.0"
+      }
+    },
+    {
+      "name": "surface-drift_per_clock_cm-3.0-seed2201",
+      "case": "surface-drift_per_clock_cm-3.0",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 3.0,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-drift_per_clock_cm-3.0"
+      }
+    },
+    {
+      "name": "surface-drift_clock-experience-seed2200",
+      "case": "surface-drift_clock-experience",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_clock": "experience",
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-drift_clock-experience"
+      }
+    },
+    {
+      "name": "surface-drift_clock-experience-seed2201",
+      "case": "surface-drift_clock-experience",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_clock": "experience",
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-drift_clock-experience"
+      }
+    },
+    {
+      "name": "surface-block_seconds-8.0-seed2200",
+      "case": "surface-block_seconds-8.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "block_seconds": 8.0,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-block_seconds-8.0"
+      }
+    },
+    {
+      "name": "surface-block_seconds-8.0-seed2201",
+      "case": "surface-block_seconds-8.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "block_seconds": 8.0,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-block_seconds-8.0"
+      }
+    },
+    {
+      "name": "surface-block_seconds-30.0-seed2200",
+      "case": "surface-block_seconds-30.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "block_seconds": 30.0,
+        "seed": 2200,
+        "evaluation_role": "final",
+        "case_name": "surface-block_seconds-30.0"
+      }
+    },
+    {
+      "name": "surface-block_seconds-30.0-seed2201",
+      "case": "surface-block_seconds-30.0",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "block_seconds": 30.0,
+        "seed": 2201,
+        "evaluation_role": "final",
+        "case_name": "surface-block_seconds-30.0"
+      }
+    },
+    {
+      "name": "heldout-narrow-asymmetric-seed2300",
+      "case": "heldout-narrow-asymmetric",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_width_cm": 4.0,
+        "field_asymmetry": 1.0,
+        "map_separation_scale": 0.45,
+        "seed": 2300,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-narrow-asymmetric"
+      }
+    },
+    {
+      "name": "heldout-narrow-asymmetric-seed2301",
+      "case": "heldout-narrow-asymmetric",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_width_cm": 4.0,
+        "field_asymmetry": 1.0,
+        "map_separation_scale": 0.45,
+        "seed": 2301,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-narrow-asymmetric"
+      }
+    },
+    {
+      "name": "heldout-narrow-asymmetric-seed2302",
+      "case": "heldout-narrow-asymmetric",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_width_cm": 4.0,
+        "field_asymmetry": 1.0,
+        "map_separation_scale": 0.45,
+        "seed": 2302,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-narrow-asymmetric"
+      }
+    },
+    {
+      "name": "heldout-narrow-asymmetric-seed2303",
+      "case": "heldout-narrow-asymmetric",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_width_cm": 4.0,
+        "field_asymmetry": 1.0,
+        "map_separation_scale": 0.45,
+        "seed": 2303,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-narrow-asymmetric"
+      }
+    },
+    {
+      "name": "heldout-narrow-asymmetric-seed2304",
+      "case": "heldout-narrow-asymmetric",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_width_cm": 4.0,
+        "field_asymmetry": 1.0,
+        "map_separation_scale": 0.45,
+        "seed": 2304,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-narrow-asymmetric"
+      }
+    },
+    {
+      "name": "heldout-narrow-asymmetric-seed2305",
+      "case": "heldout-narrow-asymmetric",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "field_width_cm": 4.0,
+        "field_asymmetry": 1.0,
+        "map_separation_scale": 0.45,
+        "seed": 2305,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-narrow-asymmetric"
+      }
+    },
+    {
+      "name": "heldout-rapid-return-seed2300",
+      "case": "heldout-rapid-return",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_seconds": 8.0,
+        "dwell_shape": 2.0,
+        "remap_fraction": 0.4,
+        "seed": 2300,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-rapid-return"
+      }
+    },
+    {
+      "name": "heldout-rapid-return-seed2301",
+      "case": "heldout-rapid-return",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_seconds": 8.0,
+        "dwell_shape": 2.0,
+        "remap_fraction": 0.4,
+        "seed": 2301,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-rapid-return"
+      }
+    },
+    {
+      "name": "heldout-rapid-return-seed2302",
+      "case": "heldout-rapid-return",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_seconds": 8.0,
+        "dwell_shape": 2.0,
+        "remap_fraction": 0.4,
+        "seed": 2302,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-rapid-return"
+      }
+    },
+    {
+      "name": "heldout-rapid-return-seed2303",
+      "case": "heldout-rapid-return",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_seconds": 8.0,
+        "dwell_shape": 2.0,
+        "remap_fraction": 0.4,
+        "seed": 2303,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-rapid-return"
+      }
+    },
+    {
+      "name": "heldout-rapid-return-seed2304",
+      "case": "heldout-rapid-return",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_seconds": 8.0,
+        "dwell_shape": 2.0,
+        "remap_fraction": 0.4,
+        "seed": 2304,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-rapid-return"
+      }
+    },
+    {
+      "name": "heldout-rapid-return-seed2305",
+      "case": "heldout-rapid-return",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "dwell_seconds": 8.0,
+        "dwell_shape": 2.0,
+        "remap_fraction": 0.4,
+        "seed": 2305,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-rapid-return"
+      }
+    },
+    {
+      "name": "heldout-experience-drift-seed2300",
+      "case": "heldout-experience-drift",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_clock": "experience",
+        "drift_per_clock_cm": 2.0,
+        "field_width_cm": 10.0,
+        "seed": 2300,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-experience-drift"
+      }
+    },
+    {
+      "name": "heldout-experience-drift-seed2301",
+      "case": "heldout-experience-drift",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_clock": "experience",
+        "drift_per_clock_cm": 2.0,
+        "field_width_cm": 10.0,
+        "seed": 2301,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-experience-drift"
+      }
+    },
+    {
+      "name": "heldout-experience-drift-seed2302",
+      "case": "heldout-experience-drift",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_clock": "experience",
+        "drift_per_clock_cm": 2.0,
+        "field_width_cm": 10.0,
+        "seed": 2302,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-experience-drift"
+      }
+    },
+    {
+      "name": "heldout-experience-drift-seed2303",
+      "case": "heldout-experience-drift",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_clock": "experience",
+        "drift_per_clock_cm": 2.0,
+        "field_width_cm": 10.0,
+        "seed": 2303,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-experience-drift"
+      }
+    },
+    {
+      "name": "heldout-experience-drift-seed2304",
+      "case": "heldout-experience-drift",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_clock": "experience",
+        "drift_per_clock_cm": 2.0,
+        "field_width_cm": 10.0,
+        "seed": 2304,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-experience-drift"
+      }
+    },
+    {
+      "name": "heldout-experience-drift-seed2305",
+      "case": "heldout-experience-drift",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_clock": "experience",
+        "drift_per_clock_cm": 2.0,
+        "field_width_cm": 10.0,
+        "seed": 2305,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-experience-drift"
+      }
+    },
+    {
+      "name": "heldout-low-rate-seed2300",
+      "case": "heldout-low-rate",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "peak_rate_hz": 4.0,
+        "map_separation_scale": 0.8,
+        "seed": 2300,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-rate"
+      }
+    },
+    {
+      "name": "heldout-low-rate-seed2301",
+      "case": "heldout-low-rate",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "peak_rate_hz": 4.0,
+        "map_separation_scale": 0.8,
+        "seed": 2301,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-rate"
+      }
+    },
+    {
+      "name": "heldout-low-rate-seed2302",
+      "case": "heldout-low-rate",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "peak_rate_hz": 4.0,
+        "map_separation_scale": 0.8,
+        "seed": 2302,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-rate"
+      }
+    },
+    {
+      "name": "heldout-low-rate-seed2303",
+      "case": "heldout-low-rate",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "peak_rate_hz": 4.0,
+        "map_separation_scale": 0.8,
+        "seed": 2303,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-rate"
+      }
+    },
+    {
+      "name": "heldout-low-rate-seed2304",
+      "case": "heldout-low-rate",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "peak_rate_hz": 4.0,
+        "map_separation_scale": 0.8,
+        "seed": 2304,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-rate"
+      }
+    },
+    {
+      "name": "heldout-low-rate-seed2305",
+      "case": "heldout-low-rate",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "peak_rate_hz": 4.0,
+        "map_separation_scale": 0.8,
+        "seed": 2305,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-rate"
+      }
+    },
+    {
+      "name": "heldout-low-overlap-seed2300",
+      "case": "heldout-low-overlap",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 450,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": true,
+        "direction_bias": 0.95,
+        "seed": 2300,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-overlap"
+      }
+    },
+    {
+      "name": "heldout-low-overlap-seed2301",
+      "case": "heldout-low-overlap",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 450,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": true,
+        "direction_bias": 0.95,
+        "seed": 2301,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-overlap"
+      }
+    },
+    {
+      "name": "heldout-low-overlap-seed2302",
+      "case": "heldout-low-overlap",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 450,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": true,
+        "direction_bias": 0.95,
+        "seed": 2302,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-overlap"
+      }
+    },
+    {
+      "name": "heldout-low-overlap-seed2303",
+      "case": "heldout-low-overlap",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 450,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": true,
+        "direction_bias": 0.95,
+        "seed": 2303,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-overlap"
+      }
+    },
+    {
+      "name": "heldout-low-overlap-seed2304",
+      "case": "heldout-low-overlap",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 450,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": true,
+        "direction_bias": 0.95,
+        "seed": 2304,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-overlap"
+      }
+    },
+    {
+      "name": "heldout-low-overlap-seed2305",
+      "case": "heldout-low-overlap",
+      "role": "heldout_regime",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 450,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": true,
+        "direction_bias": 0.95,
+        "seed": 2305,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-low-overlap"
+      }
+    },
+    {
+      "name": "heldout-barrier-rank10-seed2300",
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2300,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-barrier-rank10"
+      }
+    },
+    {
+      "name": "heldout-barrier-rank10-seed2301",
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2301,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-barrier-rank10"
+      }
+    },
+    {
+      "name": "heldout-barrier-rank10-seed2302",
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2302,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-barrier-rank10"
+      }
+    },
+    {
+      "name": "heldout-barrier-rank10-seed2303",
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2303,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-barrier-rank10"
+      }
+    },
+    {
+      "name": "heldout-barrier-rank10-seed2304",
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2304,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-barrier-rank10"
+      }
+    },
+    {
+      "name": "heldout-barrier-rank10-seed2305",
+      "case": "heldout-barrier-rank10",
+      "role": "heldout_regime",
+      "config": {
+        "barrier_mechanism": "return",
+        "n_neurons": 4,
+        "bins_per_trial": 60,
+        "spatial_rank": 10,
+        "dt": 0.2,
+        "counterbalanced": true,
+        "seed": 2305,
+        "evaluation_role": "heldout_regime",
+        "case_name": "heldout-barrier-rank10"
+      }
+    },
+    {
+      "name": "interaction-separation-0.3-coverage-300-seed2200",
+      "case": "interaction-separation-0.3-coverage-300",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 300,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 0.3,
+        "seed": 2200,
+        "case_name": "interaction-separation-0.3-coverage-300",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-separation-0.3-coverage-300-seed2201",
+      "case": "interaction-separation-0.3-coverage-300",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 300,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 0.3,
+        "seed": 2201,
+        "case_name": "interaction-separation-0.3-coverage-300",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-separation-0.3-coverage-2400-seed2200",
+      "case": "interaction-separation-0.3-coverage-2400",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 0.3,
+        "seed": 2200,
+        "case_name": "interaction-separation-0.3-coverage-2400",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-separation-0.3-coverage-2400-seed2201",
+      "case": "interaction-separation-0.3-coverage-2400",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 0.3,
+        "seed": 2201,
+        "case_name": "interaction-separation-0.3-coverage-2400",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-separation-1.0-coverage-300-seed2200",
+      "case": "interaction-separation-1.0-coverage-300",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 300,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 1.0,
+        "seed": 2200,
+        "case_name": "interaction-separation-1.0-coverage-300",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-separation-1.0-coverage-300-seed2201",
+      "case": "interaction-separation-1.0-coverage-300",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 300,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 1.0,
+        "seed": 2201,
+        "case_name": "interaction-separation-1.0-coverage-300",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-separation-1.0-coverage-2400-seed2200",
+      "case": "interaction-separation-1.0-coverage-2400",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 1.0,
+        "seed": 2200,
+        "case_name": "interaction-separation-1.0-coverage-2400",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-separation-1.0-coverage-2400-seed2201",
+      "case": "interaction-separation-1.0-coverage-2400",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "map_separation_scale": 1.0,
+        "seed": 2201,
+        "case_name": "interaction-separation-1.0-coverage-2400",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-drift-0.2-revisit-0.2-seed2200",
+      "case": "interaction-drift-0.2-revisit-0.2",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 0.2,
+        "calendar_gap_scale": 0.2,
+        "seed": 2200,
+        "case_name": "interaction-drift-0.2-revisit-0.2",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-drift-0.2-revisit-0.2-seed2201",
+      "case": "interaction-drift-0.2-revisit-0.2",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 0.2,
+        "calendar_gap_scale": 0.2,
+        "seed": 2201,
+        "case_name": "interaction-drift-0.2-revisit-0.2",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-drift-0.2-revisit-5.0-seed2200",
+      "case": "interaction-drift-0.2-revisit-5.0",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 0.2,
+        "calendar_gap_scale": 5.0,
+        "seed": 2200,
+        "case_name": "interaction-drift-0.2-revisit-5.0",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-drift-0.2-revisit-5.0-seed2201",
+      "case": "interaction-drift-0.2-revisit-5.0",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 0.2,
+        "calendar_gap_scale": 5.0,
+        "seed": 2201,
+        "case_name": "interaction-drift-0.2-revisit-5.0",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-drift-3.0-revisit-0.2-seed2200",
+      "case": "interaction-drift-3.0-revisit-0.2",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 3.0,
+        "calendar_gap_scale": 0.2,
+        "seed": 2200,
+        "case_name": "interaction-drift-3.0-revisit-0.2",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-drift-3.0-revisit-0.2-seed2201",
+      "case": "interaction-drift-3.0-revisit-0.2",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 3.0,
+        "calendar_gap_scale": 0.2,
+        "seed": 2201,
+        "case_name": "interaction-drift-3.0-revisit-0.2",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-drift-3.0-revisit-5.0-seed2200",
+      "case": "interaction-drift-3.0-revisit-5.0",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 3.0,
+        "calendar_gap_scale": 5.0,
+        "seed": 2200,
+        "case_name": "interaction-drift-3.0-revisit-5.0",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "interaction-drift-3.0-revisit-5.0-seed2201",
+      "case": "interaction-drift-3.0-revisit-5.0",
+      "role": "final",
+      "config": {
+        "scenario": "mixed",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "drift_per_clock_cm": 3.0,
+        "calendar_gap_scale": 5.0,
+        "seed": 2201,
+        "case_name": "interaction-drift-3.0-revisit-5.0",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "disconnected-cell-overlap-seed2200",
+      "case": "disconnected-cell-overlap",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "disconnected_cells": true,
+        "seed": 2200,
+        "case_name": "disconnected-cell-overlap",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "disconnected-cell-overlap-seed2201",
+      "case": "disconnected-cell-overlap",
+      "role": "final",
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 1200,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "observation_corruption": false,
+        "disconnected_cells": true,
+        "seed": 2201,
+        "case_name": "disconnected-cell-overlap",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "later-distinct-map-seed2200",
+      "case": "later-distinct-map",
+      "role": "final",
+      "config": {
+        "scenario": "later_distinct_map",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2200,
+        "case_name": "later-distinct-map",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "later-distinct-map-seed2201",
+      "case": "later-distinct-map",
+      "role": "final",
+      "config": {
+        "scenario": "later_distinct_map",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2201,
+        "case_name": "later-distinct-map",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "later-distinct-map-seed2202",
+      "case": "later-distinct-map",
+      "role": "final",
+      "config": {
+        "scenario": "later_distinct_map",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2202,
+        "case_name": "later-distinct-map",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "later-distinct-map-seed2203",
+      "case": "later-distinct-map",
+      "role": "final",
+      "config": {
+        "scenario": "later_distinct_map",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2203,
+        "case_name": "later-distinct-map",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "later-distinct-map-seed2204",
+      "case": "later-distinct-map",
+      "role": "final",
+      "config": {
+        "scenario": "later_distinct_map",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2204,
+        "case_name": "later-distinct-map",
+        "evaluation_role": "final"
+      }
+    },
+    {
+      "name": "later-distinct-map-seed2205",
+      "case": "later-distinct-map",
+      "role": "final",
+      "config": {
+        "scenario": "later_distinct_map",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2205,
+        "case_name": "later-distinct-map",
+        "evaluation_role": "final"
+      }
+    }
+  ]
+}

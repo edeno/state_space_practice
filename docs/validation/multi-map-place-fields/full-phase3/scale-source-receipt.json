@@ -1,0 +1,7 @@
+{
+  "archive_sha256": "5731c9affb1c0ef43516242d674f008c247219d7da5c2ae81b09363564a907c6",
+  "archive": "source.tar.gz",
+  "freeze": "scale-freeze-1",
+  "base_commit": "7db987d",
+  "remote": "/home/edeno/ssp-phase3-full-20261014/scale-frozen1"
+}

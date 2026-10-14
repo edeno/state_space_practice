@@ -1,0 +1,14 @@
+{
+  "scenario": "balanced_return",
+  "n_neurons": 6,
+  "bins_per_visit": 1200,
+  "dt": 0.2,
+  "spatial_rank": 4,
+  "observation_corruption": false,
+  "dwell_seconds": 8.0,
+  "dwell_shape": 2.0,
+  "remap_fraction": 0.4,
+  "seed": 2300,
+  "evaluation_role": "heldout_regime",
+  "case_name": "heldout-rapid-return"
+}

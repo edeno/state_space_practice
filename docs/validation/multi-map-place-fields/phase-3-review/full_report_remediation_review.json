@@ -1,0 +1,218 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "report_source_sha256": "2d32142adce7ba3e8004ccb639f689c3c525fd92ac089fbe591f1481027fe8aa",
+  "scope": "Reporting fixtures only; arbitrary scores do not evaluate fitted models or scientific power",
+  "cases": [
+    {
+      "case": "positive",
+      "expected_scientific_support": true,
+      "actual_scientific_support": true,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 0,
+      "passed": true
+    },
+    {
+      "case": "failed_program_gate",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 0,
+      "passed": true
+    },
+    {
+      "case": "foreign_result",
+      "expected_scientific_support": false,
+      "actual_scientific_support": null,
+      "rejected": true,
+      "error": "ValueError: Result/config/protocol/precision/hash mismatch: fixture-2200",
+      "records": null,
+      "null_false_calls": null,
+      "passed": true
+    },
+    {
+      "case": "planted_null",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 2,
+      "passed": true
+    },
+    {
+      "case": "unbound_program_evidence",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 0,
+      "passed": true
+    },
+    {
+      "case": "missing_program_evidence",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 0,
+      "passed": true
+    },
+    {
+      "case": "foreign_program_source",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 0,
+      "passed": true
+    },
+    {
+      "case": "missing_program_receipt",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 0,
+      "passed": true
+    },
+    {
+      "case": "foreign_config",
+      "expected_scientific_support": false,
+      "actual_scientific_support": null,
+      "rejected": true,
+      "error": "ValueError: Result/config/protocol/precision/hash mismatch: fixture-2200",
+      "records": null,
+      "null_false_calls": null,
+      "passed": true
+    },
+    {
+      "case": "foreign_evaluation_role",
+      "expected_scientific_support": false,
+      "actual_scientific_support": null,
+      "rejected": true,
+      "error": "ValueError: Result/config/protocol/precision/hash mismatch: fixture-2200",
+      "records": null,
+      "null_false_calls": null,
+      "passed": true
+    },
+    {
+      "case": "foreign_case_name",
+      "expected_scientific_support": false,
+      "actual_scientific_support": null,
+      "rejected": true,
+      "error": "ValueError: Result/config/protocol/precision/hash mismatch: fixture-2200",
+      "records": null,
+      "null_false_calls": null,
+      "passed": true
+    },
+    {
+      "case": "foreign_runtime_config_sha256",
+      "expected_scientific_support": false,
+      "actual_scientific_support": null,
+      "rejected": true,
+      "error": "ValueError: Result/config/protocol/precision/hash mismatch: fixture-2200",
+      "records": null,
+      "null_false_calls": null,
+      "passed": true
+    },
+    {
+      "case": "foreign_protocol",
+      "expected_scientific_support": false,
+      "actual_scientific_support": null,
+      "rejected": true,
+      "error": "ValueError: Result/config/protocol/precision/hash mismatch: fixture-2200",
+      "records": null,
+      "null_false_calls": null,
+      "passed": true
+    },
+    {
+      "case": "foreign_jax_enable_x64",
+      "expected_scientific_support": false,
+      "actual_scientific_support": null,
+      "rejected": true,
+      "error": "ValueError: Result/config/protocol/precision/hash mismatch: fixture-2200",
+      "records": null,
+      "null_false_calls": null,
+      "passed": true
+    },
+    {
+      "case": "result_hash_mismatch",
+      "expected_scientific_support": false,
+      "actual_scientific_support": null,
+      "rejected": true,
+      "error": "ValueError: Result/config/protocol/precision/hash mismatch: fixture-2200",
+      "records": null,
+      "null_false_calls": null,
+      "passed": true
+    },
+    {
+      "case": "resource_failed",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 0,
+      "passed": true
+    },
+    {
+      "case": "not_started",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 0,
+      "passed": true
+    },
+    {
+      "case": "running",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 0,
+      "passed": true
+    },
+    {
+      "case": "missing_competitor",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 0,
+      "passed": true
+    },
+    {
+      "case": "numerical_lower_below_margin",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 2,
+      "null_false_calls": 0,
+      "passed": true
+    },
+    {
+      "case": "singleton",
+      "expected_scientific_support": false,
+      "actual_scientific_support": false,
+      "rejected": false,
+      "error": null,
+      "records": 1,
+      "null_false_calls": 0,
+      "passed": true
+    }
+  ],
+  "source_changed_during_checks": false
+}

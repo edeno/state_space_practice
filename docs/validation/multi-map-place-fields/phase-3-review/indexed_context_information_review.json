@@ -1,0 +1,16 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "scope": "One-context information-boundary control; not a fitted recovery or resource benchmark",
+  "source_hashes": {
+    "src/state_space_practice/multi_map_indexed_gamma.py": "713ad5daa646a661221ae156258bb26112e47a87fd6d09332ca0d45e5101014e",
+    "src/state_space_practice/simulate/physical_chronic.py": "ec4d595a82f15d4ac0a1975078dfdee28e7acc4a927fce8489165a3ffac0a417",
+    "notebooks/multi_map_phase3_scale.py": "38a68857b9e8cc87ecb2cd421e564d89f5d051cdd0bdffc6616f5d835deebfc9"
+  },
+  "tracking_gap_context_exposure": 0.0,
+  "tracking_gap_context_seen": true,
+  "indexed_known_context_log_probability": -0.7069152766649716,
+  "dense_known_context_log_probability": -0.7069152766649716,
+  "dense_unknown_context_log_probability": -1.1989476363991851,
+  "distinction": "Complete indexed rows create a context prior birth even with zero neural exposure; unknown contexts cannot. Frozen complete-context resource runs need explicit known-context scope, not missing-position scientific qualification.",
+  "source_changed_during_checks": false
+}

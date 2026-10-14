@@ -1,0 +1,74 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "runner_sha256": "6044a845a10bbc2a45ea03869e079d96bdca3c1b006788aaa489bfaa723acb57",
+  "scope": "Development-only fit/replay; final role tests reject before simulation or model selection",
+  "extended_journal_guards": [
+    {
+      "case": "runtime_config",
+      "rejected": true,
+      "feature_changed": false,
+      "runtime_changed": true
+    },
+    {
+      "case": "expression_clocks",
+      "rejected": true,
+      "feature_changed": true,
+      "runtime_changed": false
+    },
+    {
+      "case": "field_algorithm",
+      "rejected": true,
+      "feature_changed": true,
+      "runtime_changed": false
+    }
+  ],
+  "final_budget_guards": [
+    {
+      "case": "core_only",
+      "rejected": true
+    },
+    {
+      "case": "arm_subset",
+      "rejected": true
+    },
+    {
+      "case": "changed_draw_budget",
+      "rejected": true
+    },
+    {
+      "case": "single_start",
+      "rejected": true
+    }
+  ],
+  "actual_core_resume": {
+    "development_seed": 2000,
+    "config": {
+      "scenario": "markov_oracle",
+      "seed": 2000,
+      "n_neurons": 4,
+      "spatial_rank": 2,
+      "bins_per_visit": 240,
+      "dt": 0.2,
+      "observation_corruption": false,
+      "evaluation_role": "development",
+      "case_name": "independent-cache-replay"
+    },
+    "probe_only_tuning_budget": {
+      "penalties": [
+        0.5
+      ],
+      "starts": [
+        0
+      ]
+    },
+    "restored_k": [
+      "static_k1",
+      "static_k2",
+      "static_k3"
+    ],
+    "parameters_training_gamma_objectives_validation_and_convergence_exact": true,
+    "support_domain_exact": true,
+    "resume_performed_no_fit": true
+  },
+  "source_changed_during_checks": false
+}

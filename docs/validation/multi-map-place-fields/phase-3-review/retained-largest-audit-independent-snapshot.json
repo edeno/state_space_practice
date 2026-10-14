@@ -1,0 +1,36 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "scope": "Read-only native result/receipt inspection on breeze; no model selection or fit repeated",
+  "path": "/home/edeno/ssp-phase3-full-20261014/numerical-budget-validation2/results/largest-k3-joint-budget/result.json",
+  "result_sha256": "47f11a69bd96465a7b182293f3db2403cd6e113115db0b70b392d1eaf05607cc",
+  "source_sha256": "7406bf75a7f156fdc0e83be89b34a0b3191d3c6749583a318f721b4ce95e42ab",
+  "manifest_sha256": "e32f5ea527fc1250380a5f7f94a28b246c9f524cc547d3429882e44628f074e1",
+  "job": {
+    "name": "largest-k3-joint-budget",
+    "args": ["--seed", "2101"],
+    "hours": 4,
+    "host_gib": 64,
+    "gpu_gib": 24,
+    "role": "validation"
+  },
+  "result": {
+    "schema": "phase3-largest-joint-budget-v3",
+    "config": {
+      "neurons": 6,
+      "spatial_rank": 8,
+      "k": 3,
+      "train_bins": 9600,
+      "q": 0.02,
+      "clock": "elapsed",
+      "map_specific": true
+    },
+    "expected_predictions": 12,
+    "attempts": [],
+    "status": "failed",
+    "qualified": false,
+    "error": "ValueError: Training field/drift mode did not converge: STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT; max_gradient=0.0446973"
+  },
+  "receipt_status": "completed",
+  "receipt_exit_code": 0,
+  "interpretation": "The process completed its bounded attempted audit; the numerical training fit failed and qualifies no importance-integration budget. Reporting must retain this scientific/program failure."
+}

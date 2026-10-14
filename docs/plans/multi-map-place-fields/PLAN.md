@@ -1,5 +1,11 @@
 # Multi-Map Place Fields Implementation Plan
 
+**Full Phase 3 execution is in progress (2026-10-14).** The earlier bounded report
+remains historical evidence. Follow the [execution ledger](phase-3-execution.md)
+for the current implementation, frozen GPU workload attempts, remaining ensemble
+and independent completion review. Phase 3 has not yet been declared complete.
+
+
 **Status updated 2026-10-14:** Phases 1 and 1a are complete and independently reviewed
 on `feature/multi-map-place-fields-reference`; Phase 1b is complete and independently reviewed on
 `feature/multi-map-event-transitions`; Phase 2 implementation from `feature/multi-map-long-recordings`
@@ -25,7 +31,7 @@ records the frozen comparison and final review.
 | [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional and explicit stationary spatial contrasts, causal movement validity, condition-specific support/predictions, frozen simulation comparisons and restricted read-only J16 route pilot. |
 | [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Complete; independently reviewed | Shared prerequisite extracted with user approval; optional EM/SGD event/history transitions, causal timing, frozen controls and J16 API smoke. |
 | [2 — Long recordings](phase-2-long-recording-support.md) | Implementation delivered and independently approved; resource qualification open | Masked independent visits, replayable readers, exact sequential/parallel chunk HMM, streamed EM, support and durable restart. All review findings are fixed; 61 CPU/A100 checks and 2,737 broad checks pass. Physical 24 GB and full chronic ladder remain open. |
-| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Bounded implementation and authorized synthetic/J16 study delivered; broader qualification open | 126 CPU records, two A100 allocation-budget comparisons, calibration and read-only J16. Primary 1/108 positive procedure flags; clean control 2/6; remaining records unresolved. Physical new-space calibration, chronic biology, strict cross-map rescoring and full-scale gates remain open. |
+| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Full-plan execution in progress; numerical scientific gate unmet | Full physical/common-support comparators, first-visit/count/state calibration, intervention/learning and resolution/resource runners are implemented and independently checked. Frozen 208 reference + 20 qualification jobs and the full scale ladder are running on breeze. The largest K=3 joint audit failed convergence; it is retained, without final retuning. See the execution ledger. |
 | [4 — Unknown repertoire](phase-4-unknown-map-repertoire.md) | Not started | Capped-library count uncertainty and sequential discovery/reactivation after the mechanism-comparison gates. |
 
 The [Phase 2 report](../../validation/multi-map-place-fields/long-recordings/README.md)

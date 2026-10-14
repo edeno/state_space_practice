@@ -1,0 +1,118 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "source_sha256": "3605a3624984ba5564a3e81ef9ed369a29e26fe819f17640be480b449636a1db",
+  "scope": "Reporting fixtures only; arbitrary coverage values are not scientific calibration results",
+  "gate_controls": [
+    {
+      "case": "baseline",
+      "target_gate": "count_field_calibration",
+      "expected_qualified": true,
+      "actual_qualified": true,
+      "raw_denominators": {
+        "gamma": 30,
+        "gaussian": 60,
+        "states": 6,
+        "resolution": 0
+      }
+    },
+    {
+      "case": "missing_gamma_stratum",
+      "target_gate": "count_field_calibration",
+      "expected_qualified": false,
+      "actual_qualified": true,
+      "raw_denominators": {
+        "gamma": 24,
+        "gaussian": 60,
+        "states": 6,
+        "resolution": 0
+      }
+    },
+    {
+      "case": "missing_gaussian_stratum",
+      "target_gate": "count_field_calibration",
+      "expected_qualified": false,
+      "actual_qualified": true,
+      "raw_denominators": {
+        "gamma": 30,
+        "gaussian": 48,
+        "states": 6,
+        "resolution": 0
+      }
+    },
+    {
+      "case": "zero_gamma_first_forecasts",
+      "target_gate": "information_controls",
+      "expected_qualified": false,
+      "actual_qualified": true,
+      "raw_denominators": {
+        "gamma": 30,
+        "gaussian": 60,
+        "states": 6,
+        "resolution": 0
+      }
+    },
+    {
+      "case": "partial_gaussian_first_forecasts",
+      "target_gate": "information_controls",
+      "expected_qualified": false,
+      "actual_qualified": true,
+      "raw_denominators": {
+        "gamma": 30,
+        "gaussian": 60,
+        "states": 6,
+        "resolution": 0
+      }
+    },
+    {
+      "case": "foreign_validation_audit",
+      "target_gate": "largest_joint_numerical_audit",
+      "expected_qualified": false,
+      "actual_qualified": true,
+      "raw_denominators": {
+        "gamma": 30,
+        "gaussian": 60,
+        "states": 6,
+        "resolution": 0
+      }
+    },
+    {
+      "case": "failed_retained_validation_audit",
+      "target_gate": "largest_joint_numerical_audit",
+      "expected_qualified": false,
+      "actual_qualified": false,
+      "raw_denominators": {
+        "gamma": 30,
+        "gaussian": 60,
+        "states": 6,
+        "resolution": 0
+      }
+    },
+    {
+      "case": "false_nested_information_control",
+      "target_gate": "information_controls",
+      "expected_qualified": false,
+      "actual_qualified": false,
+      "raw_denominators": {
+        "gamma": 30,
+        "gaussian": 60,
+        "states": 6,
+        "resolution": 0
+      }
+    }
+  ],
+  "foreign_seed_controls": [
+    {
+      "case": "information_controls",
+      "expected_accepted": false,
+      "actual_accepted": true,
+      "error": null
+    },
+    {
+      "case": "numerical_audit",
+      "expected_accepted": false,
+      "actual_accepted": true,
+      "error": null
+    }
+  ],
+  "source_changed_during_checks": false
+}

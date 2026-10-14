@@ -1,0 +1,11 @@
+{
+  "schema": "phase3-source-freeze-v3",
+  "archive_sha256": "7c7faec816358e47bf8709cf2b04b9019fef158f10d76930f218e1bfe8885ef7",
+  "frozen_utc": "2026-10-14T14:40:33.941038+00:00",
+  "protocol_version": "full-phase3-v3-frozen-reference1",
+  "reference_manifest_sha256": "5d35b6959436a45e2835f7c941f5bc24e97dc585d7790aa73a28e4360e58fde5",
+  "qualification_manifest_sha256": "e0623baf6bee6311b4c34f677591a251ffe80200fd20be330370e2caa1485580",
+  "review": "Independent numerical-code approval after corrected persistence/re-entry probes; publication qualification/report review remains pending",
+  "numerical_gate": "Largest validation audit seed2101 did not converge; retained as unmet, no final retuning",
+  "remote": "/home/edeno/ssp-phase3-full-20261014/reference-frozen1"
+}

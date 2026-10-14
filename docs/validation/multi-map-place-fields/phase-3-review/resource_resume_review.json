@@ -1,0 +1,100 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "source_sha256": {
+    "scripts/phase3_resource_monitor.py": "c64902b8d5280ae23bbb7eaab6312c6a02400739994e86aa94317926c31fae81",
+    "notebooks/multi_map_phase3_extended.py": "eff51f05588086d9e25dc6355962cb0814e4a07f7995c65ab94cf4ff0ea0a662"
+  },
+  "timeout": {
+    "child_exited_before_cleanup": false,
+    "per_fit": false,
+    "error": null,
+    "resource_receipt": {
+      "command": [
+        "fake-fit"
+      ],
+      "exit_code": -15,
+      "status": "resource_sampling_failed",
+      "wall_seconds": 10.0,
+      "host_peak_gib": 0.0,
+      "sampled_gpu_peak_gib": 0.0,
+      "limits": {
+        "hours": 0.001,
+        "host_gib": 64.0,
+        "allocated_gpu_gib": 24.0
+      },
+      "gpu_sampling_seconds": 2,
+      "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice",
+      "wall_scope": "Whole process (one scale-family fit)"
+    },
+    "journal": {
+      "attempts": [
+        {
+          "name": "fit0",
+          "status": "resource_sampling_failed"
+        }
+      ],
+      "status": "resource_sampling_failed"
+    }
+  },
+  "exited_child_timeout": {
+    "child_exited_before_cleanup": true,
+    "per_fit": false,
+    "error": "ProcessLookupError: child process group already exited",
+    "resource_receipt": null,
+    "journal": {
+      "attempts": [
+        {
+          "name": "fit0",
+          "status": "running"
+        }
+      ]
+    }
+  },
+  "per_fit": {
+    "child_exited_before_cleanup": false,
+    "per_fit": true,
+    "error": null,
+    "resource_receipt": {
+      "command": [
+        "fake-fit"
+      ],
+      "exit_code": -15,
+      "status": "per_fit_wall_limit_exceeded",
+      "wall_seconds": 4.1,
+      "host_peak_gib": 0.0,
+      "sampled_gpu_peak_gib": 0.0,
+      "limits": {
+        "hours": 0.001,
+        "host_gib": 64.0,
+        "allocated_gpu_gib": 24.0
+      },
+      "gpu_sampling_seconds": 2,
+      "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice",
+      "wall_scope": "Each journaled fit; completed fits are restored on resume"
+    },
+    "journal": {
+      "attempts": [
+        {
+          "name": "fit0",
+          "status": "per_fit_wall_limit_exceeded"
+        }
+      ],
+      "status": "per_fit_wall_limit_exceeded"
+    }
+  },
+  "core_resume": [
+    {
+      "previous_status": "failed",
+      "reached_fit": false
+    },
+    {
+      "previous_status": "per_fit_wall_limit_exceeded",
+      "reached_fit": false
+    },
+    {
+      "previous_status": null,
+      "reached_fit": true
+    }
+  ],
+  "source_changed_during_checks": []
+}

@@ -1,0 +1,13 @@
+{
+  "scenario": "mixed",
+  "n_neurons": 6,
+  "bins_per_visit": 1200,
+  "dt": 0.2,
+  "spatial_rank": 4,
+  "observation_corruption": false,
+  "drift_per_clock_cm": 0.2,
+  "calendar_gap_scale": 5.0,
+  "seed": 2200,
+  "case_name": "interaction-drift-0.2-revisit-5.0",
+  "evaluation_role": "final"
+}

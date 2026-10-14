@@ -1,0 +1,5 @@
+{
+  "source_sha256": "a7117591ab3f8824a6dc2fb354eeec6015ebf7bc80426cef675c81e55209a4be",
+  "source_line": 1488,
+  "code": "final_return_counts = []\nfor a, b in panels(data.n_neurons):\n    seconds = np.zeros(scientific_k)\n    for z, y, m, tm in zip(final.design, final.counts, final.masks, scientific_masks, strict=True):\n        ma = m.copy()\n        ma[:, b] = False\n        probability = np.asarray(scientific_model.predict_map_posterior(z, y, obs_mask=ma).smoothed_prob)\n        visible = m[:, a].any(1) & tm[:, b].any(1) & (probability.max(1) >= 0.8)\n        seconds += data.dt * np.bincount(probability.argmax(1), weights=visible, minlength=scientific_k)\n    final_return_counts.append(dict(conditioning_cells=a, target_cells=b, confidence_qualified_map_seconds=seconds, returned_training_maps=int((seconds >= 1).sum())))"
+}

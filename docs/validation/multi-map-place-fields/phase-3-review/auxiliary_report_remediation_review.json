@@ -1,0 +1,298 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "source_sha256": "661686596c5bf1694393d01deb13cbbb943496b58cf802762416dd8d64bef42c",
+  "scope": "Complete reporting fixtures only; arbitrary coverage values do not evaluate scientific calibration",
+  "gate_controls": [
+    {
+      "case": "baseline",
+      "expected": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "actual": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "raw_denominators": {
+        "gamma": 198,
+        "gaussian": 396,
+        "states": 240,
+        "resolution": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "missing_gamma_stratum",
+      "expected": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": false,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "actual": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": false,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "raw_denominators": {
+        "gamma": 180,
+        "gaussian": 396,
+        "states": 240,
+        "resolution": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "missing_gaussian_stratum",
+      "expected": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": false,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "actual": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": false,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "raw_denominators": {
+        "gamma": 198,
+        "gaussian": 360,
+        "states": 240,
+        "resolution": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "duplicate_gamma_row",
+      "expected": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": false,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "actual": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": false,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "raw_denominators": {
+        "gamma": 198,
+        "gaussian": 396,
+        "states": 240,
+        "resolution": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "missing_state_fold",
+      "expected": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": true,
+        "state_calibration": false,
+        "information_controls": true
+      },
+      "actual": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": true,
+        "state_calibration": false,
+        "information_controls": true
+      },
+      "raw_denominators": {
+        "gamma": 198,
+        "gaussian": 396,
+        "states": 120,
+        "resolution": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "zero_gamma_first_forecasts",
+      "expected": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": false
+      },
+      "actual": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": false
+      },
+      "raw_denominators": {
+        "gamma": 198,
+        "gaussian": 396,
+        "states": 240,
+        "resolution": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_gaussian_first_forecasts",
+      "expected": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": false
+      },
+      "actual": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": false
+      },
+      "raw_denominators": {
+        "gamma": 198,
+        "gaussian": 396,
+        "states": 240,
+        "resolution": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "false_nested_information_control",
+      "expected": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": false
+      },
+      "actual": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": false
+      },
+      "raw_denominators": {
+        "gamma": 198,
+        "gaussian": 396,
+        "states": 240,
+        "resolution": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "foreign_validation_audit",
+      "expected": {
+        "largest_joint_numerical_audit": false,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "actual": {
+        "largest_joint_numerical_audit": false,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "raw_denominators": {
+        "gamma": 198,
+        "gaussian": 396,
+        "states": 240,
+        "resolution": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "failed_retained_validation_audit",
+      "expected": {
+        "largest_joint_numerical_audit": false,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "actual": {
+        "largest_joint_numerical_audit": false,
+        "count_field_calibration": true,
+        "state_calibration": true,
+        "information_controls": true
+      },
+      "raw_denominators": {
+        "gamma": 198,
+        "gaussian": 396,
+        "states": 240,
+        "resolution": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "resource_failed",
+      "expected": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": false,
+        "state_calibration": false,
+        "information_controls": true
+      },
+      "actual": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": false,
+        "state_calibration": false,
+        "information_controls": true
+      },
+      "raw_denominators": {
+        "gamma": 198,
+        "gaussian": 396,
+        "states": 240,
+        "resolution": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "running_job",
+      "expected": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": false,
+        "state_calibration": false,
+        "information_controls": true
+      },
+      "actual": {
+        "largest_joint_numerical_audit": true,
+        "count_field_calibration": false,
+        "state_calibration": false,
+        "information_controls": true
+      },
+      "raw_denominators": {
+        "gamma": 198,
+        "gaussian": 396,
+        "states": 240,
+        "resolution": 0
+      },
+      "passed": true
+    }
+  ],
+  "identity_controls": [
+    {
+      "case": "information_foreign_seed",
+      "rejected": true,
+      "error": "Foreign top-level seed: fixture"
+    },
+    {
+      "case": "numerical_foreign_seed",
+      "rejected": true,
+      "error": "Foreign top-level seed: fixture"
+    },
+    {
+      "case": "information_wrong_draws",
+      "rejected": true,
+      "error": "Foreign draw budget: fixture"
+    },
+    {
+      "case": "information_wrong_hash",
+      "rejected": true,
+      "error": "Auxiliary result hash mismatch: fixture"
+    }
+  ],
+  "foreign_retained_audit": {
+    "rejected": true,
+    "error": "Retained validation audit checksum mismatch"
+  },
+  "source_changed_during_checks": false
+}

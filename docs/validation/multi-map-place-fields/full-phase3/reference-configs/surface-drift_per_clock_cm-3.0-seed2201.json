@@ -1,0 +1,12 @@
+{
+  "scenario": "mixed",
+  "n_neurons": 6,
+  "bins_per_visit": 1200,
+  "dt": 0.2,
+  "spatial_rank": 4,
+  "observation_corruption": false,
+  "drift_per_clock_cm": 3.0,
+  "seed": 2201,
+  "evaluation_role": "final",
+  "case_name": "surface-drift_per_clock_cm-3.0"
+}

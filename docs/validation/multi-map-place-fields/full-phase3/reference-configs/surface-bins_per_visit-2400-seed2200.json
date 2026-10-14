@@ -1,0 +1,11 @@
+{
+  "scenario": "balanced_return",
+  "n_neurons": 6,
+  "bins_per_visit": 2400,
+  "dt": 0.2,
+  "spatial_rank": 4,
+  "observation_corruption": false,
+  "seed": 2200,
+  "evaluation_role": "final",
+  "case_name": "surface-bins_per_visit-2400"
+}

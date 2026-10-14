@@ -1,0 +1,4047 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "reviewed_utc": "2026-10-14T13:18:32Z",
+  "archive_sha256": "5731c9affb1c0ef43516242d674f008c247219d7da5c2ae81b09363564a907c6",
+  "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+  "manifest_matches": true,
+  "source_matches": true,
+  "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+  "execution_started_utc": "2026-10-14T12:52:35Z",
+  "jobs": [
+    {
+      "declared_job": {
+        "name": "population-1000-1h-24-static",
+        "stage": "population-1000-1h-24",
+        "family": "static",
+        "args": [
+          "--units",
+          "1000",
+          "--hours",
+          "1",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "2",
+          "--dt",
+          "0.02",
+          "--family",
+          "static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "population-1000-1h-24-static",
+          "stage": "population-1000-1h-24",
+          "family": "static",
+          "args": [
+            "--units",
+            "1000",
+            "--hours",
+            "1",
+            "--visits",
+            "1",
+            "--basis",
+            "64",
+            "--grid",
+            "1000",
+            "--maps",
+            "2",
+            "--dt",
+            "0.02",
+            "--family",
+            "static",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "24"
+          ],
+          "gpu_gib": 24,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 0,
+        "status": "running"
+      },
+      "result": {
+        "config": {
+          "out": "results/population-1000-1h-24-static",
+          "units": 1000,
+          "hours": 1.0,
+          "visits": 1,
+          "basis": 64,
+          "grid": 1000,
+          "maps": 2,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 24,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "static",
+          "support_from": null
+        },
+        "status": "running",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 24
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "static_hmm",
+            "status": "running"
+          }
+        ],
+        "trajectory_setup_seconds": 0.5622870740044164,
+        "input_fingerprint": "9f642a053fc37dc82bc82793b7a28c535373506efa344208c4a78f8776111c74",
+        "recorded_training_hours": 1.0,
+        "training_visits": 1,
+        "registered_union_neurons": 1000,
+        "available_units_by_visit": [
+          1000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 360000000,
+        "phase": "compile_probe",
+        "compile_probe_seconds": 4.007959821996337
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-1000-1h-24-gamma-static",
+        "stage": "population-1000-1h-24",
+        "family": "gamma-static",
+        "args": [
+          "--units",
+          "1000",
+          "--hours",
+          "1",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "2",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "population-1000-1h-24-gamma-static",
+          "stage": "population-1000-1h-24",
+          "family": "gamma-static",
+          "args": [
+            "--units",
+            "1000",
+            "--hours",
+            "1",
+            "--visits",
+            "1",
+            "--basis",
+            "64",
+            "--grid",
+            "1000",
+            "--maps",
+            "2",
+            "--dt",
+            "0.02",
+            "--family",
+            "gamma-static",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "24"
+          ],
+          "gpu_gib": 24,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 2,
+        "status": "completed",
+        "exit_code": 0
+      },
+      "resource": {
+        "command": [
+          "/home/edeno/ssp-phase2-20261013/.venv/bin/python",
+          "notebooks/multi_map_phase3_scale.py",
+          "--out",
+          "results/population-1000-1h-24-gamma-static",
+          "--units",
+          "1000",
+          "--hours",
+          "1",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "2",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "exit_code": 0,
+        "status": "completed",
+        "wall_seconds": 63.31401159699453,
+        "host_peak_gib": 1.18341064453125,
+        "sampled_gpu_peak_gib": 0.5546875,
+        "limits": {
+          "hours": 4.0,
+          "host_gib": 64.0,
+          "allocated_gpu_gib": 24.0
+        },
+        "gpu_sampling_seconds": 2,
+        "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice"
+      },
+      "result": {
+        "config": {
+          "out": "results/population-1000-1h-24-gamma-static",
+          "units": 1000,
+          "hours": 1.0,
+          "visits": 1,
+          "basis": 64,
+          "grid": 1000,
+          "maps": 2,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 24,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "gamma-static",
+          "support_from": null
+        },
+        "status": "executed",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 24
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "indexed_gamma_q0.0",
+            "status": "exact_conjugate",
+            "fit_wall_seconds": 27.44157722499949,
+            "prediction": {
+              "log_likelihood": 0.0,
+              "observed_target_entries": 0,
+              "target_spikes": 0,
+              "nats_per_entry": null
+            },
+            "score_wall_seconds": 0.3948859390002326,
+            "pooled_prediction_diagnostic": {
+              "log_likelihood": -139285.49942915328,
+              "observed_target_entries": 1436800,
+              "target_spikes": 34583,
+              "nats_per_entry": -0.09694146675191626
+            },
+            "direct_context_cell_pairs": 1960000,
+            "scope": "validated exact alternative independent local count process, not Gaussian drift approximation"
+          },
+          {
+            "arm": "dense_joint_fields",
+            "coordinates": 128000,
+            "validated_cap": 768,
+            "estimated_dense_covariance_lower_bound_bytes": 131072000000,
+            "status": "infeasible_reference_cap",
+            "error": "Bounded reference has 128000 parameters; cap is 768",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 0.0064748949953354895
+          },
+          {
+            "arm": "exact_trial_patterns",
+            "coordinates": 1000,
+            "validated_cap": 6,
+            "estimated_dense_covariance_lower_bound_bytes": null,
+            "status": "infeasible_reference_cap",
+            "error": "Exact trial-pattern adapter supports at most six cells",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 9.872004739008844e-06
+          }
+        ],
+        "trajectory_setup_seconds": 0.6066963220000616,
+        "input_fingerprint": "9f642a053fc37dc82bc82793b7a28c535373506efa344208c4a78f8776111c74",
+        "recorded_training_hours": 1.0,
+        "training_visits": 1,
+        "registered_union_neurons": 1000,
+        "available_units_by_visit": [
+          1000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 360000000,
+        "phase": "gamma_fit_q0.0",
+        "compile_probe_seconds": 3.87353468999936,
+        "return_domain_status": "unresolved_no_qualified_reference_domain",
+        "compilation_events": [
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.058316469,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.043451071,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.155401468,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.01283145,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.056191444,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.056087732,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.05223918,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.060173273,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.133426905,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(allclose)",
+            "seconds": 0.094459772,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.020522833,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.057462692,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.115188837,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.050159454,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.128058195,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.128026247,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(equal)",
+            "seconds": 0.06172657,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.060083866,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(log)",
+            "seconds": 0.08048439,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.053912878,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.017250061,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.065134287,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.052037954,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.087494373,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(convert_element_type)",
+            "seconds": 0.019375563,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.048258066,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.046562672,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(dynamic_slice)",
+            "seconds": 0.048563004,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(per_map_log_likelihoods)",
+            "seconds": 0.608139515,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(add)",
+            "seconds": 0.051489353,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.006789684,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(parallel_forward_chunk)",
+            "seconds": 1.468457699,
+            "phase": "compile_probe"
+          }
+        ],
+        "logged_xla_compilation_seconds": 3.9977569570000004,
+        "compile_scope": "Actual XLA compilation durations from JAX logs, plus a separately timed B/K/N probe; tracing/setup overlaps are not deducted from wall timings",
+        "count_input_disk_io_bytes": 0,
+        "count_input_io_scope": "Replayable generated blocks; generated bytes/time are reported as simulation, checkpoint files supply actual disk I/O",
+        "generation_seconds_across_replays": 19.263250793832412,
+        "generated_bytes_across_replays": 554787000,
+        "design_seconds": 0.0010627340016071685,
+        "host_peak_gib": 1.1847419738769531,
+        "total_seconds": 34.240584213002876,
+        "checkpoint_disk_bytes": 2678,
+        "physical_24gb_device_gate": "open_by_user_instruction",
+        "large_gaussian_joint_mechanism_gate": "unmet_reference_infeasible"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-1000-1h-24-gamma-discount",
+        "stage": "population-1000-1h-24",
+        "family": "gamma-discount",
+        "args": [
+          "--units",
+          "1000",
+          "--hours",
+          "1",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "2",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-discount",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "population-1000-1h-24-gamma-discount",
+          "stage": "population-1000-1h-24",
+          "family": "gamma-discount",
+          "args": [
+            "--units",
+            "1000",
+            "--hours",
+            "1",
+            "--visits",
+            "1",
+            "--basis",
+            "64",
+            "--grid",
+            "1000",
+            "--maps",
+            "2",
+            "--dt",
+            "0.02",
+            "--family",
+            "gamma-discount",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "24"
+          ],
+          "gpu_gib": 24,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 3,
+        "status": "completed",
+        "exit_code": 0
+      },
+      "resource": {
+        "command": [
+          "/home/edeno/ssp-phase2-20261013/.venv/bin/python",
+          "notebooks/multi_map_phase3_scale.py",
+          "--out",
+          "results/population-1000-1h-24-gamma-discount",
+          "--units",
+          "1000",
+          "--hours",
+          "1",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "2",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-discount",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "exit_code": 0,
+        "status": "completed",
+        "wall_seconds": 63.31765533200087,
+        "host_peak_gib": 1.1844711303710938,
+        "sampled_gpu_peak_gib": 0.5546875,
+        "limits": {
+          "hours": 4.0,
+          "host_gib": 64.0,
+          "allocated_gpu_gib": 24.0
+        },
+        "gpu_sampling_seconds": 2,
+        "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice"
+      },
+      "result": {
+        "config": {
+          "out": "results/population-1000-1h-24-gamma-discount",
+          "units": 1000,
+          "hours": 1.0,
+          "visits": 1,
+          "basis": 64,
+          "grid": 1000,
+          "maps": 2,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 24,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "gamma-discount",
+          "support_from": null
+        },
+        "status": "executed",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 24
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "indexed_gamma_q0.1",
+            "status": "exact_conjugate",
+            "fit_wall_seconds": 27.95306387099845,
+            "prediction": {
+              "log_likelihood": 0.0,
+              "observed_target_entries": 0,
+              "target_spikes": 0,
+              "nats_per_entry": null
+            },
+            "score_wall_seconds": 0.4099455309988116,
+            "pooled_prediction_diagnostic": {
+              "log_likelihood": -139248.30778886922,
+              "observed_target_entries": 1436800,
+              "target_spikes": 34583,
+              "nats_per_entry": -0.0969155817016072
+            },
+            "direct_context_cell_pairs": 1960000,
+            "scope": "validated exact alternative independent local count process, not Gaussian drift approximation"
+          },
+          {
+            "arm": "dense_joint_fields",
+            "coordinates": 128000,
+            "validated_cap": 768,
+            "estimated_dense_covariance_lower_bound_bytes": 131072000000,
+            "status": "infeasible_reference_cap",
+            "error": "Bounded reference has 128000 parameters; cap is 768",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 0.006521032002638094
+          },
+          {
+            "arm": "exact_trial_patterns",
+            "coordinates": 1000,
+            "validated_cap": 6,
+            "estimated_dense_covariance_lower_bound_bytes": null,
+            "status": "infeasible_reference_cap",
+            "error": "Exact trial-pattern adapter supports at most six cells",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 9.618997864890844e-06
+          }
+        ],
+        "trajectory_setup_seconds": 0.6115667229969404,
+        "input_fingerprint": "9f642a053fc37dc82bc82793b7a28c535373506efa344208c4a78f8776111c74",
+        "recorded_training_hours": 1.0,
+        "training_visits": 1,
+        "registered_union_neurons": 1000,
+        "available_units_by_visit": [
+          1000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 360000000,
+        "phase": "gamma_fit_q0.1",
+        "compile_probe_seconds": 3.7371947150022606,
+        "return_domain_status": "unresolved_no_qualified_reference_domain",
+        "compilation_events": [
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.055891752,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.044475794,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.145463228,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.011581182,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.067141294,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.045495033,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.044171333,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.060943604,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.150046825,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(allclose)",
+            "seconds": 0.097502232,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.020611286,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.053363085,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.120674849,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.04493165,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.12102437,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.127532482,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(equal)",
+            "seconds": 0.066342354,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.055452824,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(log)",
+            "seconds": 0.074667931,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.060360909,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.019053459,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.063342094,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.048454523,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.07335639,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(convert_element_type)",
+            "seconds": 0.017682552,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.036883116,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.048955679,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(dynamic_slice)",
+            "seconds": 0.05061698,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(per_map_log_likelihoods)",
+            "seconds": 0.643876076,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(add)",
+            "seconds": 0.039658785,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.007310867,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(parallel_forward_chunk)",
+            "seconds": 1.389686108,
+            "phase": "compile_probe"
+          }
+        ],
+        "logged_xla_compilation_seconds": 3.9065506460000003,
+        "compile_scope": "Actual XLA compilation durations from JAX logs, plus a separately timed B/K/N probe; tracing/setup overlaps are not deducted from wall timings",
+        "count_input_disk_io_bytes": 0,
+        "count_input_io_scope": "Replayable generated blocks; generated bytes/time are reported as simulation, checkpoint files supply actual disk I/O",
+        "generation_seconds_across_replays": 19.54653586215136,
+        "generated_bytes_across_replays": 554787000,
+        "design_seconds": 0.0014837690032436512,
+        "host_peak_gib": 1.1855812072753906,
+        "total_seconds": 34.60091740699863,
+        "checkpoint_disk_bytes": 2689,
+        "physical_24gb_device_gate": "open_by_user_instruction",
+        "large_gaussian_joint_mechanism_gate": "unmet_reference_infeasible"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-3000-6h-24-static",
+        "stage": "population-3000-6h-24",
+        "family": "static",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "population-3000-6h-24-static",
+          "stage": "population-3000-6h-24",
+          "family": "static",
+          "args": [
+            "--units",
+            "3000",
+            "--hours",
+            "6",
+            "--visits",
+            "1",
+            "--basis",
+            "256",
+            "--grid",
+            "10000",
+            "--maps",
+            "8",
+            "--dt",
+            "0.02",
+            "--family",
+            "static",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "24"
+          ],
+          "gpu_gib": 24,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 4,
+        "status": "failed_or_capped",
+        "exit_code": 1
+      },
+      "resource": {
+        "command": [
+          "/home/edeno/ssp-phase2-20261013/.venv/bin/python",
+          "notebooks/multi_map_phase3_scale.py",
+          "--out",
+          "results/population-3000-6h-24-static",
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "exit_code": 1,
+        "status": "failed",
+        "wall_seconds": 61.105555082001956,
+        "host_peak_gib": 1.9138259887695312,
+        "sampled_gpu_peak_gib": 0.716796875,
+        "limits": {
+          "hours": 4.0,
+          "host_gib": 64.0,
+          "allocated_gpu_gib": 24.0
+        },
+        "gpu_sampling_seconds": 2,
+        "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice"
+      },
+      "result": {
+        "config": {
+          "out": "results/population-3000-6h-24-static",
+          "units": 3000,
+          "hours": 6.0,
+          "visits": 1,
+          "basis": 256,
+          "grid": 10000,
+          "maps": 8,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 24,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "static",
+          "support_from": null
+        },
+        "status": "failed",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 24
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "static_hmm",
+            "status": "running"
+          }
+        ],
+        "trajectory_setup_seconds": 3.5304051880011684,
+        "input_fingerprint": "875a0c0031fec93e4002553d585caa2efbcf96d159e5d993af7a37451b3daf2c",
+        "recorded_training_hours": 6.0,
+        "training_visits": 1,
+        "registered_union_neurons": 3000,
+        "available_units_by_visit": [
+          3000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 6480000000,
+        "phase": "compile_probe",
+        "compile_probe_seconds": 5.432578317995649,
+        "error": "ValueError: Too few supported initialization windows; supply an initial reader"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-3000-6h-24-gamma-static",
+        "stage": "population-3000-6h-24",
+        "family": "gamma-static",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "population-3000-6h-24-gamma-static",
+          "stage": "population-3000-6h-24",
+          "family": "gamma-static",
+          "args": [
+            "--units",
+            "3000",
+            "--hours",
+            "6",
+            "--visits",
+            "1",
+            "--basis",
+            "256",
+            "--grid",
+            "10000",
+            "--maps",
+            "8",
+            "--dt",
+            "0.02",
+            "--family",
+            "gamma-static",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "24"
+          ],
+          "gpu_gib": 24,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 5,
+        "status": "completed",
+        "exit_code": 0
+      },
+      "resource": {
+        "command": [
+          "/home/edeno/ssp-phase2-20261013/.venv/bin/python",
+          "notebooks/multi_map_phase3_scale.py",
+          "--out",
+          "results/population-3000-6h-24-gamma-static",
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "exit_code": 0,
+        "status": "completed",
+        "wall_seconds": 1556.2240472090052,
+        "host_peak_gib": 3.499195098876953,
+        "sampled_gpu_peak_gib": 0.6796875,
+        "limits": {
+          "hours": 4.0,
+          "host_gib": 64.0,
+          "allocated_gpu_gib": 24.0
+        },
+        "gpu_sampling_seconds": 2,
+        "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice"
+      },
+      "result": {
+        "config": {
+          "out": "results/population-3000-6h-24-gamma-static",
+          "units": 3000,
+          "hours": 6.0,
+          "visits": 1,
+          "basis": 256,
+          "grid": 10000,
+          "maps": 8,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 24,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "gamma-static",
+          "support_from": null
+        },
+        "status": "executed",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 24
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "indexed_gamma_q0.0",
+            "status": "exact_conjugate",
+            "fit_wall_seconds": 1510.803838631,
+            "prediction": {
+              "log_likelihood": 0.0,
+              "observed_target_entries": 0,
+              "target_spikes": 0,
+              "nats_per_entry": null
+            },
+            "score_wall_seconds": 3.055358288002026,
+            "pooled_prediction_diagnostic": {
+              "log_likelihood": -909450.9249129123,
+              "observed_target_entries": 8636800,
+              "target_spikes": 208707,
+              "nats_per_entry": -0.10529952354030571
+            },
+            "direct_context_cell_pairs": 9720000,
+            "scope": "validated exact alternative independent local count process, not Gaussian drift approximation"
+          },
+          {
+            "arm": "dense_joint_fields",
+            "coordinates": 6144000,
+            "validated_cap": 768,
+            "estimated_dense_covariance_lower_bound_bytes": 301989888000000,
+            "status": "infeasible_reference_cap",
+            "error": "Bounded reference has 6144000 parameters; cap is 768",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 0.14286292800534284
+          },
+          {
+            "arm": "exact_trial_patterns",
+            "coordinates": 3000,
+            "validated_cap": 6,
+            "estimated_dense_covariance_lower_bound_bytes": null,
+            "status": "infeasible_reference_cap",
+            "error": "Exact trial-pattern adapter supports at most six cells",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 1.807400258257985e-05
+          }
+        ],
+        "trajectory_setup_seconds": 3.6090861129996483,
+        "input_fingerprint": "875a0c0031fec93e4002553d585caa2efbcf96d159e5d993af7a37451b3daf2c",
+        "recorded_training_hours": 6.0,
+        "training_visits": 1,
+        "registered_union_neurons": 3000,
+        "available_units_by_visit": [
+          3000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 6480000000,
+        "phase": "gamma_fit_q0.0",
+        "compile_probe_seconds": 5.583665252001083,
+        "return_domain_status": "unresolved_no_qualified_reference_domain",
+        "compilation_events": [
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.068732738,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.041093111,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.158934116,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.015578985,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.046083689,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.049475431,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.035116673,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.058748007,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.129560232,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(allclose)",
+            "seconds": 0.084071159,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.007779598,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.039011955,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.065591097,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.03975749,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.091930389,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.082345247,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(equal)",
+            "seconds": 0.030840635,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.043287992,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(log)",
+            "seconds": 0.046430349,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.035965681,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.009443998,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.040833235,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.030350924,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.14966464,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(convert_element_type)",
+            "seconds": 0.011501551,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.046189308,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.051712275,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(dynamic_slice)",
+            "seconds": 0.032144785,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(per_map_log_likelihoods)",
+            "seconds": 0.87369442,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(add)",
+            "seconds": 0.034054756,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.007278442,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(parallel_forward_chunk)",
+            "seconds": 2.017576218,
+            "phase": "compile_probe"
+          }
+        ],
+        "logged_xla_compilation_seconds": 4.474779126,
+        "compile_scope": "Actual XLA compilation durations from JAX logs, plus a separately timed B/K/N probe; tracing/setup overlaps are not deducted from wall timings",
+        "count_input_disk_io_bytes": 0,
+        "count_input_io_scope": "Replayable generated blocks; generated bytes/time are reported as simulation, checkpoint files supply actual disk I/O",
+        "generation_seconds_across_replays": 306.0304907828031,
+        "generated_bytes_across_replays": 9790281000,
+        "design_seconds": 0.0017918850062415004,
+        "host_peak_gib": 3.499195098876953,
+        "total_seconds": 1527.742366932005,
+        "checkpoint_disk_bytes": 2680,
+        "physical_24gb_device_gate": "open_by_user_instruction",
+        "large_gaussian_joint_mechanism_gate": "unmet_reference_infeasible"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-3000-6h-24-gamma-discount",
+        "stage": "population-3000-6h-24",
+        "family": "gamma-discount",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-discount",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "population-3000-6h-24-gamma-discount",
+          "stage": "population-3000-6h-24",
+          "family": "gamma-discount",
+          "args": [
+            "--units",
+            "3000",
+            "--hours",
+            "6",
+            "--visits",
+            "1",
+            "--basis",
+            "256",
+            "--grid",
+            "10000",
+            "--maps",
+            "8",
+            "--dt",
+            "0.02",
+            "--family",
+            "gamma-discount",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "24"
+          ],
+          "gpu_gib": 24,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 6,
+        "status": "running"
+      },
+      "result": {
+        "config": {
+          "out": "results/population-3000-6h-24-gamma-discount",
+          "units": 3000,
+          "hours": 6.0,
+          "visits": 1,
+          "basis": 256,
+          "grid": 10000,
+          "maps": 8,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 24,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "gamma-discount",
+          "support_from": null
+        },
+        "status": "running",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 24
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "indexed_gamma_q0.1",
+            "status": "running"
+          }
+        ],
+        "trajectory_setup_seconds": 3.6805251370024052,
+        "input_fingerprint": "875a0c0031fec93e4002553d585caa2efbcf96d159e5d993af7a37451b3daf2c",
+        "recorded_training_hours": 6.0,
+        "training_visits": 1,
+        "registered_union_neurons": 3000,
+        "available_units_by_visit": [
+          3000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 6480000000,
+        "phase": "compile_probe",
+        "compile_probe_seconds": 5.710681320000731,
+        "return_domain_status": "unresolved_no_qualified_reference_domain"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-3000-k4-24-static",
+        "stage": "population-3000-k4-24",
+        "family": "static",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "4",
+          "--dt",
+          "0.02",
+          "--family",
+          "static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "population-3000-k4-24-static",
+          "stage": "population-3000-k4-24",
+          "family": "static",
+          "args": [
+            "--units",
+            "3000",
+            "--hours",
+            "6",
+            "--visits",
+            "1",
+            "--basis",
+            "64",
+            "--grid",
+            "1000",
+            "--maps",
+            "4",
+            "--dt",
+            "0.02",
+            "--family",
+            "static",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "24"
+          ],
+          "gpu_gib": 24,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 7,
+        "status": "running"
+      },
+      "result": {
+        "config": {
+          "out": "results/population-3000-k4-24-static",
+          "units": 3000,
+          "hours": 6.0,
+          "visits": 1,
+          "basis": 64,
+          "grid": 1000,
+          "maps": 4,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 24,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "static",
+          "support_from": null
+        },
+        "status": "running",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 24
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "static_hmm",
+            "status": "running"
+          }
+        ],
+        "trajectory_setup_seconds": 3.342691777004802,
+        "input_fingerprint": "eb34eb6886a4bab59fd945740907abe089e927886439b897a474de2c5800dc83",
+        "recorded_training_hours": 6.0,
+        "training_visits": 1,
+        "registered_union_neurons": 3000,
+        "available_units_by_visit": [
+          3000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 6480000000,
+        "phase": "compile_probe",
+        "compile_probe_seconds": 4.809908629002166
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-3000-k4-24-gamma-static",
+        "stage": "population-3000-k4-24",
+        "family": "gamma-static",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "4",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "population-3000-k4-24-gamma-static",
+          "stage": "population-3000-k4-24",
+          "family": "gamma-static",
+          "args": [
+            "--units",
+            "3000",
+            "--hours",
+            "6",
+            "--visits",
+            "1",
+            "--basis",
+            "64",
+            "--grid",
+            "1000",
+            "--maps",
+            "4",
+            "--dt",
+            "0.02",
+            "--family",
+            "gamma-static",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "24"
+          ],
+          "gpu_gib": 24,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 8,
+        "status": "completed",
+        "exit_code": 0
+      },
+      "resource": {
+        "command": [
+          "/home/edeno/ssp-phase2-20261013/.venv/bin/python",
+          "notebooks/multi_map_phase3_scale.py",
+          "--out",
+          "results/population-3000-k4-24-gamma-static",
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "4",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "exit_code": 0,
+        "status": "completed",
+        "wall_seconds": 500.25885770199966,
+        "host_peak_gib": 1.3746719360351562,
+        "sampled_gpu_peak_gib": 0.5625,
+        "limits": {
+          "hours": 4.0,
+          "host_gib": 64.0,
+          "allocated_gpu_gib": 24.0
+        },
+        "gpu_sampling_seconds": 2,
+        "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice"
+      },
+      "result": {
+        "config": {
+          "out": "results/population-3000-k4-24-gamma-static",
+          "units": 3000,
+          "hours": 6.0,
+          "visits": 1,
+          "basis": 64,
+          "grid": 1000,
+          "maps": 4,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 24,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "gamma-static",
+          "support_from": null
+        },
+        "status": "executed",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 24
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "indexed_gamma_q0.0",
+            "status": "exact_conjugate",
+            "fit_wall_seconds": 456.31503024999984,
+            "prediction": {
+              "log_likelihood": 0.0,
+              "observed_target_entries": 0,
+              "target_spikes": 0,
+              "nats_per_entry": null
+            },
+            "score_wall_seconds": 2.3319482349979808,
+            "pooled_prediction_diagnostic": {
+              "log_likelihood": -859397.390598476,
+              "observed_target_entries": 8636800,
+              "target_spikes": 204308,
+              "nats_per_entry": -0.09950414396518109
+            },
+            "direct_context_cell_pairs": 6822000,
+            "scope": "validated exact alternative independent local count process, not Gaussian drift approximation"
+          },
+          {
+            "arm": "dense_joint_fields",
+            "coordinates": 768000,
+            "validated_cap": 768,
+            "estimated_dense_covariance_lower_bound_bytes": 4718592000000,
+            "status": "infeasible_reference_cap",
+            "error": "Bounded reference has 768000 parameters; cap is 768",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 0.007493140998121817
+          },
+          {
+            "arm": "exact_trial_patterns",
+            "coordinates": 3000,
+            "validated_cap": 6,
+            "estimated_dense_covariance_lower_bound_bytes": null,
+            "status": "infeasible_reference_cap",
+            "error": "Exact trial-pattern adapter supports at most six cells",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 7.5599964475259185e-06
+          }
+        ],
+        "trajectory_setup_seconds": 3.2992763110014494,
+        "input_fingerprint": "eb34eb6886a4bab59fd945740907abe089e927886439b897a474de2c5800dc83",
+        "recorded_training_hours": 6.0,
+        "training_visits": 1,
+        "registered_union_neurons": 3000,
+        "available_units_by_visit": [
+          3000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 6480000000,
+        "phase": "gamma_fit_q0.0",
+        "compile_probe_seconds": 4.532351896996261,
+        "return_domain_status": "unresolved_no_qualified_reference_domain",
+        "compilation_events": [
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.065044641,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.048526049,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.165603161,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.014295816,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.048569918,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.047797441,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.055685997,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.063085556,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.146870136,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(allclose)",
+            "seconds": 0.109577179,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.020822763,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.062696934,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.124284029,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.053724766,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.119112968,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.132791281,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(equal)",
+            "seconds": 0.060080528,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.034365416,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(log)",
+            "seconds": 0.048525572,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.030766487,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.007452488,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.039828539,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.033217669,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.126168728,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(convert_element_type)",
+            "seconds": 0.015672684,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.037662268,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.038858414,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(dynamic_slice)",
+            "seconds": 0.043390512,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(per_map_log_likelihoods)",
+            "seconds": 0.60855794,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(add)",
+            "seconds": 0.033167124,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.007552385,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(parallel_forward_chunk)",
+            "seconds": 1.591646194,
+            "phase": "compile_probe"
+          }
+        ],
+        "logged_xla_compilation_seconds": 4.0354015830000005,
+        "compile_scope": "Actual XLA compilation durations from JAX logs, plus a separately timed B/K/N probe; tracing/setup overlaps are not deducted from wall timings",
+        "count_input_disk_io_bytes": 0,
+        "count_input_io_scope": "Replayable generated blocks; generated bytes/time are reported as simulation, checkpoint files supply actual disk I/O",
+        "generation_seconds_across_replays": 309.20503541026847,
+        "generated_bytes_across_replays": 9790281000,
+        "design_seconds": 0.0005406830023275688,
+        "host_peak_gib": 1.3765182495117188,
+        "total_seconds": 470.2937184580005,
+        "checkpoint_disk_bytes": 2680,
+        "physical_24gb_device_gate": "open_by_user_instruction",
+        "large_gaussian_joint_mechanism_gate": "unmet_reference_infeasible"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-3000-k4-24-gamma-discount",
+        "stage": "population-3000-k4-24",
+        "family": "gamma-discount",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "4",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-discount",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "population-3000-k4-24-gamma-discount",
+          "stage": "population-3000-k4-24",
+          "family": "gamma-discount",
+          "args": [
+            "--units",
+            "3000",
+            "--hours",
+            "6",
+            "--visits",
+            "1",
+            "--basis",
+            "64",
+            "--grid",
+            "1000",
+            "--maps",
+            "4",
+            "--dt",
+            "0.02",
+            "--family",
+            "gamma-discount",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "24"
+          ],
+          "gpu_gib": 24,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 9,
+        "status": "completed",
+        "exit_code": 0
+      },
+      "resource": {
+        "command": [
+          "/home/edeno/ssp-phase2-20261013/.venv/bin/python",
+          "notebooks/multi_map_phase3_scale.py",
+          "--out",
+          "results/population-3000-k4-24-gamma-discount",
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "4",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-discount",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24"
+        ],
+        "exit_code": 0,
+        "status": "completed",
+        "wall_seconds": 492.872903512005,
+        "host_peak_gib": 1.3814430236816406,
+        "sampled_gpu_peak_gib": 0.5625,
+        "limits": {
+          "hours": 4.0,
+          "host_gib": 64.0,
+          "allocated_gpu_gib": 24.0
+        },
+        "gpu_sampling_seconds": 2,
+        "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice"
+      },
+      "result": {
+        "config": {
+          "out": "results/population-3000-k4-24-gamma-discount",
+          "units": 3000,
+          "hours": 6.0,
+          "visits": 1,
+          "basis": 64,
+          "grid": 1000,
+          "maps": 4,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 24,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "gamma-discount",
+          "support_from": null
+        },
+        "status": "executed",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 24
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "indexed_gamma_q0.1",
+            "status": "exact_conjugate",
+            "fit_wall_seconds": 449.71561887700227,
+            "prediction": {
+              "log_likelihood": 0.0,
+              "observed_target_entries": 0,
+              "target_spikes": 0,
+              "nats_per_entry": null
+            },
+            "score_wall_seconds": 2.3688993550022133,
+            "pooled_prediction_diagnostic": {
+              "log_likelihood": -859215.8009983944,
+              "observed_target_entries": 8636800,
+              "target_spikes": 204308,
+              "nats_per_entry": -0.09948311886328205
+            },
+            "direct_context_cell_pairs": 6822000,
+            "scope": "validated exact alternative independent local count process, not Gaussian drift approximation"
+          },
+          {
+            "arm": "dense_joint_fields",
+            "coordinates": 768000,
+            "validated_cap": 768,
+            "estimated_dense_covariance_lower_bound_bytes": 4718592000000,
+            "status": "infeasible_reference_cap",
+            "error": "Bounded reference has 768000 parameters; cap is 768",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 0.011694394001096953
+          },
+          {
+            "arm": "exact_trial_patterns",
+            "coordinates": 3000,
+            "validated_cap": 6,
+            "estimated_dense_covariance_lower_bound_bytes": null,
+            "status": "infeasible_reference_cap",
+            "error": "Exact trial-pattern adapter supports at most six cells",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 9.41699545364827e-06
+          }
+        ],
+        "trajectory_setup_seconds": 3.3727299269958166,
+        "input_fingerprint": "eb34eb6886a4bab59fd945740907abe089e927886439b897a474de2c5800dc83",
+        "recorded_training_hours": 6.0,
+        "training_visits": 1,
+        "registered_union_neurons": 3000,
+        "available_units_by_visit": [
+          3000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 6480000000,
+        "phase": "gamma_fit_q0.1",
+        "compile_probe_seconds": 4.95543677599926,
+        "return_domain_status": "unresolved_no_qualified_reference_domain",
+        "compilation_events": [
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.062608004,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.065463543,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.15067482,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.01561594,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.051306725,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.049648285,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.047631979,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.055406094,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.137164593,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(allclose)",
+            "seconds": 0.095572233,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.020532131,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.059316874,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.114079952,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.041840553,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.108876705,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.118456841,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(equal)",
+            "seconds": 0.054440022,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.060938597,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(log)",
+            "seconds": 0.062949181,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.033839941,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.007703781,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.040440321,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.033201694,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.080901146,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(convert_element_type)",
+            "seconds": 0.014907122,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.038226366,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.052603006,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(dynamic_slice)",
+            "seconds": 0.058253288,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(per_map_log_likelihoods)",
+            "seconds": 0.659153938,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(add)",
+            "seconds": 0.03365016,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.006882906,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(parallel_forward_chunk)",
+            "seconds": 1.793872833,
+            "phase": "compile_probe"
+          }
+        ],
+        "logged_xla_compilation_seconds": 4.226159574,
+        "compile_scope": "Actual XLA compilation durations from JAX logs, plus a separately timed B/K/N probe; tracing/setup overlaps are not deducted from wall timings",
+        "count_input_disk_io_bytes": 0,
+        "count_input_io_scope": "Replayable generated blocks; generated bytes/time are reported as simulation, checkpoint files supply actual disk I/O",
+        "generation_seconds_across_replays": 303.2565881846531,
+        "generated_bytes_across_replays": 9790281000,
+        "design_seconds": 0.0005557469994528219,
+        "host_peak_gib": 1.3822212219238281,
+        "total_seconds": 464.2327447619973,
+        "checkpoint_disk_bytes": 2690,
+        "physical_24gb_device_gate": "open_by_user_instruction",
+        "large_gaussian_joint_mechanism_gate": "unmet_reference_infeasible"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "chronic-3000-30x6h-24-static",
+        "stage": "chronic-3000-30x6h-24",
+        "family": "static",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "30",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "4",
+          "--dt",
+          "0.02",
+          "--family",
+          "static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24",
+          "--dropout",
+          "--noisy"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      }
+    },
+    {
+      "declared_job": {
+        "name": "chronic-3000-30x6h-24-gamma-static",
+        "stage": "chronic-3000-30x6h-24",
+        "family": "gamma-static",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "30",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "4",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24",
+          "--dropout",
+          "--noisy"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "chronic-3000-30x6h-24-gamma-static",
+          "stage": "chronic-3000-30x6h-24",
+          "family": "gamma-static",
+          "args": [
+            "--units",
+            "3000",
+            "--hours",
+            "6",
+            "--visits",
+            "30",
+            "--basis",
+            "64",
+            "--grid",
+            "1000",
+            "--maps",
+            "4",
+            "--dt",
+            "0.02",
+            "--family",
+            "gamma-static",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "24",
+            "--dropout",
+            "--noisy"
+          ],
+          "gpu_gib": 24,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 2,
+        "status": "running"
+      },
+      "result": {
+        "config": {
+          "out": "results/chronic-3000-30x6h-24-gamma-static",
+          "units": 3000,
+          "hours": 6.0,
+          "visits": 30,
+          "basis": 64,
+          "grid": 1000,
+          "maps": 4,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 24,
+          "mechanism": "return",
+          "noisy": true,
+          "dropout": true,
+          "family": "gamma-static",
+          "support_from": null
+        },
+        "status": "running",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 24
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "indexed_gamma_q0.0",
+            "status": "running"
+          }
+        ],
+        "trajectory_setup_seconds": 72.93238779700187,
+        "input_fingerprint": "4143ce4977a77be91168e6c908f0ba1e1c15496539837b8d96935b62e7bbf3a7",
+        "recorded_training_hours": 180.0,
+        "training_visits": 30,
+        "registered_union_neurons": 3750,
+        "available_units_by_visit": [
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000
+        ],
+        "calendar_span_days": 29.0,
+        "dense_raw_uint16_bytes": 243000000000,
+        "phase": "compile_probe",
+        "compile_probe_seconds": 6.844411423000565,
+        "return_domain_status": "unresolved_no_qualified_reference_domain"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "chronic-3000-30x6h-24-gamma-discount",
+        "stage": "chronic-3000-30x6h-24",
+        "family": "gamma-discount",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "30",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "4",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-discount",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "24",
+          "--dropout",
+          "--noisy"
+        ],
+        "gpu_gib": 24,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "chronic-3000-30x6h-24-gamma-discount",
+          "stage": "chronic-3000-30x6h-24",
+          "family": "gamma-discount",
+          "args": [
+            "--units",
+            "3000",
+            "--hours",
+            "6",
+            "--visits",
+            "30",
+            "--basis",
+            "64",
+            "--grid",
+            "1000",
+            "--maps",
+            "4",
+            "--dt",
+            "0.02",
+            "--family",
+            "gamma-discount",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "24",
+            "--dropout",
+            "--noisy"
+          ],
+          "gpu_gib": 24,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 3,
+        "status": "running"
+      },
+      "result": {
+        "config": {
+          "out": "results/chronic-3000-30x6h-24-gamma-discount",
+          "units": 3000,
+          "hours": 6.0,
+          "visits": 30,
+          "basis": 64,
+          "grid": 1000,
+          "maps": 4,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 24,
+          "mechanism": "return",
+          "noisy": true,
+          "dropout": true,
+          "family": "gamma-discount",
+          "support_from": null
+        },
+        "status": "running",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 24
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "indexed_gamma_q0.1",
+            "status": "running"
+          }
+        ],
+        "trajectory_setup_seconds": 72.88214256599895,
+        "input_fingerprint": "4143ce4977a77be91168e6c908f0ba1e1c15496539837b8d96935b62e7bbf3a7",
+        "recorded_training_hours": 180.0,
+        "training_visits": 30,
+        "registered_union_neurons": 3750,
+        "available_units_by_visit": [
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000
+        ],
+        "calendar_span_days": 29.0,
+        "dense_raw_uint16_bytes": 243000000000,
+        "phase": "compile_probe",
+        "compile_probe_seconds": 6.803319872000429,
+        "return_domain_status": "unresolved_no_qualified_reference_domain"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "stress-5000-6h-a100-static",
+        "stage": "stress-5000-6h-a100",
+        "family": "static",
+        "args": [
+          "--units",
+          "5000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "gpu_gib": 80,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "stress-5000-6h-a100-static",
+          "stage": "stress-5000-6h-a100",
+          "family": "static",
+          "args": [
+            "--units",
+            "5000",
+            "--hours",
+            "6",
+            "--visits",
+            "1",
+            "--basis",
+            "256",
+            "--grid",
+            "10000",
+            "--maps",
+            "8",
+            "--dt",
+            "0.02",
+            "--family",
+            "static",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "80"
+          ],
+          "gpu_gib": 80,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 4,
+        "status": "failed_or_capped",
+        "exit_code": 1
+      },
+      "resource": {
+        "command": [
+          "/home/edeno/ssp-phase2-20261013/.venv/bin/python",
+          "notebooks/multi_map_phase3_scale.py",
+          "--out",
+          "results/stress-5000-6h-a100-static",
+          "--units",
+          "5000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "exit_code": 1,
+        "status": "failed",
+        "wall_seconds": 70.11583943200094,
+        "host_peak_gib": 2.1875076293945312,
+        "sampled_gpu_peak_gib": 0.966796875,
+        "limits": {
+          "hours": 4.0,
+          "host_gib": 64.0,
+          "allocated_gpu_gib": 80.0
+        },
+        "gpu_sampling_seconds": 2,
+        "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice"
+      },
+      "result": {
+        "config": {
+          "out": "results/stress-5000-6h-a100-static",
+          "units": 5000,
+          "hours": 6.0,
+          "visits": 1,
+          "basis": 256,
+          "grid": 10000,
+          "maps": 8,
+          "dt": 0.02,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 80,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "static",
+          "support_from": null
+        },
+        "status": "failed",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 80
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "static_hmm",
+            "status": "running"
+          }
+        ],
+        "trajectory_setup_seconds": 3.4924262240019743,
+        "input_fingerprint": "5fa4a4b189409e0a57accb6a02c512b22389450a399cc1c7d7051beba995fbf6",
+        "recorded_training_hours": 6.0,
+        "training_visits": 1,
+        "registered_union_neurons": 5000,
+        "available_units_by_visit": [
+          5000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 10800000000,
+        "phase": "compile_probe",
+        "compile_probe_seconds": 6.543193372999667,
+        "error": "ValueError: Too few supported initialization windows; supply an initial reader"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "stress-5000-6h-a100-gamma-static",
+        "stage": "stress-5000-6h-a100",
+        "family": "gamma-static",
+        "args": [
+          "--units",
+          "5000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "gpu_gib": 80,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "stress-5000-6h-a100-gamma-static",
+          "stage": "stress-5000-6h-a100",
+          "family": "gamma-static",
+          "args": [
+            "--units",
+            "5000",
+            "--hours",
+            "6",
+            "--visits",
+            "1",
+            "--basis",
+            "256",
+            "--grid",
+            "10000",
+            "--maps",
+            "8",
+            "--dt",
+            "0.02",
+            "--family",
+            "gamma-static",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "80"
+          ],
+          "gpu_gib": 80,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 5,
+        "status": "running"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "stress-5000-6h-a100-gamma-discount",
+        "stage": "stress-5000-6h-a100",
+        "family": "gamma-discount",
+        "args": [
+          "--units",
+          "5000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-discount",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "gpu_gib": 80,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-1000-10ms-a100-static",
+        "stage": "population-1000-10ms-a100",
+        "family": "static",
+        "args": [
+          "--units",
+          "1000",
+          "--hours",
+          "1",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "2",
+          "--dt",
+          "0.01",
+          "--family",
+          "static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "gpu_gib": 80,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-1000-10ms-a100-gamma-static",
+        "stage": "population-1000-10ms-a100",
+        "family": "gamma-static",
+        "args": [
+          "--units",
+          "1000",
+          "--hours",
+          "1",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "2",
+          "--dt",
+          "0.01",
+          "--family",
+          "gamma-static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "gpu_gib": 80,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "population-1000-10ms-a100-gamma-static",
+          "stage": "population-1000-10ms-a100",
+          "family": "gamma-static",
+          "args": [
+            "--units",
+            "1000",
+            "--hours",
+            "1",
+            "--visits",
+            "1",
+            "--basis",
+            "64",
+            "--grid",
+            "1000",
+            "--maps",
+            "2",
+            "--dt",
+            "0.01",
+            "--family",
+            "gamma-static",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "80"
+          ],
+          "gpu_gib": 80,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 8,
+        "status": "completed",
+        "exit_code": 0
+      },
+      "resource": {
+        "command": [
+          "/home/edeno/ssp-phase2-20261013/.venv/bin/python",
+          "notebooks/multi_map_phase3_scale.py",
+          "--out",
+          "results/population-1000-10ms-a100-gamma-static",
+          "--units",
+          "1000",
+          "--hours",
+          "1",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "2",
+          "--dt",
+          "0.01",
+          "--family",
+          "gamma-static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "exit_code": 0,
+        "status": "completed",
+        "wall_seconds": 76.94055222400493,
+        "host_peak_gib": 1.1865882873535156,
+        "sampled_gpu_peak_gib": 0.5546875,
+        "limits": {
+          "hours": 4.0,
+          "host_gib": 64.0,
+          "allocated_gpu_gib": 80.0
+        },
+        "gpu_sampling_seconds": 2,
+        "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice"
+      },
+      "result": {
+        "config": {
+          "out": "results/population-1000-10ms-a100-gamma-static",
+          "units": 1000,
+          "hours": 1.0,
+          "visits": 1,
+          "basis": 64,
+          "grid": 1000,
+          "maps": 2,
+          "dt": 0.01,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 80,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "gamma-static",
+          "support_from": null
+        },
+        "status": "executed",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 80
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "indexed_gamma_q0.0",
+            "status": "exact_conjugate",
+            "fit_wall_seconds": 53.852736795000965,
+            "prediction": {
+              "log_likelihood": 0.0,
+              "observed_target_entries": 0,
+              "target_spikes": 0,
+              "nats_per_entry": null
+            },
+            "score_wall_seconds": 0.7655457020009635,
+            "pooled_prediction_diagnostic": {
+              "log_likelihood": -162295.95032959542,
+              "observed_target_entries": 2873600,
+              "target_spikes": 34679,
+              "nats_per_entry": -0.056478267792871455
+            },
+            "direct_context_cell_pairs": 1973000,
+            "scope": "validated exact alternative independent local count process, not Gaussian drift approximation"
+          },
+          {
+            "arm": "dense_joint_fields",
+            "coordinates": 128000,
+            "validated_cap": 768,
+            "estimated_dense_covariance_lower_bound_bytes": 131072000000,
+            "status": "infeasible_reference_cap",
+            "error": "Bounded reference has 128000 parameters; cap is 768",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 0.006767749000573531
+          },
+          {
+            "arm": "exact_trial_patterns",
+            "coordinates": 1000,
+            "validated_cap": 6,
+            "estimated_dense_covariance_lower_bound_bytes": null,
+            "status": "infeasible_reference_cap",
+            "error": "Exact trial-pattern adapter supports at most six cells",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 1.0629999451339245e-05
+          }
+        ],
+        "trajectory_setup_seconds": 1.0260996889992384,
+        "input_fingerprint": "631efc19995b05932955568afa88f26f1d03982b27e1b51bb55b18fdc394d99e",
+        "recorded_training_hours": 1.0,
+        "training_visits": 1,
+        "registered_union_neurons": 1000,
+        "available_units_by_visit": [
+          1000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 720000000,
+        "phase": "gamma_fit_q0.0",
+        "compile_probe_seconds": 3.955985521999537,
+        "return_domain_status": "unresolved_no_qualified_reference_domain",
+        "compilation_events": [
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.059458017,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.045619726,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.157180071,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.009801626,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.047937632,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.048725128,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.047137976,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.052828789,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.136422396,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(allclose)",
+            "seconds": 0.098191261,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.021265268,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.067120552,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.120954514,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.060051203,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.115396261,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.082434416,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(equal)",
+            "seconds": 0.048207998,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.052402735,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(log)",
+            "seconds": 0.069680691,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.054032803,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.016715288,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.059802294,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.048674107,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.093481541,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(convert_element_type)",
+            "seconds": 0.020367861,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.051745653,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.054051876,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(dynamic_slice)",
+            "seconds": 0.062429667,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(per_map_log_likelihoods)",
+            "seconds": 0.705750465,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(add)",
+            "seconds": 0.043321848,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.007980824,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(parallel_forward_chunk)",
+            "seconds": 1.403784275,
+            "phase": "compile_probe"
+          }
+        ],
+        "logged_xla_compilation_seconds": 3.9629547620000003,
+        "compile_scope": "Actual XLA compilation durations from JAX logs, plus a separately timed B/K/N probe; tracing/setup overlaps are not deducted from wall timings",
+        "count_input_disk_io_bytes": 0,
+        "count_input_io_scope": "Replayable generated blocks; generated bytes/time are reported as simulation, checkpoint files supply actual disk I/O",
+        "generation_seconds_across_replays": 37.28754100785591,
+        "generated_bytes_across_replays": 1103427000,
+        "design_seconds": 0.0013129260041750968,
+        "host_peak_gib": 1.1874580383300781,
+        "total_seconds": 61.77529104700079,
+        "checkpoint_disk_bytes": 2693,
+        "physical_24gb_device_gate": "open_by_user_instruction",
+        "large_gaussian_joint_mechanism_gate": "unmet_reference_infeasible"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-1000-10ms-a100-gamma-discount",
+        "stage": "population-1000-10ms-a100",
+        "family": "gamma-discount",
+        "args": [
+          "--units",
+          "1000",
+          "--hours",
+          "1",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "2",
+          "--dt",
+          "0.01",
+          "--family",
+          "gamma-discount",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "gpu_gib": 80,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      },
+      "job-receipt": {
+        "job": {
+          "name": "population-1000-10ms-a100-gamma-discount",
+          "stage": "population-1000-10ms-a100",
+          "family": "gamma-discount",
+          "args": [
+            "--units",
+            "1000",
+            "--hours",
+            "1",
+            "--visits",
+            "1",
+            "--basis",
+            "64",
+            "--grid",
+            "1000",
+            "--maps",
+            "2",
+            "--dt",
+            "0.01",
+            "--family",
+            "gamma-discount",
+            "--seed",
+            "2200",
+            "--max-iter",
+            "80",
+            "--gpu-budget",
+            "80"
+          ],
+          "gpu_gib": 80,
+          "hours": 4,
+          "host_gib": 64,
+          "role": "final_resource",
+          "seed": 2200
+        },
+        "source_sha256": "620183505aecdfcba2670e3a61bcef9cc77635b04ce8b65e0ebc3606d26a2abd",
+        "manifest_sha256": "0381ee349619f5a07896501714e7a3a37372eecc4c9c13185c2c959a26dc6d03",
+        "gpu": 9,
+        "status": "completed",
+        "exit_code": 0
+      },
+      "resource": {
+        "command": [
+          "/home/edeno/ssp-phase2-20261013/.venv/bin/python",
+          "notebooks/multi_map_phase3_scale.py",
+          "--out",
+          "results/population-1000-10ms-a100-gamma-discount",
+          "--units",
+          "1000",
+          "--hours",
+          "1",
+          "--visits",
+          "1",
+          "--basis",
+          "64",
+          "--grid",
+          "1000",
+          "--maps",
+          "2",
+          "--dt",
+          "0.01",
+          "--family",
+          "gamma-discount",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "exit_code": 0,
+        "status": "completed",
+        "wall_seconds": 79.75089578900224,
+        "host_peak_gib": 1.1943168640136719,
+        "sampled_gpu_peak_gib": 0.5546875,
+        "limits": {
+          "hours": 4.0,
+          "host_gib": 64.0,
+          "allocated_gpu_gib": 80.0
+        },
+        "gpu_sampling_seconds": 2,
+        "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice"
+      },
+      "result": {
+        "config": {
+          "out": "results/population-1000-10ms-a100-gamma-discount",
+          "units": 1000,
+          "hours": 1.0,
+          "visits": 1,
+          "basis": 64,
+          "grid": 1000,
+          "maps": 2,
+          "dt": 0.01,
+          "seed": 2200,
+          "max_iter": 80,
+          "chunk": 2048,
+          "neuron_batch": 64,
+          "gpu_budget": 80,
+          "mechanism": "return",
+          "noisy": false,
+          "dropout": false,
+          "family": "gamma-discount",
+          "support_from": null
+        },
+        "status": "executed",
+        "budget": {
+          "fit_hours": 4,
+          "host_gib": 64,
+          "device_allocation_gib": 80
+        },
+        "environment": {
+          "python": "3.11.13",
+          "jax": "0.10.2",
+          "devices": [
+            "cuda:0"
+          ]
+        },
+        "attempts": [
+          {
+            "arm": "indexed_gamma_q0.1",
+            "status": "exact_conjugate",
+            "fit_wall_seconds": 49.26727357300115,
+            "prediction": {
+              "log_likelihood": 0.0,
+              "observed_target_entries": 0,
+              "target_spikes": 0,
+              "nats_per_entry": null
+            },
+            "score_wall_seconds": 0.738000078999903,
+            "pooled_prediction_diagnostic": {
+              "log_likelihood": -162271.33010207623,
+              "observed_target_entries": 2873600,
+              "target_spikes": 34679,
+              "nats_per_entry": -0.056469700063361716
+            },
+            "direct_context_cell_pairs": 1973000,
+            "scope": "validated exact alternative independent local count process, not Gaussian drift approximation"
+          },
+          {
+            "arm": "dense_joint_fields",
+            "coordinates": 128000,
+            "validated_cap": 768,
+            "estimated_dense_covariance_lower_bound_bytes": 131072000000,
+            "status": "infeasible_reference_cap",
+            "error": "Bounded reference has 128000 parameters; cap is 768",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 0.006743459001882002
+          },
+          {
+            "arm": "exact_trial_patterns",
+            "coordinates": 1000,
+            "validated_cap": 6,
+            "estimated_dense_covariance_lower_bound_bytes": null,
+            "status": "infeasible_reference_cap",
+            "error": "Exact trial-pattern adapter supports at most six cells",
+            "scope": "Actual validated API rejection at the full registered parameter axes; not hardware OOM or a smaller replacement fit",
+            "rejection_probe_seconds": 7.501999789383262e-06
+          }
+        ],
+        "trajectory_setup_seconds": 1.0096871709974948,
+        "input_fingerprint": "631efc19995b05932955568afa88f26f1d03982b27e1b51bb55b18fdc394d99e",
+        "recorded_training_hours": 1.0,
+        "training_visits": 1,
+        "registered_union_neurons": 1000,
+        "available_units_by_visit": [
+          1000
+        ],
+        "calendar_span_days": 0.0,
+        "dense_raw_uint16_bytes": 720000000,
+        "phase": "gamma_fit_q0.1",
+        "compile_probe_seconds": 3.699981239005865,
+        "return_domain_status": "unresolved_no_qualified_reference_domain",
+        "compilation_events": [
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.057997227,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.043300629,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.167130232,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.01573348,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.06080389,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.055573463,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.054550171,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.065484524,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.142338276,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(allclose)",
+            "seconds": 0.095678329,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.020878553,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.063899279,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_all)",
+            "seconds": 0.114553213,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(less)",
+            "seconds": 0.058324814,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.082559586,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(_reduce_sum)",
+            "seconds": 0.102015495,
+            "phase": "setup"
+          },
+          {
+            "function": "jit(equal)",
+            "seconds": 0.048744917,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.047213793,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(log)",
+            "seconds": 0.07378149,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.056739807,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.017290115,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(isfinite)",
+            "seconds": 0.065252304,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(invert)",
+            "seconds": 0.044843912,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_reduce_any)",
+            "seconds": 0.086527824,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(convert_element_type)",
+            "seconds": 0.019031763,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(broadcast_in_dim)",
+            "seconds": 0.057023287,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(_where)",
+            "seconds": 0.05526495,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(dynamic_slice)",
+            "seconds": 0.060830116,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(per_map_log_likelihoods)",
+            "seconds": 0.732945919,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(add)",
+            "seconds": 0.045519352,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(stage)",
+            "seconds": 0.006263256,
+            "phase": "compile_probe"
+          },
+          {
+            "function": "jit(parallel_forward_chunk)",
+            "seconds": 1.276501894,
+            "phase": "compile_probe"
+          }
+        ],
+        "logged_xla_compilation_seconds": 3.89459586,
+        "compile_scope": "Actual XLA compilation durations from JAX logs, plus a separately timed B/K/N probe; tracing/setup overlaps are not deducted from wall timings",
+        "count_input_disk_io_bytes": 0,
+        "count_input_io_scope": "Replayable generated blocks; generated bytes/time are reported as simulation, checkpoint files supply actual disk I/O",
+        "generation_seconds_across_replays": 34.05591335584177,
+        "generated_bytes_across_replays": 1103427000,
+        "design_seconds": 0.0011016720018233173,
+        "host_peak_gib": 1.1956825256347656,
+        "total_seconds": 56.96466928400332,
+        "checkpoint_disk_bytes": 2701,
+        "physical_24gb_device_gate": "open_by_user_instruction",
+        "large_gaussian_joint_mechanism_gate": "unmet_reference_infeasible"
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-3000-6h-a100-static",
+        "stage": "population-3000-6h-a100",
+        "family": "static",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "gpu_gib": 80,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-3000-6h-a100-gamma-static",
+        "stage": "population-3000-6h-a100",
+        "family": "gamma-static",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-static",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "gpu_gib": 80,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      }
+    },
+    {
+      "declared_job": {
+        "name": "population-3000-6h-a100-gamma-discount",
+        "stage": "population-3000-6h-a100",
+        "family": "gamma-discount",
+        "args": [
+          "--units",
+          "3000",
+          "--hours",
+          "6",
+          "--visits",
+          "1",
+          "--basis",
+          "256",
+          "--grid",
+          "10000",
+          "--maps",
+          "8",
+          "--dt",
+          "0.02",
+          "--family",
+          "gamma-discount",
+          "--seed",
+          "2200",
+          "--max-iter",
+          "80",
+          "--gpu-budget",
+          "80"
+        ],
+        "gpu_gib": 80,
+        "hours": 4,
+        "host_gib": 64,
+        "role": "final_resource",
+        "seed": 2200
+      }
+    }
+  ]
+}

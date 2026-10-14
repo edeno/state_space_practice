@@ -1,0 +1,40 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "scope": "Independent frozen-source Gamma information-boundary replay; not calibration or selection",
+  "numerical_module_sha256": "20f19d2a22380cddd190d8ed5a9ef690829eb51fa40f568efaecc06f31d8b786",
+  "seed": 2200,
+  "first_contexts": [
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      4,
+      0
+    ]
+  ],
+  "first_forecasts": 3,
+  "first_hash_pairs": [
+    [
+      "d373a64bf2cd181abe51330d6a4ee774d8ba4be7131685034761784bdb057cbb",
+      "d373a64bf2cd181abe51330d6a4ee774d8ba4be7131685034761784bdb057cbb"
+    ],
+    [
+      "d373a64bf2cd181abe51330d6a4ee774d8ba4be7131685034761784bdb057cbb",
+      "d373a64bf2cd181abe51330d6a4ee774d8ba4be7131685034761784bdb057cbb"
+    ],
+    [
+      "d373a64bf2cd181abe51330d6a4ee774d8ba4be7131685034761784bdb057cbb",
+      "d373a64bf2cd181abe51330d6a4ee774d8ba4be7131685034761784bdb057cbb"
+    ]
+  ],
+  "first_unchanged": true,
+  "later_forecasts": 8,
+  "later_changed": 8,
+  "source_changed_during_checks": false,
+  "parent_supplement_reproduced_exactly": true
+}
