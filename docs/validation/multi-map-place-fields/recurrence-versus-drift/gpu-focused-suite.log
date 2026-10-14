@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/edeno/ssp-phase2-20261013/phase3-freeze-v2
+configfile: pyproject.toml
+plugins: hypothesis-6.155.6
+collected 55 items
+
+src/state_space_practice/tests/test_multi_map_comparison.py ........     [ 14%]
+src/state_space_practice/tests/test_multi_map_field_uncertainty.py ..... [ 23%]
+...........                                                              [ 43%]
+src/state_space_practice/tests/test_recurrence_mechanisms.py ........... [ 63%]
+.............                                                            [ 87%]
+src/state_space_practice/tests/test_mechanism_analysis.py .......        [100%]
+
+======================== 55 passed in 207.86s (0:03:27) ========================
