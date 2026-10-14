@@ -1,0 +1,104 @@
+{
+  "schema": "question1-frozen-template-return-execution-v1",
+  "status": "development_only_confirmation_held",
+  "question": "Does a previously learned directional population template reappear after an observed different template and predict held-out neurons?",
+  "scope": "Exact conditional prediction at frozen MAP field/transition estimates. No integrated field uncertainty, drift/local discrimination, biological recurrence or unknown-map-count claim.",
+  "training_visits": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "validation_visits": [
+    4,
+    5
+  ],
+  "query_visits": [
+    6,
+    7
+  ],
+  "endpoint_visit": 7,
+  "training_schedule": "ABAB",
+  "validation_schedule": "AB",
+  "query_schedules": {
+    "return": "BA",
+    "persistence": "BB",
+    "stable_sampling": "AA"
+  },
+  "n_folds": 2,
+  "n_fit_families": 2,
+  "max_fits_per_seed": 16,
+  "concurrency": 1,
+  "local_only": true,
+  "breeze_dispatch": false,
+  "cold_canary_seconds": 180,
+  "total_campaign_seconds": 900,
+  "forecast_safety_factor": 1.5,
+  "stop_rule": "No confirmation unless complete validation canary succeeds and buffered remaining-cost projection fits remaining campaign budget; no timeout retries. Preserve every failed attempt.",
+  "seed_roles": {
+    "development": [
+      3100,
+      3101
+    ],
+    "validation": [
+      3200
+    ],
+    "confirmation": [
+      3300,
+      3301,
+      3302,
+      3303
+    ]
+  },
+  "jobs": [
+    {
+      "name": "development-3100",
+      "role": "development",
+      "seed": 3100,
+      "config": "docs/validation/multi-map-place-fields/question-1-returns/configs/development-3100.json",
+      "config_sha256": "62b81685e76c66daab63e2f24c512b0c8dbae2055f24ac1b86318b1947e0bc9f"
+    },
+    {
+      "name": "development-3101",
+      "role": "development",
+      "seed": 3101,
+      "config": "docs/validation/multi-map-place-fields/question-1-returns/configs/development-3101.json",
+      "config_sha256": "79980ad7bb1484582184385f657b634cc128a646055b0a61aacac19f3761637e"
+    },
+    {
+      "name": "validation-3200",
+      "role": "validation",
+      "seed": 3200,
+      "config": "docs/validation/multi-map-place-fields/question-1-returns/configs/validation-3200.json",
+      "config_sha256": "a2be6c09cb4725ea3fd84c4d0d4ba182d468810d41ca7fec82ea738acac147eb"
+    },
+    {
+      "name": "confirmation-3300",
+      "role": "confirmation",
+      "seed": 3300,
+      "config": "docs/validation/multi-map-place-fields/question-1-returns/configs/confirmation-3300.json",
+      "config_sha256": "8610b00e368186d5c87604722c6e92dc0bb02af105db0d701d215fb19bb4a0d2"
+    },
+    {
+      "name": "confirmation-3301",
+      "role": "confirmation",
+      "seed": 3301,
+      "config": "docs/validation/multi-map-place-fields/question-1-returns/configs/confirmation-3301.json",
+      "config_sha256": "9bd0880ae8248c49666c11bb7f1d615051e04e752283755d1a8c3ac654e88edb"
+    },
+    {
+      "name": "confirmation-3302",
+      "role": "confirmation",
+      "seed": 3302,
+      "config": "docs/validation/multi-map-place-fields/question-1-returns/configs/confirmation-3302.json",
+      "config_sha256": "222efca28801666a32e305145d798aec8c99503e0a48da77f368c287b1151a34"
+    },
+    {
+      "name": "confirmation-3303",
+      "role": "confirmation",
+      "seed": 3303,
+      "config": "docs/validation/multi-map-place-fields/question-1-returns/configs/confirmation-3303.json",
+      "config_sha256": "e3384dd936413b8d6cbb9bb2cae05fc146ce1ddbe3cd633a6a26f393b497f9f7"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "phase3-question1-template-return-v1",
+  "role": "confirmation",
+  "seed": 3303,
+  "n_neurons": 16,
+  "bins_per_visit": 2400,
+  "dt": 0.2,
+  "spatial_rank": 8,
+  "field_width_cm": 14.0,
+  "peak_rate_hz": 18.0,
+  "remap_fraction": 0.75,
+  "max_iter": 60,
+  "max_newton_iter": 40
+}

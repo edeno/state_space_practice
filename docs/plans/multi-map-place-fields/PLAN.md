@@ -1,6 +1,6 @@
 # Multi-Map Place Fields Implementation Plan
 
-**Phase 3 now uses gated stages; broad breeze execution is stopped (2026-10-14).** The earlier bounded report
+**Phase 3 is proceeding one scientific question at a time; broad breeze execution is stopped (2026-10-14).** The earlier bounded report
 remains historical evidence. Follow the [execution ledger](phase-3-execution.md)
 for the current implementation, frozen GPU workload attempts, remaining ensemble
 and independent completion review. Phase 3 has not yet been declared complete.
@@ -31,7 +31,7 @@ records the frozen comparison and final review.
 | [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional and explicit stationary spatial contrasts, causal movement validity, condition-specific support/predictions, frozen simulation comparisons and restricted read-only J16 route pilot. |
 | [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Complete; independently reviewed | Shared prerequisite extracted with user approval; optional EM/SGD event/history transitions, causal timing, frozen controls and J16 API smoke. |
 | [2 — Long recordings](phase-2-long-recording-support.md) | Implementation delivered and independently approved; resource qualification open | Masked independent visits, replayable readers, exact sequential/parallel chunk HMM, streamed EM, support and durable restart. All review findings are fixed; 61 CPU/A100 checks and 2,737 broad checks pass. Physical 24 GB and full chronic ladder remain open. |
-| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Staged execution; predictive-proposal qualification unmet | Broad runs are stopped with partials preserved. The first diagnostic finished in 4m57s: a larger training iteration allowance passed, but predictive proposal convergence failed. All fits are stopped. Two complete validation timing recordings have a four-hour allowance; the 24-record pilot has a conditional 24-hour ceiling after qualification and an affordable measured projection. One fit process uses eight-CPU affinity. The other 184 reference records remain deferred. See the execution ledger. |
+| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Question 1 bounded experiment delivered; specificity and integrated predictive-proposal qualification unmet | The local frozen-template test detects 4/4 true returns and 4/4 persistence controls, but calls one cell mixture a return and leaves two stable comparisons unresolved. All outcomes are retained. Active-run cost: 4m31s of a 15-minute budget, zero breeze jobs. The conditional fitted-field test leaves uncertainty, drift/local-change and biological gates open. The broad ensemble and earlier staged pilot remain deferred. See the execution ledger and Question 1 report. |
 | [4 — Unknown repertoire](phase-4-unknown-map-repertoire.md) | Not started | Capped-library count uncertainty and sequential discovery/reactivation after the mechanism-comparison gates. |
 
 The [Phase 2 report](../../validation/multi-map-place-fields/long-recordings/README.md)

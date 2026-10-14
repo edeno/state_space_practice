@@ -456,7 +456,7 @@ def write_csv(summary, path):
         "evaluation_seconds",
     )
     with path.open("w", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=fields)
+        writer = csv.DictWriter(file, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         for recording in summary["recordings"]:
             for arm, result in recording["arms"].items():
@@ -668,6 +668,9 @@ def plot(summary, bound_rows, output):
     fig.tight_layout(rect=(0, 0.055, 1, 0.95))
     path = output / "question1-template-return.svg"
     fig.savefig(path, bbox_inches="tight", metadata={"Description": SCOPE})
+    path.write_text(
+        "\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n"
+    )
     plt.close(fig)
     return dict(
         status="written",

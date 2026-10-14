@@ -230,3 +230,57 @@ manifest review is recorded in the
 The [terminal resource check](../../validation/multi-map-place-fields/full-phase3/staged-execution/stage0-results/terminal-resource-check-corrected.json)
 verified **zero active fits or monitors** at 17:00:42 UTC; the original eight queue
 dispatchers remain stopped. Neither the timing canaries nor the pilot have been dispatched.
+
+## Question-by-question execution: Question 1
+
+The user subsequently asked to answer the scientific questions one at a time,
+starting with whether an earlier population map returns. The
+[Question 1 experiment](../../validation/multi-map-place-fields/question-1-returns/README.md)
+uses a new, narrower protocol: learn templates on early synthetic visits, freeze
+them, infer later states from one neuron panel, and predict the other panel.
+Compare a late return with persistence of the intervening template and a stable
+map. Two additional arms test incoherent-population and support abstention.
+
+This protocol evaluates exact HMM conditional prediction at fitted MAP fields.
+It does not integrate field uncertainty, repair the earlier failed predictive
+proposal, distinguish recurrence from drift/local changes, or establish a
+biological map count. Consequently it can proceed as a separate bounded question
+while those original Phase 3 gates remain open. The old Stage 1 timing canaries,
+24-record pilot and broad reference ensemble remain deferred; none is resumed.
+
+Execution is local CPU only, one recording at a time, with a 180-second per-record
+cap and a 900-second active-run wall budget. The complete first development
+recording took 38.28 seconds. Two development recordings and a separate validation
+recording took 116.58 seconds total. Their maximum measured service time gave a
+237.45-second forecast for four confirmation recordings, including a 50% buffer.
+The [source and protocol freeze](../../validation/multi-map-place-fields/question-1-returns/protocol-frozen.json)
+was written after validation and before any confirmation process began. No method
+or numeric configuration changed after the first development fit. Numerical
+failures remain in the denominators and journals; no timed-out jobs are retried.
+
+The independent review found and fixed an initialization comparison that could
+otherwise accept agreement on too few confident bins. Report review also required
+qualified early templates for successful abstention, source-end verification,
+missing-result handling, and one independent denominator per recording. A stable
+single-template null checks evidence for distinct templates; its return-event
+false-positive rate is inapplicable because it does not run that event classifier.
+
+The four untouched confirmation recordings are now complete. All four true-return
+arms and all four persistence arms are correctly distinguished in both folds.
+However, one cell-mixture arm (3301) is called a coherent return, and stable
+comparisons at 3301 and 3303 have no converged K=2 candidate. Thus only two of four
+recordings satisfy every matched expectation; recurrence specificity is not
+qualified. No confirmation result was used to retune or retry the method. The
+evaluator-only mixture diagnosis finds that most B-assigned cells have identical
+A/B fields, so equal cell-label counts do not balance informative evidence. A
+future population-coherence test requires a predefined information criterion and
+fresh held-out seeds. Stationary coverage is insufficient for its own return claim.
+
+The [final Question 1 report](../../validation/multi-map-place-fields/question-1-returns/README.md)
+and standalone figure retain these findings, all 112 candidate attempts and the
+18 ineligible fits. The seven complete recording runs cost **270.89 seconds**
+(4m31s) of the 900-second budget, with a 1.46 GiB observed child RSS high-water mark,
+zero cap hits and **zero breeze dispatches**. Runner/report checks pass 34 tests;
+independent source and result reviews accompany the evidence. This bounded study
+is delivered. Phase 3, the broader recurrence qualification and the other questions
+remain open.

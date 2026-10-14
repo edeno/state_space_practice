@@ -1,0 +1,24 @@
+{
+  "recorded_utc": "2026-10-14T19:17:21.135943+00:00",
+  "focused_pytest": {
+    "passed": 34,
+    "seconds": 10.34,
+    "command": ".venv/bin/python -m pytest -q src/state_space_practice/tests/test_phase3_q1.py src/state_space_practice/tests/test_phase3_q1_report.py"
+  },
+  "ruff_check": "pass",
+  "ruff_format_check": "pass",
+  "git_diff_check": "pass",
+  "source_hashes": {
+    "notebooks/multi_map_phase3_q1.py": "936836fe084d1de38ce17c05b42c0ce882e2104b7cde1303c5f1b9ca8fb3e2e7",
+    "notebooks/multi_map_phase3_q1_report.py": "a3a3820dd2ab62336f8cca9dae6df6a4de7fb4a730ff085253535b0cca3fa145",
+    "src/state_space_practice/tests/test_phase3_q1.py": "6f67b521b614385052f64a791a35bbeb4fad979c2a0554625c744c98cd50c901",
+    "src/state_space_practice/tests/test_phase3_q1_report.py": "b4abb61b139e872d511702fadabb28395bba61e7956c982014c93f0b16185185"
+  },
+  "scope": "New experiment and report code only; existing numerical model implementations unchanged; full model suite not rerun.",
+  "post_format_report_pytest": {
+    "passed": 14,
+    "seconds": 0.53,
+    "scope": "After CSV LF and SVG trailing-whitespace serialization changes; numerical runner unchanged."
+  },
+  "generated_text_format": "LF only, no trailing whitespace in SVG, CSV or summary; verified after rerender."
+}

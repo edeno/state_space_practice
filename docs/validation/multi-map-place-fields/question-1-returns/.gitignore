@@ -1,0 +1,4 @@
+# Full completed journals are committed losslessly as .json.gz.
+results/*.json
+!results/*.receipt.json
+results/*.log

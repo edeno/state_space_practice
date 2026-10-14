@@ -1,0 +1,184 @@
+{
+  "seed": 3301,
+  "scope": "Post-confirmation evaluator-only diagnosis; regenerates frozen synthetic truth without fits or protocol changes",
+  "cells": [
+    {
+      "fold": 0,
+      "neuron": 1,
+      "assigned_template": "A",
+      "true_fields_identical": true,
+      "observed_A_minus_B_nats_per_entry": -0.0001733152828300846,
+      "expected_fitted_A_minus_B_nats_per_entry": 0.00019724778648221497,
+      "expected_true_A_minus_B_nats_per_entry": 0.0
+    },
+    {
+      "fold": 0,
+      "neuron": 3,
+      "assigned_template": "B",
+      "true_fields_identical": true,
+      "observed_A_minus_B_nats_per_entry": -0.0034663655819334818,
+      "expected_fitted_A_minus_B_nats_per_entry": -0.0011780029282041013,
+      "expected_true_A_minus_B_nats_per_entry": 0.0
+    },
+    {
+      "fold": 0,
+      "neuron": 5,
+      "assigned_template": "A",
+      "true_fields_identical": false,
+      "observed_A_minus_B_nats_per_entry": 1.9195884463354618,
+      "expected_fitted_A_minus_B_nats_per_entry": 1.9759718767665821,
+      "expected_true_A_minus_B_nats_per_entry": 2.06852279898648
+    },
+    {
+      "fold": 0,
+      "neuron": 7,
+      "assigned_template": "B",
+      "true_fields_identical": true,
+      "observed_A_minus_B_nats_per_entry": 0.001214807076900929,
+      "expected_fitted_A_minus_B_nats_per_entry": 0.0014795364426986738,
+      "expected_true_A_minus_B_nats_per_entry": 0.0
+    },
+    {
+      "fold": 0,
+      "neuron": 9,
+      "assigned_template": "A",
+      "true_fields_identical": true,
+      "observed_A_minus_B_nats_per_entry": -0.0005200326237421979,
+      "expected_fitted_A_minus_B_nats_per_entry": -0.00010062046362227385,
+      "expected_true_A_minus_B_nats_per_entry": 0.0
+    },
+    {
+      "fold": 0,
+      "neuron": 11,
+      "assigned_template": "B",
+      "true_fields_identical": false,
+      "observed_A_minus_B_nats_per_entry": -0.0012300937220835635,
+      "expected_fitted_A_minus_B_nats_per_entry": -0.002192198243386592,
+      "expected_true_A_minus_B_nats_per_entry": -0.0022291435881084632
+    },
+    {
+      "fold": 0,
+      "neuron": 13,
+      "assigned_template": "A",
+      "true_fields_identical": false,
+      "observed_A_minus_B_nats_per_entry": 3.176233924936295,
+      "expected_fitted_A_minus_B_nats_per_entry": 3.3067488227552913,
+      "expected_true_A_minus_B_nats_per_entry": 3.4827992310600897
+    },
+    {
+      "fold": 0,
+      "neuron": 15,
+      "assigned_template": "B",
+      "true_fields_identical": true,
+      "observed_A_minus_B_nats_per_entry": 0.0018517794892491017,
+      "expected_fitted_A_minus_B_nats_per_entry": -0.0003673368073196315,
+      "expected_true_A_minus_B_nats_per_entry": 0.0
+    },
+    {
+      "fold": 1,
+      "neuron": 0,
+      "assigned_template": "A",
+      "true_fields_identical": false,
+      "observed_A_minus_B_nats_per_entry": 0.6617710883491428,
+      "expected_fitted_A_minus_B_nats_per_entry": 0.6926166803766061,
+      "expected_true_A_minus_B_nats_per_entry": 0.7334468843384733
+    },
+    {
+      "fold": 1,
+      "neuron": 2,
+      "assigned_template": "B",
+      "true_fields_identical": false,
+      "observed_A_minus_B_nats_per_entry": -1.89802600011139,
+      "expected_fitted_A_minus_B_nats_per_entry": -1.943935691706291,
+      "expected_true_A_minus_B_nats_per_entry": -2.002612983050999
+    },
+    {
+      "fold": 1,
+      "neuron": 4,
+      "assigned_template": "A",
+      "true_fields_identical": true,
+      "observed_A_minus_B_nats_per_entry": -0.003039000970053729,
+      "expected_fitted_A_minus_B_nats_per_entry": -0.0004330158319965989,
+      "expected_true_A_minus_B_nats_per_entry": 0.0
+    },
+    {
+      "fold": 1,
+      "neuron": 6,
+      "assigned_template": "B",
+      "true_fields_identical": true,
+      "observed_A_minus_B_nats_per_entry": 0.0016161204350393866,
+      "expected_fitted_A_minus_B_nats_per_entry": 0.0009681536094441805,
+      "expected_true_A_minus_B_nats_per_entry": 0.0
+    },
+    {
+      "fold": 1,
+      "neuron": 8,
+      "assigned_template": "A",
+      "true_fields_identical": false,
+      "observed_A_minus_B_nats_per_entry": 3.0607954071617494,
+      "expected_fitted_A_minus_B_nats_per_entry": 3.074080223978213,
+      "expected_true_A_minus_B_nats_per_entry": 3.13868081031708
+    },
+    {
+      "fold": 1,
+      "neuron": 10,
+      "assigned_template": "B",
+      "true_fields_identical": true,
+      "observed_A_minus_B_nats_per_entry": 0.002612937573690206,
+      "expected_fitted_A_minus_B_nats_per_entry": 0.0015758815231077439,
+      "expected_true_A_minus_B_nats_per_entry": 0.0
+    },
+    {
+      "fold": 1,
+      "neuron": 12,
+      "assigned_template": "A",
+      "true_fields_identical": false,
+      "observed_A_minus_B_nats_per_entry": 0.519875220914923,
+      "expected_fitted_A_minus_B_nats_per_entry": 0.5328266571918274,
+      "expected_true_A_minus_B_nats_per_entry": 0.5540298165769979
+    },
+    {
+      "fold": 1,
+      "neuron": 14,
+      "assigned_template": "B",
+      "true_fields_identical": true,
+      "observed_A_minus_B_nats_per_entry": 0.001209157797071477,
+      "expected_fitted_A_minus_B_nats_per_entry": 3.704152479063135e-05,
+      "expected_true_A_minus_B_nats_per_entry": 0.0
+    }
+  ],
+  "folds": [
+    {
+      "fold": 0,
+      "assigned_B_cells": [
+        3,
+        7,
+        11,
+        15
+      ],
+      "assigned_B_true_identical": [
+        3,
+        7,
+        15
+      ],
+      "all_cells_observed_mean_contrast": 0.6366873938284147,
+      "all_cells_expected_true_mean_contrast": 0.6936366108073077
+    },
+    {
+      "fold": 1,
+      "assigned_B_cells": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "assigned_B_true_identical": [
+        6,
+        10,
+        14
+      ],
+      "all_cells_observed_mean_contrast": 0.29335186639377153,
+      "all_cells_expected_true_mean_contrast": 0.30294306602269405
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "measured_complete_record_seconds": 38.27989196777344,
+  "remaining_records": 6,
+  "safety_factor": 1.5,
+  "buffered_remaining_seconds": 344.51902770996094,
+  "campaign_seconds": 900,
+  "spent_seconds": 38.27989196777344,
+  "affordable": true,
+  "basis": "Complete development3100 recording including16fits+allarms; cold local subprocess."
+}

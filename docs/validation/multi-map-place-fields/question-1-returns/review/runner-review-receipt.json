@@ -1,0 +1,36 @@
+{
+  "reviewer": "independent agent /root/q1_design_review",
+  "scope": "Question 1 runner design, measured-only scoring, fixed-field return gates, support, stable-null handling and resume/source controls; no model fits and no network",
+  "status": "pass_for_bounded_local_timing_canary",
+  "source_sha256": {
+    "notebooks/multi_map_phase3_q1.py": "936836fe084d1de38ce17c05b42c0ce882e2104b7cde1303c5f1b9ca8fb3e2e7",
+    "src/state_space_practice/tests/test_phase3_q1.py": "6f67b521b614385052f64a791a35bbeb4fad979c2a0554625c744c98cd50c901",
+    "src/state_space_practice/multi_map_comparison.py": "e40e56d714df10369ac2985709dfdf00914d9975bab04ba260e838d655d6322e",
+    "src/state_space_practice/multi_map_diagnostics.py": "12d775c1f44a70463a2994a9a2f243a44255beedf86da320ffc078ab1218e8e7",
+    "src/state_space_practice/simulate/recurrence_mechanisms.py": "702c8a8dda3a105294a0006fe12a923bb83efda02d79a2ba0107af4660d0672e"
+  },
+  "focused_tests": {
+    "command": "UV_CACHE_DIR=/private/tmp/ssp-uv-cache MPLCONFIGDIR=/private/tmp/ssp-mpl LOKY_MAX_CPU_COUNT=8 JAX_ENABLE_X64=true uv run --no-sync pytest -q src/state_space_practice/tests/test_phase3_q1.py",
+    "passed": 20,
+    "elapsed_seconds": 1.31,
+    "scope": "fixed-parameter/mocked-optimizer tests; does not verify fitted-model recovery or runtime"
+  },
+  "resolved_finding": {
+    "id": "Q1-R1",
+    "description": "Initialization agreement could pass with only one jointly confident bin.",
+    "reproduction_before_fix": {
+      "training_bins": 200,
+      "jointly_confident_bins": 1,
+      "agreement": 1.0
+    },
+    "resolution": "Require jointly confident comparison fraction >=0.8 and agreement >=0.9; regression verifies abstention for fraction0.005."
+  },
+  "limitations": [
+    "Inference is exact over states conditional on fitted point fields; field-parameter uncertainty is not integrated.",
+    "Stationary training support is insufficient in the audited development fixtures; stationary conclusions remain unresolved.",
+    "Stable null checks ordinary visit-to-visit sampling variation, not a systematic sampling shift.",
+    "Unsupported geometry checks pipeline abstention, not a physical barrier experiment.",
+    "Cell-template shuffle does not establish discrimination against local-mechanism alternatives.",
+    "Confirmation runs, optimizer convergence and affordability require actual bounded experiments."
+  ]
+}
