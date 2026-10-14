@@ -1,0 +1,9 @@
+{
+  "file": "src/state_space_practice/multi_map_field_uncertainty.py",
+  "change": "Clarify coupled-map deformation and supplied geometry operator in docstring only",
+  "numerical_ast_unchanged": true,
+  "frozen_sha256": "a373f6a074cc055dda08a0f57751cf1eb6f7a68e84c46bd7583215357bfcc907",
+  "current_sha256": "eaf69b3d0577e198e0504f8f49caded61ded0ff3fd47aa319c78189a7e149af5",
+  "canonical_ast_sha256": "912eca0767b6aa17b2d792a63674c2c77436232cbd1b624c564a40592588dc70",
+  "scope": "Historical docstring-only change at1dff8b4; excludes subsequent proper-prior numerical correction9e35d2e."
+}

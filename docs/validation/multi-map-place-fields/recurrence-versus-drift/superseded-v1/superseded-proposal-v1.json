@@ -1,0 +1,123 @@
+{
+  "reason": "Reference-normal defensive component need not give finite importance-weight second moment. Corrected proper-prior proposal will receive new validation/final seeds.",
+  "stopped_jobs": [
+    {
+      "pid": 330828,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_phase3_batch.py --role gpu --gpu-index 0 --output results-gpu"
+    },
+    {
+      "pid": 374317,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python /home/edeno/ssp-phase2-20261013/ssp-phase3-queue.py"
+    },
+    {
+      "pid": 458282,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario return --seed 1203 --output results/final-return-1203.json"
+    },
+    {
+      "pid": 459126,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario markov_oracle --seed 1200 --output results-gpu/gpu-markov_oracle-1200.json --bins 1000 --clean-observations"
+    },
+    {
+      "pid": 462138,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario drift --seed 1203 --output results/final-drift-1203.json"
+    },
+    {
+      "pid": 462150,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario directional_learning --seed 1203 --output results/final-directional_learning-1203.json"
+    },
+    {
+      "pid": 463234,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario gain --seed 1203 --output results/final-gain-1203.json"
+    },
+    {
+      "pid": 463731,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario local_independent --seed 1203 --output results/final-local_independent-1203.json"
+    },
+    {
+      "pid": 464008,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario local_grouped --seed 1203 --output results/final-local_grouped-1203.json"
+    },
+    {
+      "pid": 464220,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario mixed --seed 1203 --output results/final-mixed-1203.json"
+    },
+    {
+      "pid": 464809,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario coverage_only --seed 1203 --output results/final-coverage_only-1203.json"
+    },
+    {
+      "pid": 465022,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario late_reverse --seed 1203 --output results/final-late_reverse-1203.json"
+    },
+    {
+      "pid": 465235,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario registration_error --seed 1203 --output results/final-registration_error-1203.json"
+    },
+    {
+      "pid": 466373,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario shared_noise --seed 1203 --output results/final-shared_noise-1203.json"
+    },
+    {
+      "pid": 466446,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario barrier_local --seed 1203 --output results/final-barrier_local-1203.json"
+    },
+    {
+      "pid": 466533,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario barrier_sampling --seed 1203 --output results/final-barrier_sampling-1203.json"
+    },
+    {
+      "pid": 468581,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario stationary_expanding --seed 1203 --output results/final-stationary_expanding-1203.json"
+    },
+    {
+      "pid": 469732,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario markov_oracle --seed 1203 --output results/final-markov_oracle-1203.json"
+    },
+    {
+      "pid": 469939,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario markov_shared_noise --seed 1203 --output results/final-markov_shared_noise-1203.json"
+    },
+    {
+      "pid": 470360,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario static_directional --seed 1204 --output results/final-static_directional-1204.json"
+    },
+    {
+      "pid": 470644,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario return --seed 1204 --output results/final-return-1204.json"
+    },
+    {
+      "pid": 471375,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario drift --seed 1204 --output results/final-drift-1204.json"
+    },
+    {
+      "pid": 471525,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario directional_learning --seed 1204 --output results/final-directional_learning-1204.json"
+    },
+    {
+      "pid": 471797,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario gain --seed 1204 --output results/final-gain-1204.json"
+    },
+    {
+      "pid": 472531,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario local_independent --seed 1204 --output results/final-local_independent-1204.json"
+    },
+    {
+      "pid": 473234,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario local_grouped --seed 1204 --output results/final-local_grouped-1204.json"
+    },
+    {
+      "pid": 474242,
+      "command": "/home/edeno/ssp-phase2-20261013/.venv/bin/python notebooks/multi_map_mechanism_validation.py --scenario mixed --seed 1204 --output results/final-mixed-1204.json"
+    },
+    {
+      "pid": 506549,
+      "command": "bash -c cd /home/edeno/ssp-phase2-20261013/phase3-freeze-v1; /home/edeno/ssp-phase2-20261013/.venv/bin/python - <<'PY' import os,signal,pathlib,json,subprocess,time root=pathlib.Path.cwd(); jobs=[] for line in subprocess.check_output([\"ps\",\"-eo\",\"pid,args\"],text=True).splitlines():  f=line.split(maxsplit=1)  if len(f)!=2 or not f[0].isdigit():continue  pid,cmd=int(f[0]),f[1]  if not any(name in cmd for name in (\"multi_map_mechanism_validation.py\",\"multi_map_phase3_batch.py\",\"ssp-phase3-queue.py\")):continue  try:   if pathlib.Path(f\"/proc/{pid}\").stat().st_uid != os.getuid() or pathlib.Path(f\"/proc/{pid}/cwd\").resolve()!=root:continue  except OSError:continue  jobs.append(dict(pid=pid,command=cmd)) for job in sorted(jobs,key=lambda j:\"multi_map_mechanism_validation.py\" in j[\"command\"]):  try:os.kill(job[\"pid\"],signal.SIGTERM)  except ProcessLookupError:pass counts=dict(completed=0,incomplete=0) for p in pathlib.Path(\"results\").glob(\"*.json\"):  r=json.loads(p.read_text())  if \"config\" in r:counts[\"completed\" if \"source_changed_during_run\" in r else \"incomplete\"]+=1 pathlib.Path(\"superseded-proposal-v1.json\").write_text(json.dumps(dict(reason=\"Reference-normal defensive component need not give finite importance-weight second moment. Corrected proper-prior proposal will receive new validation/final seeds.\",stopped_jobs=jobs,record_counts=counts,numerical_source_mutated=False,completed_results_preserved=True),indent=2)+\"\\n\") print(counts,len(jobs)) PY"
+    }
+  ],
+  "record_counts": {
+    "completed": 62,
+    "incomplete": 24
+  },
+  "numerical_source_mutated": false,
+  "completed_results_preserved": true
+}
