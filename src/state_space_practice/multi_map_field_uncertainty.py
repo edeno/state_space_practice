@@ -1,0 +1,809 @@
+"""Bounded Laplace/importance reference for shared fields and elapsed-time drift.
+
+This analysis prototype integrates complete sequences. It carries one training
+field draw and the same drift trajectory through all visits; only the discrete
+chain resets at real visit boundaries. It is deliberately limited to small problems.
+"""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import dataclass
+from typing import Any
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+from numpy.typing import NDArray
+from scipy.optimize import minimize
+from scipy.special import logsumexp
+from scipy.stats import multivariate_normal
+
+from state_space_practice.fitted_state import is_set
+from state_space_practice.multi_map_comparison import ComparisonVisits, panel_masks
+from state_space_practice.multi_map_place_field import MultiMapPlaceFieldModel
+from state_space_practice.utils import hmm_forward_backward
+
+FloatArray = NDArray[np.float64]
+
+
+def field_clocks(data: ComparisonVisits) -> FloatArray:
+    """Explicit drift blocks may subdivide a real visit without resetting its HMM."""
+    values = np.asarray(data.metadata.get("drift_clocks", data.clocks), dtype=float)
+    if (
+        values.ndim != 1
+        or not len(values)
+        or not np.isfinite(values).all()
+        or np.any(np.diff(values) <= 0)
+    ):
+        raise ValueError("Drift clocks must be finite and strictly increasing")
+    if "drift_blocks" in data.metadata:
+        blocks = data.metadata["drift_blocks"]
+        if len(blocks) != len(data.design):
+            raise ValueError("One drift-block index sequence per real visit required")
+        for z, indices in zip(data.design, blocks, strict=True):
+            ids = np.asarray(indices)
+            if (
+                ids.shape != (len(z),)
+                or not np.issubdtype(ids.dtype, np.integer)
+                or np.any(ids < 0)
+                or np.any(ids >= len(values))
+                or np.any(np.diff(ids) < 0)
+            ):
+                raise ValueError("Ordered in-range drift-block indices required")
+    elif len(values) != len(data.design):
+        raise ValueError("Supply block indices for clocks inside a visit")
+    return values
+
+
+def _sequence_statistics(
+    data: ComparisonVisits,
+    weights: Any,
+    transition: Any,
+    initial: Any,
+    masks: tuple[NDArray[np.bool_], ...] | None = None,
+) -> tuple[jax.Array, jax.Array]:
+    """Differentiable masked marginal probability, with visit-specific fields."""
+    masks = data.masks if masks is None else masks
+    w = jnp.asarray(weights)
+    if w.ndim == 3:
+        w = jnp.broadcast_to(w, (len(field_clocks(data)), *w.shape))
+    a, pi = jnp.asarray(transition), jnp.asarray(initial)
+    # Structural zeros stay impossible, including identity-transition visit maps.
+    loga = jnp.log(jnp.where(a > 0, a, 1)) + jnp.where(a > 0, 0, -jnp.inf)
+    logpi = jnp.log(jnp.where(pi > 0, pi, 1)) + jnp.where(pi > 0, 0, -jnp.inf)
+    total = jnp.asarray(0.0)
+    for visit, (z, y, mask) in enumerate(
+        zip(data.design, data.counts, masks, strict=True)
+    ):
+        observed_rows = np.asarray(data.masks[visit].any(1), dtype=bool)
+        zz = jnp.asarray(np.where(observed_rows[:, None], z, 0))
+        yy = jnp.asarray(np.where(mask, y, 0))
+        if "drift_blocks" in data.metadata:
+            selected = w[jnp.asarray(data.metadata["drift_blocks"][visit])]
+            eta = jnp.einsum("tb,tnbk->tnk", zz, selected)
+        else:
+            eta = jnp.einsum("tb,nbk->tnk", zz, w[visit])
+        eta = jnp.where(jnp.asarray(mask)[..., None], eta, 0)
+        terms = (
+            yy[..., None] * (eta + np.log(data.dt))
+            - data.dt * jnp.exp(eta)
+            - jax.scipy.special.gammaln(yy[..., None] + 1)
+        )
+        ell = jnp.sum(jnp.where(jnp.asarray(mask)[..., None], terms, 0), axis=1)
+        alpha = logpi + ell[0]
+
+        def forward(previous: jax.Array, emission: jax.Array) -> tuple[jax.Array, None]:
+            paths = previous[:, None] + loga
+            reachable = jnp.isfinite(jnp.max(paths, axis=0))
+            safe = jnp.where(reachable[None], paths, 0)
+            current = (
+                jnp.where(
+                    reachable, jax.scipy.special.logsumexp(safe, axis=0), -jnp.inf
+                )
+                + emission
+            )
+            return current, None
+
+        alpha, _ = jax.lax.scan(forward, alpha, ell[1:])
+        total = total + jax.scipy.special.logsumexp(alpha)
+    return total, jnp.exp(alpha - jax.scipy.special.logsumexp(alpha))
+
+
+def sequence_log_probability(
+    data: ComparisonVisits,
+    weights: Any,
+    transition: Any,
+    initial: Any,
+    masks: tuple[NDArray[np.bool_], ...] | None = None,
+) -> jax.Array:
+    """Marginal sequence probability with independent discrete visit boundaries."""
+    return _sequence_statistics(data, weights, transition, initial, masks)[0]
+
+
+def propagate_deviations(
+    innovations: Any, elapsed: FloatArray, q: float, decay: float, initial: Any
+) -> jax.Array:
+    """Exact Gaussian random-walk/OU increments on known positive elapsed clocks."""
+    intervals = np.asarray(elapsed, float)
+    factors = np.exp(-decay * intervals)
+    variance = (
+        q * intervals
+        if decay == 0
+        else q * (-np.expm1(-2 * decay * intervals)) / (2 * decay)
+    )
+
+    def advance(
+        previous: jax.Array, values: tuple[jax.Array, jax.Array, jax.Array]
+    ) -> tuple[jax.Array, jax.Array]:
+        noise, factor, scale = values
+        current = factor * previous + scale * noise
+        return current, current
+
+    _, result = jax.lax.scan(
+        advance,
+        jnp.asarray(initial),
+        (
+            jnp.asarray(innovations),
+            jnp.asarray(factors),
+            jnp.asarray(np.sqrt(variance)),
+        ),
+    )
+    return result
+
+
+def qualified_stationarity(result: Any, covariance: FloatArray) -> bool:
+    """Recover only verified roundoff stops, never unconverged optimizer iterations."""
+    if result.success:
+        return True
+    if not np.isfinite(result.fun) or not np.isfinite(result.jac).all():
+        return False
+    step = covariance @ np.asarray(result.jac)
+    return bool(
+        np.max(np.abs(step)) <= 1e-5
+        and abs(float(np.asarray(result.jac) @ step)) <= 2e-9
+    )
+
+
+def checked_covariance(hessian: FloatArray) -> FloatArray:
+    """Reject saddle modes; never silently replace negative curvature by a ridge."""
+    h = (hessian + hessian.T) / 2
+    if not np.isfinite(h).all() or np.linalg.eigvalsh(h).min() <= 1e-8:
+        raise ValueError("Laplace mode has non-positive or unresolved curvature")
+    return np.linalg.solve(h, np.eye(len(h)))
+
+
+def drift_modes(
+    weights: FloatArray,
+    *,
+    kind: str,
+    spatial_rank: int,
+    spatial_operator: FloatArray | None = None,
+    shared: bool = False,
+) -> FloatArray:
+    """Training-only deformation directions in fixed coefficient coordinates.
+
+    Spatial deformations are neuron-specific periodic derivatives; directional
+    contrast modes change each neuron's heading modulation. Shared gain is a single
+    population nuisance. Map-specific derivative amplitudes share a physical clock.
+    """
+    n, b, _ = weights.shape
+    if kind not in ("spatial", "directional", "gain") or not 1 <= spatial_rank <= b:
+        raise ValueError("Known drift kind and spatial rank required")
+    rank = 1 if kind == "gain" else n
+    modes = np.zeros((*weights.shape, rank))
+    if kind == "gain":
+        modes[:, :spatial_rank, :, 0] = 1
+    else:
+        for neuron in range(n):
+            if kind == "spatial":
+                for start in range(0, b - spatial_rank + 1, spatial_rank):
+                    values = weights[neuron, start : start + spatial_rank]
+                    deformation = (
+                        (np.roll(values, -1, axis=0) - np.roll(values, 1, axis=0)) / 2
+                        if spatial_operator is None
+                        else np.asarray(spatial_operator) @ values
+                    )
+                    modes[neuron, start : start + spatial_rank, :, neuron] = deformation
+            else:
+                stop = min(3 * spatial_rank, b)
+                modes[neuron, spatial_rank:stop, :, neuron] = weights[
+                    neuron, spatial_rank:stop
+                ]
+            norm = float(np.sqrt(np.mean(modes[neuron, :, :, neuron] ** 2)))
+            if norm > 1e-8 and not shared:
+                modes[neuron, :, :, neuron] /= norm
+    if shared and kind != "gain":
+        modes = modes.sum(axis=-1, keepdims=True)
+        norm = float(np.sqrt(np.mean(modes**2)))
+        if norm > 1e-8:
+            modes /= norm
+    return modes
+
+
+@dataclass(frozen=True)
+class IntegratedPrediction:
+    log_likelihood: float
+    observed_target_entries: int
+    ess_conditioning: float
+    ess_joint: float
+    monte_carlo_se: float
+    resolved: bool
+    conditioning_latent_mean: FloatArray
+    log_normalizer_conditioning: float
+    log_normalizer_joint: float
+    proposal_modes_conditioning: int
+    proposal_modes_joint: int
+    conditioning_probabilities: tuple[FloatArray, ...] = ()
+    label_ambiguous_mass: float = 0.0
+
+    @property
+    def nats_per_entry(self) -> float | None:
+        return (
+            self.log_likelihood / self.observed_target_entries
+            if self.observed_target_entries
+            else None
+        )
+
+
+@dataclass
+class GaussianIntegral:
+    log_normalizer: float
+    ess: float
+    relative_se: float
+    mean: FloatArray
+    converged: bool
+    proposal_modes: int
+    samples: FloatArray
+    normalized_weights: FloatArray
+
+
+def gaussian_importance_integral(
+    log_likelihood: Any,
+    dimension: int,
+    *,
+    draws: int = 256,
+    seed: int = 0,
+    max_iter: int = 300,
+    starts: tuple[FloatArray, ...] | None = None,
+) -> GaussianIntegral:
+    """Integrate against a standard normal prior using a normalized proposal.
+
+    For FieldDriftReference, the supplied integrand includes the exact training
+    posterior/reference correction; the reference normal is not the field prior.
+
+    90% mildly inflated Laplace proposal plus 10% standard-normal reference proposal covers reference tails.
+    Adaptation changes the integration proposal only. All density normalizers are
+    retained. ESS/error describe this finite estimate and cannot prove mode coverage.
+    """
+    if dimension < 1 or draws < 32:
+        raise ValueError("Positive dimension and at least 32 importance draws required")
+
+    def objective(x: jax.Array) -> jax.Array:
+        return -jnp.asarray(log_likelihood(x)) + 0.5 * jnp.sum(x * x)
+
+    value_grad = jax.jit(jax.value_and_grad(objective))
+
+    def evaluate(x: FloatArray) -> tuple[float, FloatArray]:
+        value, gradient = value_grad(jnp.asarray(x))
+        return float(value), np.asarray(gradient, float)
+
+    modes: list[tuple[FloatArray, FloatArray, float]] = []
+    hessian = jax.jit(jax.hessian(objective))
+    for point in (np.zeros(dimension),) if starts is None else starts:
+        if np.asarray(point).shape != (dimension,):
+            raise ValueError("Proposal start dimension mismatch")
+        result = minimize(
+            evaluate,
+            point,
+            jac=True,
+            method="L-BFGS-B",
+            options={"maxiter": max_iter, "ftol": 1e-10, "gtol": 1e-6},
+        )
+        if not np.isfinite(result.fun):
+            raise ValueError("Nonfinite predictive proposal objective")
+        covariance = checked_covariance(np.asarray(hessian(jnp.asarray(result.x))))
+        if not qualified_stationarity(result, covariance):
+            raise ValueError("Predictive integration proposal failed to converge")
+        if any(
+            float((result.x - mean) @ np.linalg.solve(cov, result.x - mean)) < 1
+            for mean, cov, _ in modes
+        ):
+            continue
+        log_mass = -float(result.fun) + float(
+            np.log(np.diag(np.linalg.cholesky(covariance))).sum()
+        )
+        modes.append((result.x.copy(), 1.05 * covariance, log_mass))
+    if not modes:
+        raise ValueError("No qualified integration proposal")
+    log_mixture_weights = np.array([mass for _, _, mass in modes]) - logsumexp(
+        [mass for _, _, mass in modes]
+    )
+    mixture_weights = np.exp(log_mixture_weights)
+    rng = np.random.default_rng(seed)
+    samples = rng.standard_normal((draws, dimension))
+    choices = rng.choice(
+        len(modes) + 1, size=draws, p=np.r_[0.9 * mixture_weights, 0.1]
+    )
+    for index, (mean, covariance, _) in enumerate(modes):
+        selected = choices == index
+        samples[selected] = samples[selected] @ np.linalg.cholesky(covariance).T + mean
+    log_prior = -0.5 * np.sum(samples**2, axis=1) - 0.5 * dimension * np.log(2 * np.pi)
+    components = [
+        np.log(0.9)
+        + log_weight
+        + multivariate_normal.logpdf(samples, mean=mean, cov=covariance)
+        for log_weight, (mean, covariance, _) in zip(
+            log_mixture_weights, modes, strict=True
+        )
+    ]
+    log_proposal = logsumexp(np.stack([*components, np.log(0.1) + log_prior]), axis=0)
+    # A bounded vmap batch avoids an (all-draws,time,neuron,map) resident tensor.
+    likelihood = jax.jit(jax.vmap(log_likelihood))
+    values = np.concatenate(
+        [
+            np.asarray(likelihood(jnp.asarray(samples[i : i + 16])))
+            for i in range(0, draws, 16)
+        ]
+    )
+    log_weights = values + log_prior - log_proposal
+    if (
+        np.isnan(log_weights).any()
+        or np.isposinf(log_weights).any()
+        or not np.isfinite(log_weights).any()
+    ):
+        raise ValueError("Nonfinite importance weights")
+    logz = float(logsumexp(log_weights) - np.log(draws))
+    normalized = np.exp(log_weights - logsumexp(log_weights))
+    ess = float(1 / np.sum(normalized**2))
+    relative_se = float(np.sqrt(max(0.0, draws / ess - 1) / (draws - 1)))
+    return GaussianIntegral(
+        logz,
+        ess,
+        relative_se,
+        normalized @ samples,
+        True,
+        len(modes),
+        samples,
+        normalized,
+    )
+
+
+@dataclass
+class FieldDriftReference:
+    """Proper-prior joint static-field and continuous drift analysis reference.
+
+    q is innovation variance per unit of the supplied clock. Initial deviation is
+    exactly zero; later real visits advance even for an inactive discrete map. The
+    training Laplace proposal is frozen before query activity is read. Exact training
+    likelihood/prior correction removes Gaussian training-posterior bias from scores.
+    """
+
+    model: MultiMapPlaceFieldModel
+    modes: FloatArray
+    q: float
+    field_transform: FloatArray
+    training_clocks: FloatArray
+    posterior_mean: FloatArray
+    posterior_covariance: FloatArray
+    objective: float
+    converged: bool
+    training_data: ComparisonVisits
+    mean_reversion: float = 0.0
+
+    @classmethod
+    def fit(
+        cls,
+        data: ComparisonVisits,
+        model: MultiMapPlaceFieldModel,
+        *,
+        precision: FloatArray,
+        modes: FloatArray | None = None,
+        q: float = 0,
+        max_iter: int = 150,
+        max_parameters: int = 512,
+        mean_reversion: float = 0.0,
+    ) -> FieldDriftReference:
+        if is_set(model, "transition_weights_"):
+            raise ValueError("Field reference requires explicit constant transitions")
+        model = MultiMapPlaceFieldModel.from_parameters(
+            model.weights_,
+            model.transition_matrix_,
+            model.init_map_prob_,
+            model.dt,
+            penalty=precision,
+            transition_pseudocount=0.0,
+        )
+        data = ComparisonVisits(
+            tuple(z.copy() for z in data.design),
+            tuple(y.copy() for y in data.counts),
+            tuple(m.copy() for m in data.masks),
+            data.dt,
+            data.clocks.copy(),
+            deepcopy(data.metadata),
+        )
+        clocks = field_clocks(data)
+        weights = np.asarray(model.weights_, float)
+        n, b, k = weights.shape
+        p = np.asarray(precision, float)
+        if (
+            (n, b) != (data.n_neurons, data.n_basis)
+            or model.dt != data.dt
+            or p.shape != (b, b)
+            or not np.allclose(p, p.T)
+            or np.linalg.eigvalsh(p).min() <= 0
+            or not np.isfinite(q)
+            or q < 0
+            or not np.isfinite(mean_reversion)
+            or mean_reversion < 0
+        ):
+            raise ValueError(
+                "Matched fields, proper spatial precision and nonnegative q required"
+            )
+        directions = (
+            np.zeros((*weights.shape, 0)) if modes is None else np.asarray(modes, float)
+        )
+        if (
+            directions.ndim != 4
+            or directions.shape[:3] != weights.shape
+            or not np.isfinite(directions).all()
+        ):
+            raise ValueError("Finite neuron,basis,map,mode drift directions required")
+        if q == 0:
+            directions = directions[..., :0]
+        transform = np.linalg.inv(np.linalg.cholesky(p).T)
+        size = weights.size + (len(clocks) - 1) * directions.shape[-1]
+        if size > max_parameters:
+            raise ValueError(
+                f"Bounded reference has {size} parameters; cap is {max_parameters}"
+            )
+
+        def field_values(x: jax.Array) -> jax.Array:
+            static = jnp.einsum(
+                "bc,nck->nbk",
+                jnp.asarray(transform),
+                x[: weights.size].reshape(weights.shape),
+            )
+            innovations = x[weights.size :].reshape(
+                len(clocks) - 1, directions.shape[-1]
+            )
+            deviations = jnp.concatenate(
+                [
+                    jnp.zeros((1, directions.shape[-1])),
+                    propagate_deviations(
+                        innovations,
+                        np.diff(clocks),
+                        q,
+                        mean_reversion,
+                        jnp.zeros(directions.shape[-1]),
+                    ),
+                ]
+            )
+            return static[None] + jnp.einsum(
+                "nbkr,sr->snbk", jnp.asarray(directions), deviations
+            )
+
+        def objective(x: jax.Array) -> jax.Array:
+            return -sequence_log_probability(
+                data, field_values(x), model.transition_matrix_, model.init_map_prob_
+            ) + 0.5 * jnp.sum(x**2)
+
+        initial = np.r_[
+            np.einsum("bc,nck->nbk", np.linalg.inv(transform), weights).ravel(),
+            np.zeros(size - weights.size),
+        ]
+        value_grad = jax.jit(jax.value_and_grad(objective))
+
+        def evaluate(x: FloatArray) -> tuple[float, FloatArray]:
+            value, gradient = value_grad(jnp.asarray(x))
+            return float(value), np.asarray(gradient, float)
+
+        result = minimize(
+            evaluate,
+            initial,
+            jac=True,
+            method="L-BFGS-B",
+            options={"maxiter": max_iter, "ftol": 1e-10, "gtol": 1e-6},
+        )
+        if not np.isfinite(result.fun):
+            raise ValueError("Nonfinite training field/drift objective")
+        covariance = checked_covariance(
+            np.asarray(jax.jit(jax.hessian(objective))(jnp.asarray(result.x)))
+        )
+        converged = qualified_stationarity(result, covariance)
+        if not converged:
+            raise ValueError(
+                f"Training field/drift mode did not converge: {result.message}; max_gradient={float(np.max(np.abs(result.jac))):.6g}"
+            )
+        return cls(
+            model,
+            directions.copy(),
+            q,
+            transform,
+            clocks.copy(),
+            result.x.copy(),
+            covariance,
+            float(result.fun),
+            converged,
+            data,
+            mean_reversion,
+        )
+
+    def training_draw_weights(self, whitened: Any) -> jax.Array:
+        """Fields on training blocks for exact conditional terminal-state filtering."""
+        shape = self.model.weights_.shape
+        rank = self.modes.shape[-1]
+        x = jnp.asarray(self.posterior_mean) + jnp.asarray(
+            np.linalg.cholesky(self.posterior_covariance)
+        ) @ jnp.asarray(whitened)
+        static = jnp.einsum(
+            "bc,nck->nbk",
+            jnp.asarray(self.field_transform),
+            x[: np.prod(shape)].reshape(shape),
+        )
+        innovations = x[np.prod(shape) :].reshape(len(self.training_clocks) - 1, rank)
+        deviations = jnp.concatenate(
+            [
+                jnp.zeros((1, rank)),
+                propagate_deviations(
+                    innovations,
+                    np.diff(self.training_clocks),
+                    self.q,
+                    self.mean_reversion,
+                    jnp.zeros(rank),
+                ),
+            ]
+        )
+        return static[None] + jnp.einsum(
+            "nbkr,sr->snbk", jnp.asarray(self.modes), deviations
+        )
+
+    def query_weights(self, data: ComparisonVisits, whitened: Any) -> jax.Array:
+        clocks = field_clocks(data)
+        if (
+            data.n_neurons != self.model.weights_.shape[0]
+            or data.n_basis != self.model.weights_.shape[1]
+            or data.dt != self.model.dt
+            or clocks[0] <= self.training_clocks[-1]
+        ):
+            raise ValueError("Query must follow training on the same registered axes")
+        x = jnp.asarray(whitened)
+        size, shape = len(self.posterior_mean), self.model.weights_.shape
+        rank = self.modes.shape[-1]
+        if x.shape != (size + rank * len(clocks),):
+            raise ValueError("Query latent dimension mismatch")
+        training = (
+            jnp.asarray(self.posterior_mean)
+            + jnp.asarray(np.linalg.cholesky(self.posterior_covariance)) @ x[:size]
+        )
+        static = jnp.einsum(
+            "bc,nck->nbk",
+            jnp.asarray(self.field_transform),
+            training[: np.prod(shape)].reshape(shape),
+        )
+        past = training[np.prod(shape) :].reshape(len(self.training_clocks) - 1, rank)
+        history = propagate_deviations(
+            past,
+            np.diff(self.training_clocks),
+            self.q,
+            self.mean_reversion,
+            jnp.zeros(rank),
+        )
+        last = history[-1] if len(self.training_clocks) > 1 else jnp.zeros(rank)
+        elapsed = np.diff(np.r_[self.training_clocks[-1], clocks])
+        future = x[size:].reshape(len(clocks), rank)
+        deviation = propagate_deviations(
+            future, elapsed, self.q, self.mean_reversion, last
+        )
+        return static[None] + jnp.einsum(
+            "nbkr,sr->snbk", jnp.asarray(self.modes), deviation
+        )
+
+    def _integrated_states(
+        self,
+        data: ComparisonVisits,
+        masks: tuple[NDArray[np.bool_], ...],
+        integral: GaussianIntegral,
+    ) -> tuple[tuple[FloatArray, ...], float]:
+        """A-only field/state average, with labels aligned on training predictions."""
+        size = len(self.posterior_mean)
+        reference = jnp.asarray(self.model.weights_)
+        training_z = jnp.asarray(
+            np.concatenate(
+                [
+                    np.where(np.asarray(m.any(1), dtype=bool)[:, None], z, 0)
+                    for z, m in zip(
+                        self.training_data.design, self.training_data.masks, strict=True
+                    )
+                ]
+            )
+        )
+        training_mask = jnp.asarray(np.concatenate(self.training_data.masks))
+        reference_eta = jnp.einsum("tb,nbk->tnk", training_z, reference)
+
+        def probabilities(x: jax.Array) -> tuple[tuple[jax.Array, ...], jax.Array]:
+            training_weights = self.training_draw_weights(x[:size])
+            prediction = jnp.einsum("tb,nbk->tnk", training_z, training_weights[0])
+            normal = jnp.sum(
+                jnp.where(
+                    training_mask[..., None], (prediction - reference_eta) ** 2, 0
+                )
+            ) / jnp.maximum(1, training_mask.sum())
+            reversed_cost = jnp.sum(
+                jnp.where(
+                    training_mask[..., None],
+                    (prediction[..., ::-1] - reference_eta) ** 2,
+                    0,
+                )
+            ) / jnp.maximum(1, training_mask.sum())
+            swap = (self.model.n_maps == 2) & (reversed_cost < normal)
+            ambiguous = (self.model.n_maps == 2) & (
+                jnp.abs(normal - reversed_cost) < 0.04
+            )
+            initial = self.model.init_map_prob_
+            if data.metadata.get("continues_training", False):
+                _, terminal = _sequence_statistics(
+                    self.training_data,
+                    training_weights,
+                    self.model.transition_matrix_,
+                    initial,
+                )
+                initial = terminal @ self.model.transition_matrix_
+            fields = self.query_weights(data, x)
+            result = []
+            for v, (z, y, m) in enumerate(
+                zip(data.design, data.counts, masks, strict=True)
+            ):
+                zz = jnp.asarray(
+                    np.where(
+                        np.asarray(data.masks[v].any(1), dtype=bool)[:, None], z, 0
+                    )
+                )
+                if "drift_blocks" in data.metadata:
+                    eta = jnp.einsum(
+                        "tb,tnbk->tnk",
+                        zz,
+                        fields[jnp.asarray(data.metadata["drift_blocks"][v])],
+                    )
+                else:
+                    eta = jnp.einsum("tb,nbk->tnk", zz, fields[v])
+                eta = jnp.where(jnp.asarray(m)[..., None], eta, 0)
+                yy = jnp.asarray(np.where(m, y, 0))
+                ell = jnp.sum(
+                    jnp.where(
+                        jnp.asarray(m)[..., None],
+                        yy[..., None] * (eta + np.log(data.dt))
+                        - data.dt * jnp.exp(eta)
+                        - jax.scipy.special.gammaln(yy[..., None] + 1),
+                        0,
+                    ),
+                    axis=1,
+                )
+                gamma = hmm_forward_backward(
+                    initial, self.model.transition_matrix_, ell
+                ).smoothed_prob
+                result.append(jnp.where(swap, gamma[:, ::-1], gamma))
+            return tuple(result), ambiguous
+
+        evaluate = jax.jit(jax.vmap(probabilities))
+        totals = [np.zeros((len(z), self.model.n_maps)) for z in data.design]
+        ambiguous_mass = 0.0
+        for start in range(0, len(integral.samples), 16):
+            block = integral.samples[start : start + 16]
+            probability, ambiguous = evaluate(jnp.asarray(block))
+            weights = integral.normalized_weights[start : start + len(block)]
+            ambiguous_mass += float(weights @ np.asarray(ambiguous))
+            for v, gamma in enumerate(probability):
+                values = np.where(weights[:, None, None] > 0, np.asarray(gamma), 0)
+                if not np.isfinite(values).all():
+                    raise ValueError(
+                        "Nonfinite positive-weight conditional state sample"
+                    )
+                totals[v] += np.einsum("d,dtk->tk", weights, values)
+        return tuple(totals), ambiguous_mass
+
+    def predict(
+        self,
+        data: ComparisonVisits,
+        conditioning: tuple[int, ...],
+        target: tuple[int, ...],
+        *,
+        draws: int = 256,
+        seed: int = 0,
+        min_ess: float = 16,
+        collect_state_probabilities: bool = False,
+    ) -> IntegratedPrediction:
+        a, union = panel_masks(data, conditioning, target)
+        dimension = len(self.posterior_mean) + self.modes.shape[-1] * len(
+            field_clocks(data)
+        )
+
+        size = len(self.posterior_mean)
+        posterior_factor = np.linalg.cholesky(self.posterior_covariance)
+        log_jacobian = float(np.log(np.diag(posterior_factor)).sum())
+        starts = [np.zeros(dimension)]
+        shape = self.model.weights_.shape
+        if shape[-1] > 2:
+            raise ValueError(
+                "Integrated multi-mode reference currently supports K <= 2"
+            )
+        if shape[-1] == 2:
+            swapped = self.posterior_mean.copy()
+            swapped[: np.prod(shape)] = (
+                swapped[: np.prod(shape)].reshape(shape)[..., ::-1].ravel()
+            )
+            starts.append(
+                np.r_[
+                    np.linalg.solve(posterior_factor, swapped - self.posterior_mean),
+                    np.zeros(dimension - size),
+                ]
+            )
+
+        def likelihood(masks: tuple[NDArray[np.bool_], ...]) -> Any:
+            def evaluate(x: jax.Array) -> jax.Array:
+                training = (
+                    jnp.asarray(self.posterior_mean)
+                    + jnp.asarray(posterior_factor) @ x[:size]
+                )
+                training_ll, terminal = _sequence_statistics(
+                    self.training_data,
+                    self.training_draw_weights(x[:size]),
+                    self.model.transition_matrix_,
+                    self.model.init_map_prob_,
+                )
+                # Jacobian and prior/proposal constants cancel across the ratio,
+                # but retain them explicitly to keep both joint integrals consistent.
+                correction = (
+                    training_ll
+                    - 0.5 * jnp.sum(training**2)
+                    + 0.5 * jnp.sum(x[:size] ** 2)
+                    + log_jacobian
+                )
+                initial = self.model.init_map_prob_
+                if data.metadata.get("continues_training", False):
+                    if len(self.training_data.design) != 1 or len(data.design) != 1:
+                        raise ValueError(
+                            "Continuous-session adapter requires one real visit"
+                        )
+                    initial = terminal @ self.model.transition_matrix_
+                return correction + sequence_log_probability(
+                    data,
+                    self.query_weights(data, x),
+                    self.model.transition_matrix_,
+                    initial,
+                    masks,
+                )
+
+            return evaluate
+
+        first = gaussian_importance_integral(
+            likelihood(a), dimension, draws=draws, seed=seed, starts=tuple(starts)
+        )
+        joint = gaussian_importance_integral(
+            likelihood(union),
+            dimension,
+            draws=draws,
+            seed=seed + 1,
+            starts=tuple(starts),
+        )
+        probabilities, ambiguous = (
+            self._integrated_states(data, a, first)
+            if collect_state_probabilities
+            else ((), 0.0)
+        )
+        error = float(np.hypot(first.relative_se, joint.relative_se))
+        return IntegratedPrediction(
+            joint.log_normalizer - first.log_normalizer,
+            sum(int((mu & ~ma).sum()) for ma, mu in zip(a, union, strict=True)),
+            first.ess,
+            joint.ess,
+            error,
+            first.ess >= min_ess and joint.ess >= min_ess and ambiguous <= 0.05,
+            first.mean,
+            first.log_normalizer,
+            joint.log_normalizer,
+            first.proposal_modes,
+            joint.proposal_modes,
+            probabilities,
+            ambiguous,
+        )

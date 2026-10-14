@@ -1,0 +1,173 @@
+"""Physical simulator controls and measured heading adapter, independent of fits."""
+
+from dataclasses import replace
+
+import numpy as np
+import pytest
+from numpy.testing import assert_allclose, assert_array_equal
+
+from state_space_practice.place_field_heading import HeadingDesign
+from state_space_practice.simulate.recurrence_mechanisms import (
+    SCENARIOS,
+    MechanismConfig,
+    coordinate_poisson,
+    simulate_mechanism,
+)
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS)
+def test_physical_mechanisms_and_visit_prefix_stability(scenario):
+    cfg = MechanismConfig(
+        scenario=scenario, n_neurons=4, n_visits=3, bins_per_visit=160
+    )
+    first, extended = (
+        simulate_mechanism(cfg),
+        simulate_mechanism(replace(cfg, n_visits=7)),
+    )
+    for v in range(3):
+        assert_array_equal(
+            first.observations.counts[v], extended.observations.counts[v]
+        )
+        assert_array_equal(first.observations.masks[v], extended.observations.masks[v])
+        assert_array_equal(
+            first.truth.realized_rates[v], extended.truth.realized_rates[v]
+        )
+        assert_array_equal(
+            first.truth.clean_position[v], extended.truth.clean_position[v]
+        )
+        distance = np.linalg.norm(
+            np.diff(first.truth.clean_position[v], axis=0), axis=1
+        )
+        # Physical displacement cannot exceed the declared 35 cm/s speed cap.
+        assert distance.max() <= cfg.dt * 35 + 1e-10
+        assert first.observations.masks[v].any()
+        assert np.isfinite(
+            first.observations.counts[v][first.observations.masks[v]]
+        ).all()
+    assert np.all(np.diff(extended.observations.calendar_days) > 0)
+
+
+def test_spike_draws_have_time_neuron_chunk_parity_and_rank_independent_truth():
+    mu = np.linspace(0, 2, 60).reshape(15, 4)
+    whole = coordinate_poisson(mu, 3, 2)
+    blocks = np.concatenate(
+        [coordinate_poisson(mu[:7], 3, 2), coordinate_poisson(mu[7:], 3, 2, start=7)]
+    )
+    assert_array_equal(whole, blocks)
+    assert_array_equal(
+        whole[:, [0, 2]],
+        coordinate_poisson(mu[:, [0, 2]], 3, 2, neurons=np.array([0, 2])),
+    )
+    cfg = MechanismConfig(n_neurons=4, bins_per_visit=200)
+    first, second = (
+        simulate_mechanism(cfg),
+        simulate_mechanism(replace(cfg, spatial_rank=10)),
+    )
+    for v in range(cfg.n_visits):
+        assert_array_equal(
+            first.truth.realized_rates[v], second.truth.realized_rates[v]
+        )
+        assert_array_equal(first.observations.counts[v], second.observations.counts[v])
+
+
+def test_barrier_sampling_is_a_true_field_null_and_local_effect_is_local():
+    cfg = MechanismConfig(scenario="barrier_sampling", n_neurons=6, bins_per_visit=600)
+    null, local = (
+        simulate_mechanism(cfg),
+        simulate_mechanism(replace(cfg, scenario="barrier_local")),
+    )
+    for v in range(1, cfg.n_visits):
+        assert_array_equal(null.truth.grid_rates[0], null.truth.grid_rates[v])
+    assert_array_equal(
+        local.truth.grid_rates[0][:, 2:], local.truth.grid_rates[5][:, 2:]
+    )
+    assert (
+        np.max(
+            np.abs(local.truth.grid_rates[0][:, :2] - local.truth.grid_rates[5][:, :2])
+        )
+        > 2
+    )
+    # Travel headings follow local edges rather than a scalar destination label.
+    headings = null.observations.heading[0]
+    known = null.observations.valid_behavior[0] & ~null.observations.stationary[0]
+    assert len(np.unique(np.round(headings[known], 6))) >= 3
+
+
+def test_stationary_spatial_design_retained_unknown_movement_missing_train_scaling():
+    z = np.array([[1, 0], [0, 1], [0.5, 0.5]])
+    adapter = HeadingDesign.fit((z,), (np.array([0.0, 2.0, 4.0]),), (np.ones(3, bool),))
+    x, valid = adapter.transform(
+        z,
+        np.array([np.nan, 0.0, np.nan]),
+        np.array([True, False, False]),
+        np.array([0.0, 2.0, 100.0]),
+    )
+    assert_array_equal(valid, [True, True, False])
+    assert_array_equal(x[0, :2], z[0])
+    assert_array_equal(x[0, 2:6], np.zeros(4))
+    assert_array_equal(x[0, 6:8], z[0])
+    assert_array_equal(x[2], np.zeros(adapter.n_basis))
+    assert adapter.speed_mean == 2
+    assert_allclose(adapter.speed_scale, np.sqrt(8 / 3))
+    assert np.linalg.eigvalsh(adapter.precision(np.eye(2))).min() > 0
+
+
+def test_rotated_basis_and_heading_preserve_physical_predictions_and_prior():
+    rng = np.random.default_rng(53)
+    z = rng.normal(size=(12, 3))
+    orthogonal, _ = np.linalg.qr(rng.normal(size=(3, 3)))
+    h = np.linspace(-np.pi, np.pi, 12)
+    adapter = HeadingDesign.fit((z,), (np.ones(12),), (np.ones(12, bool),))
+    x, _ = adapter.transform(z, h, np.zeros(12, bool), np.ones(12))
+    rotated, _ = adapter.transform(z @ orthogonal, h, np.zeros(12, bool), np.ones(12))
+    block = np.eye(adapter.n_basis)
+    block[:-1, :-1] = np.kron(np.eye(4), orthogonal)
+    w = rng.normal(size=adapter.n_basis)
+    p = adapter.precision(np.eye(3))
+    assert_allclose(x @ w, rotated @ (block.T @ w), atol=1e-12)
+    assert_allclose(w @ p @ w, (block.T @ w) @ (block.T @ p @ block) @ (block.T @ w))
+    # Rotating geographic north rotates the pair of cosine/sine coefficients.
+    angle = 0.7
+    shifted, _ = adapter.transform(z, h + angle, np.zeros(12, bool), np.ones(12))
+    changed = w.copy()
+    changed[3:6] = np.cos(angle) * w[3:6] - np.sin(angle) * w[6:9]
+    changed[6:9] = np.sin(angle) * w[3:6] + np.cos(angle) * w[6:9]
+    assert_allclose(x @ w, shifted @ changed, atol=1e-12)
+
+
+def test_registration_corrupts_measured_axis_only_and_mask_is_not_silence():
+    cfg = MechanismConfig(
+        scenario="registration_error",
+        n_neurons=4,
+        bins_per_visit=200,
+        observation_corruption=False,
+    )
+    e = simulate_mechanism(cfg)
+    assert e.truth.falsely_registered_neurons == (0, 1)
+    assert_array_equal(
+        e.observations.counts[5][:, 0], e.truth.uncorrupted_counts[5][:, 1]
+    )
+    assert_array_equal(
+        e.observations.counts[5][:, 1], e.truth.uncorrupted_counts[5][:, 0]
+    )
+    dirty = simulate_mechanism(replace(cfg, observation_corruption=True))
+    assert np.isnan(dirty.observations.counts[0][~dirty.observations.masks[0]]).all()
+    assert np.any(dirty.observations.counts[0][dirty.observations.masks[0]] == 0)
+
+
+def test_neuron_population_extension_preserves_observations_for_calibration():
+    cfg = MechanismConfig(
+        scenario="markov_shared_noise", n_neurons=4, bins_per_visit=180
+    )
+    small, large = (
+        simulate_mechanism(cfg),
+        simulate_mechanism(replace(cfg, n_neurons=16)),
+    )
+    for v in range(cfg.n_visits):
+        assert_array_equal(
+            small.observations.counts[v], large.observations.counts[v][:, :4]
+        )
+        assert_array_equal(
+            small.observations.masks[v], large.observations.masks[v][:, :4]
+        )
+        assert_array_equal(small.truth.map_rates[v], large.truth.map_rates[v][:, :4])

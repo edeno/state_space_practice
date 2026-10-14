@@ -1,0 +1,510 @@
+"""Independent quadrature, derivatives, field-sharing and elapsed-time checks."""
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+import pytest
+from numpy.polynomial.hermite import hermgauss
+from numpy.testing import assert_allclose, assert_array_equal
+from scipy.special import logsumexp
+from scipy.stats import poisson
+
+from state_space_practice import MultiMapPlaceFieldModel
+from state_space_practice.multi_map_comparison import (
+    ComparisonVisits,
+    score_static_panels,
+)
+from state_space_practice.multi_map_field_uncertainty import (
+    FieldDriftReference,
+    checked_covariance,
+    gaussian_importance_integral,
+    sequence_log_probability,
+)
+
+
+def tiny_data():
+    y = (np.array([[0, 1], [1, 0], [0, 1], [1, 1]]), np.array([[1, 0], [0, 2], [1, 1]]))
+    return ComparisonVisits(
+        tuple(np.ones((len(v), 1)) for v in y),
+        y,
+        tuple(np.ones(v.shape, bool) for v in y),
+        0.2,
+        np.array([0.0, 2.0]),
+    )
+
+
+def test_joint_sequence_kernel_matches_hmm_and_verified_derivatives():
+    data = tiny_data()
+    model = MultiMapPlaceFieldModel.from_parameters(
+        np.log([[[1.0, 4.0]], [[2.0, 8.0]]]), [[0.9, 0.1], [0.2, 0.8]], [0.4, 0.6], 0.2
+    )
+    w = jnp.asarray(model.weights_)
+    exact = score_static_panels(model, data, (), (0, 1)).log_likelihood
+    assert_allclose(
+        sequence_log_probability(
+            data, w, model.transition_matrix_, model.init_map_prob_
+        ),
+        exact,
+        atol=1e-12,
+    )
+
+    def objective(flat):
+        return sequence_log_probability(
+            data, flat.reshape(w.shape), model.transition_matrix_, model.init_map_prob_
+        )
+
+    x = np.asarray(w).ravel()
+    gradient = np.asarray(jax.grad(objective)(jnp.asarray(x)))
+    hessian = np.asarray(jax.hessian(objective)(jnp.asarray(x)))
+    epsilon = 1e-4
+    numeric = np.column_stack(
+        [
+            (
+                np.asarray(jax.grad(objective)(jnp.asarray(x + epsilon * e)))
+                - np.asarray(jax.grad(objective)(jnp.asarray(x - epsilon * e)))
+            )
+            / (2 * epsilon)
+            for e in np.eye(len(x))
+        ]
+    )
+    assert np.isfinite(gradient).all()
+    assert_allclose(hessian, numeric, rtol=1e-6, atol=1e-7)
+
+
+def test_importance_matches_independent_normal_poisson_quadrature():
+    # One whole-sequence random log rate, shared across its bins.
+    counts = np.array([0, 1, 0])
+    sigma = 0.45
+
+    def likelihood(x):
+        eta = 0.7 + sigma * x[0]
+        return jnp.sum(
+            jnp.asarray(counts) * (eta + np.log(0.2))
+            - 0.2 * jnp.exp(eta)
+            - jax.scipy.special.gammaln(jnp.asarray(counts) + 1)
+        )
+
+    nodes, weights = hermgauss(100)
+    values = poisson.logpmf(
+        counts[None], 0.2 * np.exp(0.7 + sigma * np.sqrt(2) * nodes[:, None])
+    ).sum(1)
+    exact = logsumexp(values + np.log(weights)) - 0.5 * np.log(np.pi)
+    estimate = gaussian_importance_integral(likelihood, 1, draws=4096, seed=233)
+    assert_allclose(
+        estimate.log_normalizer, exact, atol=max(0.01, 4 * estimate.relative_se)
+    )
+    assert estimate.ess > 1000
+    # Drawing an independent field per bin changes the scientific distribution.
+    wrong = sum(
+        logsumexp(
+            poisson.logpmf(c, 0.2 * np.exp(0.7 + sigma * np.sqrt(2) * nodes))
+            + np.log(weights)
+        )
+        - 0.5 * np.log(np.pi)
+        for c in counts
+    )
+    assert abs(exact - wrong) > 0.002
+
+
+def test_field_uncertainty_survives_unobserved_component_and_zero_drift_nests():
+    data = tiny_data()
+    expanded = ComparisonVisits(
+        tuple(np.c_[z, np.zeros(len(z))] for z in data.design),
+        data.counts,
+        data.masks,
+        data.dt,
+        data.clocks,
+    )
+    static = MultiMapPlaceFieldModel(1, data.dt, penalty=np.eye(2)).fit(
+        *expanded.dense_fit_inputs()[:2], obs_mask=expanded.dense_fit_inputs()[2]
+    )
+    ref = FieldDriftReference.fit(
+        expanded,
+        static,
+        precision=np.eye(2),
+        modes=np.ones((*static.weights_.shape, 1)),
+        q=0,
+    )
+    assert ref.modes.shape[-1] == 0
+    assert_allclose(
+        ref.posterior_covariance[np.ix_([1, 3], [1, 3])], np.eye(2), atol=1e-12
+    )
+    query = ComparisonVisits(
+        (np.array([[1.0, 0.0], [0.0, 1.0]]),),
+        (np.array([[0, 1], [1, 0]]),),
+        (np.ones((2, 2), bool),),
+        data.dt,
+        np.array([3.0]),
+    )
+    zero = np.zeros(len(ref.posterior_mean))
+    fields = np.asarray(ref.query_weights(query, zero))
+    assert_allclose(fields[0], static.weights_, atol=1e-6)
+    # Change target activity; the independent A-only integral stays bitwise identical.
+    score = ref.predict(query, (0,), (1,), draws=128, seed=44)
+    changed = ComparisonVisits(
+        query.design, (np.array([[0, 4], [1, 2]]),), query.masks, query.dt, query.clocks
+    )
+    other = ref.predict(changed, (0,), (1,), draws=128, seed=44)
+    assert_array_equal(score.conditioning_latent_mean, other.conditioning_latent_mean)
+    assert score.log_normalizer_conditioning == other.log_normalizer_conditioning
+    assert score.log_likelihood != other.log_likelihood
+
+
+def test_elapsed_drift_anchor_inactive_map_and_curvature_failure():
+    data = tiny_data()
+    model = MultiMapPlaceFieldModel(1, 0.2).fit(
+        *data.dense_fit_inputs()[:2], obs_mask=data.dense_fit_inputs()[2]
+    )
+    ref = FieldDriftReference.fit(
+        data,
+        model,
+        precision=np.eye(1),
+        modes=np.ones((*model.weights_.shape, 1)),
+        q=0.25,
+    )
+    query = ComparisonVisits(
+        (np.ones((1, 1)), np.ones((1, 1))),
+        (np.zeros((1, 2), int), np.zeros((1, 2), int)),
+        (np.ones((1, 2), bool), np.ones((1, 2), bool)),
+        0.2,
+        np.array([3.0, 7.0]),
+    )
+    size = len(ref.posterior_mean)
+    zero = np.zeros(size + 2)
+    baseline = np.asarray(ref.query_weights(query, zero))
+    draw = zero.copy()
+    draw[-2:] = 1
+    changed = np.asarray(ref.query_weights(query, draw))
+    assert_allclose(changed[0] - baseline[0], 0.5)
+    assert_allclose(changed[1] - baseline[1], 1.5)
+    with pytest.raises(ValueError, match="curvature"):
+        checked_covariance(np.diag([1.0, -0.01]))
+    with pytest.raises(ValueError, match="cap"):
+        FieldDriftReference.fit(data, model, precision=np.eye(1), max_parameters=1)
+
+
+def test_drift_blocks_change_fields_without_resetting_discrete_chain():
+    from itertools import product
+
+    from state_space_practice.multi_map_field_uncertainty import field_clocks
+
+    data = ComparisonVisits(
+        (np.ones((3, 1)),),
+        (np.array([[0], [2], [1]]),),
+        (np.ones((3, 1), bool),),
+        0.1,
+        np.array([0.0]),
+        {"drift_clocks": [0.0, 1.0], "drift_blocks": [np.array([0, 1, 1])]},
+    )
+    weights = np.log(np.array([[[[1.0, 8.0]]], [[[3.0, 10.0]]]]))
+    transition = np.array([[0.8, 0.2], [0.1, 0.9]])
+    terms = []
+    for states in product(range(2), repeat=3):
+        probability = (
+            0.5 * transition[states[0], states[1]] * transition[states[1], states[2]]
+        )
+        term = np.log(probability)
+        for t in range(3):
+            block = int(t > 0)
+            term += poisson.logpmf(
+                data.counts[0][t, 0], 0.1 * np.exp(weights[block, 0, 0, states[t]])
+            )
+        terms.append(term)
+    assert_allclose(
+        sequence_log_probability(data, weights, transition, [0.5, 0.5]),
+        logsumexp(terms),
+        atol=1e-12,
+    )
+    assert_array_equal(field_clocks(data), [0.0, 1.0])
+    invalid = ComparisonVisits(
+        data.design,
+        data.counts,
+        data.masks,
+        data.dt,
+        data.clocks,
+        {"drift_clocks": [0.0, 1.0], "drift_blocks": [[0, 2, 2]]},
+    )
+    with pytest.raises(ValueError, match="in-range"):
+        field_clocks(invalid)
+
+
+def test_spatial_prior_coordinate_rotation_preserves_laplace_prediction():
+    rng = np.random.default_rng(911)
+    z = (rng.normal(size=(10, 2)),)
+    y = (rng.poisson(0.4, size=(10, 2)),)
+    m = (np.ones(y[0].shape, bool),)
+    d = ComparisonVisits(z, y, m, 0.2, np.array([0.0]))
+    rotate, _ = np.linalg.qr(rng.normal(size=(2, 2)))
+    precision = np.array([[1.5, 0.3], [0.3, 0.7]])
+    first_model = MultiMapPlaceFieldModel(1, 0.2, penalty=precision).fit(z[0], y[0])
+    first = FieldDriftReference.fit(d, first_model, precision=precision)
+    changed_d = ComparisonVisits((z[0] @ rotate,), y, m, 0.2, np.array([0.0]))
+    changed_precision = rotate.T @ precision @ rotate
+    changed_model = MultiMapPlaceFieldModel.from_parameters(
+        np.einsum("bc,nck->nbk", rotate.T, np.asarray(first_model.weights_)),
+        [[1]],
+        [1],
+        0.2,
+        penalty=changed_precision,
+    )
+    changed = FieldDriftReference.fit(
+        changed_d, changed_model, precision=changed_precision
+    )
+    covariance = (
+        np.kron(np.eye(2), first.field_transform)
+        @ first.posterior_covariance
+        @ np.kron(np.eye(2), first.field_transform).T
+    )
+    rotated_covariance = (
+        np.kron(np.eye(2), changed.field_transform)
+        @ changed.posterior_covariance
+        @ np.kron(np.eye(2), changed.field_transform).T
+    )
+    rotation = np.kron(np.eye(2), rotate)
+    assert_allclose(covariance, rotation @ rotated_covariance @ rotation.T, atol=1e-7)
+
+
+def test_masked_extreme_log_rate_has_finite_zero_derivatives():
+    data = ComparisonVisits(
+        (np.ones((1, 1)),),
+        (np.array([[0.0, np.nan]]),),
+        (np.array([[True, False]]),),
+        0.1,
+        np.array([0.0]),
+    )
+
+    def f(x):
+        return sequence_log_probability(data, x.reshape(2, 1, 1), [[1.0]], [1.0])
+
+    weights = jnp.array([0.0, 1000.0])
+    assert_allclose(f(weights), -0.1)
+    assert_allclose(jax.grad(f)(weights), [-0.1, 0.0])
+    assert_allclose(jax.hessian(f)(weights), [[-0.1, 0.0], [0.0, 0.0]])
+
+
+def test_inactive_structural_zero_map_still_accumulates_elapsed_drift():
+    data = tiny_data()
+    weights = np.ones((2, 1, 2))
+    model = MultiMapPlaceFieldModel.from_parameters(weights, np.eye(2), [1.0, 0.0], 0.2)
+    modes = np.zeros((*weights.shape, 1))
+    modes[:, :, 1, 0] = 1
+    ref = FieldDriftReference.fit(data, model, precision=np.eye(1), modes=modes, q=0.25)
+    query = ComparisonVisits(
+        (np.ones((1, 1)),),
+        (np.zeros((1, 2)),),
+        (np.ones((1, 2), bool),),
+        0.2,
+        np.array([6.0]),
+    )
+    draw = np.zeros(len(ref.posterior_mean) + 1)
+    first = np.asarray(ref.query_weights(query, draw))
+    draw[-1] = 1
+    second = np.asarray(ref.query_weights(query, draw))
+    assert_allclose(second[..., 0] - first[..., 0], 0)
+    assert_allclose(second[..., 1] - first[..., 1], 1)
+
+
+def test_end_to_end_training_and_future_integral_matches_scalar_quadrature():
+    from scipy.integrate import quad
+    from scipy.optimize import brentq
+
+    train_y = np.tile([[1, 2], [0, 1], [1, 0], [1, 1]], (50, 1))
+    data = ComparisonVisits(
+        (np.ones((len(train_y), 1)),),
+        (train_y,),
+        (np.ones(train_y.shape, bool),),
+        0.2,
+        np.array([0.0]),
+    )
+    model = MultiMapPlaceFieldModel(1, 0.2, penalty=1.0).fit(data.design[0], train_y)
+    ref = FieldDriftReference.fit(data, model, precision=np.eye(1))
+    query_y = np.array([[0, 1], [1, 2], [0, 0]])
+    query = ComparisonVisits(
+        (np.ones((3, 1)),),
+        (query_y,),
+        (np.ones(query_y.shape, bool),),
+        0.2,
+        np.array([1.0]),
+    )
+    sy = train_y[:, 1].sum()
+    exposure = len(train_y) * 0.2
+    mode = brentq(lambda w: sy - exposure * np.exp(w) - w, -10, 10)
+    h = 1 + exposure * np.exp(mode)
+
+    def log_training(w):
+        return sy * w - exposure * np.exp(w) - 0.5 * w**2
+
+    offset = log_training(mode)
+    lower, upper = mode - 12 / np.sqrt(h), mode + 12 / np.sqrt(h)
+    normalizer = quad(
+        lambda w: np.exp(log_training(w) - offset), lower, upper, epsabs=1e-12
+    )[0]
+    numerator = quad(
+        lambda w: np.exp(
+            log_training(w)
+            - offset
+            + poisson.logpmf(query_y[:, 1], 0.2 * np.exp(w)).sum()
+        ),
+        lower,
+        upper,
+        epsabs=1e-12,
+    )[0]
+    exact = np.log(numerator / normalizer)
+    assert_allclose(ref.posterior_mean[1], mode, atol=1e-7)
+    assert_allclose(ref.posterior_covariance[1, 1], 1 / h, atol=1e-9)
+    prediction = ref.predict(query, (0,), (1,), draws=4096, seed=322)
+    assert_allclose(
+        prediction.log_likelihood, exact, atol=max(0.01, 4 * prediction.monte_carlo_se)
+    )
+
+
+def test_weak_training_prior_correction_removes_laplace_predictive_bias():
+    from scipy.integrate import quad
+    from scipy.optimize import brentq
+
+    data = ComparisonVisits(
+        (np.ones((2, 1)),),
+        (np.zeros((2, 1)),),
+        (np.ones((2, 1), bool),),
+        1.0,
+        np.array([0.0]),
+    )
+    model = MultiMapPlaceFieldModel(1, 1.0, penalty=0.1).fit(
+        data.design[0], data.counts[0]
+    )
+    ref = FieldDriftReference.fit(data, model, precision=np.array([[0.1]]))
+    query = ComparisonVisits(
+        (np.ones((1, 1)),),
+        (np.array([[4]]),),
+        (np.ones((1, 1), bool),),
+        1.0,
+        np.array([1.0]),
+    )
+    mode = brentq(lambda w: -2 * np.exp(w) - 0.1 * w, -20, 0)
+
+    def logp(w):
+        return -2 * np.exp(w) - 0.05 * w**2
+
+    offset = logp(mode)
+    normalizer = quad(lambda w: np.exp(logp(w) - offset), -40, 10, epsabs=1e-13)[0]
+    numerator = quad(
+        lambda w: np.exp(logp(w) - offset + poisson.logpmf(4, np.exp(w))),
+        -40,
+        10,
+        epsabs=1e-13,
+    )[0]
+    exact = np.log(numerator / normalizer)
+    assert_allclose(exact, -6.836812, atol=1e-6)
+    prediction = ref.predict(query, (), (0,), draws=8192, seed=430)
+    assert prediction.resolved
+    assert_allclose(
+        prediction.log_likelihood, exact, atol=max(0.025, 4 * prediction.monte_carlo_se)
+    )
+
+
+def test_normalized_two_mode_proposal_matches_independent_integral():
+    def likelihood(x):
+        component = (
+            -0.5 * ((x[0] - jnp.array([-3.0, 3.0])) / 0.4) ** 2
+            - jnp.log(0.4)
+            - 0.5 * np.log(2 * np.pi)
+            - np.log(2)
+        )
+        return (
+            jax.scipy.special.logsumexp(component)
+            + 0.5 * x[0] ** 2
+            + 0.5 * np.log(2 * np.pi)
+        )
+
+    result = gaussian_importance_integral(
+        likelihood, 1, starts=(np.array([-3.0]), np.array([3.0])), draws=4096, seed=405
+    )
+    assert result.proposal_modes == 2
+    assert_allclose(result.log_normalizer, 0.0, atol=max(0.02, 4 * result.relative_se))
+    assert abs(result.mean[0]) < 0.15
+
+
+def test_visit_subsets_keep_elapsed_blocks_and_reindex_together():
+    data = tiny_data()
+    metadata = {
+        "drift_blocks": [np.array([0, 0, 1, 1]), np.array([2, 3, 3])],
+        "drift_clocks": np.array([0.0, 1.0, 2.0, 3.0]),
+    }
+    blocked = ComparisonVisits(
+        data.design, data.counts, data.masks, data.dt, data.clocks, metadata
+    )
+    subset = blocked.take_visits((1,))
+    from state_space_practice.multi_map_field_uncertainty import field_clocks
+
+    assert_array_equal(field_clocks(subset), [2.0, 3.0])
+    assert_array_equal(subset.metadata["drift_blocks"][0], [0, 1, 1])
+
+
+def test_ou_gain_has_exact_elapsed_variance_and_forgets_overnight_level():
+    from state_space_practice.multi_map_field_uncertainty import propagate_deviations
+
+    q, decay = 0.216, 1 / 3.0
+    clocks = np.array([2.0, 86400.0])
+    one = np.array([[1.0], [0.0]])
+    values = np.asarray(propagate_deviations(one, clocks, q, decay, np.array([0.0])))
+    expected = np.sqrt(q * (-np.expm1(-2 * decay * 2)) / (2 * decay))
+    assert_allclose(values[0], expected)
+    assert_allclose(values[1], 0, atol=1e-12)
+    two = np.array([[0.0], [1.0]])
+    second = np.asarray(propagate_deviations(two, clocks, q, decay, np.array([0.0])))
+    assert_allclose(second[1], np.sqrt(q / (2 * decay)))
+    random_walk = np.asarray(
+        propagate_deviations(
+            np.ones((2, 1)), np.array([2.0, 3.0]), 0.25, 0.0, np.array([0.0])
+        )
+    )
+    assert_allclose(random_walk[:, 0], [np.sqrt(0.5), np.sqrt(0.5) + np.sqrt(0.75)])
+
+
+def test_uncertain_state_average_is_conditioning_only_and_normalized():
+    train_y = (
+        np.tile([0.0, 0.0], (30, 1)),
+        np.tile([2.0, 1.0], (30, 1)),
+        np.tile([0.0, 0.0], (30, 1)),
+        np.tile([2.0, 1.0], (30, 1)),
+    )
+    train = ComparisonVisits(
+        tuple(np.ones((30, 1)) for _ in train_y),
+        train_y,
+        tuple(np.ones(y.shape, bool) for y in train_y),
+        0.2,
+        np.arange(4, dtype=float),
+    )
+    warm = MultiMapPlaceFieldModel.from_parameters(
+        np.log([[[0.2, 10.0]], [[0.3, 5.0]]]),
+        [[0.97, 0.03], [0.03, 0.97]],
+        [0.5, 0.5],
+        0.2,
+    )
+    ref = FieldDriftReference.fit(train, warm, precision=np.array([[0.5]]))
+    query = ComparisonVisits(
+        (np.ones((3, 1)),),
+        (np.array([[0.0, 1.0], [2.0, 0.0], [1.0, 1.0]]),),
+        (np.ones((3, 2), bool),),
+        0.2,
+        np.array([4.0]),
+    )
+    first = ref.predict(
+        query, (0,), (1,), draws=256, seed=501, collect_state_probabilities=True
+    )
+    changed = ComparisonVisits(
+        query.design,
+        (np.array([[0.0, 4.0], [2.0, 3.0], [1.0, 2.0]]),),
+        query.masks,
+        0.2,
+        query.clocks,
+    )
+    second = ref.predict(
+        changed, (0,), (1,), draws=256, seed=501, collect_state_probabilities=True
+    )
+    assert_array_equal(
+        first.conditioning_probabilities[0], second.conditioning_probabilities[0]
+    )
+    assert_allclose(first.conditioning_probabilities[0].sum(1), 1.0, atol=1e-12)
+    assert first.conditioning_probabilities[0].shape == (3, 2)
+    assert first.log_likelihood != second.log_likelihood
