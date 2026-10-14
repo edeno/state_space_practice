@@ -18,7 +18,7 @@ records the frozen comparison and final review.
 | [1 — Static maps](phase-1-static-maps-hmm.md) | Complete; independently reviewed | Exact conditional HMM inference, penalized EM/SGD, spline/graph fields, fixed-K selection, simulation/evaluation and read-only J16 smoke. |
 | [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional and explicit stationary spatial contrasts, causal movement validity, condition-specific support/predictions, frozen simulation comparisons and restricted read-only J16 route pilot. |
 | [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Complete; independently reviewed | Shared prerequisite extracted with user approval; optional EM/SGD event/history transitions, causal timing, frozen controls and J16 API smoke. |
-| [2 — Long recordings](phase-2-long-recording-support.md) | Implementation delivered; qualification open | Masked independent visits, replayable readers, exact sequential/parallel chunk HMM, streamed EM, support and durable restart. CPU/A100 checks pass; physical 24 GB, full chronic ladder and independent completion review remain open. Sparse graph setup and row caching are already delivered reference improvements. |
+| [2 — Long recordings](phase-2-long-recording-support.md) | Implementation delivered; review fixes and qualification open | Masked independent visits, replayable readers, exact sequential/parallel chunk HMM, streamed EM, support and durable restart. CPU/A100 checks pass; independent review requested four fixes. Physical 24 GB and full chronic ladder remain open. Sparse graph setup and row caching are already delivered reference improvements. |
 | [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Not started | Direction/heading and drift/local-change/gain competitors, recurrence tests, field uncertainty and small joint prototypes. |
 | [4 — Unknown repertoire](phase-4-unknown-map-repertoire.md) | Not started | Capped-library count uncertainty and sequential discovery/reactivation after the mechanism-comparison gates. |
 
@@ -28,8 +28,10 @@ A-B-A/dropout replicates and retained unsupported/near-miss fields. Final A100 f
 fits converge in 59.65 s (1,000 × 1 hour, strict allocation budget) and 761.60 s
 (3,000 × 6 hours); a 30-visit pilot covers six hours total with changing availability.
 The user explicitly kept physical 24 GB hardware validation open. The full chronic
-ladder and independent completion review remain open too; the phase is not marked
-formally complete.
+ladder remains open too. An [independent review](../../validation/multi-map-place-fields/phase-2-review/README.md)
+of `ea118d9` is now complete and requests four P2 fixes: mapped-page memory growth,
+visit-subset metadata, optional checkpoint state and the shared observed-bin helper.
+Approval is pending those fixes; the phase is not marked formally complete.
 
 The [independent completion review](../../validation/multi-map-place-fields/phase-1-review/README.md)
 adds the missing calibration/recovery assertions and records the user-approved
@@ -99,8 +101,8 @@ The existing spatial model accepts 2D coordinates; continuous 2D travel heading
 and local edge-direction interactions remain the phase-3 extension. Per-direction
 coverage is required before interpreting additional latent states as additional maps.
 
-**Still open:** physical 24 GB and full chronic-ladder qualification, independent Phase 2
-completion review, checkpointed large-data SGD,
+**Still open:** physical 24 GB and full chronic-ladder qualification, the four Phase 2
+independent-review findings, checkpointed large-data SGD,
 evolving directional/heading and drifting competitors, calibrated field uncertainty, Bayesian count
 uncertainty and sequential discovery. The simulation report already shows that
 static extra maps can approximate drift/local changes. The real-data smoke and

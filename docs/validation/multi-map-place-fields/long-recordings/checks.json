@@ -33,7 +33,23 @@
   "qualification_open": [
     "Physical 24 GB GPU",
     "Provisional 30 visits x 6 hours and wider rank/K/resolution/stress ladder",
-    "Independent subagent completion review"
+    "Resolve four P2 independent-review findings"
   ],
-  "large_sgd": "Not implemented; resident masked/batched SGD is tested."
+  "large_sgd": "Not implemented; resident masked/batched SGD is tested.",
+  "independent_review": {
+    "reviewer": "/root/phase2_independent_review",
+    "review_id": "phase2-independent-review-20261013",
+    "reviewed_head": "ea118d9",
+    "comparison_base": "f0ff33a",
+    "report": "../phase-2-review/README.md",
+    "disposition": "Review performed; approval pending fixes",
+    "findings": 4,
+    "severity": "P2",
+    "focused_cpu": {
+      "passed": 49,
+      "seconds": 26.89
+    },
+    "randomized_hmm_cases": 96,
+    "implementation_changed": false
+  }
 }

@@ -141,5 +141,12 @@ XLA_PYTHON_CLIENT_PREALLOCATE=true uv run --no-sync python \
 Use `--input-manifest` to reuse immutable generated inputs. Reports include source
 hashes, software/hardware versions, converged/capped status and objective histories.
 One case per process isolates device allocator peaks; concurrent host activity and
-shared network storage affect timings. Independent subagent completion review has
-not been performed for this phase; its plan gate remains open.
+shared network storage affect timings. An [independent review](../phase-2-review/README.md)
+of `ea118d9` has now been performed. It reproduces the 49 focused tests and passes
+96 randomized HMM cases, but requests four P2 fixes: covariate/support mapped-page
+memory growth, unsliced visit-subset calendar metadata, stale optional transition
+state during checkpoint restore, and the shared observed-bin helper's whole-bin
+mask convention. The helper issue did not reproduce incorrect multi-map SGD or BIC
+values. Approval remains pending these fixes. The measured A100 cases remain
+evidence for their declared workloads; the review does not close other reader,
+support or platform memory bounds.

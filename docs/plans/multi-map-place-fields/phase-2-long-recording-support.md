@@ -12,6 +12,11 @@ See the [validation report](../../validation/multi-map-place-fields/long-recordi
 The user approved an A100 allocation-budget run while keeping physical 24 GB hardware
 validation open.
 
+The [independent review](../../validation/multi-map-place-fields/phase-2-review/README.md)
+of `ea118d9` is complete, with four P2 findings requiring fixes: mapped-page memory
+growth, visit-subset metadata, optional checkpoint state and the shared observed-bin
+helper. Its 49 focused tests and 96 randomized HMM cases pass. Review approval remains
+pending the findings; implementation code was not changed during the review.
 
 Delivered checkpoints: `b1f0f7a` (shared mask/sequence helpers), `6133ca7`
 (masked visits, recording inference/fitting/support/restart), `92d11cc`
@@ -21,8 +26,8 @@ Full A100 fits converge for 1,000 units × 1 hour and 3,000 units × 6 hours. A 
 30-visit/3,000-unit pilot covers six hours total with changing availability.
 
 **Remaining qualification:** physical 24 GB throughput/capacity, the provisional
-30 × 6-hour chronic target and wider rank/K/resolution/stress ladder, and independent
-subagent completion review. Large-recording SGD has its own unimplemented derivative
+30 × 6-hour chronic target and wider rank/K/resolution/stress ladder, and resolution
+of the independent-review findings. Large-recording SGD has its own unimplemented derivative
 and resource gate. The user approved keeping the physical-device gate open; these
 measurements do not silently close the remaining exit criteria.
 
