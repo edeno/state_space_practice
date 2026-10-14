@@ -160,7 +160,7 @@
   },
   "actual_launched_stage0_review_receipt": {
     "path": "actual-stage0-snapshot-independent-review.json",
-    "sha256": "60abf7e0bfabf0f9a1c5c758ef21e7c5ce1be8e05c41219581403841fc1bc285",
+    "sha256": "1767a05ae23c39c83865356814cdea20dde7b1ae11a6d3095508955408ab7ee1",
     "actual_tool_sha256": "b552ee477ab2c3ec3c0d48c36aee0aa6c3d5bdd02304826a1923b5407dbca608",
     "current_tool_sha256": "3109013c03a7146271ad100ecbf6bfe1ff25ee150a945af6ab07c5225ffe82f1",
     "same_source": false
@@ -170,5 +170,6 @@
     "scope": "Captured UID/start-verified owned processes only; already narrower thread masks retained; periodic .05s startup/.5s later polling, with possible widening intervals between polls",
     "new_focused_checks": 2,
     "failed_restriction": "fail closed"
-  }
+  },
+  "native_artifact_review_receipt_updated": true
 }

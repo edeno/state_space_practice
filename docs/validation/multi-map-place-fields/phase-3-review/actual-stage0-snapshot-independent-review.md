@@ -30,3 +30,38 @@ CUDA helper-thread affinity enforcement is a separately recorded operational
 intervention. It does not change the frozen diagnostic source or establish a
 scientific result. Both script versions keep `program_qualified=false`; the full
 audit and later pilot admission gates remain required.
+
+## Native diagnostic artifacts
+
+The completed native artifacts preserve the approved `b552ee47…ca608` tooling.
+The controller and all three workers record identical source dictionaries, and
+all 369 numerical-source entries match the frozen archive. Training checkpoint
+and saved-result checksums match the raw collection and its summary. This artifact
+review ran no fits or remote calls.
+
+The native 150/300/predict workers have identical input hashes:
+`ba9345bb…3c683f` for training and `02ba7fd8…6bc3a8` for the query. These differ
+from the earlier local hashes `848d90bd…89bdd` and `31e05aa0…9bb5`. The prior
+fixture-equivalence check applies to the local platform only. The cause of this
+byte-hash difference is unestablished; do not claim byte-identical local/native
+inputs or byte identity with the original retained native failure, which recorded
+no corresponding input hashes. The native ladder compares the same inputs/source
+within this diagnostic.
+
+The 150-iteration training attempt failed the existing convergence check. The
+300-iteration allowance passed after 161 accepted iterations. Prediction failed
+the second proposal's existing convergence check at 300 iterations; its recorded
+Hessian condition is 24,968,857 and maximum Newton step is 28.65. This is a failed
+single predictive diagnostic, with no qualified integrated prediction or completed
+draw/seed/fold audit. No numerical tolerances were changed.
+
+Whole diagnostic process time is 296.524 seconds, with 1.557 GiB group RSS and
+3.469 GiB sampled GPU allocation peaks. These instrumented, compile-inclusive
+measurements do not provide complete-recording timings or a pilot ETA. Both the
+controller and summary report `program_qualified=false`; timing canaries and pilot
+remain held.
+
+The corrected terminal receipt records zero active fits/monitors and eight stopped
+dispatchers. Its linked original receipt had classified four stopped dispatchers
+as fits; both receipts are preserved. Review verifies the supplied checksums and
+classification correction, without independently querying remote processes.

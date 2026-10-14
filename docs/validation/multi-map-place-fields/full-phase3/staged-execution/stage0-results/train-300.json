@@ -1,0 +1,1478 @@
+{
+  "schema": "phase3-stage0-training-diagnosis-v1",
+  "role": "validation",
+  "seed": 2101,
+  "operation": "train",
+  "status": "training_passed",
+  "source_root": "/home/edeno/ssp-phase3-full-20261014/reference-frozen1",
+  "source_hashes": {
+    "src/state_space_practice/.___init__.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/.__version.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._behavioral_uncertainty.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._circular_stats.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._contingency_belief.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._coupling_crosscheck.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._coupling_ekf.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._coupling_model.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._coupling_pg.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._coupling_validation.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._covariate_choice.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._discrete_transitions.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._em_driver.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._exceptions.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._fitted_state.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._gp_ssm.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._graph_place_field.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._hamiltonian_core.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._hamiltonian_joint.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._hamiltonian_lfp.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._hamiltonian_spikes.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._hamiltonian_switching.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._kalman.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._laplace_smoothing.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._likelihood_optimization.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._models.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._movement_condition.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._multi_map_comparison.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._multi_map_diagnostics.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._multi_map_field_uncertainty.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._multi_map_gain_grid.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._multi_map_gamma_fields.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._multi_map_geometry_epochs.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._multi_map_indexed_gamma.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._multi_map_local_fields.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._multi_map_place_field.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._multi_map_sequences.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._multinomial_choice.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._nonlinear_dynamics.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._oscillator_models.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._oscillator_regularization.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._oscillator_utils.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._parameter_transforms.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._place_field_heading.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._place_field_model.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._point_process_kalman.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._point_process_models.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._position_decoder.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._preprocessing.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._recording_support.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._recordings.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._sequences.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._sgd_fitting.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._simulate_coupling.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._simulate_data.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._smith_learning_algorithm.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._streaming_fit.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._streaming_hmm.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._switching_choice.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._switching_kalman.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._switching_point_process.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._temporal_rate_gp.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._transition_covariates.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/._utils.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/__init__.py": "ecce94d7a07a2ae7edc46756bbd642694c77825f4e87378e0fc6ccd3e4f1ee63",
+    "src/state_space_practice/_version.py": "3d1cef3b8926032a8fb30f38f0d12c2cfe6f2261a05c1b5c12206d2f62995ef3",
+    "src/state_space_practice/behavioral_uncertainty.py": "89db2b0bf89f2376f274024c1ecb0269c2179ae017d997f4dfc500a0a37a4805",
+    "src/state_space_practice/circular_stats.py": "a69562e2ac199de6fd485a586452d2b9ba6ff51ac5bd8ba17a09de2306d68ac7",
+    "src/state_space_practice/contingency_belief.py": "5692e32e73a483416b9d702ef37f712c85e7256ad48e0c510a7a9b2df9f9cc92",
+    "src/state_space_practice/coupling_crosscheck.py": "a14602b29fdf9ba99a336967b059e909e6e66a4d3e8f907e47527c893102441a",
+    "src/state_space_practice/coupling_ekf.py": "9657c9ee97d1a46b00c601cd400aae6ce9446bf92a6a2e0bfa30df26718eaa83",
+    "src/state_space_practice/coupling_model.py": "9f8399ed95998682417a3dc477ade9dc0da33b7126afd18823bef61787ce0abe",
+    "src/state_space_practice/coupling_pg.py": "600ce11169024fe0d8fa30ba2d9b44cb91cb86726a752852bbf87d7522fc34d0",
+    "src/state_space_practice/coupling_validation.py": "600076446ef0df198773d1927d33b50c6d35dad513bc7d48f92dc1e6190f7251",
+    "src/state_space_practice/covariate_choice.py": "e183db17c1fa5cbe6a89b420823333d494e9bc8647051900b3798f2ea8d52066",
+    "src/state_space_practice/discrete_transitions.py": "109b0a677e3b93fab7372b0f9f078f9660600aedda9455474217fae1c5dddcc2",
+    "src/state_space_practice/em_driver.py": "dcc2a2dd762e0997d2c0fca66a257fe054d7292dee9b3b37c4467390a57bf35a",
+    "src/state_space_practice/exceptions.py": "51d1bed4837041ce6dc4c2231e54ec91ff8b786157413bb7a3952e04b281dae2",
+    "src/state_space_practice/fitted_state.py": "d59139a531ad8723ed52c5b9bb9e0fdb4eedb9a01a9711a1ee1e0530271ffe74",
+    "src/state_space_practice/gp_ssm.py": "0acdcd8ad5d70aee77454dd0c51526269f197fdee19c0f7e4fc3cc0bfa78dca1",
+    "src/state_space_practice/graph_place_field.py": "ca24749f9f0fe47a3cb0ca95fb66d56b851aedc584f3b4555c5e9fedcb36ad89",
+    "src/state_space_practice/hamiltonian_core.py": "ae535c6f217f8a55111ee0d0300cd22046d036e72f5247779b104d51fa7f9c3d",
+    "src/state_space_practice/hamiltonian_joint.py": "e9e899ceb20515d7c8605ee34c4afd59815d36547d17176758222720a19d3dfa",
+    "src/state_space_practice/hamiltonian_lfp.py": "76e2aea0f1e3c81a11620bf7ccca81d40eaab7ec60cf1419a1e505ddf682854d",
+    "src/state_space_practice/hamiltonian_spikes.py": "9d72fc21ac5885f6ff8a108a0840804014f89c77149b136aa23993cc67778f18",
+    "src/state_space_practice/hamiltonian_switching.py": "e38d2c1231e5dba8c22a455b66e4c8cf356a6e5b94f377f74dbfbba142212781",
+    "src/state_space_practice/kalman.py": "7b6f1644121b2c89d4b0d2c1dbcfd72c33ea1b95845a956c064a0e43c5ae6ca2",
+    "src/state_space_practice/laplace_smoothing.py": "6a5b7a3fa78d736d67580e91f17829ff2f901e8bc5605f582e692a47ed2fa785",
+    "src/state_space_practice/likelihood_optimization.py": "b94a37504ac0ed531d8b7f8cd064f52bb7f19ab98aa7bf972452f7edd0adf5f9",
+    "src/state_space_practice/models.py": "d6ffed60e94dc7869ee0e1376ac0d02a93eb33b5c74cb9fa0fd4221e9a2c21b4",
+    "src/state_space_practice/movement_condition.py": "f592c1a2e167f54ff01973d04d1d272dba198d0070b61633ba87092e1f59a464",
+    "src/state_space_practice/multi_map_comparison.py": "e40e56d714df10369ac2985709dfdf00914d9975bab04ba260e838d655d6322e",
+    "src/state_space_practice/multi_map_diagnostics.py": "12d775c1f44a70463a2994a9a2f243a44255beedf86da320ffc078ab1218e8e7",
+    "src/state_space_practice/multi_map_field_uncertainty.py": "e8001866a9f599e2c63bebfbaa902b560b9855a90e566246375d18bc2e11aee9",
+    "src/state_space_practice/multi_map_gain_grid.py": "fe2ae1265c08a29f0943f9f14d6f8a25d3e1854c99041d0eaa5112365c19f0c2",
+    "src/state_space_practice/multi_map_gamma_fields.py": "fb09b579a4b038159bc89feaf752237abd11f888944003987fa78aba980f7116",
+    "src/state_space_practice/multi_map_geometry_epochs.py": "4ee819995914f62bb292a43717f690fc5ca856015acb3fe8acc484f8743dc804",
+    "src/state_space_practice/multi_map_indexed_gamma.py": "713ad5daa646a661221ae156258bb26112e47a87fd6d09332ca0d45e5101014e",
+    "src/state_space_practice/multi_map_local_fields.py": "b415baae7ce358945261a8ebcfd65f58358693bf81cb1314768028a966eb5daf",
+    "src/state_space_practice/multi_map_place_field.py": "0607b687aa556c4ce061023006bea5e95dabfc9995ea0c63919265ee7e357df2",
+    "src/state_space_practice/multi_map_sequences.py": "c16d3688c1580d89f5ba26e4ecb3ea653862152153cd4e5efdae2e6b0d4950a3",
+    "src/state_space_practice/multinomial_choice.py": "a09f8e3846f255178cd8e5c18523a769735b8a1b0b88ca7b243b88012c7e0f12",
+    "src/state_space_practice/nonlinear_dynamics.py": "42bd36cc13e6f8e8e719dc60e3d532b101f03aea12d402b4a7cf526e22de6520",
+    "src/state_space_practice/oscillator_models.py": "e1a8b9b6d93a2f3b8624bd4908314383d35414f022260476aa570da5bfa7092f",
+    "src/state_space_practice/oscillator_regularization.py": "73f2041c2950954c7a52cda1240e3fc365522bbc80067cd7719cfe2a46bc359d",
+    "src/state_space_practice/oscillator_utils.py": "1373c70a413ea2c1e2f7984e49c41f660c84a3cf860e2da32c36c24a3a67bbcd",
+    "src/state_space_practice/parameter_transforms.py": "eb3fa5efe6b9fbdf4fa7a0eda717a255b78bc2b9da135564a1408cc9242fc361",
+    "src/state_space_practice/place_field_heading.py": "4ed6e8318ce5e1029379c6d9fd8b2de23e313fcfb1f6827dd8f5840b22580144",
+    "src/state_space_practice/place_field_model.py": "27512b436e96952306c28ab5a97a618421e79deaf2dd7926897567f3891768b0",
+    "src/state_space_practice/point_process_kalman.py": "78f0db4a79c06acc10a8425799865f3dbab0f913010ca4e80056c4e51c1030aa",
+    "src/state_space_practice/point_process_models.py": "7f3c879599220f2be890f8663e137034657563ea8fd2093ec834dc29c1e963f0",
+    "src/state_space_practice/position_decoder.py": "348b6c8268f8eaece8c3991dd8c09706d7988ff3fb5fc0c4db491344aa8da359",
+    "src/state_space_practice/preprocessing.py": "e0c53542ca0ca28e54bd1065c18dde703d1dfc70d8022054bb034089907cd233",
+    "src/state_space_practice/recording_support.py": "7caa5c987b00a9c77a9824cb841c567ac1b564b3e64c5803e1fb5c9d7bd7a0c4",
+    "src/state_space_practice/recordings.py": "11ce1bfe90df65ad8ecd899c4eb3a889055409a6d82dae5001752f7575e22ac7",
+    "src/state_space_practice/sequences.py": "dbf63a766902393404e37258b5f27547659ab47e8d0858a7cc4f2b64bbc4b6d8",
+    "src/state_space_practice/sgd_fitting.py": "ee480bc3354aa371775c4a998488fe654b445d0cebe0a79dd00e1ebc88d17a06",
+    "src/state_space_practice/simulate/.___init__.py": "4389868c37a831cd2112b9ffc2722e7a930812cb04307f6c8b2c6c969058db2a",
+    "src/state_space_practice/simulate/._barrier_cycle.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/simulate/._chronic_multi_map.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/simulate/._directional_multi_map.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/simulate/._multi_map.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/simulate/._multi_map_evaluation.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/simulate/._physical_chronic.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/simulate/._recurrence_mechanisms.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/simulate/._scenarios.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/simulate/._simulate_switching_kalman.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/simulate/._simulate_switching_spikes.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/simulate/._transition_multi_map.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/simulate/__init__.py": "ce6f671ac1a8568f32cbe84c9f936271466ecb1bb7bbe669ab8b034225eb1ed8",
+    "src/state_space_practice/simulate/barrier_cycle.py": "deddc4561f474bd153b04de91fb97dd50569d7b34167dfb9447163ed1ba1beab",
+    "src/state_space_practice/simulate/chronic_multi_map.py": "a7eb68e7b9994c263a43727761db2bb91bbcfc96e373d777e6f8d4e3e574eebb",
+    "src/state_space_practice/simulate/directional_multi_map.py": "0109fd415977f525fb099c42504b7ca733e451bafe0c047ec499e68087a1fa1a",
+    "src/state_space_practice/simulate/multi_map.py": "7f9c1d4d89ca88fe0eea957f2ac8d4cb4e6739ab26c73bf80d76ff6638a21ede",
+    "src/state_space_practice/simulate/multi_map_evaluation.py": "0a71bd0cf42831a88554fd6d3ea38ef977f6cf5effb8a468c782336f2510ed65",
+    "src/state_space_practice/simulate/physical_chronic.py": "ec4d595a82f15d4ac0a1975078dfdee28e7acc4a927fce8489165a3ffac0a417",
+    "src/state_space_practice/simulate/recurrence_mechanisms.py": "702c8a8dda3a105294a0006fe12a923bb83efda02d79a2ba0107af4660d0672e",
+    "src/state_space_practice/simulate/scenarios.py": "5edb3fab816f6454deaaf6b9f9bb062248cf28ef898db926a6a25f77303e39af",
+    "src/state_space_practice/simulate/simulate_switching_kalman.py": "3d23bf3672bdfea9ef55a84d49ae6f3de70834d39755548688e7b2c2fb8da2ba",
+    "src/state_space_practice/simulate/simulate_switching_spikes.py": "1d4720bb41d6bc6ace05dd24ec6041971f3f06937fc5481572d479dfc99e1338",
+    "src/state_space_practice/simulate/transition_multi_map.py": "d913c8708e260ec37d986e2d6af9f4a0027dbfc9ad52dac36875bb741549b462",
+    "src/state_space_practice/simulate_coupling.py": "12267e9d93ce39eadb6bbaebe96ef709e29e31f4f3a64df7ef8c405b3461f601",
+    "src/state_space_practice/simulate_data.py": "faaa808ba05d60a047676ff14916d01aac5d6dbfcc10fd8525909fb43271020c",
+    "src/state_space_practice/smith_learning_algorithm.py": "bf7262984f5c66124f6d3b2438493a3ca0733ef04d15a747d9e5e22b3a15a9e1",
+    "src/state_space_practice/streaming_fit.py": "072b44673beb6fe039d3195e0a03699575be14cf1397fdf9cb8617c1af5a8edb",
+    "src/state_space_practice/streaming_hmm.py": "01a16b1f41bb1f0561732619ba992b3c93a243915e721f274387881375a62ca6",
+    "src/state_space_practice/switching_choice.py": "4ffb2727bdff0e9aac82b97f00772f0a3f139823c9e1dfae4d277e882d1e6bde",
+    "src/state_space_practice/switching_kalman.py": "e02e5eb5395027c42ba76c2c7e68b793317302caad1180b487c59258cae6b4fb",
+    "src/state_space_practice/switching_point_process.py": "3331565a1e675be4a07e2fd2e65948f994b36d9d7bac00a515bc068ba6d1d826",
+    "src/state_space_practice/temporal_rate_gp.py": "8bfd7bd113b6835cb066b2842d31119912ae81d4a12aa8fd20e084c899844eb4",
+    "src/state_space_practice/tests/._conftest.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._graph_helpers.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._graph_math_reference.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._jax_monitoring_helpers.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._model_state.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._oracles.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._recovery_helpers.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_approximation_trends.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_barrier_cycle.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_behavioral_uncertainty.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_calibration_behavioural.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_calibration_coupling.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_calibration_kalman.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_calibration_point_process.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_chronic_multi_map.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_circular_stats.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_contingency_belief.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_coupling_crosscheck.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_coupling_ekf.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_coupling_pg.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_coupling_validation.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_covariate_choice.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_directional_place_field.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_discrete_transitions.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_em_driver.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_em_golden_regression.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_fit_contract.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_fitted_state.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_glm_laplace.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_gp_ssm.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_gradients.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_graph_basis_sparse.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_graph_place_field.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_graph_place_field_learning.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_graph_place_field_math.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_hamiltonian_core.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_hamiltonian_joint.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_hamiltonian_lfp.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_hamiltonian_spikes.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_hamiltonian_switching.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_invariances.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_jax_monitoring_helpers.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_kalman.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_laplace_smoothing.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_likelihood_identities.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_likelihood_optimization.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_mechanism_analysis.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_model_state.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_models.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_movement_condition.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_api.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_ca1_smoke.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_comparison.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_evaluation.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_extended_references.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_field_uncertainty.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_gain_grid.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_geometry_epochs.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_indexed_gamma.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_place_field.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_recovery.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_sequences.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_simulator_api.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multi_map_transitions.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_multinomial_choice.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_nonlinear_dynamics.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_nonlinear_dynamics_symplectic.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_oracle_choice.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_oracle_coupling.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_oracle_dynamics.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_oracle_gp.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_oracle_kalman.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_oracle_point_process.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_oracle_switching_kalman.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_oracle_switching_point_process.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_oscillator_models.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_oscillator_regularization.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_oscillator_utils.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_package.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_parameter_transforms.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_physical_chronic.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_place_field_model.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_point_process_kalman.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_point_process_models.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_position_decoder.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_preprocessing.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_recovery_statistics.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_recurrence_mechanisms.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_sbc_ranks.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_scenario_recovery.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_sequences.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_sgd_fitting.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_sgd_integration.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_simulate_coupling.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_simulate_data.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_simulate_directional_multi_map.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_simulate_multi_map.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_simulate_switching_kalman.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_simulate_switching_spikes.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_smith_learning_algorithm.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_stationary_ca1_smoke.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_streaming_fit.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_switching_choice.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_switching_kalman.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_switching_point_process.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_temporal_rate_gp.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_utils.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/._test_warm_init.py": "45007b6cc802875703a098dec1362511c3e0b0648d26b6abac3174949445dd08",
+    "src/state_space_practice/tests/conftest.py": "d4ac8b59f393b153dc6ac77b594eeb6fe41650295fae593102394d653f28186a",
+    "src/state_space_practice/tests/graph_helpers.py": "2006654b73fae34665aad212e2b582cf3de23082d530dd0ee4109bf7a82179cf",
+    "src/state_space_practice/tests/graph_math_reference.py": "df10ad86df7a62efbaad8fb1ea950b0f96a69e36c894f5d26f0174e5d8944797",
+    "src/state_space_practice/tests/jax_monitoring_helpers.py": "792f0b31b3afea498998fb5e20c7f6e718d5eaf83ac07fa0a99189dc78dca1c0",
+    "src/state_space_practice/tests/model_state.py": "f9380ae265a02c82cf81b0d33b4f0aa9ac3de6a7f71cb69d2fd8ae918a4b07f4",
+    "src/state_space_practice/tests/oracles.py": "fa6c90afbfa863f9c0512dfacd9d34079e1c27c0d49cb7726da3996b3e49f4f5",
+    "src/state_space_practice/tests/recovery_helpers.py": "0e798bdf1f8637308292068828a9551cf44ccda447a3ec186e1af213cee0051d",
+    "src/state_space_practice/tests/test_approximation_trends.py": "63ff2fdbdce75586f943f72f09679ec727a04a80b84ea4b07fd7cbae8a2d93f4",
+    "src/state_space_practice/tests/test_barrier_cycle.py": "3cb75ae4cb492c7fc79b34035f651ee5dac87736fbbe0fa19abdc233b234b28d",
+    "src/state_space_practice/tests/test_behavioral_uncertainty.py": "ecaddc0db5a8ee7e4a9b90baabcd743e1a2bd7685883d6d5d6a2de3e7ba9f8b9",
+    "src/state_space_practice/tests/test_calibration_behavioural.py": "5eef51cb8ddf909b0faf151f69d64f433f8d2034ffff7ae4a59357e71885ae1b",
+    "src/state_space_practice/tests/test_calibration_coupling.py": "2628b4b7de4f126c01a59b14ffe3d3fe3eefb827a8b22bb4b86b88983d84758f",
+    "src/state_space_practice/tests/test_calibration_kalman.py": "15516284ff9c4799d12d61392a18e491c9b6e0517e4aa1ccbad6a42b1ae6f207",
+    "src/state_space_practice/tests/test_calibration_point_process.py": "816f9407836e760a8d8d1bc5f415067edec80cf160c6a829a6ff7c13acc7f3a8",
+    "src/state_space_practice/tests/test_chronic_multi_map.py": "1c061f6475d198e0a8e94b3475bf1091b6d73cd53e707caf9d4891b0149ddc52",
+    "src/state_space_practice/tests/test_circular_stats.py": "8f9fd9fb87cf87b25a08bc972bb99fba324c3822640c1c276d38aeebe570f070",
+    "src/state_space_practice/tests/test_contingency_belief.py": "535560f0f4a7e6e2dee0620ecdca04930a6c65855200be73ede5b498b64df020",
+    "src/state_space_practice/tests/test_coupling_crosscheck.py": "f233a2ab149a9ba57a5a9c7c22de83f40bd4e552b56951dc0cdfd83bf295547a",
+    "src/state_space_practice/tests/test_coupling_ekf.py": "e2189ecaf4cd408a8a7d8e0c20b57e60cdb2e9d79cb3141b524e9462bf99eada",
+    "src/state_space_practice/tests/test_coupling_pg.py": "7cc1b905900db482530211b656401b00a1b2ef257628d67676729377e07fd9fb",
+    "src/state_space_practice/tests/test_coupling_validation.py": "0e8133c24469715bd9e9239a9647211da2366f9e4639bce19e72ffbfa0e80a0d",
+    "src/state_space_practice/tests/test_covariate_choice.py": "7301e97f9357bfa06eb68a8c99d7d4f146e5a4d6e4d4529fa81ecb2daf0328e2",
+    "src/state_space_practice/tests/test_directional_place_field.py": "a1e4762eb059b68164bddf1e447ff473ac3d829f85a19e581e29694af68dd639",
+    "src/state_space_practice/tests/test_discrete_transitions.py": "f2a0af4e26587d5440af644a87457fe4ea968d4c5f9dc728dd558ce91236da08",
+    "src/state_space_practice/tests/test_em_driver.py": "973e5b349b799fd910f70cf55c8b02a58f47de0906d586d7abb5e24eb3abecb9",
+    "src/state_space_practice/tests/test_em_golden_regression.py": "9d34c27c001dcd899f25337945dbc0be869e097dc4c754c38168019ada1fa90a",
+    "src/state_space_practice/tests/test_fit_contract.py": "eb530fda334c24fd7a153191891059711f33d31f856fa9fba98b502acf06d105",
+    "src/state_space_practice/tests/test_fitted_state.py": "d2d6a82f4e432634bc7b4a9f1e4fdd47d89c29c833caaeb56cfe4e9bc5bc25b0",
+    "src/state_space_practice/tests/test_glm_laplace.py": "815cfbcd95c55ae98495b72f5fb1b44395774869f9e9ab5e3ec1b06c2dec3515",
+    "src/state_space_practice/tests/test_gp_ssm.py": "de0bf12470a6d76e9ba8cc8bbcdeaec05752e5082d74e5d625c411cbebc62098",
+    "src/state_space_practice/tests/test_gradients.py": "b474c3c045437ed5212ad9ecc1b002e73bd6b1d5a39b83eff985ae888cce2f38",
+    "src/state_space_practice/tests/test_graph_basis_sparse.py": "e1710b1e81284d87d3fac92a2632428126dd40215e1b0611739d1b78bd6fe92e",
+    "src/state_space_practice/tests/test_graph_place_field.py": "36422f92f79705ba8f83c981be285d206a32b0983b28a2a05bbce11c59c62eb1",
+    "src/state_space_practice/tests/test_graph_place_field_learning.py": "fe51e63677eb13d697ff7d6a274ecd93b4818dd0b169179ba7d715657fecfd5f",
+    "src/state_space_practice/tests/test_graph_place_field_math.py": "b8c651f4de95213253df8beef87cc33e255821fe826240988fc93c7169449687",
+    "src/state_space_practice/tests/test_hamiltonian_core.py": "8c13ad7e060b4a29a0884a95698d4158c085611071059441d95670a2debe42a7",
+    "src/state_space_practice/tests/test_hamiltonian_joint.py": "c38ec449ba5cb5703f9f4988ab91d49a8ed282dbcd5980a85a078bdf2eddc068",
+    "src/state_space_practice/tests/test_hamiltonian_lfp.py": "512f7c562ddc167b31c41f26c9e6edec45bd299bbed574a8dda951af372515bb",
+    "src/state_space_practice/tests/test_hamiltonian_spikes.py": "230119d7bf67cf8140dc999466e6f6aced2993b883c0611626979558dade4a05",
+    "src/state_space_practice/tests/test_hamiltonian_switching.py": "29f3a3f1304fada7e89d35feedb1d79e3a279631d2baf6c68e9f0931d47f91e7",
+    "src/state_space_practice/tests/test_invariances.py": "8a6d6a57c85fd754756f5d9165a0dae62ba8c5c0c1504e5d4ebf90cd4ba83aa9",
+    "src/state_space_practice/tests/test_jax_monitoring_helpers.py": "3cc3dbceb46179f18d5f6e88449aa28bb348f69fd0e739fafd82b14134016e65",
+    "src/state_space_practice/tests/test_kalman.py": "0d9daf32e19081cd67f7ae9a8a7309f4326a0e6f55f14c1dadad56b82b14f3d4",
+    "src/state_space_practice/tests/test_laplace_smoothing.py": "3f08a3e2da6f2749ac752c9604310d5e801f6e78b95725d294d3752615ad3453",
+    "src/state_space_practice/tests/test_likelihood_identities.py": "0da82d29a68480c7bd88d8f39340649a02f28da5ab3d711ea5bd45bae74083dc",
+    "src/state_space_practice/tests/test_likelihood_optimization.py": "7c3d85c74eb46f6dddbdba47067d0a94428a577137fefc764149afa760d98d33",
+    "src/state_space_practice/tests/test_mechanism_analysis.py": "8b9c13d09ee562915ac25455198e16abbda13edc177e69f86a1573e13c7dd732",
+    "src/state_space_practice/tests/test_model_state.py": "ddb4f49802e1d267e7d37657fa77f85340b8b10917c8c3c533b941155c369bcc",
+    "src/state_space_practice/tests/test_models.py": "44577bc2bfabfb9a6c659a204d29b3e4ad4ba9c1ffda3d14ff778e0b79607297",
+    "src/state_space_practice/tests/test_movement_condition.py": "89e9fe6636db7af2cdfbf431c41e9ddb9f9d05cfe2ff308ff0e97197a67db6b2",
+    "src/state_space_practice/tests/test_multi_map_api.py": "5add2e237de5cdad9178d891951be692d3777980efe1996f4115e647433e6fac",
+    "src/state_space_practice/tests/test_multi_map_ca1_smoke.py": "fe61b1e2350299a9a511c78fc1949955286e8924a38931e8adb6036c18abe91f",
+    "src/state_space_practice/tests/test_multi_map_comparison.py": "a6f52e6a760d7e2dac99388f1a64c095555e2c9a431ef3c04ed4cecf1ae4a8df",
+    "src/state_space_practice/tests/test_multi_map_evaluation.py": "d0fa2f477616bd1112ae5e43f5147a9a5eb3ba6fc1270710438522029bf565ed",
+    "src/state_space_practice/tests/test_multi_map_extended_references.py": "604f311fa0618269e3bf1d95f832852848d4d72b7a1f41e76c7e1f9a2b7ef4f5",
+    "src/state_space_practice/tests/test_multi_map_field_uncertainty.py": "a75a7c6dc9834920b9c2cfb9d042293ef4a5ed6cf6174beca83573b37471c3cf",
+    "src/state_space_practice/tests/test_multi_map_gain_grid.py": "923a3b1478e807680c99405985aa1110b82aca593a96c5aa003700649342fadf",
+    "src/state_space_practice/tests/test_multi_map_geometry_epochs.py": "66681eb74795ac44d380567fb15b55fe01208c69330ab4864aae4f8483e6e49c",
+    "src/state_space_practice/tests/test_multi_map_indexed_gamma.py": "05748d7d6fb0a4f53412443411abc3814ce748af5ffc749b798294d69a8cf96e",
+    "src/state_space_practice/tests/test_multi_map_place_field.py": "9d2981d49864556d9110288143fee2b9fd5bba37791ec4aefd00acd0b2aded6e",
+    "src/state_space_practice/tests/test_multi_map_recovery.py": "c3fdcea19916e639a4b65d732ca3e7b8deb35d7ed78366aca059e30de67342d3",
+    "src/state_space_practice/tests/test_multi_map_sequences.py": "8cd7403abee41c09863876283bb6aef642284a8346a73b005e1395532ab0f5eb",
+    "src/state_space_practice/tests/test_multi_map_simulator_api.py": "569026e5252b094eb570863418b9bd5a067acbefb59261efc598ab5140fe57a1",
+    "src/state_space_practice/tests/test_multi_map_transitions.py": "bdc4a81e6c55e2326334a2314da3ccf63fb630279fe106af5aa7d77b72c35a11",
+    "src/state_space_practice/tests/test_multinomial_choice.py": "ca6849c06bebec072e95a3d84470ef9b8ad8d56f5f15b2153c4b64ec12d061b4",
+    "src/state_space_practice/tests/test_nonlinear_dynamics.py": "23492305ec474869bbbef621374d68cca9dd1a3bc16b8d5e357f8f8e75b7a8eb",
+    "src/state_space_practice/tests/test_nonlinear_dynamics_symplectic.py": "9f186b58f41f1db7b763d12508b40343d96dc6ae715d3cd62b9aa70d0c36ab33",
+    "src/state_space_practice/tests/test_oracle_choice.py": "665b29e3244581f55e28d7619e20f805827d218c0b84b39248866933b19cb3d0",
+    "src/state_space_practice/tests/test_oracle_coupling.py": "6d497ad7bd16a04ca0629413a70cef217251c8a184f39af0b1bfda116d41440b",
+    "src/state_space_practice/tests/test_oracle_dynamics.py": "18f61b62b22ed9e76d94b9339a279508792f5f9b2fdd4ca11ed59cd7bb82cd1b",
+    "src/state_space_practice/tests/test_oracle_gp.py": "8ef9a236a7930679e42d4edc46e5002cd9f942945da288a56eab07ee586abcd7",
+    "src/state_space_practice/tests/test_oracle_kalman.py": "410a769f69c7e362f13701f9fc25312a3ee8ada3a95b1a892b4fad08a83bc3ac",
+    "src/state_space_practice/tests/test_oracle_point_process.py": "e3426396bd9b0d295452c5fc4e4289d1236e2a2970104efb7d4a0ab98dd4a0af",
+    "src/state_space_practice/tests/test_oracle_switching_kalman.py": "5ab0180f12a0c8d43ec4a72b4d798945ede49aa1451a729d34ef20e7b410b59e",
+    "src/state_space_practice/tests/test_oracle_switching_point_process.py": "8151477373ed50aef0cf8393892f4aaf17cecc57746b038139acfc3adfbfbbaf",
+    "src/state_space_practice/tests/test_oscillator_models.py": "c341947a0b008a1d90ccb221cb7a99a2917a70cfc78cdef9fb816a294a0c61b8",
+    "src/state_space_practice/tests/test_oscillator_regularization.py": "1c9bdbe8e01bcefc0458671f3fd31280506fd0f4287648d1dffe5b77b5841479",
+    "src/state_space_practice/tests/test_oscillator_utils.py": "a79cc17d76bc02b95749098fca165bf9d3993545ea8fda40d6a816cc7081d09e",
+    "src/state_space_practice/tests/test_package.py": "08e081927a03fe26340fd4d97d062696b93ad95676198790ec253bb1355a4c24",
+    "src/state_space_practice/tests/test_parameter_transforms.py": "867e3b5a09be5dd31107481b9c6bee9ab07d081f63e710a7c1a2330344eeea5f",
+    "src/state_space_practice/tests/test_physical_chronic.py": "25171e5d7d94252e6d43d751ff398de448f2d7a8243b616bda82ab25a687b1b3",
+    "src/state_space_practice/tests/test_place_field_model.py": "add4c01861c7dc9b2de114e53f652aeef17522354ebe3f420050d91540d7affb",
+    "src/state_space_practice/tests/test_point_process_kalman.py": "3bc1c169c8567759fb3157dd08ed918ea59c064d38bf873c6eec56ac1ce939f2",
+    "src/state_space_practice/tests/test_point_process_models.py": "44e99d345f8a6661fae3ba087b4bc89b9f2a22c3e714511b25809e4c45f24349",
+    "src/state_space_practice/tests/test_position_decoder.py": "41aa2edd7446644f7158faf81bec68ee1b77ddcd13770214b9dcb38f48393f93",
+    "src/state_space_practice/tests/test_preprocessing.py": "19857ac02475fd051f7bd80981eefa69cea04c7307fa4db20178c286fa44daf2",
+    "src/state_space_practice/tests/test_recovery_statistics.py": "0f96cc4a1fe95682dadab820c3dc2e0da60136a9819aa54845723bfad2a984b4",
+    "src/state_space_practice/tests/test_recurrence_mechanisms.py": "228e3966a441aae8460a0bd5788c553eeafdbbc8cc2ad3421423744d8bc6c862",
+    "src/state_space_practice/tests/test_sbc_ranks.py": "266dd35609a199202b1c171296dac646b15b1f706d81a05cc3cf45671754aedd",
+    "src/state_space_practice/tests/test_scenario_recovery.py": "8a112da62771845f0e65aa68a741c9f92bd3a93d9a645ac23a7bd784b14092b3",
+    "src/state_space_practice/tests/test_sequences.py": "c647d99578b4de244fa391a03963269d7f9582a87933585326d8eee31d5a5d90",
+    "src/state_space_practice/tests/test_sgd_fitting.py": "85c28290532a6420cb646bc5480ac1ef35bdb6b21b00cd98ac680a50c96156e5",
+    "src/state_space_practice/tests/test_sgd_integration.py": "ea09c3f280074044b9c208cf0e33ea2d01fbf192214c5f97230862abcab7d255",
+    "src/state_space_practice/tests/test_simulate_coupling.py": "8c7b01ba99cee8962739638017536af781a9785244963e59ca28ad150a1ae8a8",
+    "src/state_space_practice/tests/test_simulate_data.py": "7e0facd9e99b8785da5f6324f2d5987bfa88a742e02739f028c497e47b9e3f1a",
+    "src/state_space_practice/tests/test_simulate_directional_multi_map.py": "a1d1f76cd5c0f2740b273e1b03b4415442c3db01467c5bdef8a205616c684fbb",
+    "src/state_space_practice/tests/test_simulate_multi_map.py": "f760692a9fdb3784e1f082bba7f0a0768eb812f05127c3c52f8734f05a46b5a9",
+    "src/state_space_practice/tests/test_simulate_switching_kalman.py": "105d517017a796d3030d819572b66dd4b84554d0a4be0ce7e396be23734a85a8",
+    "src/state_space_practice/tests/test_simulate_switching_spikes.py": "12d442c086370aa18527f775463c027a857f227fdbe759a48d77af4973495d0e",
+    "src/state_space_practice/tests/test_smith_learning_algorithm.py": "3f6c84a645ae2eba77acda1268054196cfb4b8437d0af11b673b94bbee23cdd4",
+    "src/state_space_practice/tests/test_stationary_ca1_smoke.py": "041d5e4354d142fa27534d69aa1855d65407b3e54060966e73c68178a8d8e447",
+    "src/state_space_practice/tests/test_streaming_fit.py": "87cebf815885c6590ad0f0f4533c4aeb841539da1f61f584983261235be6e6bc",
+    "src/state_space_practice/tests/test_switching_choice.py": "02e35f80f570e1612eb65ce47b7a0bf3c7c121e1badfbd85d277dc91084b705c",
+    "src/state_space_practice/tests/test_switching_kalman.py": "cac31f528926018b3716f3561fbb3c09f8d24f9dccdc70ca7a0726a4fc18ba6d",
+    "src/state_space_practice/tests/test_switching_point_process.py": "5c9086c100ccdd7b074eb688a4b64f1e40101bb1811c786f0db6a159ded905b1",
+    "src/state_space_practice/tests/test_temporal_rate_gp.py": "e45ebdde7ecf02c98d8c5ee271bdfd90efb41c043c9ed2382185da9ddbc610c6",
+    "src/state_space_practice/tests/test_utils.py": "7b3174a4d7617c9a73756ab8e92a9b0ce70d4e00d4abbc96d6b7d29b5882ca76",
+    "src/state_space_practice/tests/test_warm_init.py": "521e84ce6dff4f4eb31898cd570c4ddf643c9499dd53cc2dcaefd9760dcd3eab",
+    "src/state_space_practice/transition_covariates.py": "c50bf00ac9bcb1641cad8cb4595726fa995d9acdc2a9b98551b9065af1bf1efc",
+    "src/state_space_practice/utils.py": "587667fa5da862012a604f6cbfa0d8a170d8481fdd059fc792f476cd09c3c021",
+    "notebooks/multi_map_mechanism_validation.py": "dc24114937b0ae81528e881e64401d80fe0189e7d31dd852e251c7222ea757fe",
+    "__stage0_tooling__/multi_map_phase3_stage0_probe.py": "b552ee477ab2c3ec3c0d48c36aee0aa6c3d5bdd02304826a1923b5407dbca608"
+  },
+  "affinity": [
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95
+  ],
+  "cuda_visible_devices": "0",
+  "retained_failed_result_sha256": "47f11a69bd96465a7b182293f3db2403cd6e113115db0b70b392d1eaf05607cc",
+  "timing_scope": "First JIT helper call includes compilation; later calls include execution/synchronization. No pure compile estimate. Instrumentation overhead included.",
+  "training_data_sha256": "ba9345bba0361f7bec2cd5834c407ceac94229e9d103b6f3bfd5cc030b3c683f",
+  "query_data_sha256": "02ba7fd8f0e7ccda98bfbfe9edc29da9fb1f7a53ef933cb2251340182b6bc3a8",
+  "base_seconds": 16.940358132007532,
+  "base_converged": true,
+  "phase": "joint_training",
+  "max_iter": 300,
+  "optimizers": [
+    {
+      "evaluations": [
+        {
+          "objective": 62189.282988734296,
+          "max_gradient": 17.55898735211912,
+          "seconds": 4.108386456995504
+        },
+        {
+          "objective": 62210.34805964632,
+          "max_gradient": 74.15502985231598,
+          "seconds": 0.29183293200912885
+        },
+        {
+          "objective": 62181.51382319146,
+          "max_gradient": 23.785624702549583,
+          "seconds": 0.2914328180049779
+        },
+        {
+          "objective": 62173.68157031405,
+          "max_gradient": 15.71879001079786,
+          "seconds": 0.29135971500363667
+        },
+        {
+          "objective": 62174.3450037053,
+          "max_gradient": 52.91264973700285,
+          "seconds": 0.2916009210021002
+        },
+        {
+          "objective": 62171.4113448453,
+          "max_gradient": 17.067018390117514,
+          "seconds": 0.2911345719912788
+        },
+        {
+          "objective": 62170.067309645616,
+          "max_gradient": 11.26076791310414,
+          "seconds": 0.2914516710006865
+        },
+        {
+          "objective": 62168.61998332092,
+          "max_gradient": 13.847786839013239,
+          "seconds": 0.29126891199848615
+        },
+        {
+          "objective": 62165.79432858881,
+          "max_gradient": 30.95658442027853,
+          "seconds": 0.291703601993504
+        },
+        {
+          "objective": 62162.68742895185,
+          "max_gradient": 28.447469552066103,
+          "seconds": 0.29121488699456677
+        },
+        {
+          "objective": 62159.56400733616,
+          "max_gradient": 13.495694760298797,
+          "seconds": 0.27816879299643915
+        },
+        {
+          "objective": 62156.99672699319,
+          "max_gradient": 25.848592350246374,
+          "seconds": 0.23171488399384543
+        },
+        {
+          "objective": 62155.26179512634,
+          "max_gradient": 16.825256845789507,
+          "seconds": 0.2305325979978079
+        },
+        {
+          "objective": 62154.1271364975,
+          "max_gradient": 16.923370518520358,
+          "seconds": 0.23099322699999902
+        },
+        {
+          "objective": 62151.03564224209,
+          "max_gradient": 27.376974043737086,
+          "seconds": 0.23042594900471158
+        },
+        {
+          "objective": 62149.016122739275,
+          "max_gradient": 40.238972392573274,
+          "seconds": 0.23049029399408028
+        },
+        {
+          "objective": 62146.659347115354,
+          "max_gradient": 20.273655591402573,
+          "seconds": 0.2304786629974842
+        },
+        {
+          "objective": 62142.66878803946,
+          "max_gradient": 12.503948087518264,
+          "seconds": 0.23072699799377006
+        },
+        {
+          "objective": 62140.37900982344,
+          "max_gradient": 13.516165014976322,
+          "seconds": 0.23127822400419973
+        },
+        {
+          "objective": 62140.24160796894,
+          "max_gradient": 81.13121996600877,
+          "seconds": 0.23078027900191955
+        },
+        {
+          "objective": 62137.73745187304,
+          "max_gradient": 40.237402440185825,
+          "seconds": 0.2307976850133855
+        },
+        {
+          "objective": 62133.73036774223,
+          "max_gradient": 11.412562435419513,
+          "seconds": 0.2305713929963531
+        },
+        {
+          "objective": 62130.85246323681,
+          "max_gradient": 9.905541721762168,
+          "seconds": 0.23124939399713185
+        },
+        {
+          "objective": 62126.20985013572,
+          "max_gradient": 21.347881158999215,
+          "seconds": 0.2306221359904157
+        },
+        {
+          "objective": 62123.45850859359,
+          "max_gradient": 34.66795756157143,
+          "seconds": 0.23002002498833463
+        },
+        {
+          "objective": 62119.29278467567,
+          "max_gradient": 16.569174934819006,
+          "seconds": 0.23077660499257036
+        },
+        {
+          "objective": 62114.291525517896,
+          "max_gradient": 11.433043056326625,
+          "seconds": 0.2311249729973497
+        },
+        {
+          "objective": 62109.385040781,
+          "max_gradient": 18.834522033114506,
+          "seconds": 0.2305498229980003
+        },
+        {
+          "objective": 62102.74374910541,
+          "max_gradient": 45.52908221387753,
+          "seconds": 0.2307855830003973
+        },
+        {
+          "objective": 62095.0190547691,
+          "max_gradient": 15.843717091080133,
+          "seconds": 0.23077619100513402
+        },
+        {
+          "objective": 62091.26997214671,
+          "max_gradient": 9.53898764972562,
+          "seconds": 0.23076941700128373
+        },
+        {
+          "objective": 62086.5504825152,
+          "max_gradient": 14.999855037121137,
+          "seconds": 0.23072361100639682
+        },
+        {
+          "objective": 62083.25250354654,
+          "max_gradient": 50.960617655015625,
+          "seconds": 0.23074763799377251
+        },
+        {
+          "objective": 62079.22597022055,
+          "max_gradient": 13.385397717436955,
+          "seconds": 0.230492062997655
+        },
+        {
+          "objective": 62074.675019243485,
+          "max_gradient": 13.567700410327042,
+          "seconds": 0.2304387490003137
+        },
+        {
+          "objective": 62071.65777168416,
+          "max_gradient": 38.32261507701659,
+          "seconds": 0.23068648800835945
+        },
+        {
+          "objective": 62067.98838707146,
+          "max_gradient": 14.888082785361018,
+          "seconds": 0.23044712500995956
+        },
+        {
+          "objective": 62064.665126352134,
+          "max_gradient": 14.29661344841601,
+          "seconds": 0.2540908369992394
+        },
+        {
+          "objective": 62063.88661517001,
+          "max_gradient": 22.357478857135828,
+          "seconds": 0.2857531069894321
+        },
+        {
+          "objective": 62062.08322484591,
+          "max_gradient": 7.670202745555346,
+          "seconds": 0.2921770730026765
+        },
+        {
+          "objective": 62061.34683758836,
+          "max_gradient": 7.7102755067273,
+          "seconds": 0.29267747899575625
+        },
+        {
+          "objective": 62059.54977414854,
+          "max_gradient": 14.080819624807104,
+          "seconds": 0.2924669170024572
+        },
+        {
+          "objective": 62057.9396188473,
+          "max_gradient": 22.09832309148305,
+          "seconds": 0.25204697299341206
+        },
+        {
+          "objective": 62056.49804371473,
+          "max_gradient": 17.895559226065572,
+          "seconds": 0.23210825999558438
+        },
+        {
+          "objective": 62055.77262045847,
+          "max_gradient": 4.15479982987885,
+          "seconds": 0.23241337800573092
+        },
+        {
+          "objective": 62055.32712384876,
+          "max_gradient": 7.361287969089817,
+          "seconds": 0.23060877200623509
+        },
+        {
+          "objective": 62055.0873690421,
+          "max_gradient": 7.95867422802872,
+          "seconds": 0.23164429298776668
+        },
+        {
+          "objective": 62054.82411311471,
+          "max_gradient": 3.501158707494397,
+          "seconds": 0.23139315799926408
+        },
+        {
+          "objective": 62054.52864411636,
+          "max_gradient": 4.27836211884749,
+          "seconds": 0.2309208509977907
+        },
+        {
+          "objective": 62054.381413507224,
+          "max_gradient": 7.330541986584807,
+          "seconds": 0.23086800699820742
+        },
+        {
+          "objective": 62054.23386277054,
+          "max_gradient": 3.630420166439224,
+          "seconds": 0.23120131700125057
+        },
+        {
+          "objective": 62054.09777020578,
+          "max_gradient": 2.3730558068003154,
+          "seconds": 0.2310646599944448
+        },
+        {
+          "objective": 62054.01275737336,
+          "max_gradient": 3.2839799409484156,
+          "seconds": 0.23143088199140038
+        },
+        {
+          "objective": 62054.04953926607,
+          "max_gradient": 15.00827609812144,
+          "seconds": 0.23120565499993972
+        },
+        {
+          "objective": 62053.93976274909,
+          "max_gradient": 6.867200608817441,
+          "seconds": 0.23067544000514317
+        },
+        {
+          "objective": 62053.84002910883,
+          "max_gradient": 1.8931949597193451,
+          "seconds": 0.23174655399634503
+        },
+        {
+          "objective": 62053.78044085154,
+          "max_gradient": 1.4953552584481677,
+          "seconds": 0.23128624200762715
+        },
+        {
+          "objective": 62053.71677101177,
+          "max_gradient": 2.2759379122820773,
+          "seconds": 0.2309410789894173
+        },
+        {
+          "objective": 62053.686872067694,
+          "max_gradient": 5.104462416686138,
+          "seconds": 0.23106600499886554
+        },
+        {
+          "objective": 62053.63514891253,
+          "max_gradient": 1.5711774236300315,
+          "seconds": 0.23103895199892577
+        },
+        {
+          "objective": 62053.61047914518,
+          "max_gradient": 0.7469553707776426,
+          "seconds": 0.23067597499175463
+        },
+        {
+          "objective": 62053.59134864583,
+          "max_gradient": 1.1165567915397432,
+          "seconds": 0.23104854198754765
+        },
+        {
+          "objective": 62053.552317334135,
+          "max_gradient": 2.779164453137871,
+          "seconds": 0.23143623300711624
+        },
+        {
+          "objective": 62053.591009317286,
+          "max_gradient": 14.94198747979371,
+          "seconds": 0.2311264599993592
+        },
+        {
+          "objective": 62053.53579574452,
+          "max_gradient": 3.4954056244193428,
+          "seconds": 0.2310057700087782
+        },
+        {
+          "objective": 62053.510600523194,
+          "max_gradient": 0.7425981549725192,
+          "seconds": 0.23139671199896839
+        },
+        {
+          "objective": 62053.49436190488,
+          "max_gradient": 0.5973340247322636,
+          "seconds": 0.23122451499511953
+        },
+        {
+          "objective": 62053.474014595726,
+          "max_gradient": 0.8087729678886995,
+          "seconds": 0.23156599600042682
+        },
+        {
+          "objective": 62053.47393148437,
+          "max_gradient": 3.9605845210797064,
+          "seconds": 0.23129403500934131
+        },
+        {
+          "objective": 62053.46452190883,
+          "max_gradient": 2.1857093336478375,
+          "seconds": 0.23054833599599078
+        },
+        {
+          "objective": 62053.45125964703,
+          "max_gradient": 0.9472537458683226,
+          "seconds": 0.2310752329940442
+        },
+        {
+          "objective": 62053.44150471775,
+          "max_gradient": 0.8150309166675682,
+          "seconds": 0.23128524699131958
+        },
+        {
+          "objective": 62053.43462249549,
+          "max_gradient": 1.0580776041458198,
+          "seconds": 0.2309578779968433
+        },
+        {
+          "objective": 62053.42825699417,
+          "max_gradient": 0.8859516718739995,
+          "seconds": 0.2308954949985491
+        },
+        {
+          "objective": 62053.42026138384,
+          "max_gradient": 0.5967594559064824,
+          "seconds": 0.231233088998124
+        },
+        {
+          "objective": 62053.41617863832,
+          "max_gradient": 1.9590200286608903,
+          "seconds": 0.23141667900199536
+        },
+        {
+          "objective": 62053.41116136587,
+          "max_gradient": 0.5303042739555099,
+          "seconds": 0.2307820330024697
+        },
+        {
+          "objective": 62053.40698454014,
+          "max_gradient": 0.4031087727335708,
+          "seconds": 0.2310348439932568
+        },
+        {
+          "objective": 62053.40349869214,
+          "max_gradient": 0.6252611162143307,
+          "seconds": 0.23110093000286724
+        },
+        {
+          "objective": 62053.398759208685,
+          "max_gradient": 1.0812921223200256,
+          "seconds": 0.2317714899982093
+        },
+        {
+          "objective": 62053.394548721626,
+          "max_gradient": 0.9825200440177717,
+          "seconds": 0.2312927979946835
+        },
+        {
+          "objective": 62053.392190030456,
+          "max_gradient": 0.27848123726414586,
+          "seconds": 0.23144051800773013
+        },
+        {
+          "objective": 62053.38926964392,
+          "max_gradient": 0.5233016700842983,
+          "seconds": 0.23119585399399512
+        },
+        {
+          "objective": 62053.38756071639,
+          "max_gradient": 0.9015189919332429,
+          "seconds": 0.23077443699003197
+        },
+        {
+          "objective": 62053.385563232216,
+          "max_gradient": 0.4679008503717159,
+          "seconds": 0.23114201200951356
+        },
+        {
+          "objective": 62053.382809503484,
+          "max_gradient": 0.3999366919299461,
+          "seconds": 0.230702005996136
+        },
+        {
+          "objective": 62053.38129413859,
+          "max_gradient": 0.5096104404993862,
+          "seconds": 0.23076235099870246
+        },
+        {
+          "objective": 62053.37937275923,
+          "max_gradient": 0.6554411814993815,
+          "seconds": 0.2315300659975037
+        },
+        {
+          "objective": 62053.37783466855,
+          "max_gradient": 0.463966303770563,
+          "seconds": 0.23116515199944843
+        },
+        {
+          "objective": 62053.37717339037,
+          "max_gradient": 0.2534584127692163,
+          "seconds": 0.23136070799955633
+        },
+        {
+          "objective": 62053.37600309382,
+          "max_gradient": 0.41547113117757695,
+          "seconds": 0.23105479301011655
+        },
+        {
+          "objective": 62053.37546308544,
+          "max_gradient": 1.3660869018036559,
+          "seconds": 0.23170959900016896
+        },
+        {
+          "objective": 62053.37440215188,
+          "max_gradient": 0.35806800281517237,
+          "seconds": 0.2310021000012057
+        },
+        {
+          "objective": 62053.37386491021,
+          "max_gradient": 0.1429691248860827,
+          "seconds": 0.23109761301020626
+        },
+        {
+          "objective": 62053.37333348985,
+          "max_gradient": 0.30550656608041926,
+          "seconds": 0.23104034501011483
+        },
+        {
+          "objective": 62053.372378781474,
+          "max_gradient": 0.3103993389681716,
+          "seconds": 0.23106589599046856
+        },
+        {
+          "objective": 62053.3737362739,
+          "max_gradient": 1.6228016007349515,
+          "seconds": 0.23094732299796306
+        },
+        {
+          "objective": 62053.372090242636,
+          "max_gradient": 0.465291195002675,
+          "seconds": 0.23123360499448609
+        },
+        {
+          "objective": 62053.371497264125,
+          "max_gradient": 0.20505409950385234,
+          "seconds": 0.23110591499425936
+        },
+        {
+          "objective": 62053.37111166866,
+          "max_gradient": 0.09414425946813632,
+          "seconds": 0.23122130999399815
+        },
+        {
+          "objective": 62053.370682687266,
+          "max_gradient": 0.2766864742264259,
+          "seconds": 0.2309867039875826
+        },
+        {
+          "objective": 62053.37044785245,
+          "max_gradient": 0.3318981778802792,
+          "seconds": 0.23100652800349053
+        },
+        {
+          "objective": 62053.370140464096,
+          "max_gradient": 0.12387216634562126,
+          "seconds": 0.23091390200715978
+        },
+        {
+          "objective": 62053.369808758005,
+          "max_gradient": 0.11428688926120323,
+          "seconds": 0.231410919004702
+        },
+        {
+          "objective": 62053.36950550446,
+          "max_gradient": 0.17676924509000758,
+          "seconds": 0.23128200600331184
+        },
+        {
+          "objective": 62053.36926701076,
+          "max_gradient": 0.8135143654713883,
+          "seconds": 0.23167921000276692
+        },
+        {
+          "objective": 62053.36878982465,
+          "max_gradient": 0.17006624951625637,
+          "seconds": 0.23126058198977262
+        },
+        {
+          "objective": 62053.36857524462,
+          "max_gradient": 0.08456944628971286,
+          "seconds": 0.23087724899232853
+        },
+        {
+          "objective": 62053.36832173587,
+          "max_gradient": 0.18729534955778337,
+          "seconds": 0.231402938006795
+        },
+        {
+          "objective": 62053.36800238171,
+          "max_gradient": 0.24805555827216397,
+          "seconds": 0.23087912300252356
+        },
+        {
+          "objective": 62053.36787627623,
+          "max_gradient": 0.39027507228444547,
+          "seconds": 0.23109531599038746
+        },
+        {
+          "objective": 62053.36754129117,
+          "max_gradient": 0.08507709733363467,
+          "seconds": 0.2309425979910884
+        },
+        {
+          "objective": 62053.367424642034,
+          "max_gradient": 0.08881166457288359,
+          "seconds": 0.23140632700233255
+        },
+        {
+          "objective": 62053.36726443844,
+          "max_gradient": 0.12291123810342386,
+          "seconds": 0.23102832199947443
+        },
+        {
+          "objective": 62053.36718868287,
+          "max_gradient": 0.6247680434004823,
+          "seconds": 0.23102132898929995
+        },
+        {
+          "objective": 62053.36699227286,
+          "max_gradient": 0.12574062993481716,
+          "seconds": 0.23146077200362924
+        },
+        {
+          "objective": 62053.36693005983,
+          "max_gradient": 0.0647911113796148,
+          "seconds": 0.23111715499544516
+        },
+        {
+          "objective": 62053.366851564475,
+          "max_gradient": 0.12949823335606547,
+          "seconds": 0.23060530799557455
+        },
+        {
+          "objective": 62053.3667216254,
+          "max_gradient": 0.1709098361806931,
+          "seconds": 0.23079171200515702
+        },
+        {
+          "objective": 62053.36653626925,
+          "max_gradient": 0.49289071051809774,
+          "seconds": 0.23118534800596535
+        },
+        {
+          "objective": 62053.366392839205,
+          "max_gradient": 0.20744094121992873,
+          "seconds": 0.23084979600389488
+        },
+        {
+          "objective": 62053.36629752675,
+          "max_gradient": 0.04844645918155588,
+          "seconds": 0.23112910600320902
+        },
+        {
+          "objective": 62053.366229210216,
+          "max_gradient": 0.06987976371249927,
+          "seconds": 0.23122840200085193
+        },
+        {
+          "objective": 62053.366166393665,
+          "max_gradient": 0.14218705006153787,
+          "seconds": 0.23145288400701247
+        },
+        {
+          "objective": 62053.36609793196,
+          "max_gradient": 0.2754744262766171,
+          "seconds": 0.23161754000466317
+        },
+        {
+          "objective": 62053.3659881345,
+          "max_gradient": 0.06405155690188602,
+          "seconds": 0.23072228299861308
+        },
+        {
+          "objective": 62053.365949873536,
+          "max_gradient": 0.035771044906570904,
+          "seconds": 0.23091269200085662
+        },
+        {
+          "objective": 62053.3659086348,
+          "max_gradient": 0.07974116323378055,
+          "seconds": 0.23120285899494775
+        },
+        {
+          "objective": 62053.365851712,
+          "max_gradient": 0.06943520843612871,
+          "seconds": 0.2306132830126444
+        },
+        {
+          "objective": 62053.36582526204,
+          "max_gradient": 0.2493753549136386,
+          "seconds": 0.23072072899958584
+        },
+        {
+          "objective": 62053.36574633275,
+          "max_gradient": 0.04285588261688128,
+          "seconds": 0.2316941799945198
+        },
+        {
+          "objective": 62053.36571840502,
+          "max_gradient": 0.03729729631951617,
+          "seconds": 0.2313397869875189
+        },
+        {
+          "objective": 62053.365670002866,
+          "max_gradient": 0.08685008022203533,
+          "seconds": 0.2311787490034476
+        },
+        {
+          "objective": 62053.365613953574,
+          "max_gradient": 0.15104412331614814,
+          "seconds": 0.23108269200020004
+        },
+        {
+          "objective": 62053.36555533802,
+          "max_gradient": 0.06517598014942971,
+          "seconds": 0.2310786250018282
+        },
+        {
+          "objective": 62053.365516214,
+          "max_gradient": 0.03740167248187909,
+          "seconds": 0.23059172899229452
+        },
+        {
+          "objective": 62053.36547140221,
+          "max_gradient": 0.07210544869382618,
+          "seconds": 0.23136631699162535
+        },
+        {
+          "objective": 62053.36544363834,
+          "max_gradient": 0.10569340900469415,
+          "seconds": 0.23104784899624065
+        },
+        {
+          "objective": 62053.365418611946,
+          "max_gradient": 0.05432820302727581,
+          "seconds": 0.23108848599076737
+        },
+        {
+          "objective": 62053.36538456204,
+          "max_gradient": 0.05021507229805744,
+          "seconds": 0.23161216400330886
+        },
+        {
+          "objective": 62053.36536217116,
+          "max_gradient": 0.08224174521508454,
+          "seconds": 0.23142396200273652
+        },
+        {
+          "objective": 62053.36533398142,
+          "max_gradient": 0.0831491044197068,
+          "seconds": 0.23059982000268064
+        },
+        {
+          "objective": 62053.36530470318,
+          "max_gradient": 0.2147699746363667,
+          "seconds": 0.23112374800257385
+        },
+        {
+          "objective": 62053.36526546795,
+          "max_gradient": 0.042520934105517494,
+          "seconds": 0.2308632460044464
+        },
+        {
+          "objective": 62053.365249634815,
+          "max_gradient": 0.04458411694065667,
+          "seconds": 0.2312949899933301
+        },
+        {
+          "objective": 62053.36521257815,
+          "max_gradient": 0.09010197449713697,
+          "seconds": 0.231387331004953
+        },
+        {
+          "objective": 62053.36521697986,
+          "max_gradient": 0.16209706600340001,
+          "seconds": 0.23108795000007376
+        },
+        {
+          "objective": 62053.36519953317,
+          "max_gradient": 0.07039356773400884,
+          "seconds": 0.23178085499966983
+        },
+        {
+          "objective": 62053.36518278349,
+          "max_gradient": 0.03789259524480171,
+          "seconds": 0.23111407199758105
+        },
+        {
+          "objective": 62053.365159636065,
+          "max_gradient": 0.03082238242534796,
+          "seconds": 0.23151894500188064
+        },
+        {
+          "objective": 62053.365143532224,
+          "max_gradient": 0.06066420253186555,
+          "seconds": 0.23119243799010292
+        },
+        {
+          "objective": 62053.365127477904,
+          "max_gradient": 0.038133937316174205,
+          "seconds": 0.23119844400207512
+        },
+        {
+          "objective": 62053.365113673295,
+          "max_gradient": 0.024039392748949062,
+          "seconds": 0.23094249999849126
+        },
+        {
+          "objective": 62053.36509933318,
+          "max_gradient": 0.0758262059190784,
+          "seconds": 0.23093161100405268
+        },
+        {
+          "objective": 62053.365085095356,
+          "max_gradient": 0.04335727176470883,
+          "seconds": 0.2306395860068733
+        },
+        {
+          "objective": 62053.36507184836,
+          "max_gradient": 0.03034030252799269,
+          "seconds": 0.23125105199869722
+        },
+        {
+          "objective": 62053.36505372776,
+          "max_gradient": 0.04842681208459165,
+          "seconds": 0.23110467099468224
+        },
+        {
+          "objective": 62053.36506893073,
+          "max_gradient": 0.29594996530196394,
+          "seconds": 0.23170875800133217
+        },
+        {
+          "objective": 62053.36504620789,
+          "max_gradient": 0.08135981247492285,
+          "seconds": 0.23131471200031228
+        },
+        {
+          "objective": 62053.365037266616,
+          "max_gradient": 0.04518434460805265,
+          "seconds": 0.2309106130123837
+        },
+        {
+          "objective": 62053.36502628923,
+          "max_gradient": 0.01411006689125216,
+          "seconds": 0.23119989300903399
+        },
+        {
+          "objective": 62053.365017989294,
+          "max_gradient": 0.031810887203965965,
+          "seconds": 0.23107001499738544
+        },
+        {
+          "objective": 62053.365006875094,
+          "max_gradient": 0.04511659983036065,
+          "seconds": 0.2307633890013676
+        },
+        {
+          "objective": 62053.364995201555,
+          "max_gradient": 0.03764333374436335,
+          "seconds": 0.23141174600459635
+        },
+        {
+          "objective": 62053.36498177114,
+          "max_gradient": 0.023087249420359335,
+          "seconds": 0.23127207800280303
+        },
+        {
+          "objective": 62053.36497275727,
+          "max_gradient": 0.04520969901540495,
+          "seconds": 0.23075941699789837
+        },
+        {
+          "objective": 62053.36496539776,
+          "max_gradient": 0.02755849878715555,
+          "seconds": 0.2317959450010676
+        },
+        {
+          "objective": 62053.36495367599,
+          "max_gradient": 0.03826358743796998,
+          "seconds": 0.23097170300025027
+        },
+        {
+          "objective": 62053.36494318213,
+          "max_gradient": 0.026731056034407175,
+          "seconds": 0.23022876599861775
+        },
+        {
+          "objective": 62053.364932962824,
+          "max_gradient": 0.030459829994501142,
+          "seconds": 0.2309097529941937
+        },
+        {
+          "objective": 62053.36492704729,
+          "max_gradient": 0.059306528768258815,
+          "seconds": 0.23180106600921135
+        }
+      ],
+      "accepted_iterations": 161,
+      "seconds": 44.3870960919885,
+      "success": true,
+      "status": 0,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "iterations": 161,
+      "function_evaluations": 171,
+      "objective": 62053.36492704729,
+      "max_gradient": 0.059306528768258815
+    }
+  ],
+  "jit_helper_calls": {
+    "_mode_value_grad": [
+      4.089100371988025,
+      0.2887301420123549,
+      0.2885312839935068,
+      0.2885657590086339,
+      0.28867068799445406,
+      0.2880649780126987,
+      0.28849568199075293,
+      0.28857370499463286,
+      0.28874792299757246,
+      0.2882762549998006,
+      0.2766106900089653,
+      0.23052004000055604,
+      0.2294120739970822,
+      0.22982945101102814,
+      0.2293462450033985,
+      0.2293954969936749,
+      0.2293211550131673,
+      0.22960912699636538,
+      0.22997902099450585,
+      0.22959527099737898,
+      0.22971042498829775,
+      0.22948777700366918,
+      0.23016794100112747,
+      0.229613531002542,
+      0.2289562710066093,
+      0.22963753099611495,
+      0.22973834699951112,
+      0.22947032599768136,
+      0.22955835200264119,
+      0.22961200898862444,
+      0.22973302500031423,
+      0.22962225500668865,
+      0.22966603600070812,
+      0.22941522600012831,
+      0.22953535200213082,
+      0.2295368100021733,
+      0.22929840999131557,
+      0.2515799370012246,
+      0.2827989380020881,
+      0.2890505649993429,
+      0.2896582800021861,
+      0.2895163840003079,
+      0.25065389499650337,
+      0.23094221600331366,
+      0.23131304699927568,
+      0.229560292995302,
+      0.23029378600767814,
+      0.23023506499885116,
+      0.22980770400317851,
+      0.22974758500640746,
+      0.23019276298873592,
+      0.23003088599944022,
+      0.23036668600980192,
+      0.23015057599695865,
+      0.2295861029997468,
+      0.23031454200099688,
+      0.2301942290068837,
+      0.2298056300060125,
+      0.23007941398827825,
+      0.22986898200178985,
+      0.22965687498799525,
+      0.23010866800905205,
+      0.2302794199931668,
+      0.22989416499331128,
+      0.2300814369955333,
+      0.23037007999664638,
+      0.2300377030042,
+      0.23003628800506704,
+      0.22995884099509567,
+      0.22954948400729336,
+      0.22982444700028282,
+      0.2301446999917971,
+      0.22994005598593503,
+      0.22981453000102192,
+      0.2297800200030906,
+      0.230140380008379,
+      0.22965425299480557,
+      0.22994213199126534,
+      0.22995553899090737,
+      0.230605579999974,
+      0.22991611598990858,
+      0.2302061060036067,
+      0.23008795900386758,
+      0.22975736200169194,
+      0.2301367270119954,
+      0.22964648800552823,
+      0.22955576700042002,
+      0.2303792229940882,
+      0.2300748629932059,
+      0.230241653000121,
+      0.22993741200480144,
+      0.23063267199904658,
+      0.22993333700287621,
+      0.22998268601077143,
+      0.23004727100487798,
+      0.23001338899484836,
+      0.22996035500545986,
+      0.23014689500269014,
+      0.230017425987171,
+      0.23026996399858035,
+      0.22984746999281924,
+      0.22981444600736722,
+      0.22964809701079503,
+      0.23029584799951408,
+      0.23021495799184777,
+      0.23062676200061105,
+      0.23007372800202575,
+      0.22973127399745863,
+      0.23026888199092355,
+      0.2298421360028442,
+      0.22997736099932808,
+      0.22974997998971958,
+      0.23014800499367993,
+      0.2297915050003212,
+      0.229911643997184,
+      0.23025372599659022,
+      0.23008552599640097,
+      0.22949586699542124,
+      0.22983359199133702,
+      0.22995656900457107,
+      0.2298510010004975,
+      0.23006524599622935,
+      0.23018043200136162,
+      0.23010352099663578,
+      0.23025309799413662,
+      0.22975701799441595,
+      0.22994804500194732,
+      0.2301931089896243,
+      0.22960101200442296,
+      0.22947016700345557,
+      0.23046785000769887,
+      0.2302534070040565,
+      0.23000935598975047,
+      0.2299348210071912,
+      0.22996563799097203,
+      0.22970236098626629,
+      0.23026055899390485,
+      0.23005844998988323,
+      0.2299313039984554,
+      0.2303116510011023,
+      0.23036077700089663,
+      0.2295998409972526,
+      0.23001836499315687,
+      0.2297009649919346,
+      0.23013978700328153,
+      0.23030481000023428,
+      0.23000757399131544,
+      0.23074616200756282,
+      0.2299909099965589,
+      0.23029815500194672,
+      0.2301601950020995,
+      0.23013106700091157,
+      0.22995324101066217,
+      0.23002179600007366,
+      0.22974015200452413,
+      0.23018002000753768,
+      0.22993690600560512,
+      0.2306562880112324,
+      0.23007053400215227,
+      0.22987889400974382,
+      0.23013486100535374,
+      0.23006468699895777,
+      0.22973767000075895,
+      0.22997492300055455,
+      0.2301053670089459,
+      0.22969543900399003,
+      0.23049008400994353,
+      0.22967110200261232,
+      0.2292232210020302,
+      0.22983548599586356,
+      0.2305992170004174
+    ],
+    "_mode_hessian": [
+      4.881556423992151
+    ]
+  },
+  "optimizer": {
+    "accepted_iterations": 161,
+    "seconds": 44.3870960919885,
+    "success": true,
+    "status": 0,
+    "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "iterations": 161,
+    "function_evaluations": 171,
+    "objective": 62053.36492704729,
+    "max_gradient": 0.059306528768258815
+  },
+  "curvature": [
+    {
+      "coordinates": 648,
+      "finite": true,
+      "eigenvalue_min": 0.9860686356716857,
+      "eigenvalue_max": 2976.6883746330855,
+      "condition_number": 3018.7435914189064,
+      "covariance_check_seconds": 0.06557430699467659,
+      "max_newton_step": 0.002527730328015773,
+      "newton_decrement_squared": 0.0002229695463690594
+    }
+  ],
+  "field_converged": true,
+  "training_coordinates": 648,
+  "query_coordinates": 684,
+  "checkpoint_sha256": "3c2de5514853df7cb3209b973d96dc3bc117dd741bf80ca2007339e338dfe176",
+  "worker_seconds": 68.56655546900583,
+  "process_cpu_seconds": 103.103899,
+  "peak_host_gib": 1.5592460632324219,
+  "resource_scope": "Whole worker-process cumulative CPU/high-water RSS; import/setup included. No GPU-memory sampling; use the caller's monitor."
+}

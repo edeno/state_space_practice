@@ -1,0 +1,22 @@
+{
+  "schema": "phase3-stage0-thread-affinity-enforcement-v1",
+  "monitor_pid": 2387037,
+  "allowed_cpus": [
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95
+  ],
+  "checks": 63,
+  "thread_changes": 3,
+  "interval_seconds": 2,
+  "scope": "Some CUDA helper threads reset inherited affinity; reapply to every thread in owned monitor/worker descendant groups during this bounded diagnostic.",
+  "last_checked_threads": 62,
+  "last_threads_outside_limit": 0,
+  "utc": "2026-10-14T16:56:28Z",
+  "status": "monitor_finished"
+}

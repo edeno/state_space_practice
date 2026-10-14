@@ -1,0 +1,28 @@
+{
+  "command": [
+    "/home/edeno/ssp-phase2-20261013/.venv/bin/python",
+    "/home/edeno/ssp-phase3-full-20261014/staged-v1/tooling/multi_map_phase3_stage0_probe.py",
+    "--source-root",
+    "/home/edeno/ssp-phase3-full-20261014/reference-frozen1",
+    "--out",
+    "/home/edeno/ssp-phase3-full-20261014/staged-v1/stage0/diagnosis.json",
+    "--cpus",
+    "88-95",
+    "--gpu",
+    "0",
+    "--resource-monitored"
+  ],
+  "exit_code": 0,
+  "status": "completed",
+  "wall_seconds": 296.52399833500385,
+  "host_peak_gib": 1.5572929382324219,
+  "sampled_gpu_peak_gib": 3.46875,
+  "limits": {
+    "hours": 1.0,
+    "host_gib": 64.0,
+    "allocated_gpu_gib": 24.0
+  },
+  "gpu_sampling_seconds": 2,
+  "memory_scope": "Sum RSS and allocated GPU memory across the owned process group; RSS shared pages can be counted twice",
+  "wall_scope": "Whole process (one scale-family fit)"
+}

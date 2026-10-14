@@ -27,7 +27,8 @@ biological repertoire claim follows unless its evidence gate passes.
 The user selected synthetic validation and the existing read-only J16 smoke instead
 of a chronic biological recording. The user authorized breeze with a 24 GiB
 allocation budget and explicitly left physical 24 GB hardware qualification open.
-Those two external gates remain open by instruction. Other tasks are not deferred.
+Those two external gates remain open by instruction. Remaining synthetic and
+resource tasks follow the user-selected staged schedule below; unrun tasks stay open.
 The statespacecheck-paper and non_local_detector repositories must remain unchanged.
 
 Do not reuse the seen final seeds 1400–1405 to tune the new method. Development,
@@ -136,7 +137,7 @@ per candidate arm; a 96-arm recording did not have a four-hour completion bound.
 | --- | --- | --- | --- |
 | 0 — Diagnose qualification | Validation-only 150/300/600 optimizer ladder with unchanged tolerances, convergence/curvature trace, then one 512-draw prediction if training succeeds | 20 minutes per probe; one hour total for this first diagnostic pass | Retain failures; stop on stalled stationarity, nonconverged predictive proposals or timeout. A single prediction is not full numerical qualification. |
 | 1 — Measure complete costs | Two complete validation-role recordings: supported balanced return (6 units, rank 8, 2,400 bins/visit) and drift null (4 units, rank 4, 600 bins/visit). Retain all 96 candidate evaluations, both folds and final diagnostics. | Two hours per recording; four hours for the pair | Both complete under the intended resource settings. Timeouts give lower bounds, not completion estimates. Cost the full 12-prediction numerical audit from Stage 0 measurements and give it a separate bounded allowance before running it. |
-| 2 — Core mechanism pilot | Six balanced-positive records plus two each for stable direction, continuous drift, directional learning, gain, independent/grouped local changes, coverage-only, shared noise and no-shared-support controls | Two hours per whole recording; 24 hours total, conditional on admission | Numerical qualification must pass and the buffered cost projection must fit before dispatch. Reforecast after each small batch; pause on numerical/support failure or overrun. |
+| 2 — Core mechanism pilot | Six balanced-positive records plus two each for stable direction, continuous drift, directional learning, gain, independent/grouped local changes, coverage-only, shared noise and no-shared-support controls | Two hours per whole recording; 24 hours total, conditional on admission | Numerical qualification must pass and the buffered cost projection must fit before dispatch. Reforecast after each small batch; pause on unexpected numerical failure, inadequate support in intended covered positives, or overrun. Expected zero-support abstention remains a null-control result. |
 | 3 — Targeted extensions | Mixed mechanisms, local history, registration, selected barrier schedules, held-out regimes and interactions near demonstrated failure boundaries | No new allowance yet | Select the next question and a small batch after reviewing Stage 2; publish its time estimate and spending cap before dispatch. Preserve the other original cells as deferred. |
 | 4 — Resource/chronic extension | Reuse valid completed scale evidence; finish only workloads needed to resolve a specific scaling question | No new allowance yet; original four-hour/64 GiB per-fit maxima remain | First verify small-reference accuracy/uncertainty and forecast full-fit/host/GPU/I/O costs. Physical 24 GB and chronic biological data remain open by user choice. |
 
@@ -184,3 +185,48 @@ Any numerical implementation/budget change needs independent validation and a ne
 versioned source/configuration evaluation; preserve the original failed audit and
 all seen final records. Do not relabel the reduced pilot as completion of the full
 Phase 3 scientific plan.
+
+### First bounded diagnostic launch
+
+With explicit user approval for the new diagnostic archive, Stage 0 started on
+breeze at **16:51:33 UTC on 2026-10-14**. The
+[launch receipt](../../validation/multi-map-place-fields/full-phase3/staged-execution/stage0-launch-receipt.json)
+pins the reviewed 10 KB archive (`2f286318…badaef`) and actual diagnostic script
+(`b552ee47…ca608`). The immutable numerical source is unchanged. The whole-process
+monitor enforces one hour, 64 GiB host RAM and 24 GiB GPU allocation; the controller
+permits only one worker and caps each at 20 minutes. Broad queues remain stopped.
+
+The 150-iteration probe reproduced nonconvergence in 71.17 seconds of whole-worker
+wall time. The 300-iteration allowance passed the existing stationarity/curvature
+checks after 161 accepted iterations, in 74.38 seconds. These are instrumented,
+compile-inclusive validation diagnostics, not complete recording timings or a new
+qualified final budget. The single 512-draw, one-fold prediction **failed predictive
+proposal convergence**, after its second proposal optimizer reached 300 iterations.
+That mode's Hessian condition was approximately 25 million, with a maximum Newton
+step of 28.65. Increasing the training iteration allowance alone does not address
+this predictive conditioning problem. No integrated prediction was qualified.
+
+The [diagnostic result and traces](../../validation/multi-map-place-fields/full-phase3/staged-execution/stage0-results/summary.json)
+retain both training attempts, predictive failure and sampled resources. The entire
+diagnostic took **296.52 seconds (4 minutes 57 seconds)**, with 1.56 GiB group RSS
+and 3.47 GiB sampled GPU allocation peaks. The complete draw/seed/fold audit remains
+required. Next work is bounded validation of the predictive proposal, preserving
+the failed mode; the timing canaries and pilot remain held. This result supplies
+no completed-recording ETA.
+
+The three native workers have identical native training/query input digests.
+Those byte digests differ from the reviewer's macOS fixture digests; local fixture
+equivalence was established on macOS, not across platforms. The cause of that
+difference has not been established. The diagnostic compares its native ladder
+on the same data and makes no claim of byte identity with the earlier failed run.
+
+Native thread inspection found three CUDA helper threads had reset their inherited
+CPU affinity. An owned-group enforcer now reapplies CPUs 88–95 every two seconds;
+the 16:55:20 UTC check verified all 62 observed diagnostic threads inside that set.
+This is periodically enforced affinity, not a cgroup isolation guarantee. The
+staged queue includes the same check for subsequent runs. Its local lifecycle and
+manifest review is recorded in the
+[independent staged review](../../validation/multi-map-place-fields/phase-3-review/staged-operational-independent-review.md).
+The [terminal resource check](../../validation/multi-map-place-fields/full-phase3/staged-execution/stage0-results/terminal-resource-check-corrected.json)
+verified **zero active fits or monitors** at 17:00:42 UTC; the original eight queue
+dispatchers remain stopped. Neither the timing canaries nor the pilot have been dispatched.
