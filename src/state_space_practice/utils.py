@@ -30,6 +30,26 @@ _P = ParamSpec("_P")
 _R = TypeVar("_R")
 
 
+def validate_observation_mask(
+    obs_mask: ArrayLike, *, n_time: int, n_obs: int, name: str = "obs_mask"
+) -> Array:
+    """Boolean observed-entry mask ``(T,N)``; whole-bin ``(T,)`` broadcasts.
+
+    Only static shape/dtype checks are performed, so traced masks are supported.
+    Missing values must be sanitized with ``where`` before observation arithmetic.
+    """
+    mask = jnp.asarray(obs_mask)
+    if mask.dtype != jnp.bool_:
+        raise ValueError(f"{name} must be a boolean array, got dtype {mask.dtype}.")
+    if mask.shape == (n_time,):
+        return jnp.broadcast_to(mask[:, None], (n_time, n_obs))
+    if mask.shape != (n_time, n_obs):
+        raise ValueError(
+            f"{name} must have shape ({n_time},) or ({n_time}, {n_obs}), got {mask.shape}."
+        )
+    return mask
+
+
 def typed_jit(fun: Callable[_P, _R], /, **jit_kwargs: Any) -> Callable[_P, _R]:
     """``jax.jit`` that keeps ``fun``'s signature visible to type checkers.
 
