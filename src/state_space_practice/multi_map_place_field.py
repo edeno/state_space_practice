@@ -32,7 +32,7 @@ import logging
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import partial
-from typing import Any, NamedTuple, TypedDict, cast
+from typing import Any, Literal, NamedTuple, TypedDict, cast
 
 import jax
 import jax.numpy as jnp
@@ -60,12 +60,16 @@ from state_space_practice.em_driver import (
 )
 from state_space_practice.exceptions import NotFittedError
 from state_space_practice.fitted_state import FittedAttribute, is_set
+from state_space_practice.multi_map_sequences import SequenceData
 from state_space_practice.parameter_transforms import (
     STOCHASTIC_ROW,
     UNCONSTRAINED,
     ParameterTransform,
 )
+from state_space_practice.recording_support import RecordingSupport
+from state_space_practice.recordings import RecordingReader
 from state_space_practice.sgd_fitting import SGDFittableMixin, SGDParams, SGDParamSpec
+from state_space_practice.streaming_hmm import StreamingResult
 from state_space_practice.switching_point_process import (
     _descent_step,
     _ridged_newton_direction,
@@ -80,6 +84,7 @@ from state_space_practice.utils import (
     validate_covariance,
     validate_finite_array,
     validate_int,
+    validate_observation_mask,
     validate_probability_vector,
     validate_scalar,
     validate_transition_matrix,
@@ -331,6 +336,7 @@ def directional_support(
     min_seconds: float = 1.0,
     min_traversals: int = 2,
     min_map_probability: float = 0.8,
+    obs_mask: ArrayLike | None = None,
 ) -> DirectionalSupport:
     """Training-only support by position/direction/neuron/map for one geometry.
 
@@ -357,6 +363,18 @@ def directional_support(
         raise ValueError("min_map_probability must be in (0.5,1]")
     if not isinstance(geometry_id, str) or not geometry_id.strip():
         raise ValueError("geometry_id must name this physical frame")
+    mask = (
+        None
+        if obs_mask is None
+        else np.asarray(validate_observation_mask(obs_mask, n_time=len(bins), n_obs=nn))
+    )
+    if mask is not None:
+        if d.dtype == np.bool_:
+            raise ValueError("direction must encode -1/+1, not boolean")
+        observed = mask.any(1)
+        bins = np.where(observed, bins, 0)
+        d = np.where(observed, d, -1)
+        visits = np.where(observed, visits, 0)
     if (
         bins.ndim != 1
         or d.shape != bins.shape
@@ -379,6 +397,48 @@ def directional_support(
         )
     nk = gamma.shape[1]
     direction_ids = (d == 1).astype(int)
+    if mask is not None:
+        seconds_n = np.zeros((ng, 2, nn, nk))
+        confident_count = np.zeros(seconds_n.shape, dtype=np.int64)
+        visits_n = np.zeros(seconds_n.shape, dtype=np.int64)
+        for neuron in range(nn):
+            observed = mask[:, neuron]
+            for k in range(nk):
+                np.add.at(
+                    seconds_n[:, :, neuron, k],
+                    (bins[observed], direction_ids[observed]),
+                    gamma[observed, k] * dt,
+                )
+                selected = observed & (gamma[:, k] >= threshold)
+                np.add.at(
+                    confident_count[:, :, neuron, k],
+                    (bins[selected], direction_ids[selected]),
+                    1,
+                )
+                unique = np.unique(
+                    np.column_stack(
+                        [bins[selected], direction_ids[selected], visits[selected]]
+                    ),
+                    axis=0,
+                )
+                if len(unique):
+                    np.add.at(
+                        visits_n[:, :, neuron, k], (unique[:, 0], unique[:, 1]), 1
+                    )
+        confident_n = confident_count * dt
+        tolerance = 8 * np.finfo(float).eps * max(min_seconds, dt)
+        qualified = (confident_n >= min_seconds - tolerance) & (
+            visits_n >= min_traversals
+        )
+        exclusive = np.count_nonzero(confident_n.sum((0, 2)) > 0, axis=0) == 1
+        return DirectionalSupport(
+            jnp.asarray(seconds_n),
+            jnp.asarray(confident_n),
+            jnp.asarray(visits_n),
+            jnp.asarray(qualified),
+            jnp.asarray(exclusive),
+            geometry_id,
+        )
     seconds = np.zeros((ng, 2, nk))
     confident_bins = np.zeros((ng, 2, nk), dtype=np.int64)
     traversals = np.zeros((ng, 2, nk), dtype=np.int64)
@@ -425,6 +485,7 @@ def per_map_log_likelihoods(
     *,
     batch_size: int = 256,
     neuron_batch_size: int = 32,
+    obs_mask: ArrayLike | None = None,
 ) -> Array:
     """Normalized log spike likelihoods ``(T,K)``; weights have shape ``(N,B,K)``.
 
@@ -447,15 +508,27 @@ def per_map_log_likelihoods(
     ):
         raise ValueError("Array dimensions and batch sizes must be positive")
     nt, nn = z.shape[0], y.shape[1]
+    mask = (
+        None
+        if obs_mask is None
+        else validate_observation_mask(obs_mask, n_time=nt, n_obs=nn)
+    )
+    if mask is not None:
+        y = jnp.where(mask, y, 0.0)
     ct, cn = min(batch_size, nt), min(neuron_batch_size, nn)
     pt, pn = (-nt) % ct, (-nn) % cn
     zz = jnp.pad(z, ((0, pt), (0, 0))).reshape(-1, ct, z.shape[1])
     yy = jnp.pad(y, ((0, pt), (0, pn))).reshape(-1, ct, nn + pn)
     ww = jnp.pad(w, ((0, pn), (0, 0), (0, 0)))
     valid_neuron = jnp.arange(nn + pn) < nn
+    masks = (
+        None
+        if mask is None
+        else jnp.pad(mask, ((0, pt), (0, pn))).reshape(-1, ct, nn + pn)
+    )
 
-    def block(inputs: tuple[Array, Array]) -> Array:
-        zb, yb = inputs
+    def block(inputs: tuple[Array, ...]) -> Array:
+        zb, yb = inputs[:2]
 
         def neurons(index: int, total: Array) -> Array:
             wb = jax.lax.dynamic_slice_in_dim(ww, index * cn, cn, axis=0)
@@ -464,12 +537,21 @@ def per_map_log_likelihoods(
             eta = jnp.einsum(
                 "tb,nbk->tnk", zb, wb, precision=jax.lax.Precision.HIGHEST
             ) + jnp.log(dt)
+            observed = (
+                valid[None, :, None]
+                if masks is None
+                else jax.lax.dynamic_slice_in_dim(inputs[2], index * cn, cn, axis=1)[
+                    :, :, None
+                ]
+            )
+            if masks is not None:
+                eta = jnp.where(observed, eta, 0.0)
             terms = (
                 counts[:, :, None] * eta
                 - jnp.exp(eta)
                 - gammaln(counts[:, :, None] + 1)
             )
-            return total + jnp.sum(jnp.where(valid[None, :, None], terms, 0.0), axis=1)
+            return total + jnp.sum(jnp.where(observed, terms, 0.0), axis=1)
 
         return cast(
             Array,
@@ -478,7 +560,8 @@ def per_map_log_likelihoods(
             ),
         )
 
-    return cast(Array, jax.lax.map(block, (zz, yy)).reshape(-1, w.shape[2])[:nt])
+    inputs = (zz, yy) if masks is None else (zz, yy, masks)
+    return cast(Array, jax.lax.map(block, inputs).reshape(-1, w.shape[2])[:nt])
 
 
 @partial(typed_jit, static_argnames=("batch_size", "neuron_batch_size"))
@@ -716,6 +799,7 @@ def update_map_weights(
     max_iter: int = 40,
     neuron_batch_size: int = 8,
     tol: float = 1e-8,
+    obs_mask: ArrayLike | None = None,
 ) -> GLMSolution:
     """Bounded batches of independent neuron/map solves; frozen responsibilities.
 
@@ -724,11 +808,23 @@ def update_map_weights(
     remain resident. Curvature buffers scale with the solver batch, not N*K.
     """
 
-    def neuron(inputs: tuple[Array, Array]) -> GLMSolution:
-        counts, wn = inputs
+    mask = (
+        None
+        if obs_mask is None
+        else validate_observation_mask(
+            obs_mask, n_time=len(spikes), n_obs=spikes.shape[1]
+        )
+    )
+    if mask is not None:
+        spikes = jnp.where(mask, spikes, 0.0)
+
+    def neuron(inputs: tuple[Array, ...]) -> GLMSolution:
+        counts, wn = inputs[:2]
 
         def one_map(inputs: tuple[Array, Array]) -> GLMSolution:
             gamma, wk = inputs
+            if mask is not None:
+                gamma = gamma * observed
             return _weighted_poisson_glm_newton(
                 design_matrix,
                 counts,
@@ -740,6 +836,7 @@ def update_map_weights(
                 tol=tol,
             )
 
+        observed = jnp.ones(len(counts)) if mask is None else inputs[2]
         result = jax.lax.map(one_map, (responsibilities.T, wn.T))
         return GLMSolution(
             result.weights.T, result.converged, result.iterations, result.stalled
@@ -747,7 +844,11 @@ def update_map_weights(
 
     return cast(
         GLMSolution,
-        jax.lax.map(neuron, (spikes.T, weights), batch_size=neuron_batch_size),
+        jax.lax.map(
+            neuron,
+            (spikes.T, weights) if mask is None else (spikes.T, weights, mask.T),
+            batch_size=neuron_batch_size,
+        ),
     )
 
 
@@ -961,6 +1062,18 @@ def _stochastic_support_transform(probabilities: Array) -> ParameterTransform:
     return ParameterTransform(to_real, to_simplex)
 
 
+def _fully_observed_mask(spikes: ArrayLike, obs_mask: ArrayLike | None) -> bool:
+    """Validate a single-sequence mask before routing all-True to the legacy path."""
+    if obs_mask is None or jnp.ndim(spikes) != 2:
+        return False
+    shape = jnp.shape(spikes)
+    return bool(
+        np.asarray(
+            validate_observation_mask(obs_mask, n_time=shape[0], n_obs=shape[1])
+        ).all()
+    )
+
+
 class MultiMapPlaceFieldModel(SGDFittableMixin):
     """Penalized fixed-K place fields with exact conditional HMM inference.
 
@@ -1035,6 +1148,15 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
     n_time_: FittedAttribute[int] = FittedAttribute()
     glm_converged_: FittedAttribute[Array] = FittedAttribute()
     glm_stalled_: FittedAttribute[Array] = FittedAttribute()
+    sequence_lengths_: FittedAttribute[Array] = FittedAttribute()
+    observed_exposure_: FittedAttribute[Array] = FittedAttribute()
+    glm_supported_: FittedAttribute[Array] = FittedAttribute()
+    identity_overlap_: FittedAttribute[Array] = FittedAttribute()
+    identity_overlap_connected_: FittedAttribute[bool] = FittedAttribute()
+    streaming_result_: FittedAttribute[StreamingResult] = FittedAttribute()
+    recording_support_: FittedAttribute[RecordingSupport] = FittedAttribute()
+    streaming_profile_: FittedAttribute[dict[str, float]] = FittedAttribute()
+    recording_schema_: FittedAttribute[dict[str, Any]] = FittedAttribute()
     _training_log_emissions: FittedAttribute[Array] = FittedAttribute()
 
     _state_keys = (
@@ -1058,6 +1180,19 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         "glm_converged_",
         "glm_stalled_",
         "_training_log_emissions",
+        "sequence_lengths_",
+        "observed_exposure_",
+        "glm_supported_",
+        "identity_overlap_",
+        "identity_overlap_connected_",
+        "streaming_result_",
+        "recording_support_",
+        "streaming_profile_",
+        "recording_schema_",
+        "_sequence_data",
+        "_sequence_was_batched",
+        "_sequence_lengths_tuple",
+        "_sgd_n_time",
         "n_iter_",
         "optimizer_result_",
     )
@@ -1107,11 +1242,27 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         self.transition_regularization = validate_scalar(
             transition_regularization, "transition_regularization", nonnegative=True
         )
+        self._sequence_data: SequenceData | None = None
+        self._sequence_was_batched = False
+        self._sequence_lengths_tuple: tuple[int, ...] = ()
+        self._sgd_n_time: int | None = None
         self._transition_covariates: Array | None = None
         self._transition_penalty_reference = self.n_maps - 1
         if not isinstance(cache_spatial_design, (bool, np.bool_)):
             raise ValueError("cache_spatial_design must be boolean")
         self.cache_spatial_design = bool(cache_spatial_design)
+
+    def _fully_observed_diagnostics(self) -> None:
+        mass = self.smoothed_map_prob_.sum(0)
+        self.sequence_lengths_ = jnp.asarray([self.n_time_], dtype=jnp.int32)
+        self.observed_exposure_ = jnp.broadcast_to(
+            mass[None] * self.dt, (self.n_neurons_, self.n_maps)
+        )
+        self.glm_supported_ = jnp.broadcast_to(
+            (mass >= self.n_basis_ + 1)[None], (self.n_neurons_, self.n_maps)
+        )
+        self.identity_overlap_ = jnp.asarray([[self.n_neurons_]])
+        self.identity_overlap_connected_ = True
 
     def _validate_data(
         self, design_matrix: ArrayLike, spikes: ArrayLike
@@ -1133,6 +1284,83 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
                 "Design basis and neuron dimensions must match the fitted model"
             )
         return z, y
+
+    def fit_recording(
+        self, recording: RecordingReader, **kwargs: Any
+    ) -> MultiMapPlaceFieldModel:
+        """Replayable out-of-core EM; requires work_dir= for durable checkpoints.
+
+        See streaming_fit.fit_recording for chunk, retention and restart options.
+        Dense posterior attrs remain unset; use streaming_result_.read for disk
+        output. Streaming SGD has not yet passed the large-data derivative gate.
+        """
+        from state_space_practice.streaming_fit import fit_recording
+
+        return fit_recording(self, recording, **kwargs)
+
+    def predict_recording(
+        self, recording: RecordingReader, **kwargs: Any
+    ) -> StreamingResult:
+        """Exact checkpoint/replay inference; summary or explicitly retained disk output."""
+        from state_space_practice.streaming_hmm import infer_recording
+
+        return infer_recording(self, recording, **kwargs)
+
+    def score_recording(
+        self,
+        recording: RecordingReader,
+        *,
+        chunk_size: int = 2048,
+        algorithm: Literal["sequential", "parallel"] = "sequential",
+    ) -> float:
+        """Sum independent-visit log evidence with frozen shared parameters."""
+        from state_space_practice.streaming_hmm import score_recording
+
+        return score_recording(
+            self, recording, chunk_size=chunk_size, algorithm=algorithm
+        )
+
+    def map_time_series(
+        self, *, sequence: int | None = None, filtered: bool = False
+    ) -> Array:
+        """Real-bin map probabilities; select and trim a batched training visit."""
+        name = "filtered_map_prob_" if filtered else "smoothed_map_prob_"
+        if not is_set(self, name):
+            raise NotFittedError(
+                "Dense posteriors are unset; streamed fits use streaming_result_.read"
+            )
+        value = cast(Array, getattr(self, name))
+        if value.ndim == 2:
+            if sequence not in (None, 0):
+                raise ValueError("sequence is out of range")
+            return (
+                value
+                if self._sequence_data is None
+                else value[: int(self.sequence_lengths_[0])]
+            )
+        if sequence is None or sequence < 0 or sequence >= len(self.sequence_lengths_):
+            raise ValueError("Supply a valid sequence= for a multi-sequence fit")
+        return value[sequence, : int(self.sequence_lengths_[sequence])]
+
+    def switch_time_series(self, *, sequence: int | None = None) -> Array:
+        """Within-visit switch probabilities, excluding padding and visit boundaries."""
+        self._check_fitted("switch_time_series")
+        if not is_set(self, "switch_probability_"):
+            raise NotFittedError(
+                "Dense switch probabilities are unset after streamed fits"
+            )
+        value = self.switch_probability_
+        if value.ndim == 1:
+            if sequence not in (None, 0):
+                raise ValueError("sequence is out of range")
+            return (
+                value
+                if self._sequence_data is None
+                else value[: max(int(self.sequence_lengths_[0]) - 1, 0)]
+            )
+        if sequence is None or sequence < 0 or sequence >= len(self.sequence_lengths_):
+            raise ValueError("Supply a valid sequence= for a multi-sequence fit")
+        return value[sequence, : max(int(self.sequence_lengths_[sequence]) - 1, 0)]
 
     def _resolve_penalty(self, n_basis: int) -> Array:
         p = jnp.asarray(self.penalty, dtype=float)
@@ -1180,6 +1408,27 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         )
 
     def _log_prior(self, p: Array) -> Array:
+        if self._sequence_data is not None:
+            from state_space_practice.multi_map_sequences import prior, transitions
+
+            tw = (
+                self.transition_weights_
+                if is_set(self, "transition_weights_")
+                else None
+            )
+            return prior(
+                self,
+                self._sequence_data,
+                self.weights_,
+                transitions(self, self._sequence_data, self.transition_matrix_, tw),
+                tw,
+            )
+        if is_set(self, "streaming_result_"):
+            from state_space_practice.streaming_fit import _transition_prior
+
+            return -0.5 * jnp.einsum(
+                "nbk,bc,nck->", self.weights_, p, self.weights_
+            ) + _transition_prior(self, self.streaming_result_)
         value = -0.5 * jnp.einsum("nbk,bc,nck->", self.weights_, p, self.weights_)
         if is_set(self, "transition_weights_"):
             assert self._transition_covariates is not None
@@ -1365,6 +1614,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         max_newton_iter: int = 40,
         initial_responsibilities: ArrayLike | None = None,
         transition_covariates: ArrayLike | None = None,
+        obs_mask: ArrayLike | None = None,
     ) -> MultiMapPlaceFieldModel:
         """Fit supplied K with generalized EM and rollback on objective decreases.
 
@@ -1377,6 +1627,32 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         transition_matrix_ then denotes the zero-covariate baseline. This
         option changes switch probabilities, not direct firing-rate effects.
         """
+        if _fully_observed_mask(spikes, obs_mask):
+            self.fit(
+                design_matrix,
+                spikes,
+                max_iter=max_iter,
+                tol=tol,
+                max_newton_iter=max_newton_iter,
+                initial_responsibilities=initial_responsibilities,
+                transition_covariates=transition_covariates,
+            )
+            self._fully_observed_diagnostics()
+            return self
+        if obs_mask is not None or jnp.ndim(spikes) == 3:
+            from state_space_practice.multi_map_sequences import fit
+
+            return fit(
+                self,
+                design_matrix,
+                spikes,
+                obs_mask=obs_mask,
+                covariates=transition_covariates,
+                initial=initial_responsibilities,
+                max_iter=max_iter,
+                max_newton_iter=max_newton_iter,
+                tol=tol,
+            )
         z, y = self._validate_data(design_matrix, spikes)
         max_iter = validate_int(max_iter, "max_iter", positive=True)
         max_newton_iter = validate_int(
@@ -1396,6 +1672,22 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
             _SpatialDesignIndex(unique_design, row_ids) if aggregate else None
         )
         try:
+            self._sequence_data = None
+            self._sequence_was_batched = False
+            self._sgd_n_time = None
+            for name in (
+                "sequence_lengths_",
+                "observed_exposure_",
+                "glm_supported_",
+                "identity_overlap_",
+                "identity_overlap_connected_",
+                "streaming_result_",
+                "streaming_profile_",
+                "recording_support_",
+                "recording_schema_",
+            ):
+                if is_set(self, name):
+                    delattr(self, name)
             self._initialize_parameters(z, y, gamma)
             self._bind_transition_covariates(transition_covariates, len(z), reset=True)
 
@@ -1525,6 +1817,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         verbose: bool = False,
         initial_responsibilities: ArrayLike | None = None,
         transition_covariates: ArrayLike | None = None,
+        obs_mask: ArrayLike | None = None,
     ) -> list[float]:
         """Optimize the same full-sequence penalized objective as EM.
 
@@ -1536,6 +1829,19 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         convention and transition regularization as EM. A covariate-model warm
         start requires explicit covariates with the original feature columns.
         """
+        if _fully_observed_mask(spikes, obs_mask):
+            history = self.fit_sgd(
+                design_matrix,
+                spikes,
+                num_steps=num_steps,
+                optimizer=optimizer,
+                convergence_tol=convergence_tol,
+                verbose=verbose,
+                initial_responsibilities=initial_responsibilities,
+                transition_covariates=transition_covariates,
+            )
+            self._fully_observed_diagnostics()
+            return history
         return super().fit_sgd(
             design_matrix,
             spikes,
@@ -1545,17 +1851,51 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
             verbose=verbose,
             initial_responsibilities=initial_responsibilities,
             transition_covariates=transition_covariates,
+            obs_mask=obs_mask,
         )
 
     def _prepare_sgd_data(
+        self, *args: Any, **kwargs: Any
+    ) -> tuple[tuple[Any, ...], dict[str, Any]]:
+        original = snapshot_attributes(self, self._state_keys)
+        try:
+            return self._prepare_sgd_data_impl(*args, **kwargs)
+        except Exception:
+            restore_attributes(self, original)
+            raise
+
+    def _prepare_sgd_data_impl(
         self, *args: Any, **kwargs: Any
     ) -> tuple[tuple[Any, ...], dict[str, Any]]:
         if len(args) != 2:
             raise ValueError("Supply design_matrix and spikes")
         initial = kwargs.pop("initial_responsibilities", None)
         covariates = kwargs.pop("transition_covariates", None)
+        obs_mask = kwargs.pop("obs_mask", None)
         if kwargs:
             raise ValueError(f"Unknown fitting arguments: {sorted(kwargs)}")
+        if obs_mask is not None or jnp.ndim(args[1]) == 3:
+            from state_space_practice.multi_map_sequences import (
+                initial_responsibilities,
+                initialize,
+                prepare,
+                update_weights,
+            )
+
+            data = prepare(self, args[0], args[1], obs_mask, covariates)
+            reset = initial is not None or not is_set(self, "weights_")
+            gamma = (
+                initial_responsibilities(self, data, initial)
+                if reset
+                else jnp.ones((*data.counts.shape[:2], self.n_maps)) / self.n_maps
+            )
+            initialize(self, data, gamma, reset=reset)
+            if reset:
+                update_weights(self, data, gamma)
+            return (data,), {}
+        self._sequence_data = None
+        self._sequence_was_batched = False
+        self._sgd_n_time = None
         z, y = self._validate_data(*args)
         p = self._resolve_penalty(z.shape[1])
         spatial_index = _repeated_design_index(z) if self.cache_spatial_design else None
@@ -1587,11 +1927,23 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         else:
             self._bind_transition_covariates(covariates, len(z), reset=False)
         self.n_time_ = len(z)
+        for name in (
+            "sequence_lengths_",
+            "observed_exposure_",
+            "glm_supported_",
+            "identity_overlap_",
+            "identity_overlap_connected_",
+            "streaming_result_",
+            "streaming_profile_",
+            "recording_support_",
+        ):
+            if is_set(self, name):
+                delattr(self, name)
         return (z, y, p, spatial_index), {}
 
     @property
     def _n_timesteps(self) -> int:
-        return self.n_time_
+        return self.n_time_ if self._sgd_n_time is None else self._sgd_n_time
 
     def _build_param_spec(self) -> tuple[SGDParams, SGDParamSpec]:
         pi = self.init_map_prob_[None, :]
@@ -1619,11 +1971,16 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
     def _sgd_loss_fn(
         self,
         params: SGDParams,
-        z: Array,
-        y: Array,
-        p: Array,
-        spatial_index: _SpatialDesignIndex | None,
+        z: Array | SequenceData,
+        y: Array | None = None,
+        p: Array | None = None,
+        spatial_index: _SpatialDesignIndex | None = None,
     ) -> Array:
+        if isinstance(z, SequenceData):
+            from state_space_practice.multi_map_sequences import sgd_loss
+
+            return sgd_loss(self, params, z)
+        assert y is not None and p is not None
         weights = params["weights"]
         if "transition_weights" in params:
             stack = transition_matrix_stack(
@@ -1673,8 +2030,29 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
             self.transition_matrix_ = centered_softmax(self.transition_logits_)
 
     def _finalize_sgd(
-        self, z: Array, y: Array, p: Array, spatial_index: _SpatialDesignIndex | None
+        self,
+        z: Array | SequenceData,
+        y: Array | None = None,
+        p: Array | None = None,
+        spatial_index: _SpatialDesignIndex | None = None,
     ) -> float:
+        if isinstance(z, SequenceData):
+            from state_space_practice.multi_map_sequences import (
+                finalize,
+                store_posterior,
+            )
+            from state_space_practice.multi_map_sequences import (
+                posterior as sequence_posterior,
+            )
+
+            result = sequence_posterior(self, z)
+            store_posterior(self, z, result)
+            for name in ("glm_converged_", "glm_stalled_"):
+                if is_set(self, name):
+                    delattr(self, name)
+            finalize(self, z)
+            return float(result.log_likelihood)
+        assert y is not None and p is not None
         self._training_log_emissions = self._emissions(
             z, y, spatial_index, prepare_index=False
         )
@@ -1769,6 +2147,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         *,
         initial_probs: ArrayLike | None = None,
         transition_covariates: ArrayLike | None = None,
+        obs_mask: ArrayLike | None = None,
     ) -> HMMPosterior:
         """Conditional posterior with frozen fields and destination-bin covariates.
 
@@ -1776,6 +2155,43 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         initial_probs is the predictive prior before the first observation;
         covariate row zero is ignored for this independently supplied segment.
         """
+        if _fully_observed_mask(spikes, obs_mask):
+            return self.predict_map_posterior(
+                design_matrix,
+                spikes,
+                initial_probs=initial_probs,
+                transition_covariates=transition_covariates,
+            )
+        if obs_mask is not None or jnp.ndim(spikes) == 3:
+            from state_space_practice.multi_map_sequences import posterior, prepare
+
+            self._check_fitted("predict_map_posterior")
+            state = snapshot_attributes(self, self._state_keys)
+            try:
+                data = prepare(
+                    self, design_matrix, spikes, obs_mask, transition_covariates
+                )
+                pi = (
+                    self.init_map_prob_
+                    if initial_probs is None
+                    else jnp.asarray(initial_probs, dtype=float)
+                )
+                validate_probability_vector(pi)
+                if pi.shape != (self.n_maps,) or np.any(np.asarray(pi) < 0):
+                    raise ValueError(
+                        "initial_probs must be a nonnegative vector of shape (K,)"
+                    )
+                result = posterior(self, data, pi)
+                if jnp.ndim(spikes) == 2:
+                    result = HMMPosterior(
+                        result.smoothed_prob[0],
+                        result.pairwise_prob[0],
+                        result.filtered_prob[0],
+                        result.log_likelihood,
+                    )
+                return result
+            finally:
+                restore_attributes(self, state)
         z, y, pi = self._prediction_inputs(
             design_matrix, spikes, initial_probs, "predict_map_posterior"
         )
@@ -1789,6 +2205,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         *,
         initial_probs: ArrayLike | None = None,
         transition_covariates: ArrayLike | None = None,
+        obs_mask: ArrayLike | None = None,
     ) -> float:
         """Normalized predictive log score; require covariates for covariate fits.
 
@@ -1796,6 +2213,43 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         a sequence, apply its first destination's transition to the previous
         filtered probability before supplying that prior.
         """
+        if _fully_observed_mask(spikes, obs_mask):
+            return self.score(
+                design_matrix,
+                spikes,
+                initial_probs=initial_probs,
+                transition_covariates=transition_covariates,
+            )
+        if obs_mask is not None or jnp.ndim(spikes) == 3:
+            from state_space_practice.multi_map_sequences import posterior, prepare
+
+            self._check_fitted("score")
+            state = snapshot_attributes(self, self._state_keys)
+            try:
+                data = prepare(
+                    self, design_matrix, spikes, obs_mask, transition_covariates
+                )
+                pi = (
+                    self.init_map_prob_
+                    if initial_probs is None
+                    else jnp.asarray(initial_probs, dtype=float)
+                )
+                validate_probability_vector(pi)
+                if pi.shape != (self.n_maps,) or np.any(np.asarray(pi) < 0):
+                    raise ValueError(
+                        "initial_probs must be a nonnegative vector of shape (K,)"
+                    )
+                result = posterior(self, data, pi)
+                if jnp.ndim(spikes) == 2:
+                    result = HMMPosterior(
+                        result.smoothed_prob[0],
+                        result.pairwise_prob[0],
+                        result.filtered_prob[0],
+                        result.log_likelihood,
+                    )
+                return float(result.log_likelihood)
+            finally:
+                restore_attributes(self, state)
         z, y, pi = self._prediction_inputs(
             design_matrix, spikes, initial_probs, "score"
         )
@@ -1906,12 +2360,32 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         )
         return f"MultiMapPlaceFieldModel(n_maps={self.n_maps}, dt={self.dt}, fitted={fitted}{details})"
 
-    def viterbi_path(self) -> Array:
+    def viterbi_path(self, *, sequence: int | None = None) -> Array:
         """Most likely training path, conditional on fitted fields."""
         if not is_set(self, "_training_log_emissions"):
             raise NotFittedError(
                 "Call model.fit(design_matrix, spikes) before viterbi_path()"
             )
+        if self._sequence_data is not None:
+            data = self._sequence_data
+            if self._sequence_was_batched and sequence is None:
+                raise ValueError("Supply sequence= for a multi-sequence fit")
+            index = 0 if sequence is None else sequence
+            if index < 0 or index >= len(data.lengths):
+                raise ValueError("sequence is out of range")
+            length = int(data.lengths[index])
+            ll = (
+                self._training_log_emissions[index, :length]
+                if self._sequence_was_batched
+                else self._training_log_emissions[:length]
+            )
+            cov = None if data.covariates is None else data.covariates[index, :length]
+            a = self._transitions(cov)
+            if a.ndim == 3:
+                a = jnp.concatenate([self.transition_matrix_[None], a])
+            return hmm_viterbi(self.init_map_prob_, a, ll)
+        if sequence not in (None, 0):
+            raise ValueError("sequence is out of range")
         return hmm_viterbi(
             self.init_map_prob_,
             self.transition_matrix_

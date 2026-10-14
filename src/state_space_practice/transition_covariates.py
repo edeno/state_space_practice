@@ -9,6 +9,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import beta
 
+from state_space_practice.recordings import RecordingReader
 from state_space_practice.utils import validate_int, validate_scalar
 
 
@@ -44,11 +45,68 @@ class TransitionCovariateScaling:
         return cls(mean, np.where(scale > 0, scale, 1.0))
 
     def transform(self, values: NDArray[np.float64]) -> NDArray[np.float64]:
-        """Apply frozen training scaling to finite rows (V,F)."""
+        """Apply frozen training scaling to finite rows (V,F) or (S,T,F)."""
         u = np.asarray(values, dtype=float)
-        if u.ndim != 2 or u.shape[1:] != self.mean.shape or not np.isfinite(u).all():
+        if (
+            u.ndim not in (2, 3)
+            or u.shape[-1:] != self.mean.shape
+            or not np.isfinite(u).all()
+        ):
             raise ValueError("values must be finite and match fitted feature columns")
         return np.asarray((u - self.mean) / self.scale, dtype=float)
+
+    @classmethod
+    def fit_sequences(
+        cls, values: NDArray[np.float64], lengths: Sequence[int]
+    ) -> TransitionCovariateScaling:
+        """Pool real destination edges from training visits; exclude row zero/padding."""
+        u = np.asarray(values, dtype=float)
+        if u.ndim != 3 or not u.shape[-1] or len(lengths) != len(u):
+            raise ValueError("Expected (S,T,F) and one real length per sequence")
+        blocks = []
+        for visit, length in enumerate(lengths):
+            length = validate_int(length, "sequence length", positive=True)
+            if length > u.shape[1]:
+                raise ValueError("Sequence length exceeds padded time axis")
+            blocks.append(u[visit, 1:length])
+        edges = np.concatenate(blocks)
+        if not len(edges) or not np.isfinite(edges).all():
+            raise ValueError("At least one finite within-visit training edge required")
+        mean, scale = edges.mean(0), edges.std(0)
+        return cls(mean, np.where(scale > 0, scale, 1.0))
+
+    @classmethod
+    def fit_recording(
+        cls, reader: RecordingReader, *, chunk_size: int = 2048
+    ) -> TransitionCovariateScaling:
+        """Stable pooled moments from replayable training edges, with bounded reads."""
+        chunk_size = validate_int(chunk_size, "chunk_size", positive=True)
+        if not reader.n_covariates:
+            raise ValueError("Recording has no transition covariates")
+        count = 0
+        mean = np.zeros(reader.n_covariates)
+        variance_sum = np.zeros_like(mean)
+        for visit, length in enumerate(reader.lengths):
+            for start in range(1, length, chunk_size):
+                u = reader.read_covariates(
+                    visit, start, min(start + chunk_size, length)
+                )
+                if u is None or not np.isfinite(u).all():
+                    raise ValueError("Real transition covariates must be finite")
+                size = len(u)
+                block_mean = u.mean(0)
+                delta = block_mean - mean
+                total = count + size
+                variance_sum += (
+                    np.sum((u - block_mean) ** 2, axis=0)
+                    + delta**2 * count * size / total
+                )
+                mean += delta * size / total
+                count = total
+        if not count:
+            raise ValueError("At least one within-visit training edge required")
+        scale = np.sqrt(variance_sum / count)
+        return cls(mean, np.where(scale > 0, scale, 1.0))
 
 
 def lagged_reward_history(

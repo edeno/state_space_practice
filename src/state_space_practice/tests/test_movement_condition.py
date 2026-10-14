@@ -270,3 +270,42 @@ def test_stationary_k1_matches_independent_penalized_glm(movement_problem):
     for neuron in range(2):
         assert np.corrcoef(planted[:, neuron], fitted[:, neuron])[0, 1] > 0.9
     assert np.sqrt(np.mean((fitted - planted) ** 2) / np.mean(planted**2)) < 0.2
+
+
+def test_missing_neuron_has_no_stationary_or_directional_support():
+    from state_space_practice.multi_map_place_field import directional_support
+
+    conditions = np.tile([-1, 1, 0], 4)
+    mask = np.ones((12, 2), bool)
+    mask[conditions == 0, 1] = False
+    support = movement_condition_support(
+        np.zeros(12, dtype=int),
+        conditions,
+        np.ones((12, 1)),
+        np.repeat([0, 1], 6),
+        0.5,
+        n_position_bins=1,
+        n_neurons=2,
+        geometry_id="fixture",
+        obs_mask=mask,
+    )
+    assert support.seconds[0, 2, 0, 0] == 2
+    assert support.seconds[0, 2, 1, 0] == 0
+    assert support.supported[0, 2, 0, 0]
+    assert not support.supported[0, 2, 1, 0]
+    moving = conditions != 0
+    missing_positive = mask[moving].copy()
+    missing_positive[conditions[moving] == 1, 1] = False
+    direction = directional_support(
+        np.zeros(moving.sum(), dtype=int),
+        conditions[moving],
+        np.ones((moving.sum(), 1)),
+        np.repeat([0, 1], 6)[moving],
+        0.5,
+        n_position_bins=1,
+        n_neurons=2,
+        geometry_id="fixture",
+        obs_mask=missing_positive,
+    )
+    assert direction.seconds[0, 1, 1, 0] == 0
+    assert not direction.supported[0, 1, 1, 0]

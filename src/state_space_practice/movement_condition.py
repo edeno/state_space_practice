@@ -24,6 +24,7 @@ from state_space_practice.multi_map_place_field import (
 from state_space_practice.utils import (
     validate_covariance,
     validate_finite_array,
+    validate_observation_mask,
     validate_scalar,
 )
 
@@ -231,6 +232,7 @@ def movement_condition_support(
     min_seconds: float = 1.0,
     min_visits: int = 2,
     min_map_probability: float = 0.8,
+    obs_mask: ArrayLike | None = None,
 ) -> MovementConditionSupport:
     """Training-only support; movement visits never establish stationary support.
 
@@ -242,6 +244,13 @@ def movement_condition_support(
     bins, c, gamma, visits = map(
         np.asarray, (position_bins, condition, map_probabilities, visit_ids)
     )
+    mask = (
+        None
+        if obs_mask is None
+        else np.asarray(
+            validate_observation_mask(obs_mask, n_time=len(bins), n_obs=n_neurons)
+        )
+    )
     if (
         bins.ndim != 1
         or c.shape != bins.shape
@@ -249,7 +258,7 @@ def movement_condition_support(
         or gamma.ndim != 2
         or gamma.shape[0] != len(bins)
         or c.dtype == np.bool_
-        or not np.all(np.isin(c, [-1, 1, 0]))
+        or not np.all(np.isin(c if mask is None else c[mask.any(1)], [-1, 1, 0]))
     ):
         raise ValueError(
             "Invalid position/condition/visit vectors or map probabilities"
@@ -267,6 +276,7 @@ def movement_condition_support(
             min_seconds=min_seconds,
             min_traversals=min_visits,
             min_map_probability=min_map_probability,
+            obs_mask=None if mask is None else mask[c == value],
         )
         for value in (-1, 1, 0)
     ]
@@ -275,7 +285,11 @@ def movement_condition_support(
         return jnp.stack([getattr(s, attribute)[:, 0, :, :] for s in supports], axis=1)
 
     confident = combine("confident_seconds")
-    exclusive = jnp.count_nonzero(confident[:, :, 0, :].sum(0) > 0, axis=0) == 1
+    exclusive = (
+        jnp.count_nonzero(confident[:, :, 0, :].sum(0) > 0, axis=0) == 1
+        if mask is None
+        else jnp.count_nonzero(confident.sum((0, 2)) > 0, axis=0) == 1
+    )
     return MovementConditionSupport(
         combine("seconds"),
         confident,
