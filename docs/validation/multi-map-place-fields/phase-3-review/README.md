@@ -310,3 +310,30 @@ and scientific evaluation/approval gates remain open.
 No final scientific completion or recurrence approval follows from this development
 review. Negative or inconclusive final analysis is a valid result when its missing
 evidence and denominators are explicit.
+
+## Corrected-v2 follow-up
+
+The earlier development/proposal snapshots and frozen v1 `9905b49` are historical.
+The [proper-prior remediation review](proper-prior-remediation-review.md) records
+the fix for the demonstrated importance-weight tail defect, with 55 independent
+tests and separate dimensional/affine controls. The corrected numerical freeze is
+`f32b71a`, using fresh validation seeds 1300–1305 and final seeds 1400–1405.
+
+The [native stability review](native-stability-review.md) independently verifies
+the selected K=2 and within-visit OU gain audits at 272 and 315 latent dimensions.
+Both fixed-model six-estimate score ranges are below 0.002 nats/entry; these are
+numerical repetitions of two recording inputs, not additional recording replicates.
+It also records the corrected reporting provenance/denominator guards. The
+[final artifact review](final-report-review.md) adds 33 passing fault checks,
+including full runtime/precision binding, valid strict masks and singleton gain
+uncertainty. Original failed/partial v1 evidence remains retained.
+
+The complete 126 CPU/two GPU artifacts and final report have now been independently
+reviewed. The review gate is satisfied for the authorized bounded synthetic/J16
+delivery: primary outcomes are one positive and 107 unresolved, with two positives
+and four unresolved in the clean control. Reliable mechanism discrimination and
+the broader scientific exit gates remain unqualified.
+The 80% both-map support gate retains pooled scores; integrated uncertainty is
+limited to K<=2, and default joint drift couples a neuron's map templates. General
+calibration, rare false-call bounds, independent per-map drift, chronic biology,
+and physical 24 GB qualification remain open.

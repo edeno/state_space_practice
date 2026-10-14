@@ -1,0 +1,304 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "review_id": "phase3-final-artifact-review-20261014",
+  "source_commit": "f32b71acfeaa439469d1af400166f03e3f75e2db",
+  "numerical_source_edited": false,
+  "candidate_selection_repeated": false,
+  "fitted_models_repeated": false,
+  "observations_regenerated_for_mask_check_only": true,
+  "report_sha256": "efcd620e6e10813567e10af730ee834009e0eee8adfb1790b2f043ce5a4c00a9",
+  "report_source_sha256": "70778755f7088175f8398fe6e3a13c3a55428c88555711c4093c5a52d895c124",
+  "result_archive_sha256": "280241e40867c1cec853973c8cce31a47df6b792ede1d0de8aa69364235967e4",
+  "source_archive_sha256": "7cfdb3b33a41aa4c0b7f59746cbc8548cf3cef630c2a6c3b2a19ff3bdc9b2d58",
+  "frozen_configuration_and_source_verified_records": 126,
+  "cohort_summaries": {
+    "final-static_directional": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "final-return": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 2,
+      "mean_gain": 0.007209647037044797
+    },
+    "final-drift": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "final-directional_learning": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "final-gain": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 2,
+      "mean_gain": -0.02264712475750258
+    },
+    "final-local_independent": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 1,
+      "mean_gain": 0.014506549263354596
+    },
+    "final-local_grouped": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 2,
+      "mean_gain": -0.01707058128976985
+    },
+    "final-mixed": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 2,
+      "mean_gain": 0.06408437448442056
+    },
+    "final-coverage_only": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "final-late_reverse": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "final-registration_error": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 3,
+      "mean_gain": -0.07494063503437849
+    },
+    "final-shared_noise": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "final-barrier_local": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "final-barrier_sampling": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "final-no_shared_support": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "final-stationary_expanding": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "final-markov_oracle": {
+      "recordings": 6,
+      "calls": {
+        "positive": 1,
+        "unresolved": 5
+      },
+      "available_gains": 1,
+      "mean_gain": 0.02310261802111624
+    },
+    "final-markov_shared_noise": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "strict-registration_error": {
+      "recordings": 6,
+      "calls": {
+        "unresolved": 6
+      },
+      "available_gains": 3,
+      "mean_gain": 0.039181679243788015
+    },
+    "clean-markov_oracle": {
+      "recordings": 6,
+      "calls": {
+        "positive": 2,
+        "unresolved": 4
+      },
+      "available_gains": 3,
+      "mean_gain": 0.019766216027396182
+    },
+    "validation-static_directional": {
+      "recordings": 1,
+      "calls": {
+        "unresolved": 1
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "validation-return": {
+      "recordings": 1,
+      "calls": {
+        "unresolved": 1
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "validation-drift": {
+      "recordings": 1,
+      "calls": {
+        "unresolved": 1
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "validation-directional_learning": {
+      "recordings": 1,
+      "calls": {
+        "unresolved": 1
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "validation-local_independent": {
+      "recordings": 1,
+      "calls": {
+        "unresolved": 1
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    },
+    "validation-shared_noise": {
+      "recordings": 1,
+      "calls": {
+        "unresolved": 1
+      },
+      "available_gains": 0,
+      "mean_gain": null
+    }
+  },
+  "raw_candidate_attempts": {
+    "qualified_validation": 7782,
+    "failed": 554,
+    "unresolved_validation": 753,
+    "nonconverged": 43
+  },
+  "comparator_rows_verified": 2268,
+  "gpu": [
+    {
+      "path": "gpu-markov_oracle-1400.json",
+      "process_seconds": 3058.9951928380033,
+      "sampled_peak_mib": 23241,
+      "source_config_precision_and_archive_verified": true,
+      "call": true
+    },
+    {
+      "path": "gpu-return-1400.json",
+      "process_seconds": 2496.528655492002,
+      "sampled_peak_mib": 23239,
+      "source_config_precision_and_archive_verified": true,
+      "call": null
+    }
+  ],
+  "strict_masks": [
+    {
+      "seed": 1400,
+      "masks_identical": true,
+      "false_identity_cells_excluded": true,
+      "exposure_and_visits_identical": true,
+      "final_shared_entries": 4597
+    },
+    {
+      "seed": 1401,
+      "masks_identical": true,
+      "false_identity_cells_excluded": true,
+      "exposure_and_visits_identical": true,
+      "final_shared_entries": 5889
+    },
+    {
+      "seed": 1402,
+      "masks_identical": true,
+      "false_identity_cells_excluded": true,
+      "exposure_and_visits_identical": true,
+      "final_shared_entries": 3770
+    },
+    {
+      "seed": 1403,
+      "masks_identical": true,
+      "false_identity_cells_excluded": true,
+      "exposure_and_visits_identical": true,
+      "final_shared_entries": 5468
+    },
+    {
+      "seed": 1404,
+      "masks_identical": true,
+      "false_identity_cells_excluded": true,
+      "exposure_and_visits_identical": true,
+      "final_shared_entries": 5627
+    },
+    {
+      "seed": 1405,
+      "masks_identical": true,
+      "false_identity_cells_excluded": true,
+      "exposure_and_visits_identical": true,
+      "final_shared_entries": 5272
+    }
+  ],
+  "exact_intervals_and_gain_denominators_verified": true,
+  "native_map_audit_early_input_lineage_verified": true,
+  "auxiliary_archived_hashes": {
+    "field-calibration.json": "cba4840896423a4dbbe7dcb9acee56dbc17b92391b84d9b5db7354a1cf5069bc",
+    "state-calibration.json": "bd0e246a2de075d1096a33d983b8d5df0ccc307f6f71665c23112b076000cfe5"
+  },
+  "supplemental_artifact_hashes": {
+    "j16-smoke.json": "cd00b55834640caa9f686010196c3fcead780bc2656bcae241fa5b00c684d100",
+    "hardware-qualification.json": "e5a5864f57e4ca3852e4fe0531c0d0b8c5194187982f12dde61a0add09eb0cb4"
+  },
+  "all_checks_passed": true
+}

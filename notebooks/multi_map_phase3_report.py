@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 from collections import Counter
+from dataclasses import asdict
 from pathlib import Path
 
 import matplotlib
@@ -16,7 +17,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import beta
 
-from state_space_practice.simulate.recurrence_mechanisms import SCENARIOS
+from state_space_practice.simulate.recurrence_mechanisms import (
+    SCENARIOS,
+    MechanismConfig,
+)
 
 PROTOCOL_VERSION = "mechanism-pilot-v2-proper-prior-shared-map-support"
 
@@ -34,8 +38,12 @@ def proportion_interval(successes, total):
 
 def mean_interval(values):
     values = np.asarray(values, dtype=float)
-    if not len(values):
-        return dict(n=0, mean=None, recording_bootstrap_95=None)
+    if len(values) < 2:
+        return dict(
+            n=len(values),
+            mean=float(values.mean()) if len(values) else None,
+            recording_bootstrap_95=None,
+        )
     rng = np.random.default_rng(710)
     means = rng.choice(values, (10000, len(values)), replace=True).mean(1)
     return dict(
@@ -76,6 +84,26 @@ def record_summary(path, qualification=None, freeze=None):
     ):
         provenance_errors.append("missing input/source provenance")
     freeze = freeze or {}
+    expected_protocol = dict(freeze.get("protocol", {}))
+    expected_protocol["matching_confidence"] = 0.98 if role == "strict" else 0.9
+    if result.get("protocol") != expected_protocol:
+        provenance_errors.append("runtime protocol does not match frozen receipt")
+    expected_config = asdict(
+        MechanismConfig(
+            scenario=scenario,
+            seed=int(seed),
+            spatial_rank=4,
+            bins_per_visit=1000 if role == "clean" else 600,
+            observation_corruption=role != "clean",
+        )
+    )
+    if config != expected_config:
+        provenance_errors.append(
+            "runtime configuration does not match planned recording"
+        )
+    software = result.get("software", {})
+    if software.get("x64") is not True or software.get("matmul_precision") != "highest":
+        provenance_errors.append("incorrect numerical precision")
     normalized_hashes = {}
     for name, digest in result.get("source_hashes", {}).items():
         for prefix in ("src/state_space_practice/", "notebooks/"):
@@ -101,8 +129,13 @@ def record_summary(path, qualification=None, freeze=None):
         or config.get("observation_corruption") is not False
     ):
         provenance_errors.append("incorrect clean sensitivity configuration")
-    if result.get("support", {}).get("matching_threshold") != (
-        0.98 if role == "strict" else 0.9
+    # as_comparison applies the CLI threshold before support_masks adds its
+    # default .9 screen. For strict records that additional screen is redundant.
+    if (
+        result.get("protocol", {}).get("matching_confidence")
+        != (0.98 if role == "strict" else 0.9)
+        or result.get("support", {}).get("matching_threshold") != 0.9
+        or result.get("strict_support", {}).get("matching_threshold") != 0.98
     ):
         provenance_errors.append("incorrect registration threshold")
     eligible = complete and not provenance_errors
@@ -425,7 +458,9 @@ def main():
         smoke = report["j16-smoke"]
         if (
             smoke.get("source_changed_during_run") is not False
-            or smoke.get("protocol", {}).get("version") != PROTOCOL_VERSION
+            or smoke.get("protocol") != freeze.get("protocol")
+            or smoke.get("software", {}).get("x64") is not True
+            or smoke.get("software", {}).get("matmul_precision") != "highest"
         ):
             raise ValueError("J16 smoke is unverified or uses an incompatible protocol")
     if "hardware-qualification" in report:
@@ -577,6 +612,20 @@ def main():
         path.name: hashlib.sha256(path.read_bytes()).hexdigest()
         for path in sorted(args.input.glob("*.json"))
     }
+    # Full source inventories and exposure arrays remain in the raw archive.
+    # Verify them above, then keep their identities and counts in this summary.
+    for row in all_rows:
+        source_hashes = row.pop("source_hashes", None)
+        if source_hashes:
+            row["source_hashes_sha256"] = hashlib.sha256(
+                json.dumps(source_hashes, sort_keys=True).encode()
+            ).hexdigest()
+        if row.get("support"):
+            row["support"] = {
+                name: value
+                for name, value in row["support"].items()
+                if name not in ("training_seconds", "independent_training_visits")
+            }
     (args.output / "results.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n"
     )

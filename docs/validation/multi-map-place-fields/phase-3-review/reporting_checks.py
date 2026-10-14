@@ -29,10 +29,12 @@ def main():
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--summary", type=Path, required=True)
+    parser.add_argument("--strict-record", type=Path)
+    parser.add_argument("--report-source", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     root = Path(__file__).resolve().parents[4]
-    report_path = root / "notebooks/multi_map_phase3_report.py"
+    report_path = args.report_source or root / "notebooks/multi_map_phase3_report.py"
     source = report_path.read_bytes()
     # Freeze the reporting source for this fault probe so concurrent drafting
     # cannot change the functions between independent checks.
@@ -52,10 +54,11 @@ def main():
         scenario="shared_noise",
         seed=1400,
         expected_rejected=True,
+        fixture_source=None,
     ):
         folder = args.output / name
         folder.mkdir(exist_ok=True)
-        fixture = deepcopy(template)
+        fixture = deepcopy(fixture_source if fixture_source is not None else template)
         fixture["extra_map_gain_over_competitors"] = 0.01
         mutate(fixture)
         path = folder / f"{role}-{scenario}-{seed}.json"
@@ -88,6 +91,43 @@ def main():
     record_check(
         "wrong_threshold", lambda r: r["support"].update(matching_threshold=0.98)
     )
+    for name, group, key, value in (
+        ("wrong_primary_bins", "config", "bins_per_visit", 1000),
+        ("wrong_primary_neurons", "config", "n_neurons", 16),
+        ("wrong_primary_rank", "config", "spatial_rank", 6),
+        ("wrong_primary_corruption", "config", "observation_corruption", False),
+        ("wrong_draw_budget", "protocol", "draws", 1024),
+        ("wrong_support_seconds", "protocol", "support_seconds", 0),
+        ("wrong_parsimony_margin", "protocol", "parsimony_margin", 0),
+        ("wrong_primary_threshold", "protocol", "matching_confidence", 0.98),
+        ("wrong_precision", "software", "x64", False),
+        ("wrong_matmul_precision", "software", "matmul_precision", "default"),
+    ):
+        record_check(name, lambda r, g=group, k=key, v=value: r[g].update({k: v}))
+    if args.strict_record:
+        strict_template = json.loads(args.strict_record.read_text())
+        for name, mutate, expected_rejected in (
+            ("valid_strict_runtime_mask", lambda _: None, False),
+            (
+                "wrong_strict_runtime_threshold",
+                lambda r: r["protocol"].update(matching_confidence=0.9),
+                True,
+            ),
+            (
+                "wrong_strict_auxiliary_threshold",
+                lambda r: r["strict_support"].update(matching_threshold=0.9),
+                True,
+            ),
+        ):
+            record_check(
+                name,
+                mutate,
+                role="strict",
+                scenario="registration_error",
+                seed=strict_template["config"]["seed"],
+                expected_rejected=expected_rejected,
+                fixture_source=strict_template,
+            )
     record_check("missing_provenance", lambda r: r.update(source_hashes={}))
     record_check(
         "wrong_clean_configuration",
@@ -140,6 +180,14 @@ def main():
             name="zero_of_six_keeps_loose_exact_interval",
             passed=bool(abs(interval[1] - beta.ppf(0.975, 1, 6)) < 1e-14),
             interval=interval,
+        )
+    )
+    singleton = report.mean_interval([0.01])
+    checks.append(
+        dict(
+            name="singleton_gain_has_no_recording_uncertainty_interval",
+            passed=singleton == dict(n=1, mean=0.01, recording_bootstrap_95=None),
+            summary=singleton,
         )
     )
 
@@ -284,7 +332,17 @@ def main():
     )
     args.summary.parent.mkdir(parents=True, exist_ok=True)
     args.summary.write_text(json.dumps(result, indent=2) + "\n")
-    print(json.dumps(result, indent=2))
+    print(
+        json.dumps(
+            dict(
+                report_source_sha256=result["report_source_sha256"],
+                checks=len(checks),
+                all_checks_passed=result["all_checks_passed"],
+                summary=str(args.summary),
+            ),
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

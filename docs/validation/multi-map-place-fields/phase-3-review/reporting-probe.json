@@ -1,7 +1,7 @@
 {
   "reviewer": "/root/phase2_independent_review",
   "review_id": "phase3-reporting-probe-20261014",
-  "report_source_sha256": "54aca9d04bc858541c1888e51fa49361dd2c43c99cf556a037671b6e5abc435b",
+  "report_source_sha256": "70778755f7088175f8398fe6e3a13c3a55428c88555711c4093c5a52d895c124",
   "numerical_source_edited": false,
   "fixtures_only": true,
   "checks": [
@@ -43,7 +43,8 @@
       "passed": true,
       "status": "invalid",
       "errors": [
-        "configuration does not match expected recording"
+        "configuration does not match expected recording",
+        "runtime configuration does not match planned recording"
       ],
       "raw_gain": 0.01
     },
@@ -54,7 +55,8 @@
       "passed": true,
       "status": "invalid",
       "errors": [
-        "configuration does not match expected recording"
+        "configuration does not match expected recording",
+        "runtime configuration does not match planned recording"
       ],
       "raw_gain": 0.01
     },
@@ -65,12 +67,156 @@
       "passed": true,
       "status": "invalid",
       "errors": [
-        "incompatible protocol"
+        "incompatible protocol",
+        "runtime protocol does not match frozen receipt"
       ],
       "raw_gain": 0.01
     },
     {
       "name": "wrong_threshold",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "incorrect registration threshold"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_primary_bins",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "runtime configuration does not match planned recording"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_primary_neurons",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "runtime configuration does not match planned recording"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_primary_rank",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "runtime configuration does not match planned recording"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_primary_corruption",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "runtime configuration does not match planned recording"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_draw_budget",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "runtime protocol does not match frozen receipt"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_support_seconds",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "runtime protocol does not match frozen receipt"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_parsimony_margin",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "runtime protocol does not match frozen receipt"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_primary_threshold",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "runtime protocol does not match frozen receipt",
+        "incorrect registration threshold"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_precision",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "incorrect numerical precision"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_matmul_precision",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "incorrect numerical precision"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "valid_strict_runtime_mask",
+      "expected_rejected": false,
+      "rejected": false,
+      "passed": true,
+      "status": "complete",
+      "errors": [],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_strict_runtime_threshold",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true,
+      "status": "invalid",
+      "errors": [
+        "runtime protocol does not match frozen receipt",
+        "incorrect registration threshold"
+      ],
+      "raw_gain": 0.01
+    },
+    {
+      "name": "wrong_strict_auxiliary_threshold",
       "expected_rejected": true,
       "rejected": true,
       "passed": true,
@@ -99,6 +245,7 @@
       "passed": true,
       "status": "invalid",
       "errors": [
+        "runtime configuration does not match planned recording",
         "incorrect clean sensitivity configuration"
       ],
       "raw_gain": 0.01
@@ -129,6 +276,15 @@
         0,
         0.45925812643990044
       ]
+    },
+    {
+      "name": "singleton_gain_has_no_recording_uncertainty_interval",
+      "passed": true,
+      "summary": {
+        "n": 1,
+        "mean": 0.01,
+        "recording_bootstrap_95": null
+      }
     },
     {
       "name": "valid_partial_collection",
