@@ -84,6 +84,51 @@ def test_masked_conditional_sequence_ratio_matches_independent_enumeration():
     assert_array_equal(inert.log_likelihood, score.log_likelihood)
 
 
+def test_restricted_targets_keep_all_conditioning_information_and_match_paths():
+    weights = np.log(np.array([[[2.0, 9.0]], [[7.0, 1.5]]]))
+    transition = np.array([[0.85, 0.15], [0.2, 0.8]])
+    pi = np.array([0.4, 0.6])
+    counts = np.array([[2, 30], [0, 1], [1, 40]])
+    data = ComparisonVisits(
+        (np.ones((3, 1)),), (counts,), (np.ones((3, 2), bool),), 0.2, np.array([0.0])
+    )
+    model = MultiMapPlaceFieldModel.from_parameters(weights, transition, pi, 0.2)
+    restricted = (np.array([[False, False], [False, True], [False, False]]),)
+    scored = score_static_panels(model, data, (0,), (1,), target_masks=restricted)
+    a = np.zeros((3, 2), bool)
+    a[:, 0] = True
+    union = a | restricted[0]
+    rates = np.broadcast_to(np.exp(weights[:, 0]), (3, 2, 2))
+    expected = enumerate_likelihood(
+        rates, counts, union, pi, transition, 0.2
+    ) - enumerate_likelihood(rates, counts, a, pi, transition, 0.2)
+    assert_allclose(scored.log_likelihood, expected, atol=1e-12)
+    assert scored.observed_target_entries == 1
+    changed = counts.copy()
+    changed[[0, 2], 1] = [3000, 4000]
+    other = score_static_panels(
+        model,
+        ComparisonVisits(data.design, (changed,), data.masks, data.dt, data.clocks),
+        (0,),
+        (1,),
+        target_masks=restricted,
+    )
+    assert_array_equal(scored.log_likelihood, other.log_likelihood)
+    assert_array_equal(
+        scored.conditioning_probabilities, other.conditioning_probabilities
+    )
+    # Restricting A as well would discard informative counts at the first/last bin.
+    original = score_static_panels(model, data, (0,), (1,))
+    assert_array_equal(
+        scored.conditioning_probabilities, original.conditioning_probabilities
+    )
+    empty = score_static_panels(
+        model, data, (0,), (1,), target_masks=(np.zeros_like(counts, dtype=bool),)
+    )
+    assert_allclose(empty.log_likelihood, 0, atol=1e-12)
+    assert empty.nats_per_entry is None
+
+
 def test_conditional_target_distribution_is_normalized_and_missing_a_predicts():
     model = MultiMapPlaceFieldModel.from_parameters(
         np.log([[[1.0, 5.0]], [[2.0, 8.0]]]), [[0.9, 0.1], [0.2, 0.8]], [0.4, 0.6], 0.1

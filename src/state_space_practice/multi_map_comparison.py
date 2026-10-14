@@ -110,6 +110,11 @@ class ComparisonVisits:
             "visit_ids",
             "timestamps",
             "geometry_epochs",
+            "expression_clocks",
+            "route_ids",
+            "task_phases",
+            "trial_blocks",
+            "available_adjacencies",
             "visit_features",
             "matching_confidence",
         ):
@@ -191,7 +196,11 @@ class ConditionalPrediction:
 
 
 def panel_masks(
-    data: ComparisonVisits, conditioning: tuple[int, ...], target: tuple[int, ...]
+    data: ComparisonVisits,
+    conditioning: tuple[int, ...],
+    target: tuple[int, ...],
+    *,
+    target_masks: tuple[NDArray[np.bool_], ...] | None = None,
 ) -> tuple[tuple[NDArray[np.bool_], ...], tuple[NDArray[np.bool_], ...]]:
     """Disjoint registered-cell panels; original missingness stays missing."""
     if (
@@ -211,7 +220,18 @@ def panel_masks(
     a, union = np.zeros(data.n_neurons, bool), np.zeros(data.n_neurons, bool)
     a[list(conditioning)] = True
     union[list((*conditioning, *target))] = True
-    return tuple(m & a for m in data.masks), tuple(m & union for m in data.masks)
+    a_masks = tuple(m & a for m in data.masks)
+    if target_masks is None:
+        return a_masks, tuple(m & union for m in data.masks)
+    if len(target_masks) != len(data.masks) or any(
+        np.asarray(tm).shape != m.shape or np.asarray(tm).dtype != np.bool_
+        for tm, m in zip(target_masks, data.masks, strict=True)
+    ):
+        raise ValueError("One Boolean target mask on each visit/neuron axis required")
+    return a_masks, tuple(
+        ma | (m & union & tm)
+        for ma, m, tm in zip(a_masks, data.masks, target_masks, strict=True)
+    )
 
 
 def score_static_panels(
@@ -221,6 +241,7 @@ def score_static_panels(
     target: tuple[int, ...],
     *,
     initial_probabilities: FloatArray | None = None,
+    target_masks: tuple[NDArray[np.bool_], ...] | None = None,
 ) -> ConditionalPrediction:
     """Exact log p(A,B)-log p(A), with a fresh prior at each real visit.
 
@@ -236,7 +257,9 @@ def score_static_panels(
         or model.dt != data.dt
     ):
         raise ValueError("Fitted fields must match visit neuron/basis/bin-width axes")
-    a_masks, union_masks = panel_masks(data, conditioning, target)
+    a_masks, union_masks = panel_masks(
+        data, conditioning, target, target_masks=target_masks
+    )
     priors = (
         np.broadcast_to(
             np.asarray(model.init_map_prob_), (len(data.design), model.n_maps)
@@ -518,6 +541,7 @@ class VisitMapReference:
         target: tuple[int, ...],
         *,
         visit_features: FloatArray | None = None,
+        target_masks: tuple[NDArray[np.bool_], ...] | None = None,
     ) -> ConditionalPrediction:
         pi = None
         if self.initial_regression is not None:
@@ -527,7 +551,12 @@ class VisitMapReference:
                 )
             pi = self.initial_regression.predict(visit_features)
         return score_static_panels(
-            self.model, data, conditioning, target, initial_probabilities=pi
+            self.model,
+            data,
+            conditioning,
+            target,
+            initial_probabilities=pi,
+            target_masks=target_masks,
         )
 
 
@@ -572,15 +601,24 @@ class LocalMapReference:
         data: ComparisonVisits,
         conditioning: tuple[int, ...],
         target: tuple[int, ...],
+        *,
+        target_masks: tuple[NDArray[np.bool_], ...] | None = None,
     ) -> ConditionalPrediction:
-        panel_masks(data, conditioning, target)
+        panel_masks(data, conditioning, target, target_masks=target_masks)
         value, entries, spikes = 0.0, 0, 0
         for group, model in zip(self.groups, self.models, strict=True):
             a = tuple(i for i, n in enumerate(group) if n in conditioning)
             b = tuple(i for i, n in enumerate(group) if n in target)
             if not b:
                 continue
-            score = score_static_panels(model, data.take_neurons(group), a, b)
+            local_masks = (
+                None
+                if target_masks is None
+                else tuple(m[:, group] for m in target_masks)
+            )
+            score = score_static_panels(
+                model, data.take_neurons(group), a, b, target_masks=local_masks
+            )
             value += score.log_likelihood
             entries += score.observed_target_entries
             spikes += score.target_spikes

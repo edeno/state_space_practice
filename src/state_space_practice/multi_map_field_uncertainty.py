@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import dataclass
+from itertools import permutations
 from typing import Any
 
 import jax
@@ -22,7 +23,7 @@ from scipy.stats import multivariate_normal
 from state_space_practice.fitted_state import is_set
 from state_space_practice.multi_map_comparison import ComparisonVisits, panel_masks
 from state_space_practice.multi_map_place_field import MultiMapPlaceFieldModel
-from state_space_practice.utils import hmm_forward_backward
+from state_space_practice.utils import _hmm_logsumexp, hmm_forward_backward
 
 FloatArray = NDArray[np.float64]
 
@@ -91,6 +92,30 @@ def _sequence_statistics(
             - jax.scipy.special.gammaln(yy[..., None] + 1)
         )
         ell = jnp.sum(jnp.where(jnp.asarray(mask)[..., None], terms, 0), axis=1)
+        if data.metadata.get("field_probability_algorithm", "sequential") == "parallel":
+            # Exact scaled log-semiring product. Safe unreachable sums also
+            # preserve derivatives for identity/zero-probability transitions.
+            def product(
+                left: tuple[jax.Array, jax.Array], right: tuple[jax.Array, jax.Array]
+            ) -> tuple[jax.Array, jax.Array]:
+                x, sx = left
+                y, sy = right
+                matrix = _hmm_logsumexp(
+                    x[..., :, :, None] + y[..., None, :, :], axis=-2
+                )
+                shift = jnp.max(matrix, axis=(-2, -1))
+                return matrix - shift[..., None, None], sx + sy + shift
+
+            operators = loga[None] + ell[:, None, :]
+            operators = operators.at[0].set(
+                jnp.broadcast_to(logpi[None] + ell[0], loga.shape)
+            )
+            matrices, scales = jax.lax.associative_scan(
+                product, (operators, jnp.zeros(len(ell)))
+            )
+            alpha = matrices[-1, 0]
+            total = total + scales[-1] + _hmm_logsumexp(alpha, axis=0)
+            continue
         alpha = logpi + ell[0]
 
         def forward(previous: jax.Array, emission: jax.Array) -> tuple[jax.Array, None]:
@@ -180,14 +205,16 @@ def drift_modes(
     spatial_rank: int,
     spatial_operator: FloatArray | None = None,
     shared: bool = False,
+    map_specific: bool = False,
+    constant_coefficients: FloatArray | None = None,
 ) -> FloatArray:
     """Training-only deformation directions in fixed coefficient coordinates.
 
     Spatial deformations use periodic derivatives or a supplied geometry operator;
     directional modes change each neuron's heading modulation. One amplitude per
-    neuron drives all of its map templates. ``shared=True`` uses one population
-    amplitude instead. Shared gain is a single population nuisance. Independent
-    per-map amplitudes require separately supplied modes.
+    neuron drives all of its map templates by default. ``map_specific=True``
+    creates independent columns for each map. ``shared=True`` uses one
+    population amplitude. Shared gain is a single population nuisance.
     """
     n, b, _ = weights.shape
     if kind not in ("spatial", "directional", "gain") or not 1 <= spatial_rank <= b:
@@ -195,7 +222,16 @@ def drift_modes(
     rank = 1 if kind == "gain" else n
     modes = np.zeros((*weights.shape, rank))
     if kind == "gain":
-        modes[:, :spatial_rank, :, 0] = 1
+        constant = (
+            np.ones(spatial_rank)
+            if constant_coefficients is None
+            else np.asarray(constant_coefficients)
+        )
+        if constant.shape != (spatial_rank,) or not np.isfinite(constant).all():
+            raise ValueError(
+                "Finite physical constant direction on the spatial basis required"
+            )
+        modes[:, :spatial_rank, :, 0] = constant[None, :, None]
     else:
         for neuron in range(n):
             if kind == "spatial":
@@ -220,6 +256,13 @@ def drift_modes(
         norm = float(np.sqrt(np.mean(modes**2)))
         if norm > 1e-8:
             modes /= norm
+    if map_specific and weights.shape[-1] > 1:
+        independent = np.zeros((*weights.shape, modes.shape[-1] * weights.shape[-1]))
+        for state in range(weights.shape[-1]):
+            independent[
+                :, :, state, state * modes.shape[-1] : (state + 1) * modes.shape[-1]
+            ] = modes[:, :, state]
+        return independent
     return modes
 
 
@@ -258,6 +301,7 @@ class GaussianIntegral:
     proposal_modes: int
     samples: FloatArray
     normalized_weights: FloatArray
+    log_normalized_weights: FloatArray
 
 
 def affine_prior_proposal(
@@ -421,6 +465,7 @@ def gaussian_importance_integral(
         len(modes),
         samples,
         normalized,
+        log_weights - logsumexp(log_weights),
     )
 
 
@@ -679,21 +724,25 @@ class FieldDriftReference:
         def probabilities(x: jax.Array) -> tuple[tuple[jax.Array, ...], jax.Array]:
             training_weights = self.training_draw_weights(x[:size])
             prediction = jnp.einsum("tb,nbk->tnk", training_z, training_weights[0])
-            normal = jnp.sum(
-                jnp.where(
-                    training_mask[..., None], (prediction - reference_eta) ** 2, 0
-                )
-            ) / jnp.maximum(1, training_mask.sum())
-            reversed_cost = jnp.sum(
-                jnp.where(
-                    training_mask[..., None],
-                    (prediction[..., ::-1] - reference_eta) ** 2,
-                    0,
-                )
-            ) / jnp.maximum(1, training_mask.sum())
-            swap = (self.model.n_maps == 2) & (reversed_cost < normal)
-            ambiguous = (self.model.n_maps == 2) & (
-                jnp.abs(normal - reversed_cost) < 0.04
+            orders = jnp.asarray(list(permutations(range(self.model.n_maps))))
+            costs = jnp.stack(
+                [
+                    jnp.sum(
+                        jnp.where(
+                            training_mask[..., None],
+                            (prediction[..., order] - reference_eta) ** 2,
+                            0,
+                        )
+                    )
+                    / jnp.maximum(1, training_mask.sum())
+                    for order in orders
+                ]
+            )
+            order = orders[jnp.argmin(costs)]
+            ambiguous = (
+                jnp.asarray(False)
+                if self.model.n_maps == 1
+                else jnp.sort(costs)[1] - jnp.min(costs) < 0.04
             )
             initial = self.model.init_map_prob_
             if data.metadata.get("continues_training", False):
@@ -737,7 +786,7 @@ class FieldDriftReference:
                 gamma = hmm_forward_backward(
                     initial, self.model.transition_matrix_, ell
                 ).smoothed_prob
-                result.append(jnp.where(swap, gamma[:, ::-1], gamma))
+                result.append(gamma[:, order])
             return tuple(result), ambiguous
 
         evaluate = jax.jit(jax.vmap(probabilities))
@@ -767,8 +816,9 @@ class FieldDriftReference:
         seed: int = 0,
         min_ess: float = 16,
         collect_state_probabilities: bool = False,
+        target_masks: tuple[NDArray[np.bool_], ...] | None = None,
     ) -> IntegratedPrediction:
-        a, union = panel_masks(data, conditioning, target)
+        a, union = panel_masks(data, conditioning, target, target_masks=target_masks)
         dimension = len(self.posterior_mean) + self.modes.shape[-1] * len(
             field_clocks(data)
         )
@@ -783,14 +833,14 @@ class FieldDriftReference:
         log_jacobian = float(np.log(np.diag(posterior_factor)).sum())
         starts = [np.zeros(dimension)]
         shape = self.model.weights_.shape
-        if shape[-1] > 2:
+        if shape[-1] > 3:
             raise ValueError(
-                "Integrated multi-mode reference currently supports K <= 2"
+                "Integrated multi-mode reference currently supports K <= 3"
             )
-        if shape[-1] == 2:
+        for order in list(permutations(range(shape[-1])))[1:]:
             swapped = self.posterior_mean.copy()
             swapped[: np.prod(shape)] = (
-                swapped[: np.prod(shape)].reshape(shape)[..., ::-1].ravel()
+                swapped[: np.prod(shape)].reshape(shape)[..., order].ravel()
             )
             starts.append(
                 np.r_[

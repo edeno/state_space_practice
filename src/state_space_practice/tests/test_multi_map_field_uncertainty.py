@@ -564,3 +564,49 @@ def test_uncertain_state_average_is_conditioning_only_and_normalized():
     assert_allclose(first.conditioning_probabilities[0].sum(1), 1.0, atol=1e-12)
     assert first.conditioning_probabilities[0].shape == (3, 2)
     assert first.log_likelihood != second.log_likelihood
+
+
+def test_extreme_posterior_weights_remain_available_for_joint_log_scores():
+    # Two equally sized half-prior regions: after training, positive draws have
+    # e^-2000 mass. Query data reverse the preference by e^3000. Floating weights
+    # underflow, but the predictive probability is analytically e^-2000.
+    estimate = gaussian_importance_integral(
+        lambda x: jnp.where(x[0] >= 0, -2000.0, 0.0), 1, draws=4096, seed=2004
+    )
+    log_query = np.where(estimate.samples[:, 0] >= 0, 0.0, -3000.0)
+    score = logsumexp(estimate.log_normalized_weights + log_query)
+    assert abs(score + 2000) < 0.2
+    positive = estimate.samples[:, 0] >= 0
+    assert np.all(estimate.normalized_weights[positive] == 0)
+    assert np.isfinite(estimate.log_normalized_weights[positive]).all()
+
+
+def test_parallel_whole_visit_density_gradient_hessian_and_zero_edges():
+    from dataclasses import replace
+
+    data = tiny_data()
+    parallel = replace(
+        data, metadata=data.metadata | dict(field_probability_algorithm="parallel")
+    )
+    w = jnp.log(jnp.array([[[1.0, 4.0]], [[2.0, 8.0]]]))
+    for transition in (jnp.array([[0.9, 0.1], [0.2, 0.8]]), jnp.eye(2)):
+        for pi in (jnp.array([0.4, 0.6]), jnp.array([1.0, 0.0])):
+
+            def sequential(x):
+                return sequence_log_probability(
+                    data, x.reshape(w.shape), transition, pi
+                )
+
+            def concurrent(x):
+                return sequence_log_probability(
+                    parallel, x.reshape(w.shape), transition, pi
+                )
+
+            x = w.ravel()
+            assert_allclose(concurrent(x), sequential(x), atol=1e-12)
+            assert_allclose(
+                jax.grad(concurrent)(x), jax.grad(sequential)(x), atol=1e-12
+            )
+            assert_allclose(
+                jax.hessian(concurrent)(x), jax.hessian(sequential)(x), atol=1e-11
+            )
