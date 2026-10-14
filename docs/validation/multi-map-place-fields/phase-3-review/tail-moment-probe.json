@@ -1,0 +1,51 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "review_id": "phase3-reference-tail-moment-20261014",
+  "precision": 0.5,
+  "exposure": 4.0,
+  "training_mode": -1.605811996320301,
+  "training_curvature": 1.3029059981599898,
+  "exact_tail_variance_in_reference": 2.6058119963199795,
+  "largest_proposal_component_variance": 1.05,
+  "required_proposal_variance_for_finite_second_moment": 1.3029059981599898,
+  "second_moment_quadratic_coefficient": 0.09243293673166808,
+  "second_moment_is_infinite": true,
+  "training_normalizer_omitted": "Constant only; cannot change divergence",
+  "negative_tail": [
+    {
+      "x": -5.0,
+      "theta": -5.986208893056989,
+      "log_target": -10.36653762266336,
+      "log_proposal": -12.892564898382496,
+      "log_second_moment_integrand": -7.8405103469442246
+    },
+    {
+      "x": -10.0,
+      "theta": -10.366605789793677,
+      "log_target": -28.26456546383224,
+      "log_proposal": -48.65726946033729,
+      "log_second_moment_integrand": -7.871861467327193
+    },
+    {
+      "x": -20.0,
+      "theta": -19.127399583267053,
+      "log_target": -92.86216442416398,
+      "log_proposal": -191.52487628543088,
+      "log_second_moment_integrand": 5.800547437102921
+    },
+    {
+      "x": -40.0,
+      "theta": -36.6489871702138,
+      "log_target": -337.18487585056636,
+      "log_proposal": -762.9534560357091,
+      "log_second_moment_integrand": 88.5837043345764
+    },
+    {
+      "x": -80.0,
+      "theta": -71.6921623441073,
+      "log_target": -1286.3393460934021,
+      "log_proposal": -3048.6677417499945,
+      "log_second_moment_integrand": 475.9890495631903
+    }
+  ]
+}

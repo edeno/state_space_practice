@@ -1,0 +1,42 @@
+{
+  "reviewer": "/root/phase2_independent_review",
+  "review_id": "phase3-shared-support-followup-20261014",
+  "source_hashes": {
+    "frozen_9905b49": "ef48530362e195e82bddd6f6e66ff304cb42503b89db195a73575168538f52bd",
+    "current_working_tree": "4b57a9c7d555713e4fe3321bc17c7c8674d504be86adb79b186935217f29d896"
+  },
+  "fixture": "Map0 only location0, map1 only location32; each has two training visits and twenty seconds per target cell",
+  "final_entries": 200,
+  "frozen_assigned_map_support": {
+    "map_qualified_target_entries": 200,
+    "primary_target_entries": 200,
+    "fraction": 1.0,
+    "minimum_fraction": 0.8,
+    "minimum_entries": 100,
+    "training_map_supported_cells": 4
+  },
+  "corrected_cross_map_support": {
+    "map_qualified_target_entries": 0,
+    "assigned_map_qualified_target_entries": 200,
+    "assigned_map_fraction": 1.0,
+    "primary_target_entries": 200,
+    "fraction": 0.0,
+    "minimum_fraction": 0.8,
+    "minimum_entries": 100,
+    "training_map_supported_cells": 4,
+    "training_cross_map_supported_cells": 0,
+    "contrast_support": "all compared maps at the same position and condition"
+  },
+  "same_position_positive_control": {
+    "map_qualified_target_entries": 200,
+    "assigned_map_qualified_target_entries": 200,
+    "assigned_map_fraction": 1.0,
+    "primary_target_entries": 200,
+    "fraction": 1.0,
+    "minimum_fraction": 0.8,
+    "minimum_entries": 100,
+    "training_map_supported_cells": 4,
+    "training_cross_map_supported_cells": 2,
+    "contrast_support": "all compared maps at the same position and condition"
+  }
+}
