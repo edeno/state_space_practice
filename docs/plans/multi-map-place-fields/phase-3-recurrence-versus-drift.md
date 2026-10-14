@@ -2,13 +2,34 @@
 
 [← back to PLAN.md](PLAN.md) · [overview](overview.md#scientific-target-and-literature) · [contracts](shared-contracts.md#scientific-comparison-contract)
 
-**Status: not started.** Deliver a reproducible comparison and evidence report, including
+**Status: bounded implementation and authorized synthetic/J16 study delivered on
+`feature/multi-map-place-fields-reference` after the reviewed Phase 2 merge `74b55af`;
+corrected evaluation/report uses `f32b71a`.** The user selected synthetic validation and J16 smoke;
+chronic biological and full-scale qualification stay open. The
+[analysis protocol](phase-3-analysis-protocol.md) declares information access, controls
+and evaluation rules before final evaluation. Deliver a reproducible comparison and evidence report, including
 negative or inconclusive results. The target is whether earlier population maps return
 and how much apparent field change is explained by changing map occupancy. Selecting
 `K > 1` alone does not establish recurrence, attractor dynamics or memory retrieval.
 Learning and barrier insertion/removal are explicit intervention benchmarks. Their
 sampling, geometry and uncertainty requirements are specified in
 [sampling and barriers](sampling-and-barriers.md); read that design before analysis.
+
+The [bounded evidence report](../../validation/multi-map-place-fields/recurrence-versus-drift/README.md)
+records local circular-heading, fixed-visit/local, evolving directional/spatial/gain,
+within-visit OU gain and coupled joint references, exact conditional neuron-panel
+scores and proper-prior field integration. It retains unresolved numerical/support
+contrasts and the failed physical new-location calibration. The direct return gate
+requires support in both maps at the same context for at least 80% of primary
+entries; primary scores remain pooled-support scores. Strict cross-map-restricted
+rescoring/separation, independent per-map joint drift, learned local groupings,
+barrier removal/reintroduction and neural prediction of future learning remain open.
+This bounded implementation does not satisfy all broader scientific exit gates or
+authorize biological map-count interpretation in Phase 4.
+All 126 CPU records and both A100 allocation-budget comparisons completed. There
+is one positive procedure flag in 108 primary records and two in six clean controls;
+all remaining records are unresolved. This is an inconclusive low-power pilot,
+not validated negative controls or evidence of biological recurrence.
 
 **Primary application:** complex environments and chronic recordings with thousands
 of simultaneous units. Follow the

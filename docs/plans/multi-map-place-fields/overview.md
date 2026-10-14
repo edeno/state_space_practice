@@ -2,7 +2,7 @@
 
 [← back to PLAN.md](PLAN.md)
 
-**Current status, 2026-10-13:** Phase 1's static single-session model and Phase 1a's
+**Current status, 2026-10-14:** Phase 1's static single-session model and Phase 1a's
 stable bidirectional fields are implemented and independently reviewed on
 `feature/multi-map-place-fields-reference` (`25f1bd5`, `876b47c`). See the
 [phase-status table](PLAN.md), [supported API](../../multi-map-place-fields.md),
@@ -16,12 +16,21 @@ preserving pauses and retaining the lack of a selected-model test improvement.
 Phase 1b event/history transitions are implemented on
 `feature/multi-map-event-transitions` and independently reviewed (`cb91278`, `20353d2`). The user
 approved extracting the shared prerequisite separately; other switching-family
-integrations remain open. Phases 2, 3 and 4 have not started. Phase 2's masks, visits and
-streamed fitting are next; the general 2D
-heading/local-direction adapter remains in phase 3.
-Static-field state inference is exact conditional on fitted parameters; field
-uncertainty, biological mechanism discrimination and chronic-scale execution
-remain open.
+integrations remain open. Phase 2's masked visits, streamed fitting and restart
+implementation has merged into the original branch at `74b55af` after remediation
+and independent approval; physical 24 GB and full chronic resource gates remain open.
+Phase 3's bounded local-heading, visit/local/drift/gain and uncertain-field references
+are committed at `ba6396b`, with corrected frozen workflows at `f32b71a`.
+The user authorized synthetic evaluation and J16 smoke without a chronic
+biological recording. The [bounded report](../../validation/multi-map-place-fields/recurrence-versus-drift/README.md)
+delivers 126 CPU records, two A100 allocation-budget comparisons and calibration;
+the primary study is largely unresolved (one positive procedure flag in 108,
+versus two in six clean controls). J16 supplies no mechanism conclusion.
+Phase 4 is not started. Static-field state inference is exact
+conditional on fitted parameters. Independent quadrature, proper-prior tail controls
+and native selected-model seed/budget audits qualify the bounded integrated reference;
+finite-dimensional mode coverage is still a limitation. Physical new-space
+calibration and biological/chronic mechanism discrimination remain open.
 
 A population-level switching model of spatial maps. At each time bin a shared discrete
 state `s_t ∈ {1..K}` selects which of `K` maps generates spikes at the animal's *actual*

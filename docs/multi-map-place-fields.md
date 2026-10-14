@@ -455,7 +455,8 @@ with chronological training, validation and untouched test data. A stationary
 contrast improves some conditional stationary scores but does not improve the
 selected model's overall test score or remove its extra states in this pilot.
 Tracking was smoothed upstream; the report makes no raw-data prospective claim.
-Multiple disjoint visits still require Phase 2, and general heading remains Phase 3.
+Phase 2 supports disjoint visits with explicit boundaries. The Phase 3 analysis
+adapter below supplies local circular heading for more general geometries.
 
 ## Behavior alignment
 
@@ -522,3 +523,30 @@ extrapolation into unvisited regions.
 The [implementation plan](plans/multi-map-place-fields/PLAN.md) separates
 directionality, chronic masked fitting, mechanism comparisons, and unknown-count
 inference from this static single-session API.
+
+## Bounded mechanism comparison references
+
+Phase 3 adds analysis modules that compare mechanisms on chronological visits and
+known held-out cells. `place_field_heading.HeadingDesign` builds position × circular
+heading interactions, stationary spatial contrasts and a speed term normalized
+on training observations. Unknown movement rows are masked rather than coded as
+stationary. `multi_map_comparison.ComparisonVisits` keeps per-neuron masks, clocks
+and real boundaries; `score_static_panels` computes the exact joint sequence ratio
+`log p(A,B) - log p(A)` with A-only map probabilities. `VisitMapReference` restricts
+each visit to one map, and `LocalMapReference` supplies independent or declared
+small-group map processes.
+
+`multi_map_field_uncertainty.FieldDriftReference` integrates a shared field draw and
+Brownian/OU drift trajectory across the complete sequences. Proper priors and exact
+training-density correction accompany the Laplace sampling proposal. Low ESS,
+nonconverged proposals, ambiguous labels and excessive estimated integration error
+remain unresolved. The default joint deformation couples a neuron's map templates;
+it does not establish independent per-map drift. This reference is deliberately
+limited to small problems and empirically fitted transition parameters.
+
+Use [the frozen mechanism workflow](../notebooks/multi_map_mechanism_validation.py)
+and [the evidence report](validation/multi-map-place-fields/recurrence-versus-drift/README.md)
+for the comparison protocol, simulation controls and scope. These references are
+retrospective conditional prediction, not forecasts that use no later conditioning
+activity. They do not establish biological recurrence, calibrated extrapolation
+to new physical space or chronic comparator throughput.

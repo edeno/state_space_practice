@@ -1,9 +1,15 @@
 # Multi-Map Place Fields Implementation Plan
 
-**Status updated 2026-10-13:** Phases 1 and 1a are complete and independently reviewed
+**Status updated 2026-10-14:** Phases 1 and 1a are complete and independently reviewed
 on `feature/multi-map-place-fields-reference`; Phase 1b is complete and independently reviewed on
-`feature/multi-map-event-transitions`; Phase 2 implementation is delivered on `feature/multi-map-long-recordings`, with
-resource/review qualification open; phases 3 and 4 remain open.
+`feature/multi-map-event-transitions`; Phase 2 implementation from `feature/multi-map-long-recordings`
+has merged into the original multi-map branch at `74b55af`, with resource qualification
+open. Phase 3's bounded implementation is in `ba6396b`; corrected frozen validation
+uses `f32b71a`, including shared-map support and proper-prior proposal repairs.
+The user authorized synthetic validation and J16 smoke. The bounded study and
+[evidence report](../../validation/multi-map-place-fields/recurrence-versus-drift/README.md)
+are delivered; broader scientific and resource gates remain open.
+Phase 4 is not started.
 Phase 1b's shared primitive is in `cb91278` and its fitting/covariate implementation
 is in `20353d2`; the [transition report](../../validation/multi-map-place-fields/event-transitions/README.md)
 records frozen controls, retained failures and completion review (`10d7643`).
@@ -19,7 +25,7 @@ records the frozen comparison and final review.
 | [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional and explicit stationary spatial contrasts, causal movement validity, condition-specific support/predictions, frozen simulation comparisons and restricted read-only J16 route pilot. |
 | [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Complete; independently reviewed | Shared prerequisite extracted with user approval; optional EM/SGD event/history transitions, causal timing, frozen controls and J16 API smoke. |
 | [2 — Long recordings](phase-2-long-recording-support.md) | Implementation delivered and independently approved; resource qualification open | Masked independent visits, replayable readers, exact sequential/parallel chunk HMM, streamed EM, support and durable restart. All review findings are fixed; 61 CPU/A100 checks and 2,737 broad checks pass. Physical 24 GB and full chronic ladder remain open. |
-| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Not started | Direction/heading and drift/local-change/gain competitors, recurrence tests, field uncertainty and small joint prototypes. |
+| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Bounded implementation and authorized synthetic/J16 study delivered; broader qualification open | 126 CPU records, two A100 allocation-budget comparisons, calibration and read-only J16. Primary 1/108 positive procedure flags; clean control 2/6; remaining records unresolved. Physical new-space calibration, chronic biology, strict cross-map rescoring and full-scale gates remain open. |
 | [4 — Unknown repertoire](phase-4-unknown-map-repertoire.md) | Not started | Capped-library count uncertainty and sequential discovery/reactivation after the mechanism-comparison gates. |
 
 The [Phase 2 report](../../validation/multi-map-place-fields/long-recordings/README.md)
@@ -35,6 +41,16 @@ amplitude errors and failed-seed denominators now have direct checks. A fresh
 repaired-source A100 fit of 1,000 units × 1 hour converges in 94.27 s under the
 24 GiB allocation budget; earlier timings retain their archived source identities.
 The review/merge gate is satisfied; resource qualification is still open.
+
+The [Phase 3 report](../../validation/multi-map-place-fields/recurrence-versus-drift/README.md)
+retains all 9,132 candidate attempts, failures and unresolved comparisons under
+corrected freeze `f32b71a`. Its small pilot is inconclusive and low-power, with no
+validated negative controls or biological recurrence claim. The affected suite
+passes 55 CPU/A100 checks; the broad fast suite passes 2,779 tests with one skip.
+Matched-prior field intervals behave reasonably in this tiny control, but physical
+new-location coverage is zero. Independent review verifies integration controls,
+native dimensional stability and report provenance. Phase 4 remains unstarted:
+a descriptive extra static K does not clear its biological interpretation gate.
 
 The [independent completion review](../../validation/multi-map-place-fields/phase-1-review/README.md)
 adds the missing calibration/recovery assertions and records the user-approved
@@ -100,12 +116,12 @@ and exact streamed/chunked EM fitting on `feature/multi-map-long-recordings`. Th
 records numerical checks, dropout recovery, retained unsupported fields and full A100
 fits. Its remaining qualification gates are explicitly open. It integrates the delivered Phase 1a adapter
 across invalid-direction gaps without joining observations across excluded time.
-The existing spatial model accepts 2D coordinates; continuous 2D travel heading
-and local edge-direction interactions remain the phase-3 extension. Per-direction
+The existing spatial model accepts 2D coordinates; Phase 3 adds local circular
+heading interactions with explicit stationary coding and unknown-heading masks. Per-direction
 coverage is required before interpreting additional latent states as additional maps.
 
 **Still open:** physical 24 GB and full chronic-ladder qualification, checkpointed large-data SGD,
-evolving directional/heading and drifting competitors, calibrated field uncertainty, Bayesian count
+full-scale evolving directional/drifting competitors, calibrated physical new-space uncertainty, Bayesian count
 uncertainty and sequential discovery. The simulation report already shows that
 static extra maps can approximate drift/local changes. The real-data smoke and
 fixed-K selection do not identify biological map count or validate those mechanisms.
