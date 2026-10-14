@@ -1,0 +1,26 @@
+{
+  "review_id": "phase3-pre-freeze-review-20261014",
+  "reviewer": "/root/phase2_independent_review",
+  "base_commit": "74b55af",
+  "recorded_at_utc": "2026-10-14T06:23:46.319893+00:00",
+  "qualification": "Corrected pre-freeze development snapshot after independent review: 51 targeted tests and four review scripts pass. This does not establish final dimensional mode coverage, updated assembled positive controls, a frozen final ensemble or J16 runtime evidence.",
+  "source_hashes": {
+    "docs/plans/multi-map-place-fields/phase-3-analysis-protocol.md": "1092356d68fa1eb8046a783d1d81b583c2820f33385b8ecd9091aa08e7640a23",
+    "docs/validation/multi-map-place-fields/phase-3-review/independent_integrals.py": "c06de3ea8e7efba07c6deda31546f5050074e4f1489dc205d791db826f169d5a",
+    "docs/validation/multi-map-place-fields/phase-3-review/independent_numerics.py": "c4626f626744c239abd117dbc0c88880cda7b237a26aff5a5450bba0ed36d4ad",
+    "docs/validation/multi-map-place-fields/phase-3-review/independent_ou.py": "119f07770365d7f77f216654940df7c19de6e689dd78f2b7b283ade54ae2bc8b",
+    "docs/validation/multi-map-place-fields/phase-3-review/independent_states.py": "d9068dd8a8505f1931f01df05ce0c8f5bae8f8a65c359b4d56037670921965c3",
+    "notebooks/multi_map_field_calibration.py": "097fa88f9b244de659dea45989b62f525691d6e9fecc43e7d8f39aed4dd71996",
+    "notebooks/multi_map_mechanism_validation.py": "ef48530362e195e82bddd6f6e66ff304cb42503b89db195a73575168538f52bd",
+    "notebooks/multi_map_phase3_j16_smoke.py": "1342cc27cbc5ad630371b1e8dca4081ee720565afba0dbda98352944573e1655",
+    "notebooks/multi_map_state_calibration.py": "1345d9f8280b7fbd242520e82e8ec853a1b44dbe75689fb5988dba0b575ca812",
+    "src/state_space_practice/multi_map_comparison.py": "14668b7e264fdad9f813e1fe18e03c8dcd1dd4c58254e4ef8e8b161ed3b12c73",
+    "src/state_space_practice/multi_map_field_uncertainty.py": "29ead86135d3dc81c994a36c1831c6dfd29ba2d7de2e372921fcc11527f493a3",
+    "src/state_space_practice/place_field_heading.py": "4ed6e8318ce5e1029379c6d9fd8b2de23e313fcfb1f6827dd8f5840b22580144",
+    "src/state_space_practice/simulate/recurrence_mechanisms.py": "8d825b20d4ab4a975cf543bf6ca8dc05a2466f773b1d7d3e5b7275944b38d0f5",
+    "src/state_space_practice/tests/test_mechanism_analysis.py": "095a7c47455ca407a8b5af17e81b8bfcc5606c4b39199575bc409430448030e1",
+    "src/state_space_practice/tests/test_multi_map_comparison.py": "d405b61f8e0fa8b527cd94acf4dab1dca1ed4480c5a09050193486a8310b7b12",
+    "src/state_space_practice/tests/test_multi_map_field_uncertainty.py": "66b3ea2b18da6e67512909dca810d63419ecf0033435ceabb97e9aa9a5c109a6",
+    "src/state_space_practice/tests/test_recurrence_mechanisms.py": "228e3966a441aae8460a0bd5788c553eeafdbbc8cc2ad3421423744d8bc6c862"
+  }
+}

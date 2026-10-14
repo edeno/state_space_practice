@@ -1,0 +1,23 @@
+{
+  "review_id": "phase3-development-review-20261014",
+  "reviewer": "/root/phase2_independent_review",
+  "base_commit": "74b55af",
+  "recorded_at_utc": "2026-10-14T05:24:22.268385+00:00",
+  "qualification": "Working-tree review snapshot after independent checks; ongoing development remains unfrozen. Hashes do not establish a final ensemble or J16 runtime result.",
+  "source_hashes": {
+    "src/state_space_practice/multi_map_comparison.py": "b808e257a00a5b6573893e0932dc4c9ab921670e99144f222448d93270cbce7d",
+    "src/state_space_practice/multi_map_field_uncertainty.py": "ae2d2c131a3dbabfea813c6c8e05daebe944920464e20338c96afa0bf447060d",
+    "src/state_space_practice/place_field_heading.py": "4ed6e8318ce5e1029379c6d9fd8b2de23e313fcfb1f6827dd8f5840b22580144",
+    "src/state_space_practice/simulate/recurrence_mechanisms.py": "ae1b36be17fe5601a071a78f397181b7ca94e72967880d4e709c5345218dae93",
+    "src/state_space_practice/tests/test_multi_map_comparison.py": "d405b61f8e0fa8b527cd94acf4dab1dca1ed4480c5a09050193486a8310b7b12",
+    "src/state_space_practice/tests/test_multi_map_field_uncertainty.py": "9871bb34bdc589ddf65136d95d6c1f962fae6a83bf62ff9cb1f473cabad0eddd",
+    "src/state_space_practice/tests/test_recurrence_mechanisms.py": "87e98cbb3ef7b9b7169aacf3e6d15e5af9d0b3297ce35385e8dbe3a59be415a4",
+    "src/state_space_practice/tests/test_mechanism_analysis.py": "7cf528334487985f192ff84a8392759d1b70829af42b479e9008c542d35b700e",
+    "notebooks/multi_map_mechanism_validation.py": "dc57799cb3a5128968ace0b559f01e886887ee8415ac08b7c6bb1fc674a457f2",
+    "notebooks/multi_map_state_calibration.py": "1345d9f8280b7fbd242520e82e8ec853a1b44dbe75689fb5988dba0b575ca812",
+    "notebooks/multi_map_field_calibration.py": "097fa88f9b244de659dea45989b62f525691d6e9fecc43e7d8f39aed4dd71996",
+    "notebooks/multi_map_phase3_j16_smoke.py": "1342cc27cbc5ad630371b1e8dca4081ee720565afba0dbda98352944573e1655",
+    "docs/plans/multi-map-place-fields/phase-3-analysis-protocol.md": "1092356d68fa1eb8046a783d1d81b583c2820f33385b8ecd9091aa08e7640a23",
+    "docs/validation/multi-map-place-fields/phase-3-review/independent_integrals.py": "eca5ccc1a42d1ed1b71ea504f2947c8b1ef9c2337e6cfa3ac940213cf4dd0704"
+  }
+}
