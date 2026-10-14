@@ -48,7 +48,7 @@ field tests passed 18 tests; local/simulation controls passed 27. Mypy passed 76
 package source files. Later source changes will receive the appropriate targeted
 checks before the final freeze.
 
-The scale ladder is frozen and running on breeze under the user's four-hour per-fit,
+The scale ladder is frozen on breeze under the user's four-hour per-fit,
 64 GiB host-RSS limits. [Scale manifests](../../validation/multi-map-place-fields/full-phase3/)
 keep each comparator in its own monitored process. Sourcefreeze1's high-rank
 initialization-window failures are retained; sourcefreeze2 fixes the deterministic
@@ -64,9 +64,51 @@ saved 66 forecasts with no numerical failures; that is numerical qualification,
 not an ensemble calibration pass. The immutable read-only J16 smoke completed in 141 seconds
 with the provisional 0.1–10 Hz panel; it remains single-session evidence.
 
-The final source snapshot is now frozen and running on breeze (archive `7c7faec8…885ef7`): 208 reference records and 20 qualification jobs. broad mechanism, barrier,
+The final source snapshot is frozen on breeze (archive `7c7faec8…885ef7`): 208 reference records and 20 qualification jobs. Broad mechanism, barrier,
 parameter and crossed-interaction cells have two recording seeds; the powered
 control and held-out regimes have six. These are modest replication budgets and
-cannot certify rare false-positive rates. The reference and first-visit/calibration/resolution ensembles are running. The largest pre-freeze K=3 joint validation audit failed convergence (gradient 0.0447 at its iteration limit); this is retained as an unmet numerical qualification gate without final retuning. The first 9 references and 3 qualification jobs keep their original monitored executions; the disjoint remaining 199/17 jobs use bounded BLAS/OpenMP threading to reduce CPU oversubscription. All 228 jobs and numerical source remain unchanged. JAX still creates large OS thread pools. The complete collected report and independent completion review remain required. Phase 3 is not yet complete.
+cannot certify rare false-positive rates. The ensembles are incomplete; new dispatch is now paused as recorded below. The largest pre-freeze K=3 joint validation audit failed convergence (gradient 0.0447 at its iteration limit); this is retained as an unmet numerical qualification gate without final retuning. The first 9 references and 3 qualification jobs keep their original monitored executions; the disjoint remaining 199/17 jobs use bounded BLAS/OpenMP threading to reduce CPU oversubscription. All 228 jobs and numerical source remain unchanged. JAX still creates large OS thread pools. The complete collected report and independent completion review remain required. Phase 3 is not yet complete.
 
 The preserved large indexed-Gamma runs receive complete context indices even in tracking gaps. They are known-context count-resource diagnostics; their prior-birth law does not qualify a missing-position scientific comparison. Dense measured-context controls exclude unknown contexts. This distinction and the large Gaussian-reference capability caps remain explicit scale evidence limitations.
+
+## CPU restriction and remaining work, 2026-10-14
+
+The user reported excessive breeze CPU use. All eight identified Phase 3 queue
+dispatchers are stopped, including development queues. Active monitored fits remain
+running and preserve their progress. At 16:15 UTC their existing threads were
+restricted to the same eight CPUs, 88–95; a subsequent check of 19,338 live threads
+found none outside that set. Other users' processes were not changed. The
+[CPU restriction receipt](../../validation/multi-map-place-fields/full-phase3/cpu-restriction-status.json)
+records the preserved remote receipts and this status snapshot.
+
+| Workload | Declared | Complete or terminal | Active at pause | Queued at pause |
+| --- | ---: | ---: | ---: | ---: |
+| Reference recordings | 208 | 0 complete | 27 | 181 |
+| Numerical/calibration/resolution qualification | 20 | 15 complete | 3 | 2 |
+| Scale family jobs, including corrected-source reruns | 30 | 20 terminal: 17 completed, 3 failed/capped | 6 | 4 |
+
+Counts were collected around 16:13 UTC and describe whole recording/job receipts,
+not individual candidate fits. Active reference recordings have substantial
+partial candidate progress, but no complete recording result yet. The declared
+reference matrix contains about 20,000 candidate evaluations. The scale count
+includes preserved failed-source jobs and their fresh corrected counterparts;
+terminal failures do not imply a scientific qualification pass. Stopped dispatcher
+parents may need terminal child receipts reconciled before final collection.
+
+The implementation, targeted tests and development reviews are largely finished.
+The main remaining cost is the reference ensemble, followed by unfinished
+qualification/scale jobs, final aggregation/figures and independent completion
+review. The largest joint numerical gate remains failed. A fit-free independent
+oracle support audit also found inadequate final support in late barrier seed 2200
+(75.8%) and held-out rank-10 seeds 2300/2301 (73.8%/75.5%) under the 80% support
+criterion. These truth-state exposure diagnostics do not establish fitted recovery;
+the frozen failures must remain. A separate adequately covered positive control
+would be needed to distinguish a coverage limitation from insufficient model power.
+No supplemental benchmark has been dispatched.
+
+Existing wall budgets continue while fits share the CPU restriction. Any subsequent
+timeouts or timing measurements must record these constrained conditions; they
+cannot be treated as unrestricted-device feasibility measurements. No ETA is
+established under the new restriction. Keep broad dispatch paused while addressing
+numerical/coverage qualification and selecting a sustainable concurrency limit.
+No evaluation scope has been silently removed or declared complete.
