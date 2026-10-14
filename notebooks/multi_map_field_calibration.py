@@ -23,6 +23,7 @@ from state_space_practice import MultiMapPlaceFieldModel
 from state_space_practice.multi_map_comparison import ComparisonVisits
 from state_space_practice.multi_map_field_uncertainty import (
     FieldDriftReference,
+    affine_prior_proposal,
     gaussian_importance_integral,
     sequence_log_probability,
 )
@@ -79,8 +80,16 @@ def calibrate(seed, mismatch):
             + jacobian
         )
 
+    defensive_mean, defensive_factor = affine_prior_proposal(
+        ref.posterior_mean, factor, len(ref.posterior_mean)
+    )
     integral = gaussian_importance_integral(
-        correction, len(ref.posterior_mean), draws=4096, seed=seed + 991
+        correction,
+        len(ref.posterior_mean),
+        draws=4096,
+        seed=seed + 991,
+        defensive_mean=defensive_mean,
+        defensive_cholesky=defensive_factor,
     )
     samples = ref.posterior_mean[None] + integral.samples @ factor.T
     coefficients = np.einsum(
@@ -129,7 +138,7 @@ def calibrate(seed, mismatch):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--first-seed", type=int, default=1200)
+    parser.add_argument("--first-seed", type=int, default=1400)
     args = parser.parse_args()
     results = []
     for seed in range(args.first_seed, args.first_seed + 6):
@@ -159,6 +168,7 @@ def main():
         prior_precision=[[1.5, -0.5], [-0.5, 1.5]],
         draws=4096,
         nominal_interval=0.95,
+        defensive_proposal="original proper training prior in affine reference coordinates",
         source_hashes={
             str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources
         },

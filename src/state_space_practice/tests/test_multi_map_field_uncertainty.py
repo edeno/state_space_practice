@@ -16,6 +16,7 @@ from state_space_practice.multi_map_comparison import (
 )
 from state_space_practice.multi_map_field_uncertainty import (
     FieldDriftReference,
+    affine_prior_proposal,
     checked_covariance,
     gaussian_importance_integral,
     sequence_log_probability,
@@ -31,6 +32,61 @@ def tiny_data():
         0.2,
         np.array([0.0, 2.0]),
     )
+
+
+def test_affine_prior_draws_recover_original_training_and_future_innovations():
+    mean = np.array([1.5, -0.8])
+    factor = np.array([[0.3, 0.0], [0.2, 0.7]])
+    center, prior_factor = affine_prior_proposal(mean, factor, 4)
+    noise = np.random.default_rng(1301).normal(size=(100, 4))
+    reference = center + noise @ prior_factor.T
+    assert_allclose(mean + reference[:, :2] @ factor.T, noise[:, :2], atol=1e-14)
+    assert_allclose(reference[:, 2:], noise[:, 2:], atol=1e-14)
+
+
+def test_defensive_field_prior_bounds_weights_for_the_zero_count_tail_failure():
+    from scipy.integrate import quad
+    from scipy.special import lambertw
+    from scipy.stats import norm
+
+    precision, exposure = 0.5, 4.0
+    map_weight = -float(lambertw(exposure / precision).real)
+    mean = np.array([np.sqrt(precision) * map_weight])
+    factor = np.array([[1 / np.sqrt(1 - map_weight)]])
+    center, prior_factor = affine_prior_proposal(mean, factor, 1)
+
+    def corrected_density(x):
+        theta = jnp.asarray(mean) + jnp.asarray(factor) @ x
+        return (
+            -exposure * jnp.exp(theta[0] / np.sqrt(precision))
+            - 0.5 * jnp.sum(theta**2)
+            + 0.5 * jnp.sum(x**2)
+            + np.log(factor[0, 0])
+        )
+
+    integral = gaussian_importance_integral(
+        corrected_density,
+        1,
+        draws=4096,
+        seed=1302,
+        defensive_mean=center,
+        defensive_cholesky=prior_factor,
+    )
+    # q >= 0.1 * original_prior, and the count probability is <=1. Recover
+    # unnormalized weights from the public normalizer and normalized weights.
+    maximum = integral.normalized_weights.max() * 4096 * np.exp(integral.log_normalizer)
+    assert maximum <= 10 + 1e-10
+    exact = quad(
+        lambda theta: (
+            norm.pdf(theta) * np.exp(-exposure * np.exp(theta / np.sqrt(precision)))
+        ),
+        -12,
+        12,
+        epsabs=1e-11,
+    )[0]
+    assert abs(integral.log_normalizer - np.log(exact)) <= 4 * integral.relative_se
+    # The old local/reference mixture is too narrow in this fixture's tail.
+    assert 1 / factor[0, 0] ** 2 > 2 * 1.05
 
 
 def test_joint_sequence_kernel_matches_hmm_and_verified_derivatives():

@@ -260,6 +260,21 @@ class GaussianIntegral:
     normalized_weights: FloatArray
 
 
+def affine_prior_proposal(
+    mean: FloatArray, factor: FloatArray, dimension: int
+) -> tuple[FloatArray, FloatArray]:
+    """Map a proper standard-normal training prior into affine reference coordinates."""
+    size = len(mean)
+    if factor.shape != (size, size) or dimension < size:
+        raise ValueError("Affine training prior dimension mismatch")
+    inverse = np.linalg.solve(factor, np.eye(size))
+    proposal_mean = np.zeros(dimension)
+    proposal_mean[:size] = -inverse @ mean
+    proposal_factor = np.eye(dimension)
+    proposal_factor[:size, :size] = inverse
+    return proposal_mean, proposal_factor
+
+
 def gaussian_importance_integral(
     log_likelihood: Any,
     dimension: int,
@@ -268,18 +283,46 @@ def gaussian_importance_integral(
     seed: int = 0,
     max_iter: int = 300,
     starts: tuple[FloatArray, ...] | None = None,
+    defensive_mean: FloatArray | None = None,
+    defensive_cholesky: FloatArray | None = None,
 ) -> GaussianIntegral:
     """Integrate against a standard normal prior using a normalized proposal.
 
     For FieldDriftReference, the supplied integrand includes the exact training
     posterior/reference correction; the reference normal is not the field prior.
 
-    90% mildly inflated Laplace proposal plus 10% standard-normal reference proposal covers reference tails.
+    Use 90% mildly inflated modes and 10% of a declared normalized Gaussian prior
+    proposal. The default defensive component is the standard-normal prior. Affine
+    density-corrected callers must supply their actual prior in reference coordinates;
+    a reference normal alone need not give finite importance-weight variance.
     Adaptation changes the integration proposal only. All density normalizers are
     retained. ESS/error describe this finite estimate and cannot prove mode coverage.
     """
     if dimension < 1 or draws < 32:
         raise ValueError("Positive dimension and at least 32 importance draws required")
+    if (defensive_mean is None) != (defensive_cholesky is None):
+        raise ValueError("Supply both defensive Gaussian mean and Cholesky factor")
+    defensive_center = (
+        np.zeros(dimension)
+        if defensive_mean is None
+        else np.asarray(defensive_mean, float)
+    )
+    defensive_factor = (
+        np.eye(dimension)
+        if defensive_cholesky is None
+        else np.asarray(defensive_cholesky, float)
+    )
+    if (
+        defensive_center.shape != (dimension,)
+        or defensive_factor.shape != (dimension, dimension)
+        or not np.isfinite(defensive_center).all()
+        or not np.isfinite(defensive_factor).all()
+        or np.any(np.diag(defensive_factor) <= 0)
+        or not np.allclose(defensive_factor, np.tril(defensive_factor))
+    ):
+        raise ValueError(
+            "Finite defensive Gaussian with positive triangular factor required"
+        )
 
     def objective(x: jax.Array) -> jax.Array:
         return -jnp.asarray(log_likelihood(x)) + 0.5 * jnp.sum(x * x)
@@ -330,6 +373,8 @@ def gaussian_importance_integral(
     for index, (mean, covariance, _) in enumerate(modes):
         selected = choices == index
         samples[selected] = samples[selected] @ np.linalg.cholesky(covariance).T + mean
+    selected = choices == len(modes)
+    samples[selected] = samples[selected] @ defensive_factor.T + defensive_center
     log_prior = -0.5 * np.sum(samples**2, axis=1) - 0.5 * dimension * np.log(2 * np.pi)
     components = [
         np.log(0.9)
@@ -339,7 +384,15 @@ def gaussian_importance_integral(
             log_mixture_weights, modes, strict=True
         )
     ]
-    log_proposal = logsumexp(np.stack([*components, np.log(0.1) + log_prior]), axis=0)
+    standardized = np.linalg.solve(defensive_factor, (samples - defensive_center).T).T
+    defensive_density = (
+        -0.5 * np.sum(standardized**2, axis=1)
+        - 0.5 * dimension * np.log(2 * np.pi)
+        - np.log(np.diag(defensive_factor)).sum()
+    )
+    log_proposal = logsumexp(
+        np.stack([*components, np.log(0.1) + defensive_density]), axis=0
+    )
     # A bounded vmap batch avoids an (all-draws,time,neuron,map) resident tensor.
     likelihood = jax.jit(jax.vmap(log_likelihood))
     values = np.concatenate(
@@ -721,7 +774,12 @@ class FieldDriftReference:
         )
 
         size = len(self.posterior_mean)
-        posterior_factor = np.linalg.cholesky(self.posterior_covariance)
+        posterior_factor = np.asarray(
+            np.linalg.cholesky(self.posterior_covariance), dtype=np.float64
+        )
+        defensive_mean, defensive_factor = affine_prior_proposal(
+            self.posterior_mean, posterior_factor, dimension
+        )
         log_jacobian = float(np.log(np.diag(posterior_factor)).sum())
         starts = [np.zeros(dimension)]
         shape = self.model.weights_.shape
@@ -779,7 +837,13 @@ class FieldDriftReference:
             return evaluate
 
         first = gaussian_importance_integral(
-            likelihood(a), dimension, draws=draws, seed=seed, starts=tuple(starts)
+            likelihood(a),
+            dimension,
+            draws=draws,
+            seed=seed,
+            starts=tuple(starts),
+            defensive_mean=defensive_mean,
+            defensive_cholesky=defensive_factor,
         )
         joint = gaussian_importance_integral(
             likelihood(union),
@@ -787,6 +851,8 @@ class FieldDriftReference:
             draws=draws,
             seed=seed + 1,
             starts=tuple(starts),
+            defensive_mean=defensive_mean,
+            defensive_cholesky=defensive_factor,
         )
         probabilities, ambiguous = (
             self._integrated_states(data, a, first)
