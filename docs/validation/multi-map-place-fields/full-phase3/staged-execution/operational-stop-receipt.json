@@ -1,0 +1,39 @@
+{
+  "schema": "phase3-staged-operational-stop-v1",
+  "utc": "2026-10-14T16:33:45Z",
+  "reason": "User selected gated staged execution with explicit completion-time budgets; preserve broad-run partials and stop unfinished fits before qualification/timing stages",
+  "stopped_fit_groups": 37,
+  "active_fit_or_monitor_processes": 4,
+  "paused_dispatcher_pids": [
+    974657,
+    1011165,
+    1029563,
+    1046895,
+    1418020,
+    1419275,
+    1695568,
+    1697997
+  ],
+  "reconciled_receipts": 38,
+  "completed_qualification_jobs": 16,
+  "interrupted_reference_jobs": 27,
+  "interrupted_qualification_jobs": 2,
+  "interrupted_scale_jobs": 6,
+  "scope": "Operational interruption, not a numerical convergence or scientific failure. Completed artifacts are preserved; paused dispatchers remain paused.",
+  "raw_receipts": [
+    {
+      "remote_path": "/home/edeno/ssp-phase3-full-20261014/staged-administrative-stop.json",
+      "sha256": "a5306b9a4bf97ef157b7b78f454a844e4c3f45678539e11d879a9349830b9364"
+    },
+    {
+      "remote_path": "/home/edeno/ssp-phase3-full-20261014/staged-reconciliation.json",
+      "sha256": "a20ea9223741dcda6dd180ad3835278869b8697a2d53fc2cee7ba46793a616c6"
+    }
+  ],
+  "collected_archive": {
+    "path": "/private/tmp/ssp-phase3-staged-stop-artifacts.tar.gz",
+    "sha256": "22d086682dbfde14cbb7fd2e294f382985415c1e496a8621a3b607d8e295439f",
+    "files": 313,
+    "bytes": 30515937
+  }
+}

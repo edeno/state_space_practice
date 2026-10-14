@@ -1,0 +1,83 @@
+{
+  "schema": "phase3-staged-execution-v1",
+  "stage_name": "timing-canaries",
+  "kind": "canary",
+  "source_sha256": "5e71f6d3f7d1ae13536aaac0689e3e996231a091b37cc226cfa8ac53ac182e9a",
+  "parent_manifest_path": "../reference-manifest.json",
+  "parent_manifest_sha256": "5d35b6959436a45e2835f7c941f5bc24e97dc585d7790aa73a28e4360e58fde5",
+  "jobs": [
+    {
+      "name": "timing-balanced-positive-seed2100",
+      "case": "timing-balanced-positive",
+      "role": "validation",
+      "seed": 2100,
+      "config": {
+        "scenario": "balanced_return",
+        "n_neurons": 6,
+        "bins_per_visit": 2400,
+        "dt": 0.2,
+        "spatial_rank": 8,
+        "remap_fraction": 1,
+        "observation_corruption": false,
+        "seed": 2100,
+        "evaluation_role": "validation",
+        "case_name": "timing-balanced-positive"
+      },
+      "args": [
+        "--config",
+        "timing-balanced-positive-seed2100.json"
+      ],
+      "hours": 2,
+      "host_gib": 64,
+      "gpu_gib": 24,
+      "runner": "notebooks/multi_map_phase3_extended.py"
+    },
+    {
+      "name": "timing-drift-seed2100",
+      "case": "timing-drift",
+      "role": "validation",
+      "seed": 2100,
+      "config": {
+        "scenario": "drift",
+        "n_neurons": 4,
+        "bins_per_visit": 600,
+        "dt": 0.2,
+        "spatial_rank": 4,
+        "seed": 2100,
+        "evaluation_role": "validation",
+        "case_name": "timing-drift"
+      },
+      "args": [
+        "--config",
+        "timing-drift-seed2100.json"
+      ],
+      "hours": 2,
+      "host_gib": 64,
+      "gpu_gib": 24,
+      "runner": "notebooks/multi_map_phase3_extended.py"
+    }
+  ],
+  "config_sha256": {
+    "timing-balanced-positive-seed2100": "b36f552f3c56bf10d621705a7d0b6ee806d3b5cd1e02c06af794b9026a457f9d",
+    "timing-drift-seed2100": "c0cd937a4f1b305cf7edc31063ef235b56246d451844ea244ab23b13a6a34715"
+  },
+  "timing_groups": {
+    "timing-balanced-positive-seed2100": "positive",
+    "timing-drift-seed2100": "null"
+  },
+  "record_hours": 2,
+  "stage_hours": 4,
+  "concurrency": 1,
+  "cpu_list": [
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95
+  ],
+  "admission_status": "held: stage0 numerical diagnosis required",
+  "scope": "Complete validation-only recordings at the intended CPU/concurrency settings; costs include all arms, folds and final diagnostics. Cannot supply final scientific replication."
+}

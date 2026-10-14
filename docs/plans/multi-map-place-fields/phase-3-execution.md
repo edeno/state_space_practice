@@ -2,6 +2,9 @@
 
 Restarted 2026-10-14 at the user's request to execute the full plan. The previous
 bounded study remains historical evidence; it did not complete Phase 3.
+The user subsequently selected staged execution with explicit consideration of
+completion time. The staged schedule below supersedes broad simultaneous dispatch;
+it does not remove the deferred scientific requirements or complete Phase 3.
 The authoritative requirements are [Phase 3](phase-3-recurrence-versus-drift.md)
 and its linked sampling, geometry, simulation and joint-drift contracts.
 
@@ -112,3 +115,72 @@ cannot be treated as unrestricted-device feasibility measurements. No ETA is
 established under the new restriction. Keep broad dispatch paused while addressing
 numerical/coverage qualification and selecting a sustainable concurrency limit.
 No evaluation scope has been silently removed or declared complete.
+
+## Gated stages and completion-time budgets
+
+On 2026-10-14 the user chose the proposed staged approach. The 37 still-active fit
+groups were administratively stopped after their partial journals were copied.
+All eight original queue dispatchers remain stopped. A subsequent process check
+found no active Phase 3 fit or resource monitor. One completed information-control
+child receipt was recovered, bringing qualification execution to 16/20 complete.
+The remaining partial runs are operational interruptions, not new scientific or
+optimizer failures; their original receipts and result hashes are preserved.
+
+Use **one fit process at a time**, GPU 0 and CPUs 88–95, with BLAS/OpenMP threads
+set to one before JAX starts. Preserve the user's 64 GiB host and 24/80 GiB
+allocation limits. An outer watchdog now caps a **whole recording** and a
+**whole stage**, with no automatic timeout restart. The old four-hour limit was
+per candidate arm; a 96-arm recording did not have a four-hour completion bound.
+
+| Stage | Work | Initial spending ceiling | Exit gate |
+| --- | --- | --- | --- |
+| 0 — Diagnose qualification | Validation-only 150/300/600 optimizer ladder with unchanged tolerances, convergence/curvature trace, then one 512-draw prediction if training succeeds | 20 minutes per probe; one hour total for this first diagnostic pass | Retain failures; stop on stalled stationarity, nonconverged predictive proposals or timeout. A single prediction is not full numerical qualification. |
+| 1 — Measure complete costs | Two complete validation-role recordings: supported balanced return (6 units, rank 8, 2,400 bins/visit) and drift null (4 units, rank 4, 600 bins/visit). Retain all 96 candidate evaluations, both folds and final diagnostics. | Two hours per recording; four hours for the pair | Both complete under the intended resource settings. Timeouts give lower bounds, not completion estimates. Cost the full 12-prediction numerical audit from Stage 0 measurements and give it a separate bounded allowance before running it. |
+| 2 — Core mechanism pilot | Six balanced-positive records plus two each for stable direction, continuous drift, directional learning, gain, independent/grouped local changes, coverage-only, shared noise and no-shared-support controls | Two hours per whole recording; 24 hours total, conditional on admission | Numerical qualification must pass and the buffered cost projection must fit before dispatch. Reforecast after each small batch; pause on numerical/support failure or overrun. |
+| 3 — Targeted extensions | Mixed mechanisms, local history, registration, selected barrier schedules, held-out regimes and interactions near demonstrated failure boundaries | No new allowance yet | Select the next question and a small batch after reviewing Stage 2; publish its time estimate and spending cap before dispatch. Preserve the other original cells as deferred. |
+| 4 — Resource/chronic extension | Reuse valid completed scale evidence; finish only workloads needed to resolve a specific scaling question | No new allowance yet; original four-hour/64 GiB per-fit maxima remain | First verify small-reference accuracy/uncertainty and forecast full-fit/host/GPU/I/O costs. Physical 24 GB and chronic biological data remain open by user choice. |
+
+The [staged manifests](../../validation/multi-map-place-fields/full-phase3/staged-execution/)
+contain the exact 24 unchanged parent jobs and the two separately declared
+validation canaries. The parent 208-job freeze remains immutable. **184 reference
+records are deferred**, not excluded failures or completed analyses. This pilot
+has about 2,304 candidate evaluations, 11.5% of the original roughly 20,076.
+The six positives and nine two-record null groups have different observation sizes;
+report case-specific results and matched model contrasts within recordings rather
+than a parameter-matched positive-versus-null accuracy claim. The small pilot
+cannot establish rare-error rates, barrier effects, held-out-regime robustness,
+chronic biology or population-scale recurrence.
+
+### How completion time will be estimated
+
+No complete frozen reference recording exists yet, so there is **no measured pilot
+ETA**. Partial attempts are not exchangeable: 36 joint-drift and 16 uncertain-OU
+attempts occur late. The existing K=1 prefix already shows integrated total times
+around ten times the factory fit time. Predictive proposals also repeat across
+draw budgets and folds. Do not extrapolate from attempts completed, fitting alone,
+or number of importance draws alone.
+
+Stage 1 supplies complete positive and null service times, including compile,
+fit, proposal optimization, scoring, final diagnostics and artifact writes.
+Initially plan with `1.5 × (6 × positive_seconds + 18 × null_seconds)` at one
+process. The 50% buffer is a planning allowance, not a statistical confidence
+bound. The drift canary is a proxy for the other nulls; replace that proxy with
+observed family costs as batches complete. Record cold/warm cache conditions and
+CPU service time separately. Sum resource-segment wall times for resumed runs;
+the journal's restarted elapsed timer is not total recording cost.
+
+If the buffered estimate exceeds 24 hours, either canary hits its two-hour cap,
+or necessary numerical qualification is missing, **do not launch the pilot**.
+Profile/revise the computation or propose a smaller claim-specific scope first;
+do not reduce comparator budgets or tolerance gates based on final results.
+Reforecast after every two pilot records and stop new dispatch if the estimate
+exceeds the stage budget or actual costs exceed the admitted forecast by 25%.
+Stage deadlines remain hard limits even when estimates prove optimistic.
+
+The one/four/24-hour figures are operational ceilings, not promised durations.
+Qualification fixes, the full numerical audit, independent review, later extensions
+and calendar waiting are additional work whose duration is not yet established.
+Any numerical implementation/budget change needs independent validation and a new
+versioned source/configuration evaluation; preserve the original failed audit and
+all seen final records. Do not relabel the reduced pilot as completion of the full
+Phase 3 scientific plan.

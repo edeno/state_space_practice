@@ -1,6 +1,6 @@
 # Multi-Map Place Fields Implementation Plan
 
-**Full Phase 3 execution is in progress; new breeze dispatch is paused (2026-10-14).** The earlier bounded report
+**Phase 3 now uses gated stages; broad breeze execution is stopped (2026-10-14).** The earlier bounded report
 remains historical evidence. Follow the [execution ledger](phase-3-execution.md)
 for the current implementation, frozen GPU workload attempts, remaining ensemble
 and independent completion review. Phase 3 has not yet been declared complete.
@@ -31,7 +31,7 @@ records the frozen comparison and final review.
 | [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional and explicit stationary spatial contrasts, causal movement validity, condition-specific support/predictions, frozen simulation comparisons and restricted read-only J16 route pilot. |
 | [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Complete; independently reviewed | Shared prerequisite extracted with user approval; optional EM/SGD event/history transitions, causal timing, frozen controls and J16 API smoke. |
 | [2 — Long recordings](phase-2-long-recording-support.md) | Implementation delivered and independently approved; resource qualification open | Masked independent visits, replayable readers, exact sequential/parallel chunk HMM, streamed EM, support and durable restart. All review findings are fixed; 61 CPU/A100 checks and 2,737 broad checks pass. Physical 24 GB and full chronic ladder remain open. |
-| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Full-plan execution incomplete; new dispatch paused; numerical scientific gate unmet | The implementation and runners are independently checked. At the CPU pause, reference recordings were 0/208 complete, qualification jobs 15/20 complete, and scale jobs 20/30 terminal (including three failures). Active jobs share eight CPU cores; queued jobs remain unstarted. The largest K=3 joint audit failed convergence. Final aggregation and independent completion review remain. See the execution ledger. |
+| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Staged execution; numerical scientific gate unmet | Broad runs are stopped with partials preserved. The next stages are a one-hour diagnostic allowance, two complete validation timing recordings within four hours, then a 24-record pilot admitted only after qualification and an affordable measured projection. One fit process uses at most eight CPUs. The other 184 reference records remain deferred. Final aggregation and independent completion review remain. See the execution ledger. |
 | [4 — Unknown repertoire](phase-4-unknown-map-repertoire.md) | Not started | Capped-library count uncertainty and sequential discovery/reactivation after the mechanism-comparison gates. |
 
 The [Phase 2 report](../../validation/multi-map-place-fields/long-recordings/README.md)
