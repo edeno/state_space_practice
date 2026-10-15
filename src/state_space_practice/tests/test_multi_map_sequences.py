@@ -10,7 +10,7 @@ from scipy.stats import poisson
 
 from state_space_practice import MultiMapPlaceFieldModel
 from state_space_practice.multi_map_place_field import per_map_log_likelihoods
-from state_space_practice.recordings import ArrayRecording
+from state_space_practice.recordings import ArrayRecording, NpyRecording
 from state_space_practice.streaming_hmm import infer_recording, parallel_forward_chunk
 from state_space_practice.tests.oracles import enumerate_hmm_posterior
 from state_space_practice.utils import hmm_viterbi
@@ -333,5 +333,42 @@ def test_numpy_metadata_fingerprints_and_publishes(masked_visits, tmp_path):
     assert_allclose(
         result.log_likelihood,
         model.predict_map_posterior(z, y, obs_mask=mask).log_likelihood,
+        rtol=1e-12,
+    )
+
+
+def test_npy_untracked_design_rows_get_finite_placeholders(masked_visits, tmp_path):
+    model, z, y, mask = masked_visits
+    visits = []
+    for v in range(len(z)):
+        tracking = mask[v].any(-1)
+        design = np.where(tracking[:, None], z[v], np.nan)  # unknown position
+        for name, value in (
+            ("counts", np.nan_to_num(y[v])),
+            ("mask", mask[v]),
+            ("tracking", tracking),
+            ("design", design),
+        ):
+            np.save(tmp_path / f"{name}{v}.npy", value)
+        names = ("counts", "mask", "tracking", "design")
+        visits.append({"length": len(z[v]), **{n: f"{n}{v}.npy" for n in names}})
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            dict(
+                metadata={"neuron_ids": [0, 1, 2]},
+                fingerprint="test",
+                n_basis=z.shape[-1],
+                visits=visits,
+            )
+        )
+    )
+    disk = NpyRecording(manifest)
+    assert np.isnan(np.load(tmp_path / "design0.npy")[3]).all()
+    assert_array_equal(disk.read_design(0, 0, 9)[3:5], 0.0)
+    resident = ArrayRecording(list(z), list(y), masks=list(mask))
+    assert_allclose(
+        model.score_recording(disk, chunk_size=4),
+        model.score_recording(resident, chunk_size=4),
         rtol=1e-12,
     )

@@ -405,10 +405,13 @@ class NpyRecording:
     def read_design(self, visit: int, start: int, stop: int) -> FloatArray:
         v = self._visits[visit]
         if self._grid is None:
-            return cast(
-                FloatArray,
-                read_mapped_block(v["design"], slice(start, stop), dtype=float),
-            )
+            design = read_mapped_block(v["design"], slice(start, stop), dtype=float)
+            if "tracking" in v:
+                # Untracked bins are fully masked; their stored rows (often NaN
+                # position) get the finite placeholder ArrayRecording supplies.
+                tracked = read_mapped_block(v["tracking"], slice(start, stop))
+                design = np.where(tracked[:, None], design, 0.0)
+            return cast(FloatArray, design)
         return cast(
             FloatArray,
             np.array(
