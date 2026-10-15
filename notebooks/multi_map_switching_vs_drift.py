@@ -64,7 +64,7 @@ CONFIG = dict(
     starts=(0, 1),
     max_em_iter=100,
     max_newton_iter=150,
-    max_field_iter=300,
+    max_field_iter=5000,
 )
 OUTPUT = Path("output/multi-map-place-fields/switching-vs-drift")
 
@@ -187,6 +187,7 @@ def run_one(scenario: str, seed: int, config: dict) -> dict:
                 else None,
                 max_iter=config["max_field_iter"],
                 max_parameters=10**6,
+                curvature=False,
             )
             row["fit_seconds"] = time.perf_counter() - tick
             folds = [
