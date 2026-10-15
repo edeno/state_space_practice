@@ -375,7 +375,8 @@ def infer_recording(
     """Exact multi-visit inference using disk boundaries and deterministic replay.
 
     Disk retention always stores smoothed probabilities and emissions. Pairwise,
-    filtered and paths are opt-in. Summary results discard transient storage.
+    filtered and paths are opt-in and require disk retention. Summary results
+    write only per-chunk boundaries, discarded on return or interruption.
     Caller owns the result directory; an existing output is never overwritten.
     Active buffers scale with C*N_block*K and C*K*K, independently of total T.
     Forward checkpoints scale on disk with ceil(T/C)*K; no host T array is needed.
@@ -403,6 +404,10 @@ def infer_recording(
         raise ValueError("Reader axes/visits must match the fitted model")
     if retention not in ("summary", "disk") or (retention == "disk" and output is None):
         raise ValueError("Disk retention requires an output directory")
+    if retention == "summary" and (retain_pairwise or retain_filtered or viterbi):
+        raise ValueError(
+            "retain_pairwise, retain_filtered and viterbi require retention='disk'"
+        )
     destination = None if output is None else Path(output)
     if destination is not None and destination.exists():
         raise FileExistsError(destination)
@@ -436,8 +441,15 @@ def infer_recording(
             checksums = np.lib.format.open_memmap(
                 directory / "checksums.npy", mode="w+", dtype="S64", shape=(n_chunks,)
             )
-            gamma_disk = np.lib.format.open_memmap(
-                directory / "smoothed.npy", mode="w+", dtype=float, shape=(length, k)
+            gamma_disk = (
+                np.lib.format.open_memmap(
+                    directory / "smoothed.npy",
+                    mode="w+",
+                    dtype=float,
+                    shape=(length, k),
+                )
+                if retention == "disk"
+                else None
             )
             emission_disk = (
                 np.lib.format.open_memmap(
@@ -546,7 +558,8 @@ def infer_recording(
                 )
                 next_ll, next_edge = ll[0], edges[0]
                 gg, xx = np.asarray(gamma), np.asarray(xi)
-                write_mapped_block(gamma_disk, slice(start, stop), gg)
+                if gamma_disk is not None:
+                    write_mapped_block(gamma_disk, slice(start, stop), gg)
                 occupancy += gg.sum(0)
                 counts += xx.sum(0)
                 if start == 0:
@@ -641,6 +654,6 @@ def infer_recording(
             reader.lengths,
             result_path,
         )
-    except Exception:
+    except BaseException:  # Includes KeyboardInterrupt: T-scale scratch files.
         shutil.rmtree(root, ignore_errors=True)
         raise

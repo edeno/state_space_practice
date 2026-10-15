@@ -1,6 +1,7 @@
 """Masked visits against independent likelihood/statistic references."""
 
 import json
+from pathlib import Path
 
 import jax.numpy as jnp
 import numpy as np
@@ -420,3 +421,32 @@ def test_undefined_first_covariate_row_is_ignored(masked_visits):
     assert_array_equal(fits[0].transition_weights_, fits[1].transition_weights_)
     assert fits[0].log_likelihood_ == fits[1].log_likelihood_
 
+
+def test_summary_inference_writes_no_per_bin_files(
+    masked_visits, tmp_path, monkeypatch
+):
+    from state_space_practice import streaming_hmm
+
+    model, z, y, mask = masked_visits
+    reader = ArrayRecording(list(z), list(y), masks=list(mask))
+    with pytest.raises(ValueError, match="require retention='disk'"):
+        infer_recording(model, reader, retain_filtered=True)
+    opened = []
+    original = np.lib.format.open_memmap
+
+    def record(path, *args, **kwargs):
+        opened.append(Path(path).name)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(np.lib.format, "open_memmap", record)
+    result = infer_recording(model, reader, output=tmp_path / "unused", chunk_size=4)
+    assert result.path is None
+    assert sorted(set(opened)) == ["boundaries.npy", "checksums.npy"]
+
+    def interrupt(*args):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(streaming_hmm, "emission_block", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        infer_recording(model, reader, output=tmp_path / "interrupted")
+    assert list(tmp_path.iterdir()) == []
