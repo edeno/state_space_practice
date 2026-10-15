@@ -1,5 +1,7 @@
 """Masked visits against independent likelihood/statistic references."""
 
+import json
+
 import jax.numpy as jnp
 import numpy as np
 import pytest
@@ -311,3 +313,25 @@ def test_single_sequence_compatibility_and_absent_cell_freezing():
     observed[:, 2] = 0
     silence = MultiMapPlaceFieldModel(1, 0.1).fit(z, observed, max_iter=3)
     assert np.max(np.abs(np.asarray(missing.weights_[2] - silence.weights_[2]))) > 1
+
+
+def test_numpy_metadata_fingerprints_and_publishes(masked_visits, tmp_path):
+    model, z, y, mask = masked_visits
+    ids = np.arange(3)
+    reader = ArrayRecording(
+        list(z), list(y), masks=list(mask), metadata={"neuron_ids": ids}
+    )
+    listed = ArrayRecording(
+        list(z), list(y), masks=list(mask), metadata={"neuron_ids": ids.tolist()}
+    )
+    assert reader.fingerprint == listed.fingerprint
+    result = infer_recording(
+        model, reader, output=tmp_path / "result", retention="disk"
+    )
+    summary = json.loads((tmp_path / "result" / "result.json").read_text())
+    assert summary["metadata"]["neuron_ids"] == [0, 1, 2]
+    assert_allclose(
+        result.log_likelihood,
+        model.predict_map_posterior(z, y, obs_mask=mask).log_likelihood,
+        rtol=1e-12,
+    )

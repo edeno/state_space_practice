@@ -110,11 +110,7 @@ def recording_schema(reader: RecordingReader) -> dict[str, Any]:
     )
     values = {key: reader.metadata[key] for key in keys if key in reader.metadata}
     return dict(
-        json.loads(
-            json.dumps(
-                values, sort_keys=True, default=lambda value: np.asarray(value).tolist()
-            )
-        )
+        json.loads(json.dumps(values, sort_keys=True, default=json_array_default))
     )
 
 
@@ -157,8 +153,15 @@ class RecordingReader(Protocol):
     ) -> NDArray[np.int64] | None: ...
 
 
+def json_array_default(value: Any) -> Any:
+    """``json.dumps`` fallback serializing NumPy arrays and scalars as lists/values."""
+    return np.asarray(value).tolist()
+
+
 def _hash_arrays(arrays: Sequence[NDArray[Any]], metadata: Mapping[str, Any]) -> str:
-    digest = hashlib.sha256(json.dumps(dict(metadata), sort_keys=True).encode())
+    digest = hashlib.sha256(
+        json.dumps(dict(metadata), sort_keys=True, default=json_array_default).encode()
+    )
     for a in arrays:
         digest.update(str((a.shape, a.dtype.str)).encode())
         for start in range(0, len(a), 4096):

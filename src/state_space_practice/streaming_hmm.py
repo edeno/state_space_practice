@@ -28,6 +28,7 @@ from state_space_practice.fitted_state import is_set
 from state_space_practice.recordings import (
     RecordingReader,
     identity_overlap_connected,
+    json_array_default,
     read_mapped_block,
     recording_schema,
     write_mapped_block,
@@ -613,7 +614,9 @@ def infer_recording(
             source_fingerprint=reader.fingerprint,
             metadata=dict(reader.metadata),
         )
-        (root / "result.json").write_text(json.dumps(summary, indent=2) + "\n")
+        (root / "result.json").write_text(
+            json.dumps(summary, indent=2, default=json_array_default) + "\n"
+        )
         if retention == "disk":
             assert destination is not None
             root.rename(destination)
