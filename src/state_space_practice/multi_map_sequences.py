@@ -17,6 +17,7 @@ from jax.typing import ArrayLike
 from state_space_practice.discrete_transitions import (
     centered_softmax,
     centered_softmax_inverse,
+    ignore_first_covariate_row,
     maximize_transition_coefficients,
     relabel_transition_weights,
     transition_matrix_stack,
@@ -97,6 +98,7 @@ def prepare(
             u = u[None]
         if u.ndim != 3 or u.shape[:2] != y.shape[:2] or not u.shape[-1]:
             raise ValueError("transition_covariates must match (S,T,F) or (T,F)")
+        u = ignore_first_covariate_row(u)
         u = jnp.where((jnp.arange(y.shape[1]) < lengths[:, None])[..., None], u, 0.0)
         validate_finite_array("transition_covariates", u)
     model._sequence_was_batched = batched

@@ -372,3 +372,51 @@ def test_npy_untracked_design_rows_get_finite_placeholders(masked_visits, tmp_pa
         model.score_recording(resident, chunk_size=4),
         rtol=1e-12,
     )
+
+
+def test_undefined_first_covariate_row_is_ignored(masked_visits):
+    model, z, y, mask = masked_visits
+    model = MultiMapPlaceFieldModel.from_parameters(
+        model.weights_,
+        model.transition_matrix_,
+        model.init_map_prob_,
+        model.dt,
+        transition_weights=np.array([[[0.8], [-0.2]], [[0.1], [0.5]]]),
+    )
+    u = np.random.default_rng(3).normal(size=(2, 9, 2))
+    u[:, 0] = 0.0
+    undefined = u.copy()
+    undefined[:, 0] = np.nan  # e.g. the first past-only speed
+    for covariates in (u, undefined):
+        assert np.isfinite(covariates[:, 1:]).all()
+    dense = [
+        model.score(z[0], np.nan_to_num(y[0]), transition_covariates=c[0])
+        for c in (u, undefined)
+    ]
+    assert np.isfinite(dense[0])
+    assert dense[0] == dense[1]
+    masked = [
+        model.predict_map_posterior(
+            z, y, obs_mask=mask, transition_covariates=c
+        ).log_likelihood
+        for c in (u, undefined)
+    ]
+    assert masked[0] == masked[1]
+    streamed = [
+        model.score_recording(
+            ArrayRecording(list(z), list(y), masks=list(mask), covariates=list(c)),
+            chunk_size=4,
+        )
+        for c in (u, undefined)
+    ]
+    assert streamed[0] == streamed[1]
+    assert_allclose(streamed[0], masked[0], rtol=1e-12)
+    fits = [
+        MultiMapPlaceFieldModel(2, model.dt, init_window_bins=3).fit(
+            z[0], np.nan_to_num(y[0]), transition_covariates=c[0], max_iter=2
+        )
+        for c in (u, undefined)
+    ]
+    assert_array_equal(fits[0].transition_weights_, fits[1].transition_weights_)
+    assert fits[0].log_likelihood_ == fits[1].log_likelihood_
+

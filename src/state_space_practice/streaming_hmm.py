@@ -22,7 +22,10 @@ from jax import Array
 from jax.scipy.special import logsumexp
 from numpy.typing import NDArray
 
-from state_space_practice.discrete_transitions import centered_softmax
+from state_space_practice.discrete_transitions import (
+    centered_softmax,
+    ignore_first_covariate_row,
+)
 from state_space_practice.exceptions import NonFiniteLikelihoodError
 from state_space_practice.fitted_state import is_set
 from state_space_practice.recordings import (
@@ -250,6 +253,8 @@ def transition_block(
     if is_set(model, "transition_weights_"):
         if u is None or u.shape != (stop - start, model.transition_weights_.shape[0]):
             raise ValueError("Reader covariates must match fitted transition features")
+        if start == 0:
+            u = np.asarray(ignore_first_covariate_row(u))
         validate_finite_array("transition_covariates", u)
         edges = centered_softmax(
             model.transition_logits_[None]

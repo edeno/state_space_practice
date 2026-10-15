@@ -47,6 +47,7 @@ from sklearn.cluster import KMeans
 from state_space_practice.discrete_transitions import (
     centered_softmax,
     centered_softmax_inverse,
+    ignore_first_covariate_row,
     maximize_transition_coefficients,
     relabel_transition_weights,
     transition_matrix_stack,
@@ -1460,6 +1461,7 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
         u = jnp.asarray(covariates, dtype=float)
         if u.ndim != 2 or u.shape[0] != n_time or not u.shape[1]:
             raise ValueError("transition_covariates must have nonempty shape (T,F)")
+        u = ignore_first_covariate_row(u)
         g = (
             jnp.zeros((u.shape[1], self.n_maps, self.n_maps - 1), dtype=u.dtype)
             if reset or not is_set(self, "transition_weights_")

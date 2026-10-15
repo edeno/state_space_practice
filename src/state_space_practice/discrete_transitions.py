@@ -181,6 +181,15 @@ def validate_transition_inputs(
         raise ValueError("transition_covariates and transition_weights must be finite")
 
 
+def ignore_first_covariate_row(transition_covariates: ArrayLike) -> Array:
+    """Zero each sequence's row zero of covariates (..., T, F).
+
+    Row zero never drives a transition, so its value may be undefined, e.g.
+    the NaN first speed of a past-only movement feature.
+    """
+    return jnp.asarray(transition_covariates, dtype=float).at[..., 0, :].set(0.0)
+
+
 def transition_logits_stack(
     baseline_logits: ArrayLike,
     transition_covariates: ArrayLike | None,
@@ -224,6 +233,8 @@ def transition_matrix_stack(
         n_time = (
             0 if transition_covariates is None else jnp.shape(transition_covariates)[0]
         )
+    if transition_covariates is not None and jnp.ndim(transition_covariates) == 2:
+        transition_covariates = ignore_first_covariate_row(transition_covariates)
     validate_transition_inputs(
         discrete_transition_matrix, transition_covariates, transition_weights, n_time
     )
