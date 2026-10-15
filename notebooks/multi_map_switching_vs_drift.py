@@ -31,12 +31,13 @@ import jax
 
 jax.config.update("jax_enable_x64", True)
 import numpy as np
-from scipy import stats
 
-from state_space_practice import MultiMapPlaceFieldModel
-from state_space_practice.multi_map_field_uncertainty import (
-    FieldDriftReference,
-    drift_modes,
+from state_space_practice.multi_map_field_uncertainty import FieldDriftReference
+from state_space_practice.multi_map_held_out import (
+    best_static_fit,
+    drift_directions,
+    paired_contrast,
+    panel_score,
 )
 from state_space_practice.simulate.mechanism_measurements import (
     measured_visits,
@@ -78,12 +79,6 @@ CONTRASTS = {
 }
 
 
-def panels(n: int) -> tuple[tuple[tuple[int, ...], tuple[int, ...]], ...]:
-    """Even/odd neuron folds: each panel conditions while the other is scored."""
-    even, odd = tuple(range(0, n, 2)), tuple(range(1, n, 2))
-    return ((even, odd), (odd, even))
-
-
 def finite_json(value: Any) -> Any:
     """JSON-ready copy with NumPy values converted and non-finite floats as null."""
     if isinstance(value, dict):
@@ -113,57 +108,6 @@ def git_commit() -> dict[str, str | bool]:
         ).stdout.strip()
     )
     return dict(sha=sha, dirty=dirty)
-
-
-def drift_directions(model: MultiMapPlaceFieldModel, spatial_rank: int) -> np.ndarray:
-    """Shared spatial-deformation and heading-change amplitudes per map."""
-    return np.concatenate(
-        [
-            drift_modes(
-                np.asarray(model.weights_),
-                kind=kind,
-                spatial_rank=spatial_rank,
-                shared=True,
-                map_specific=model.n_maps == 2,
-            )
-            for kind in ("spatial", "directional")
-        ],
-        axis=-1,
-    )
-
-
-def fit_static(train, k, precision, config):
-    """Best penalized-objective EM start; failed starts are recorded, not hidden."""
-    x, y, mask = train.dense_fit_inputs()
-    attempts, best = [], None
-    for start in config["starts"]:
-        try:
-            model = MultiMapPlaceFieldModel(
-                k,
-                train.dt,
-                penalty=precision,
-                seed=start,
-                init_window_bins=max(40, train.n_basis + 2),
-            ).fit(
-                x,
-                y,
-                obs_mask=mask,
-                max_iter=config["max_em_iter"],
-                max_newton_iter=config["max_newton_iter"],
-            )
-        except Exception as error:
-            attempts.append(dict(start=start, error=f"{type(error).__name__}: {error}"))
-            continue
-        w = np.asarray(model.weights_)
-        objective = float(model.score(x, y, obs_mask=mask)) - 0.5 * float(
-            np.einsum("nbk,bc,nck->", w, precision, w)
-        )
-        attempts.append(
-            dict(start=start, objective=objective, converged=bool(model.converged_))
-        )
-        if np.isfinite(objective) and (best is None or objective > best[0]):
-            best = (objective, model)
-    return (None if best is None else best[1]), attempts
 
 
 def run_one(scenario: str, seed: int, config: dict, commit: dict) -> dict:
@@ -202,7 +146,14 @@ def run_one(scenario: str, seed: int, config: dict, commit: dict) -> dict:
     static = {}
     for k in (1, 2):
         tick = time.perf_counter()
-        static[k], attempts = fit_static(train, k, precision, config)
+        static[k], attempts = best_static_fit(
+            train,
+            k,
+            precision,
+            starts=config["starts"],
+            max_iter=config["max_em_iter"],
+            max_newton_iter=config["max_newton_iter"],
+        )
         result[f"em_k{k}"] = dict(attempts=attempts, seconds=time.perf_counter() - tick)
     for name, (k, q) in FAMILIES.items():
         row = result["families"][name] = dict(k=k, q=q)
@@ -224,20 +175,15 @@ def run_one(scenario: str, seed: int, config: dict, commit: dict) -> dict:
                 curvature=False,
             )
             row["fit_seconds"] = time.perf_counter() - tick
-            folds = [
-                reference.predict_frozen_fields(query, a, b, target_masks=target_masks)
-                for a, b in panels(data.n_neurons)
-            ]
+            held_out = panel_score(reference, query, target_masks)
         except Exception as error:
             row["error"] = f"{type(error).__name__}: {error}"
             continue
-        log_likelihood = sum(f.log_likelihood for f in folds)
-        entries = sum(f.observed_target_entries for f in folds)
         row.update(
-            log_likelihood=log_likelihood,
-            entries=entries,
-            nats_per_entry=log_likelihood / entries,
-            converged=all(f.converged for f in folds),
+            log_likelihood=held_out.log_likelihood,
+            entries=held_out.entries,
+            nats_per_entry=held_out.nats_per_entry,
+            converged=held_out.converged,
             score_seconds=time.perf_counter() - tick - row["fit_seconds"],
         )
     result["seconds"] = time.perf_counter() - started
@@ -246,18 +192,6 @@ def run_one(scenario: str, seed: int, config: dict, commit: dict) -> dict:
 
 def result_path(output: Path, scenario: str, seed: int, n_neurons: int) -> Path:
     return output / f"{scenario}-n{n_neurons}-seed{seed}.json"
-
-
-def paired(values: np.ndarray) -> dict[str, float]:
-    """Across-seed mean, t 95% CI half-width and fraction of seeds above zero."""
-    half = (
-        stats.t.ppf(0.975, len(values) - 1) * values.std(ddof=1) / np.sqrt(len(values))
-        if len(values) > 1
-        else np.nan
-    )
-    return dict(
-        mean=values.mean(), ci95_half_width=half, fraction_positive=(values > 0).mean()
-    )
 
 
 # Which scenarios lack each mechanism, and the contrast that would falsely detect it.
@@ -329,7 +263,7 @@ def summarize(
             continue
         done = [r for r in rows if complete(r)]
         table = {
-            name: paired(np.array([contrast(r, name) for r in done]))
+            name: paired_contrast(np.array([contrast(r, name) for r in done]))
             for name in CONTRASTS
         }
         best = [
