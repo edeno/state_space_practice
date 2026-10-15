@@ -465,15 +465,28 @@ def run_command(command, *, root, environment, cpus, seconds, log):
     subreaper = sys.platform == "linux"
     if subreaper and ctypes.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0) != 0:
         raise OSError(ctypes.get_errno(), "Could not enable owned orphan adoption")
+    # A preexec_fn forks the (possibly multithreaded) controller; instead a
+    # trampoline sets the mask and execs, so the worker starts restricted.
+    launch = (
+        [
+            sys.executable,
+            "-c",
+            "import os, sys; os.sched_setaffinity(0, {int(c) for c in "
+            "sys.argv[1].split(',')}); os.execvp(sys.argv[2], sys.argv[2:])",
+            ",".join(str(c) for c in sorted(cpus)),
+            *command,
+        ]
+        if sys.platform == "linux"
+        else command  # Non-Linux runs are watchdog tests; the receipt records it.
+    )
     with log.open("w") as handle:
         child = subprocess.Popen(
-            command,
+            launch,
             cwd=root,
             env=environment,
             stdout=handle,
             stderr=subprocess.STDOUT,
             start_new_session=True,
-            preexec_fn=lambda: os.sched_setaffinity(0, cpus),
         )
         captured = {}
         affinity = dict(
