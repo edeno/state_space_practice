@@ -216,7 +216,14 @@ def propagate_deviations(
 
 
 def qualified_stationarity(result: Any, covariance: FloatArray) -> bool:
-    """Recover only verified roundoff stops, never unconverged optimizer iterations."""
+    """Accept a reported success, or a failed stop verified as roundoff-limited.
+
+    A reported ``result.success`` is trusted as is; SciPy's function-tolerance
+    stops can still leave a measurable gradient. An unsuccessful stop is
+    accepted only when the covariance-scaled Newton step is below 1e-5 and
+    its decrement below 2e-9. ``proposal_strategy="robust"`` applies the
+    strict residual check to predictive proposal modes as well.
+    """
     if result.success:
         return True
     if not np.isfinite(result.fun) or not np.isfinite(result.jac).all():
@@ -1373,6 +1380,14 @@ class FieldDriftReference:
         target_masks: tuple[NDArray[np.bool_], ...] | None = None,
         proposal_strategy: Literal["laplace", "robust"] = "laplace",
     ) -> IntegratedPrediction:
+        """Integrated log p(target | conditioning) with field/trajectory uncertainty.
+
+        ``resolved`` requires both importance integrals to reach ``min_ess``.
+        Map-label ambiguity is checked only with
+        ``collect_state_probabilities=True``; otherwise ``label_ambiguous_mass``
+        is reported as 0.0 without a check, so for K >= 2 ``resolved`` does
+        not certify label alignment.
+        """
         a, union = panel_masks(data, conditioning, target, target_masks=target_masks)
         dimension = len(self.posterior_mean) + self.modes.shape[-1] * len(
             field_clocks(data)
