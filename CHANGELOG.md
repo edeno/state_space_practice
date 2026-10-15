@@ -14,6 +14,12 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Frozen-field held-out prediction** with
+  `FieldDriftReference.predict_frozen_fields`: exact map-path marginalization
+  and Laplace integration of the few future drift innovations, with no
+  importance sampling, plus `fit(..., curvature=False)` to skip the dense
+  Hessian. A notebook compares static and drifting one- and two-map families
+  across simulated seeds.
 - **Shared covariate-dependent transition primitive**: destination-bin transition
   stacks, feature-first centered-softmax weights, coefficient fitting, state
   relabeling and Viterbi stack support. Existing contingency-belief helper imports

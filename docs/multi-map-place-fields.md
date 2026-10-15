@@ -544,6 +544,17 @@ remain unresolved. The default joint deformation couples a neuron's map template
 it does not establish independent per-map drift. This reference is deliberately
 limited to small problems and empirically fitted transition parameters.
 
+For comparisons on positions and directions already supported in training, use
+`FieldDriftReference.predict_frozen_fields` instead. Fields, past drift and
+transitions stay at the training mode; the map path is marginalized exactly and
+the few future drift innovations per query visit are integrated by Laplace's
+method (with q=0 the score is an exact HMM likelihood ratio). It needs no
+importance sampling, so fit the reference with `curvature=False` to skip the
+dense Hessian: 50-neuron recordings fit and score in under a minute. Field
+uncertainty is ignored, so this score does not cover prediction at unvisited
+positions. [The switching-versus-drift notebook](../notebooks/multi_map_switching_vs_drift.py)
+applies it across simulated seeds, the replication unit.
+
 Use [the frozen mechanism workflow](../notebooks/multi_map_mechanism_validation.py)
 and [the evidence report](validation/multi-map-place-fields/recurrence-versus-drift/README.md)
 for the comparison protocol, simulation controls and scope. These references are
