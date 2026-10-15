@@ -25,23 +25,22 @@ import json
 import subprocess
 import time
 from pathlib import Path
+from typing import Any
 
 import jax
 
 jax.config.update("jax_enable_x64", True)
 import numpy as np
-from multi_map_mechanism_validation import (
-    finite_json,
-    measured_design,
-    panels,
-    support_masks,
-)
 from scipy import stats
 
 from state_space_practice import MultiMapPlaceFieldModel
 from state_space_practice.multi_map_field_uncertainty import (
     FieldDriftReference,
     drift_modes,
+)
+from state_space_practice.simulate.mechanism_measurements import (
+    measured_visits,
+    training_supported_targets,
 )
 from state_space_practice.simulate.recurrence_mechanisms import (
     MechanismConfig,
@@ -77,6 +76,27 @@ CONTRASTS = {
     "drift_beyond_switching": ("drift_k2", "static_k2"),
     "switching_beyond_drift": ("drift_k2", "drift_k1"),
 }
+
+
+def panels(n: int) -> tuple[tuple[tuple[int, ...], tuple[int, ...]], ...]:
+    """Even/odd neuron folds: each panel conditions while the other is scored."""
+    even, odd = tuple(range(0, n, 2)), tuple(range(1, n, 2))
+    return ((even, odd), (odd, even))
+
+
+def finite_json(value: Any) -> Any:
+    """JSON-ready copy with NumPy values converted and non-finite floats as null."""
+    if isinstance(value, dict):
+        return {str(k): finite_json(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [finite_json(v) for v in value]
+    if isinstance(value, np.ndarray):
+        return finite_json(value.tolist())
+    if isinstance(value, (float, np.floating)):
+        return float(value) if np.isfinite(value) else None
+    if isinstance(value, (np.integer, np.bool_)):
+        return value.item()
+    return value
 
 
 def git_commit() -> dict[str, str | bool]:
@@ -160,8 +180,12 @@ def run_one(scenario: str, seed: int, config: dict, commit: dict) -> dict:
             observation_corruption=False,
         )
     )
-    data, heading, base_precision = measured_design(fixture.observations, 1, "elapsed")
-    targets, _ = support_masks(fixture.observations, data.masks)
+    data, heading, base_precision = measured_visits(
+        fixture.observations, config["train_visits"]
+    )
+    targets, _ = training_supported_targets(
+        fixture.observations, data.masks, config["train_visits"]
+    )
     train = data.take_visits(config["train_visits"])
     query = data.take_visits(config["query_visits"])
     target_masks = tuple(targets[v] for v in config["query_visits"])
