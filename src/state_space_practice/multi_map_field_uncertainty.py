@@ -322,7 +322,8 @@ def laplace_log_evidence(
     ``objective`` includes the standard normal prior's 0.5*|u|^2. Damped
     Newton shifts an indefinite Hessian until it is positive definite, so a
     nonconvex start still reaches a local mode. Convergence requires an
-    undamped positive-definite step with Newton decrement below 1e-12.
+    undamped positive-definite step whose Newton decrement (predicted
+    objective reduction) is within 1e-12 + 64 eps |f| nats, the roundoff floor.
     Returns (log evidence, mode, converged); a failed solve returns NaN.
     """
     if not dimension:
@@ -340,7 +341,8 @@ def laplace_log_evidence(
         decrement = float(gradient @ step)
         if not np.isfinite(decrement):
             break
-        if shift == 0 and decrement <= 1e-12:
+        floor = 1e-12 + 64 * np.finfo(float).eps * abs(float(value))
+        if shift == 0 and decrement <= floor:
             converged = True
             break
         scale = 1.0
