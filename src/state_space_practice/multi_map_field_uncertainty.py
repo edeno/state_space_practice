@@ -311,6 +311,57 @@ def drift_modes(
     return modes
 
 
+def laplace_log_evidence(
+    objective: Callable[[jax.Array], jax.Array],
+    dimension: int,
+    *,
+    max_iter: int = 100,
+) -> tuple[float, FloatArray, bool]:
+    """Laplace log of integral exp(-objective(u)) du / (2 pi)^(d/2), from u = 0.
+
+    ``objective`` includes the standard normal prior's 0.5*|u|^2. Damped
+    Newton shifts an indefinite Hessian until it is positive definite, so a
+    nonconvex start still reaches a local mode. Convergence requires an
+    undamped positive-definite step with Newton decrement below 1e-12.
+    Returns (log evidence, mode, converged); a failed solve returns NaN.
+    """
+    if not dimension:
+        return -float(objective(jnp.zeros(0))), np.zeros(0), True
+    value_grad = jax.jit(jax.value_and_grad(objective))
+    hessian = jax.jit(jax.hessian(objective))
+    u = jnp.zeros(dimension)
+    value, gradient = value_grad(u)
+    converged = False
+    for _ in range(max_iter):
+        curvature = np.asarray(hessian(u))
+        smallest = float(np.linalg.eigvalsh(curvature).min())
+        shift = 0.0 if smallest > 0 else 1.0 - smallest
+        step = jnp.linalg.solve(curvature + shift * np.eye(dimension), gradient)
+        decrement = float(gradient @ step)
+        if not np.isfinite(decrement):
+            break
+        if shift == 0 and decrement <= 1e-12:
+            converged = True
+            break
+        scale = 1.0
+        while scale > 1e-10:
+            trial_value, trial_gradient = value_grad(u - scale * step)
+            if trial_value <= value - 1e-4 * scale * decrement:
+                break
+            scale *= 0.5
+        else:
+            break
+        u, value, gradient = u - scale * step, trial_value, trial_gradient
+    eigenvalues = np.linalg.eigvalsh(np.asarray(hessian(u)))
+    if not converged or eigenvalues.min() <= 0:
+        return float("nan"), np.asarray(u, float), False
+    return (
+        -float(value) - 0.5 * float(np.log(eigenvalues).sum()),
+        np.asarray(u, float),
+        True,
+    )
+
+
 @dataclass(frozen=True)
 class FrozenFieldPrediction:
     """Held-out panel score with fields, past drift and transitions frozen.
@@ -1298,9 +1349,10 @@ class FieldDriftReference:
         unvisited positions). The map path is marginalized exactly. Future
         drift innovations, a few dimensions per query visit, are integrated
         under their standard normal prior by Laplace's method, separately for
-        log p(A) and log p(A, B). Without drift (q=0) the score is an exact HMM
-        likelihood ratio. ``converged`` requires both Newton solves to reach a
-        positive-definite mode with Newton decrement below 1e-12.
+        log p(A) and log p(A, B), each from the local mode reached from the
+        prior mean (see ``laplace_log_evidence``). Without drift (q=0) the score
+        is an exact HMM likelihood ratio. ``converged`` is False, with a NaN
+        score, when either solve fails to reach a positive-definite mode.
         """
         conditioning_masks, union = panel_masks(
             data, conditioning, target, target_masks=target_masks
@@ -1323,35 +1375,7 @@ class FieldDriftReference:
                 value: jax.Array = 0.5 * jnp.sum(u**2) - likelihood(x, *arguments, m)
                 return value
 
-            if not n_future:
-                return -float(objective(jnp.zeros(0))), np.zeros(0), True
-            value_grad = jax.jit(jax.value_and_grad(objective))
-            hessian = jax.jit(jax.hessian(objective))
-            u = jnp.zeros(n_future)
-            value, gradient = value_grad(u)
-            converged = False
-            for _ in range(max_newton_iter):
-                curvature = hessian(u)
-                step = jnp.linalg.solve(curvature, gradient)
-                decrement = float(gradient @ step)
-                if not np.isfinite(decrement) or decrement < 0:
-                    break  # Not a descent direction: no positive-definite mode.
-                if decrement <= 1e-12:
-                    converged = True
-                    break
-                scale = 1.0
-                while scale > 1e-8:
-                    trial_value, trial_gradient = value_grad(u - scale * step)
-                    if trial_value <= value - 1e-4 * scale * decrement:
-                        break
-                    scale *= 0.5
-                else:
-                    break
-                u, value, gradient = u - scale * step, trial_value, trial_gradient
-            eigenvalues = np.linalg.eigvalsh(np.asarray(hessian(u)))
-            converged = converged and bool(eigenvalues.min() > 0)
-            log_mass = -float(value) - 0.5 * float(np.log(eigenvalues).sum())
-            return log_mass, np.asarray(u, float), converged
+            return laplace_log_evidence(objective, n_future, max_iter=max_newton_iter)
 
         conditioning_mass, innovations, conditioning_ok = log_evidence(
             conditioning_masks

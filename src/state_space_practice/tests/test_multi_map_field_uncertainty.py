@@ -20,6 +20,7 @@ from state_space_practice.multi_map_field_uncertainty import (
     affine_prior_proposal,
     checked_covariance,
     gaussian_importance_integral,
+    laplace_log_evidence,
     sequence_log_probability,
 )
 
@@ -1037,3 +1038,29 @@ def test_frozen_field_drift_mode_never_reads_the_target_panel():
     second = reference.predict_frozen_fields(changed, (0,), (1,))
     assert_array_equal(first.conditioning_innovations, second.conditioning_innovations)
     assert first.log_likelihood != second.log_likelihood
+
+
+def test_laplace_evidence_reaches_mode_from_indefinite_start():
+    # Separable double well, tilted: the Hessian at zero is -2 I.
+    def objective(u):
+        return jnp.sum(u**4 / 4 - u**2 + 0.5 * u)
+
+    log_mass, mode, converged = laplace_log_evidence(objective, 2)
+    roots = np.roots([1, 0, -2, 0.5])
+    expected = roots.real[np.argmin(roots.real)]  # first-order condition
+    assert converged
+    assert_allclose(mode, expected, atol=1e-10)
+    curvature = 3 * expected**2 - 2
+    assert_allclose(
+        log_mass,
+        -2 * (expected**4 / 4 - expected**2 + 0.5 * expected) - np.log(curvature),
+        rtol=1e-8,
+    )
+
+
+def test_laplace_evidence_reports_failure_without_a_mode():
+    log_mass, _, converged = laplace_log_evidence(
+        lambda u: -jnp.sum(u**2) + 0.1 * jnp.sum(u), 2, max_iter=20
+    )
+    assert not converged
+    assert np.isnan(log_mass)
