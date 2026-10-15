@@ -13,7 +13,12 @@ was 8m54s, including failed/capped attempts, with zero Breeze dispatches. Questi
 [numerical diagnosis](../../validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/README.md)
 reproduced an unfinished optimizer start and importance-weight concentration in
 27.57 seconds. Combined active-run cost is now 9m22s; no production repair or new
-scientific confirmation was launched. The report below describes
+scientific confirmation was launched at that checkpoint. The subsequently
+authorized [repair pilot](../../validation/multi-map-place-fields/question-2-switching-drift/repair-pilot/README.md)
+repairs the saved optimizer failures but fails sampling qualification in all
+three predictions. The full development run is not admitted. Combined active
+cost is now 9m58s, with zero Breeze work; all 61 checks and independent review
+are complete. The report below describes
 the earlier bounded implementation and evidence, not completion of these gates.
 
 **Status: bounded implementation and authorized synthetic/J16 study delivered on

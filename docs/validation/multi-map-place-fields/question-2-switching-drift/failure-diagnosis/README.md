@@ -96,7 +96,13 @@ gate. Similar estimates from degenerate samples do not establish accurate
 integration. An independent reviewer reconstructed the full mixture log density,
 weight decomposition, normalizers and ESS directly from all captured arrays.
 
-## Costed repair proposal — not executed
+## Costed repair proposal at the diagnostic checkpoint
+
+This proposal was unexecuted when the diagnostic stage closed. The user later
+approved the [bounded repair pilot](../repair-pilot/README.md): it repairs the
+observed optimizer failures but the fixed sampling candidate remains below the
+ESS gate. The proposal and original stage budget below remain historical; no
+complete four-family development or fresh confirmation followed the failed pilot.
 
 The next useful stage is one small solver/proposal pilot, with no scientific
 grid. The following are candidate changes to test, not established fixes:

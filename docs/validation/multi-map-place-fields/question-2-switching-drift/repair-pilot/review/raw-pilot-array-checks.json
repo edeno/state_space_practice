@@ -1,0 +1,252 @@
+{
+  "reviewer": "independent agent /root/q1_design_review",
+  "scope": "Saved-array Gaussian/Student/defensive density arithmetic only; no target likelihood/objective evaluations, replays, refits or new samples.",
+  "checks": [
+    {
+      "case": "curvature",
+      "trace_sha256": "76671ec0501d9e494a3f82b3198b37d0110d38b5e6dcbcf40bca61570a0e872d",
+      "runtime_source_matches": true,
+      "source_guard": true,
+      "pilot_guard": true,
+      "parameter_guard": true,
+      "historical_journal_matches_archive": true,
+      "frozen_parameter_digest_matches": true,
+      "normalizers": [
+        {
+          "seed": 71,
+          "panel": "A",
+          "array_sha256_matches": true,
+          "shape": [
+            512,
+            156
+          ],
+          "finite_samples": true,
+          "stored_full_density_decomposition_error": 0.0,
+          "independent_cholesky_manual_full_density_max_error": 5.4853899200679734e-12,
+          "logweight_decomposition_error": 0.0,
+          "normalized_weight_reconstruction_error": 0.0,
+          "normalizer_error": 0.0,
+          "ess": 5.802655537812729,
+          "ess_error": 0.0,
+          "mode_covariances_positive": true,
+          "fixed_probability_error": 0.0,
+          "metadata_component_weight_error": 0.0,
+          "metadata_strategy": "robust",
+          "metadata_df": 8,
+          "metadata_scale": 0.75,
+          "top1_mass": 0.29931440298307027,
+          "start_count": 2,
+          "all_starts_strict_qualified": true,
+          "max_newton_step": 9.243238568902571e-06,
+          "max_squared_decrement": 3.2270248605470547e-10,
+          "fallback_iterations": [
+            9
+          ],
+          "minimum_final_hessian_eigenvalue_from_covariance": 0.0016442947357878615
+        },
+        {
+          "seed": 72,
+          "panel": "AB",
+          "array_sha256_matches": true,
+          "shape": [
+            512,
+            156
+          ],
+          "finite_samples": true,
+          "stored_full_density_decomposition_error": 0.0,
+          "independent_cholesky_manual_full_density_max_error": 2.893330020015128e-11,
+          "logweight_decomposition_error": 0.0,
+          "normalized_weight_reconstruction_error": 0.0,
+          "normalizer_error": 0.0,
+          "ess": 170.68892578807112,
+          "ess_error": 0.0,
+          "mode_covariances_positive": true,
+          "fixed_probability_error": 0.0,
+          "metadata_component_weight_error": 0.0,
+          "metadata_strategy": "robust",
+          "metadata_df": 8,
+          "metadata_scale": 0.75,
+          "top1_mass": 0.027001885188559355,
+          "start_count": 2,
+          "all_starts_strict_qualified": true,
+          "max_newton_step": 2.7788755790224964e-07,
+          "max_squared_decrement": 2.2274140050498109e-13,
+          "fallback_iterations": [
+            8
+          ],
+          "minimum_final_hessian_eigenvalue_from_covariance": 0.0018606814641910455
+        }
+      ],
+      "prediction_numerical_outcomes": [
+        {
+          "seed": 71,
+          "numerical_resolved": false,
+          "minimum_ess": 5.802655537812729,
+          "mc_se_per_entry": 9.128124420553532e-05
+        }
+      ]
+    },
+    {
+      "case": "low-ess",
+      "trace_sha256": "e70ec18a8def3c5ce48f5c2e7798736f141c0f051c1a433345259f3919e78b97",
+      "runtime_source_matches": true,
+      "source_guard": true,
+      "pilot_guard": true,
+      "parameter_guard": true,
+      "historical_journal_matches_archive": true,
+      "frozen_parameter_digest_matches": true,
+      "normalizers": [
+        {
+          "seed": 71,
+          "panel": "A",
+          "array_sha256_matches": true,
+          "shape": [
+            512,
+            156
+          ],
+          "finite_samples": true,
+          "stored_full_density_decomposition_error": 0.0,
+          "independent_cholesky_manual_full_density_max_error": 9.57811607804615e-12,
+          "logweight_decomposition_error": 0.0,
+          "normalized_weight_reconstruction_error": 0.0,
+          "normalizer_error": 0.0,
+          "ess": 9.337343640830795,
+          "ess_error": 0.0,
+          "mode_covariances_positive": true,
+          "fixed_probability_error": 0.0,
+          "metadata_component_weight_error": 0.0,
+          "metadata_strategy": "robust",
+          "metadata_df": 8,
+          "metadata_scale": 0.75,
+          "top1_mass": 0.2266233933437927,
+          "start_count": 2,
+          "all_starts_strict_qualified": true,
+          "max_newton_step": 1.1141684463375149e-08,
+          "max_squared_decrement": 2.0442632576431164e-18,
+          "fallback_iterations": [
+            2,
+            6
+          ],
+          "minimum_final_hessian_eigenvalue_from_covariance": 0.00037533160128349236
+        },
+        {
+          "seed": 72,
+          "panel": "AB",
+          "array_sha256_matches": true,
+          "shape": [
+            512,
+            156
+          ],
+          "finite_samples": true,
+          "stored_full_density_decomposition_error": 0.0,
+          "independent_cholesky_manual_full_density_max_error": 1.3173462320992257e-10,
+          "logweight_decomposition_error": 0.0,
+          "normalized_weight_reconstruction_error": 0.0,
+          "normalizer_error": 0.0,
+          "ess": 1.0557466751649802,
+          "ess_error": 0.0,
+          "mode_covariances_positive": true,
+          "fixed_probability_error": 0.0,
+          "metadata_component_weight_error": 0.0,
+          "metadata_strategy": "robust",
+          "metadata_df": 8,
+          "metadata_scale": 0.75,
+          "top1_mass": 0.9731970017786761,
+          "start_count": 2,
+          "all_starts_strict_qualified": true,
+          "max_newton_step": 5.019914654115838e-06,
+          "max_squared_decrement": 2.1589555414829482e-10,
+          "fallback_iterations": [
+            6
+          ],
+          "minimum_final_hessian_eigenvalue_from_covariance": 0.00038064269911753594
+        },
+        {
+          "seed": 1071,
+          "panel": "A",
+          "array_sha256_matches": true,
+          "shape": [
+            512,
+            156
+          ],
+          "finite_samples": true,
+          "stored_full_density_decomposition_error": 0.0,
+          "independent_cholesky_manual_full_density_max_error": 1.1141310096718371e-11,
+          "logweight_decomposition_error": 0.0,
+          "normalized_weight_reconstruction_error": 0.0,
+          "normalizer_error": 0.0,
+          "ess": 17.552925310324948,
+          "ess_error": 0.0,
+          "mode_covariances_positive": true,
+          "fixed_probability_error": 0.0,
+          "metadata_component_weight_error": 0.0,
+          "metadata_strategy": "robust",
+          "metadata_df": 8,
+          "metadata_scale": 0.75,
+          "top1_mass": 0.15476903486104,
+          "start_count": 2,
+          "all_starts_strict_qualified": true,
+          "max_newton_step": 1.1141684463375149e-08,
+          "max_squared_decrement": 2.0442632576431164e-18,
+          "fallback_iterations": [
+            2,
+            6
+          ],
+          "minimum_final_hessian_eigenvalue_from_covariance": 0.00037533160128349236
+        },
+        {
+          "seed": 1072,
+          "panel": "AB",
+          "array_sha256_matches": true,
+          "shape": [
+            512,
+            156
+          ],
+          "finite_samples": true,
+          "stored_full_density_decomposition_error": 0.0,
+          "independent_cholesky_manual_full_density_max_error": 6.10214101470774e-11,
+          "logweight_decomposition_error": 0.0,
+          "normalized_weight_reconstruction_error": 0.0,
+          "normalizer_error": 0.0,
+          "ess": 2.504939438815024,
+          "ess_error": 0.0,
+          "mode_covariances_positive": true,
+          "fixed_probability_error": 0.0,
+          "metadata_component_weight_error": 0.0,
+          "metadata_strategy": "robust",
+          "metadata_df": 8,
+          "metadata_scale": 0.75,
+          "top1_mass": 0.6235834509908696,
+          "start_count": 2,
+          "all_starts_strict_qualified": true,
+          "max_newton_step": 5.019914654115838e-06,
+          "max_squared_decrement": 2.1589555414829482e-10,
+          "fallback_iterations": [
+            6
+          ],
+          "minimum_final_hessian_eigenvalue_from_covariance": 0.00038064269911753594
+        }
+      ],
+      "prediction_numerical_outcomes": [
+        {
+          "seed": 71,
+          "numerical_resolved": false,
+          "minimum_ess": 1.0557466751649802,
+          "mc_se_per_entry": 0.00022409053673147435
+        },
+        {
+          "seed": 1071,
+          "numerical_resolved": false,
+          "minimum_ess": 2.504939438815024,
+          "mc_se_per_entry": 0.00014704501352948542
+        }
+      ]
+    }
+  ],
+  "source_freeze_matches": true,
+  "resource_sums_exact": true,
+  "active_stage_wall_seconds": 36.426191499922425,
+  "combined_campaign_wall_seconds": 598.4571494883858,
+  "qualified_starts": 12,
+  "all_predictions_numerically_unresolved": true
+}

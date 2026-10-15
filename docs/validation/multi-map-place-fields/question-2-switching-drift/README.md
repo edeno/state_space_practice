@@ -207,9 +207,31 @@ identify distinct solver/proposal problems, not a physical-map explanation.
 
 Combined active-run spending is now **562.03 seconds (9m22s)**, with **337.97
 seconds** of the original 900 remaining and zero Breeze dispatches. Ten diagnostic
-checks and independent source/result review pass. The report proposes a capped
-solver/proposal repair pilot and separately gated development validation; neither
-has been launched. Fresh four-case confirmation does not fit the remaining budget
+checks and independent source/result review pass. At that checkpoint the report
+proposed a capped solver/proposal repair pilot and separately gated development
+validation; neither had been launched. Fresh four-case confirmation did not fit the remaining budget
 at the measured buffered service cost. The original scientific evidence and its
 review remain preserved at `cf93412`, and all four scientific comparisons remain
 unresolved.
+
+## Authorized follow-up: bounded repair pilot
+
+The user then approved the [fixed repair candidate](repair-pilot/README.md).
+It adds opt-in strict proposal-mode refinement, a bounded exact trust-region
+fallback and one normalized Gaussian/Student-t/defensive mixture. All 61 controls
+and regression checks pass, and all 12 requested optimizer endpoints in the saved
+cases now qualify. The former curvature failure executes both normalizers.
+
+The sampling candidate nevertheless fails: all three predictions have an
+integral with ESS below 16. Pure-switching A ESS is 5.80; pure-drift AB ESS is
+1.06/2.50. The complete four-family development record is therefore not admitted.
+No candidate retuning or fresh scientific recording was dispatched. The original
+default remains available; this candidate is retained as opt-in experimental
+code, not a qualified integration method for Question 2.
+
+Pilot active runs cost **36.43 seconds**, for **598.46 seconds (9m58s)** combined
+spending and **301.54 seconds (5m02s)** remaining from the original 900. Source,
+raw mixture/weight arithmetic, optimizer histories, resources and the decision
+to stop are independently reviewed. Zero Breeze work was dispatched. The
+scientific question remains unresolved, with sampling rather than the observed
+optimizer failure now the immediate numerical blocker.

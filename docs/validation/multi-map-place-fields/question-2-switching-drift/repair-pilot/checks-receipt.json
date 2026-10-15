@@ -1,0 +1,43 @@
+{
+  "schema": "phase3-question2-repair-checks-v1",
+  "passed_unique_tests": 61,
+  "runs": [
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "src/state_space_practice/tests/test_multi_map_field_uncertainty.py",
+        "src/state_space_practice/tests/test_multi_map_robust_proposal.py",
+        "src/state_space_practice/tests/test_phase3_q2_repair_stage.py"
+      ],
+      "passed": 57,
+      "seconds": 71.16,
+      "exit_code": 0
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "src/state_space_practice/tests/test_phase3_q2_repair_pilot.py"
+      ],
+      "passed": 4,
+      "seconds": 1.02,
+      "exit_code": 0
+    }
+  ],
+  "source_hashes": {
+    "src/state_space_practice/multi_map_field_uncertainty.py": "29a7d5533610dffbf86ee4717043cbf6b0ffbf85d38763d42cf7f249b33cffcf",
+    "notebooks/multi_map_phase3_q2_repair_pilot.py": "fe13f798e75860f91b7b58c76ff63ca733e37a2b4744c45374439e0c007faea6",
+    "src/state_space_practice/tests/test_multi_map_robust_proposal.py": "ec289689c32ae8d9310fc682ff89cfa2f46f52e89ccf7563bd26a2761418bc39",
+    "src/state_space_practice/tests/test_phase3_q2_repair_pilot.py": "3cea918e02f8530e549347d7128046496389a9bafbc78ac14e6f04311cadc96b",
+    "src/state_space_practice/tests/test_phase3_q2_repair_stage.py": "6228e8b9b204faa1fa68be311429a54ca85eadf635c7381d58d95e17b4185b96",
+    "docs/validation/multi-map-place-fields/question-2-switching-drift/repair-pilot/run_pilot.py": "1c65a84a262faec9aaac9a8c5f1cc7020e0d0043563f7a0c67de58136cf18e64"
+  },
+  "ruff": "All six runtime/test Python files pass",
+  "mypy": "Production module passed author check",
+  "scope": "Existing numerical regressions plus independent tiny reference and mechanical guard tests. No retained scientific case or new recording is executed by these checks."
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "phase3-question2-robust-repair-pilot-protocol-v1",
+  "created_utc": "2026-10-15T00:26:02.186081+00:00",
+  "authorization": "User approved the bounded solver/proposal repair and validation described in failure-diagnosis/README.md",
+  "original_archive_commit": "bab4af0",
+  "proposal_strategy": "robust",
+  "optimizer": {
+    "objective": "Unchanged exact predictive integral objective",
+    "initial": "Existing L-BFGS-B",
+    "refinement": "Strict covariance-scaled stationarity even after SciPy function-tolerance success",
+    "indefinite_fallback": "trust-exact",
+    "fallback_max_iterations": 50,
+    "maximum_newton_step": 1e-05,
+    "maximum_absolute_squared_newton_decrement": 2e-09,
+    "minimum_hessian_eigenvalue": 1e-08,
+    "keep_original_failure_metadata": true,
+    "ridge": false,
+    "drop_failed_start": false
+  },
+  "proposal": {
+    "gaussian_mass": 0.7,
+    "student_t_mass": 0.2,
+    "defensive_prior_mass": 0.1,
+    "student_t_degrees_of_freedom": 8,
+    "student_t_scale": "(nu-2)/nu times the corresponding existing Gaussian mode covariance; equal covariance, different tail shape",
+    "mode_weights": "Original normalized Laplace mode-mass estimates within each mode family",
+    "density": "Exact full normalized mixture; no clipping or self-normalizer substitution",
+    "draws": 512,
+    "selection": "One fixed candidate; no weight/scale/proposal sweep or tuning after retained-case outcomes"
+  },
+  "cases": [
+    {
+      "name": "curvature",
+      "input": "docs/validation/multi-map-place-fields/question-2-switching-drift/confirmation-4300-return.json",
+      "input_sha256": "e0a7404cfbc6c5b33324b0706bbf97479a2b133d9e4ef23671544c80099142e3",
+      "family": "drift_k2",
+      "fold": 0,
+      "mc_seeds": [
+        71
+      ]
+    },
+    {
+      "name": "low-ess",
+      "input": "docs/validation/multi-map-place-fields/question-2-switching-drift/confirmation-4300-drift.json",
+      "input_sha256": "448ba8655401054331a88787c077a0f7042b3b4a6df1b60d020768963e0831ac",
+      "family": "drift_k2",
+      "fold": 0,
+      "mc_seeds": [
+        71,
+        1071
+      ]
+    }
+  ],
+  "active_run_wall_budget_seconds": 180,
+  "per_case_process_cap_seconds": 75,
+  "graceful_kill_seconds": 3,
+  "previous_campaign_active_seconds": 562.0309579884633,
+  "previous_unspent_seconds": 337.96904201153666,
+  "combined_campaign_budget_seconds": 900,
+  "execution": "Local CPU only, one cold process per case; no Breeze, training refits, retries or scientific confirmation",
+  "pre_run_controls": [
+    "Analytic Gaussian normalization",
+    "Independent Poisson quadrature",
+    "Curved target with known normalizer",
+    "Indefinite/start/strict-stationarity rejection controls",
+    "Exact normalized Student-t mixture density and sampling convention",
+    "Legacy default and dynamic kernel argument preservation"
+  ],
+  "qualification": {
+    "minimum_ess": 16,
+    "maximum_mc_se_per_entry": 0.001,
+    "repeat_minimum_tolerance": 0.001,
+    "repeat_se_multiplier": 3.0,
+    "model_and_target": "Identical saved references, query observations, masks and seed-specific state-collection flags",
+    "solver": "Every declared start must qualify; numerical failure retained"
+  },
+  "stop_rule": "Run the two declared cases once, retaining numerical failures; stop early on integrity failure, process cap or total cap. Stop after this candidate without automatic retuning.",
+  "development_gate": {
+    "allowed_only_if": "Every declared pilot integral qualifies, all small reference controls pass, and repaired complete-record forecast with50percent buffer fits remaining campaign allowance",
+    "per_record_cap_seconds": 120,
+    "scope": "One complete four-family development recording, separately frozen and admitted; no fresh confirmation"
+  },
+  "source_freeze": "candidate-freeze.json written after independent source/control review and before either retained-case replay",
+  "claim_scope": "Selected retained failures are development cases. Improvement cannot retrospectively qualify the original confirmation or establish scientific discrimination."
+}

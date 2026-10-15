@@ -424,3 +424,40 @@ the measured buffered cost, even before repair/development. No repair or new
 scientific case was executed in this stage. Question 2 and the wider Phase 3
 gates remain unresolved; Question 3's fitted comparisons should wait for reliable
 two-map integrals.
+
+### Authorized Question 2 repair pilot
+
+The user approved the [fixed optimizer/proposal candidate](../../validation/multi-map-place-fields/question-2-switching-drift/repair-pilot/README.md).
+It is opt-in through `proposal_strategy="robust"`; the default Laplace strategy
+remains available. The candidate uses strict covariance-scaled residuals,
+at most 50 exact-Hessian trust-region fallback iterations, and one exact-density
+70% Gaussian / 20% covariance-matched Student-t / 10% defensive-prior mixture.
+All 61 pre-run controls pass: 40 existing numerical regressions, 13 independent
+candidate controls and eight pilot/watchdog guards. Independent source review
+verifies unchanged target/prior/Jacobian/drift calculations and distinct old/new
+source bindings before the candidate freeze.
+
+The two fixed saved-case processes complete in 14.92 and 21.51 seconds. All six
+normalizers execute and all 12 requested mode endpoints meet final positive
+curvature and strict residual criteria. These repeated numerical executions are
+not independent scientific replications. The former second A start completes
+after nine trust-region iterations; AB now executes. Original optimizer failure
+metadata and the historical scientific results remain preserved.
+
+The sampler still fails. Pure-switching A ESS is 5.80 (AB 170.69); pure-drift A
+ESS is 9.34/17.55 and AB ESS is 1.06/2.50. Every prediction therefore has an
+integral below the unchanged minimum ESS 16. Zero of three predictions qualifies,
+and the two-repeat comparison remains unresolved. The complete four-family
+development record is **not admitted**, despite unspent wall allowance. No
+proposal retuning, further timing probe or new scientific case was dispatched.
+The candidate is retained as explicitly opt-in experimental code, not a qualified
+replacement importance sampler.
+
+The pilot costs **36.43 active-run seconds**, bringing combined spending to
+**598.46 seconds (9m58s)** and leaving **301.54 seconds (5m02s)** of the original
+900 seconds. There are zero pilot caps, training refits or Breeze dispatches.
+Independent review reconstructs the exact mixed Gaussian/Student-t density,
+weights, ESS and source/parameter/resource bindings from all six raw snapshots.
+The observed optimizer defect is repaired on these saved examples; sampling
+coverage remains the immediate numerical blocker. Question 2 and Phase 3 remain
+scientifically unresolved, and no later question's fitted comparison is started.
