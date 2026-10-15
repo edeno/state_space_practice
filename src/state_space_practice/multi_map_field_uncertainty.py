@@ -917,6 +917,22 @@ _mode_hessian = jax.jit(
 )
 
 
+@partial(jax.jit, static_argnames=("blocked", "algorithm"))
+def _mode_hessian_vector(
+    x: jax.Array, vector: jax.Array, *arguments: Any, blocked: bool, algorithm: str
+) -> jax.Array:
+    """Exact Hessian-vector product of the training objective, without the Hessian."""
+
+    def gradient(y: jax.Array) -> jax.Array:
+        result: jax.Array = jax.grad(_mode_objective)(
+            y, *arguments, blocked=blocked, algorithm=algorithm
+        )
+        return result
+
+    product: jax.Array = jax.jvp(gradient, (x,), (vector,))[1]
+    return product
+
+
 def _field_predictive_log_likelihood(
     x: jax.Array,
     train: Any,
@@ -1125,8 +1141,9 @@ class FieldDriftReference:
         """Joint MAP of static fields and training drift innovations.
 
         With ``curvature=False`` the dense Hessian is skipped and
-        ``posterior_covariance`` is None: the mode is accepted when its
-        largest whitened gradient is at most 1e-4, and only mode-based
+        ``posterior_covariance`` is None: L-BFGS is polished by truncated
+        Newton on exact Hessian-vector products, the mode is accepted when
+        its largest whitened gradient is at most 1e-4, and only mode-based
         methods (``predict_frozen_fields``, ``query_weights``) are available.
         """
         if is_set(model, "transition_weights_"):
@@ -1238,11 +1255,35 @@ class FieldDriftReference:
             initial,
             jac=True,
             method="L-BFGS-B",
-            options={"maxiter": max_iter, "ftol": 1e-10, "gtol": 1e-6},
+            # Without curvature, run to roundoff, then polish below.
+            options={
+                "maxiter": max_iter,
+                "ftol": 1e-10 if curvature else 0.0,
+                "gtol": 1e-6,
+            },
         )
         if not np.isfinite(result.fun):
             raise ValueError("Nonfinite training field/drift objective")
         if not curvature:
+            # Field and drift coordinates are ill-conditioned; truncated Newton
+            # on exact Hessian-vector products resolves the remaining gradient.
+            result = minimize(
+                lambda x: evaluate(x)[0],
+                result.x,
+                jac=lambda x: evaluate(x)[1],
+                hessp=lambda x, v: np.asarray(
+                    _mode_hessian_vector(
+                        jnp.asarray(x),
+                        jnp.asarray(v),
+                        *arguments,
+                        blocked=blocked,
+                        algorithm=algorithm,
+                    ),
+                    float,
+                ),
+                method="trust-krylov",
+                options={"gtol": 1e-7, "maxiter": max_iter},
+            )
             if np.max(np.abs(result.jac)) > 1e-4:
                 raise ValueError(
                     f"Training field/drift mode did not converge: {result.message}; max_gradient={float(np.max(np.abs(result.jac))):.6g}"

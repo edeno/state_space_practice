@@ -1094,3 +1094,36 @@ def test_curvature_free_fit_keeps_mode_and_frozen_field_scores():
     )
     with pytest.raises(ValueError, match="curvature=True"):
         light.predict(query, (0,), (1,), draws=16)
+
+
+def test_training_hessian_vector_product_matches_dense_hessian(monkeypatch):
+    from state_space_practice import multi_map_field_uncertainty as module
+
+    captured = {}
+    original = module._mode_value_grad
+
+    def spy(x, *arguments, **flags):
+        captured.update(arguments=arguments, flags=flags)
+        return original(x, *arguments, **flags)
+
+    train = tiny_data()
+    static = MultiMapPlaceFieldModel(2, train.dt, penalty=np.eye(1)).fit(
+        *train.dense_fit_inputs()[:2], obs_mask=train.dense_fit_inputs()[2]
+    )
+    monkeypatch.setattr(module, "_mode_value_grad", spy)
+    FieldDriftReference.fit(
+        train,
+        static,
+        precision=np.eye(1),
+        modes=np.ones((2, 1, 2, 1)),
+        q=0.3,
+        curvature=False,
+    )
+    arguments, flags = captured["arguments"], captured["flags"]
+    rng = np.random.default_rng(5)
+    x, v = rng.normal(size=(2, 5)) * 0.3
+    dense = np.asarray(module._mode_hessian(jnp.asarray(x), *arguments, **flags))
+    product = module._mode_hessian_vector(
+        jnp.asarray(x), jnp.asarray(v), *arguments, **flags
+    )
+    assert_allclose(product, dense @ v, rtol=1e-10, atol=1e-12)
