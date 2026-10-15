@@ -8,8 +8,11 @@ innovations are integrated by Laplace. One neuron panel conditions, the other
 is scored on positions/directions supported in training. Seeds are the
 replication unit; the summary reports paired per-entry differences.
 
-    python notebooks/multi_map_switching_vs_drift.py run --seeds 0-19
-    python notebooks/multi_map_switching_vs_drift.py summarize
+    run --seeds 0-19                       # evaluation recordings
+    run --seeds 100-119 --scenarios drift,directional_learning,return
+    summarize --calibration-seeds 100-119  # null-calibrated detection margins
+
+(each prefixed by ``python notebooks/multi_map_switching_vs_drift.py``).
 
 Each result file records the configuration, seed and git commit.
 """
@@ -233,40 +236,81 @@ def paired(values: np.ndarray) -> dict[str, float]:
     )
 
 
-def summarize(output: Path, n_neurons: int) -> dict:
-    """Paired per-entry contrasts across seeds; seeds are the replication unit."""
-    summary = {}
-    for scenario in SCENARIOS:
-        rows = [
-            json.loads(p.read_text())
-            for p in sorted(output.glob(f"{scenario}-n{n_neurons}-seed*.json"))
+# Which scenarios lack each mechanism, and the contrast that would falsely detect it.
+NULLS = {
+    "switching": (("drift", "directional_learning"), "switching_beyond_drift"),
+    "drift": (("return",), "drift_beyond_switching"),
+}
+HAS = {
+    "switching": ("return", "mixed"),
+    "drift": ("drift", "directional_learning", "mixed"),
+}
+
+
+def load(output: Path, scenario: str, n_neurons: int, seeds: list[int]) -> list[dict]:
+    paths = [result_path(output, scenario, seed, n_neurons) for seed in seeds]
+    return [json.loads(p.read_text()) for p in paths if p.exists()]
+
+
+def complete(row: dict) -> bool:
+    return all(
+        row["families"][f].get("nats_per_entry") is not None
+        and row["families"][f].get("converged")
+        for f in FAMILIES
+    )
+
+
+def contrast(row: dict, name: str) -> float:
+    better, worse = CONTRASTS[name]
+    return float(
+        row["families"][better]["nats_per_entry"]
+        - row["families"][worse]["nats_per_entry"]
+    )
+
+
+def margins(output: Path, n_neurons: int, seeds: list[int]) -> dict[str, float]:
+    """95th percentile of each detecting contrast where its mechanism is absent."""
+    result = {}
+    for mechanism, (scenarios, name) in NULLS.items():
+        values = [
+            contrast(r, name)
+            for s in scenarios
+            for r in load(output, s, n_neurons, seeds)
+            if complete(r)
         ]
+        result[mechanism] = float(np.percentile(values, 95)) if values else np.nan
+    return result
+
+
+def summarize(
+    output: Path,
+    n_neurons: int,
+    seeds: list[int],
+    calibration_seeds: list[int] | None = None,
+) -> dict:
+    """Paired per-entry contrasts across seeds; seeds are the replication unit.
+
+    With calibration seeds, detection margins come only from those seeds and
+    are applied to the evaluation seeds.
+    """
+    summary: dict = {}
+    limits = (
+        margins(output, n_neurons, calibration_seeds) if calibration_seeds else None
+    )
+    if limits is not None:
+        summary["detection_margins_nats_per_entry"] = limits
+    for scenario in SCENARIOS:
+        rows = load(output, scenario, n_neurons, seeds)
         if not rows:
             continue
-        complete = [
-            r
-            for r in rows
-            if all(
-                r["families"][f].get("nats_per_entry") is not None
-                and r["families"][f].get("converged")
-                for f in FAMILIES
-            )
-        ]
+        done = [r for r in rows if complete(r)]
         table = {
-            name: paired(
-                np.array(
-                    [
-                        r["families"][better]["nats_per_entry"]
-                        - r["families"][worse]["nats_per_entry"]
-                        for r in complete
-                    ]
-                )
-            )
-            for name, (better, worse) in CONTRASTS.items()
+            name: paired(np.array([contrast(r, name) for r in done]))
+            for name in CONTRASTS
         }
         best = [
             max(FAMILIES, key=lambda f: r["families"][f]["nats_per_entry"])
-            for r in complete
+            for r in done
         ]
         failures = {
             f: sum(
@@ -278,12 +322,24 @@ def summarize(output: Path, n_neurons: int) -> dict:
         }
         summary[scenario] = dict(
             recordings=len(rows),
-            complete=len(complete),
+            complete=len(done),
             failed_by_family=failures,
             contrasts_nats_per_entry=table,
             best_family_counts={f: best.count(f) for f in FAMILIES},
             median_seconds=float(np.median([r["seconds"] for r in rows])),
         )
+        if limits is not None:
+            summary[scenario]["detected_fraction"] = {
+                mechanism: dict(
+                    present=scenario in HAS[mechanism],
+                    fraction=float(
+                        np.mean(
+                            [contrast(r, NULLS[mechanism][1]) > limit for r in done]
+                        )
+                    ),
+                )
+                for mechanism, limit in limits.items()
+            }
     return summary
 
 
@@ -300,13 +356,25 @@ def main() -> None:
     parser.add_argument("command", choices=("run", "summarize"))
     parser.add_argument("--scenarios", default=",".join(SCENARIOS))
     parser.add_argument("--seeds", default="0-19")
+    parser.add_argument(
+        "--calibration-seeds",
+        default=None,
+        help="summarize: seeds that set detection margins (disjoint from --seeds)",
+    )
     parser.add_argument("--n-neurons", type=int, default=CONFIG["n_neurons"])
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
     config = dict(CONFIG, n_neurons=args.n_neurons)
     args.output.mkdir(parents=True, exist_ok=True)
     if args.command == "summarize":
-        print(json.dumps(finite_json(summarize(args.output, args.n_neurons)), indent=2))
+        seeds = seed_range(args.seeds)
+        calibration = (
+            seed_range(args.calibration_seeds) if args.calibration_seeds else None
+        )
+        if calibration and set(calibration) & set(seeds):
+            raise ValueError("Calibration and evaluation seeds must be disjoint")
+        summary = summarize(args.output, args.n_neurons, seeds, calibration)
+        print(json.dumps(finite_json(summary), indent=2))
         return
     for scenario in args.scenarios.split(","):
         for seed in seed_range(args.seeds):
