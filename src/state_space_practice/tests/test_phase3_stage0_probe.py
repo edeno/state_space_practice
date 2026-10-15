@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -83,11 +84,29 @@ def test_instrumentation_preserves_curvature_rejection_and_saves_eigenvalues(tmp
     assert result["curvature"][0]["condition_number"] is None
 
 
+def _running(pid):
+    status = subprocess.run(
+        ["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True
+    ).stdout.strip()
+    return bool(status) and not status.startswith("Z")
+
+
+def _stubborn(path):
+    # Ignores TERM and records its own PID, so survival is checked directly
+    # instead of racing a wall-clock write under load.
+    return (
+        "import os, signal, time; from pathlib import Path; "
+        "signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+        f"Path({str(path)!r}).open('a').write(f'{{os.getpid()}}\\n'); "
+        "time.sleep(30)"
+    )
+
+
 @pytest.mark.skipif(os.name != "posix", reason="POSIX subprocess-group watchdog")
 def test_watchdog_stops_child_group_and_preserves_progress(tmp_path):
     progress = tmp_path / "progress.json"
-    sentinel = tmp_path / "descendant-survived.txt"
-    descendant = f"import time; from pathlib import Path; time.sleep(0.5); Path({str(sentinel)!r}).write_text('alive')"
+    pids = tmp_path / "descendant.pid"
+    descendant = f"import os, time; from pathlib import Path; Path({str(pids)!r}).write_text(str(os.getpid())); time.sleep(30)"
     program = (
         "import subprocess, sys, time; from pathlib import Path; "
         f"subprocess.Popen([sys.executable, '-c', {descendant!r}]); "
@@ -97,45 +116,61 @@ def test_watchdog_stops_child_group_and_preserves_progress(tmp_path):
     receipt = probe.run_capped(
         [sys.executable, "-c", program],
         log=tmp_path / "worker.log",
-        seconds=0.2,
+        seconds=2,
         env=dict(os.environ),
     )
     assert receipt["status"] == "wall_timeout"
     assert json.loads(progress.read_text())["status"] == "running"
-    time.sleep(0.6)
-    assert not sentinel.exists()
+    assert not _running(int(pids.read_text()))
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX descendant watchdog")
 @pytest.mark.parametrize("detached", [False, True])
 def test_watchdog_kills_stubborn_descendant_after_leader_exits(tmp_path, detached):
-    ready = tmp_path / "ready.txt"
-    survived = tmp_path / "survived.txt"
-    descendant = (
-        "import signal, time; from pathlib import Path; "
-        "signal.signal(signal.SIGTERM, signal.SIG_IGN); "
-        f"Path({str(ready)!r}).write_text('ready'); "
-        "time.sleep(1.5); "
-        f"Path({str(survived)!r}).write_text('alive'); "
-        "time.sleep(30)"
-    )
+    pids = tmp_path / "descendant.pid"
     program = (
         "import subprocess, sys, time; "
-        f"subprocess.Popen([sys.executable, '-c', {descendant!r}], start_new_session={detached!r}); "
+        f"subprocess.Popen([sys.executable, '-c', {_stubborn(pids)!r}], start_new_session={detached!r}); "
         "time.sleep(30)"
     )
     receipt = probe.run_capped(
         [sys.executable, "-c", program],
         log=tmp_path / "worker.log",
-        seconds=0.25,
+        seconds=2,
         env=dict(os.environ),
     )
-    assert ready.exists()
     assert receipt["status"] == "wall_timeout"
     assert receipt["cleanup"]["remaining"] == []
     assert any(row["signal"] == 9 for row in receipt["cleanup"]["signals"])
-    time.sleep(0.4)
-    assert not survived.exists()
+    assert not _running(int(pids.read_text()))
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX descendant watchdog")
+def test_watchdog_owns_descendants_spawned_between_scans(tmp_path):
+    # Before the tree was frozen, a child spawned after the last scan was
+    # orphaned when its parent died and silently survived cleanup.
+    pids = tmp_path / "descendants.pid"
+    program = (
+        "import subprocess, sys, time\n"
+        "for _ in range(60):\n"
+        f"    subprocess.Popen([sys.executable, '-c', {_stubborn(pids)!r}])\n"
+        "    time.sleep(0.02)\n"
+        "time.sleep(30)"
+    )
+    receipt = probe.run_capped(
+        [sys.executable, "-c", program],
+        log=tmp_path / "worker.log",
+        seconds=0.4,
+        env=dict(os.environ),
+    )
+    time.sleep(0.5)  # Let any escaped, already-forked child record its PID.
+    spawned = [int(pid) for pid in pids.read_text().split()]
+    survivors = [pid for pid in spawned if _running(pid)]
+    for pid in survivors:
+        os.kill(pid, 9)
+    assert receipt["status"] == "wall_timeout"
+    assert len(spawned) >= 2
+    assert survivors == []
 
 
 def test_cleanup_never_signals_a_reused_pid(monkeypatch):

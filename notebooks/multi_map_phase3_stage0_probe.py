@@ -280,25 +280,48 @@ def cleanup_descendants(
             if same_process(row, table.get(pid)) and not table[pid]["zombie"]
         }
 
-    for signum in (signal.SIGTERM, signal.SIGKILL):
-        for pid, identity in living().items():
-            # Refresh immediately before each signal: never signal a reused PID,
-            # a different UID, or the supervising controller itself.
-            current = process_table().get(pid)
-            if pid == os.getpid() or not same_process(identity, current):
-                continue
-            try:
-                os.kill(pid, signum)
-                signals.append(
-                    dict(
-                        pid=pid,
-                        signal=int(signum),
-                        uid=identity["uid"],
-                        start=identity["start"],
-                    )
+    def send(pid: int, identity: dict[str, Any], signum: int) -> None:
+        # Refresh immediately before each signal: never signal a reused PID,
+        # a different UID, or the supervising controller itself.
+        current = process_table().get(pid)
+        if pid == os.getpid() or not same_process(identity, current):
+            return
+        try:
+            os.kill(pid, signum)
+            signals.append(
+                dict(
+                    pid=pid,
+                    signal=int(signum),
+                    uid=identity["uid"],
+                    start=identity["start"],
                 )
-            except ProcessLookupError:
-                pass
+            )
+        except ProcessLookupError:
+            pass
+
+    def freeze() -> dict[int, Any]:
+        # A stopped process cannot fork. Rescan until no unstopped descendant
+        # remains, so a child spawned after the last poll is still owned
+        # before its parent dies and it is reparented out of the tree.
+        stopped: set[int] = set()
+        while True:
+            alive = living()
+            pending = {pid: row for pid, row in alive.items() if pid not in stopped}
+            if not pending:
+                return alive
+            for pid, identity in pending.items():
+                send(pid, identity, signal.SIGSTOP)
+                stopped.add(pid)
+
+    for signum in (signal.SIGTERM, signal.SIGKILL):
+        frozen = freeze()
+        for pid, identity in frozen.items():
+            send(pid, identity, signum)
+        if signum == signal.SIGTERM:
+            # Resume so TERM is delivered; survivors stay parents of anything
+            # they spawn, so the KILL pass freezes and finds them again.
+            for pid, identity in frozen.items():
+                send(pid, identity, signal.SIGCONT)
         grace = time.monotonic() + 1
         while living() and time.monotonic() < grace:
             time.sleep(0.05)
