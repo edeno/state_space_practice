@@ -376,6 +376,7 @@ def maximize_transition_coefficients(
                 minimum_state_occupancy(1),
                 "maximize_transition_coefficients",
                 "their transition logits kept their previous values",
+                gate="transition design columns + 1",
             )
         updated = counts / jnp.where(totals > 0, totals, 1)
         return jnp.where(keep[:, None], updated, z), None, None
@@ -409,6 +410,7 @@ def maximize_transition_coefficients(
             minimum_state_occupancy(c),
             "maximize_transition_coefficients",
             "their transition logits kept their previous values",
+            gate="transition design columns + 1",
         )
     return centered_softmax(result[0]), None if g is None else result[1:], None
 

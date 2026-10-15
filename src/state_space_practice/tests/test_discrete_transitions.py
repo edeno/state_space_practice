@@ -231,3 +231,11 @@ def test_viterbi_repeated_stack_is_bit_identical_to_static():
     np.testing.assert_array_equal(
         hmm_viterbi(pi, z, emission), hmm_viterbi(pi, np.tile(z, (8, 1, 1)), emission)
     )
+
+
+def test_low_occupancy_warning_names_the_transition_gate(caplog):
+    xi = np.zeros((10, 2, 2))
+    xi[:, 0, 0] = 1.0
+    maximize_transition_coefficients(xi, np.array([[0.9, 0.1], [0.2, 0.8]]))
+    assert "transition design columns + 1" in caplog.text
+    assert "n_cont_states" not in caplog.text

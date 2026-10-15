@@ -2310,7 +2310,11 @@ def minimum_state_occupancy(n_cont_states: int) -> float:
 
 
 def warn_low_occupancy_states(
-    occupancy: ArrayLike, min_occupancy: float, context: str, action: str
+    occupancy: ArrayLike,
+    min_occupancy: float,
+    context: str,
+    action: str,
+    gate: str = "n_cont_states + 1",
 ) -> list[int]:
     """Log a warning (host-side) about discrete states below the occupancy gate.
 
@@ -2327,6 +2331,8 @@ def warn_low_occupancy_states(
         Name of the calling update, used as the warning prefix.
     action : str
         What happened to the gated states' parameters.
+    gate : str
+        How ``min_occupancy`` was derived, quoted in the message.
 
     Returns
     -------
@@ -2338,11 +2344,12 @@ def warn_low_occupancy_states(
     if low:
         logger.warning(
             "%s: discrete state(s) %s have expected occupancy %s bins, below the "
-            "minimum %g (n_cont_states + 1); %s.",
+            "minimum %g (%s); %s.",
             context,
             low,
             [occupancy_host[j] for j in low],
             min_occupancy,
+            gate,
             action,
         )
     return low
