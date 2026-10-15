@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from numpy.polynomial.hermite import hermgauss
 from numpy.testing import assert_allclose, assert_array_equal
+from scipy.optimize import minimize
 from scipy.special import logsumexp
 from scipy.stats import poisson
 
@@ -926,3 +927,66 @@ def test_parallel_whole_visit_density_gradient_hessian_and_zero_edges():
             assert_allclose(
                 jax.hessian(concurrent)(x), jax.hessian(sequential)(x), atol=1e-11
             )
+
+
+def _plug_in_oracle(reference, query, conditioning, target):
+    """Independent plug-in score from query_weights and the public HMM score."""
+    size = len(reference.posterior_mean)
+    n_future = reference.modes.shape[-1] * len(query.clocks)
+
+    def panel_score(u, panel):
+        fields = np.asarray(reference.query_weights(query, np.r_[np.zeros(size), u]))
+        total = 0.0
+        for v, (z, y, m) in enumerate(
+            zip(query.design, query.counts, query.masks, strict=True)
+        ):
+            model = MultiMapPlaceFieldModel.from_parameters(
+                fields[v],
+                reference.model.transition_matrix_,
+                reference.model.init_map_prob_,
+                query.dt,
+            )
+            mask = m & np.isin(np.arange(m.shape[1]), panel)[None]
+            total += float(model.score(z, y, obs_mask=mask))
+        return total
+
+    u = np.zeros(n_future)
+    if n_future:
+        u = minimize(
+            lambda w: 0.5 * w @ w - panel_score(w, conditioning),
+            u,
+            method="Nelder-Mead",
+            options={"xatol": 1e-10, "fatol": 1e-13, "maxiter": 4000},
+        ).x
+    both = (*conditioning, *target)
+    return panel_score(u, both) - panel_score(u, conditioning), u
+
+
+@pytest.mark.parametrize("k,q", [(1, 0.0), (2, 0.0), (1, 0.3), (2, 0.3)])
+def test_plug_in_prediction_matches_independent_hmm_ratio(k, q):
+    reference, query = _runtime_reference(k, q)
+    prediction = reference.predict_plug_in(query, (0,), (1,))
+    expected, innovations = _plug_in_oracle(reference, query, (0,), (1,))
+    assert prediction.converged
+    assert len(prediction.query_innovations) == (2 if q else 0)
+    assert_allclose(prediction.query_innovations, innovations, atol=1e-6)
+    assert_allclose(prediction.log_likelihood, expected, rtol=1e-9, atol=1e-9)
+    assert prediction.observed_target_entries == sum(len(y) for y in query.counts)
+    if q:
+        assert np.max(np.abs(prediction.query_innovations)) > 1e-4
+
+
+def test_plug_in_drift_estimate_never_reads_the_target_panel():
+    reference, query = _runtime_reference(2, 0.3)
+    changed = ComparisonVisits(
+        query.design,
+        tuple(np.c_[y[:, 0], y[:, 1] + 3] for y in query.counts),
+        query.masks,
+        query.dt,
+        query.clocks,
+        query.metadata,
+    )
+    first = reference.predict_plug_in(query, (0,), (1,))
+    second = reference.predict_plug_in(changed, (0,), (1,))
+    assert_array_equal(first.query_innovations, second.query_innovations)
+    assert first.log_likelihood != second.log_likelihood

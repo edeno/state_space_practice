@@ -312,6 +312,28 @@ def drift_modes(
 
 
 @dataclass(frozen=True)
+class PlugInPrediction:
+    """Held-out panel score with every training parameter frozen at its mode.
+
+    ``query_innovations`` are the whitened future drift innovations estimated
+    from the conditioning panel alone, shape (n_query_clocks * n_modes,).
+    """
+
+    log_likelihood: float
+    observed_target_entries: int
+    query_innovations: FloatArray
+    converged: bool
+
+    @property
+    def nats_per_entry(self) -> float | None:
+        return (
+            self.log_likelihood / self.observed_target_entries
+            if self.observed_target_entries
+            else None
+        )
+
+
+@dataclass(frozen=True)
 class IntegratedPrediction:
     log_likelihood: float
     observed_target_entries: int
@@ -1259,6 +1281,73 @@ class FieldDriftReference:
         return static[None] + jnp.einsum(
             "nbkr,sr->snbk", jnp.asarray(self.modes), deviation
         )
+
+    def predict_plug_in(
+        self,
+        data: ComparisonVisits,
+        conditioning: tuple[int, ...],
+        target: tuple[int, ...],
+        *,
+        target_masks: tuple[NDArray[np.bool_], ...] | None = None,
+        max_iter: int = 200,
+    ) -> PlugInPrediction:
+        """Plug-in log p(target | conditioning) on query visits.
+
+        Fields, past drift and transitions stay at the training mode. Only the
+        future drift innovations are estimated, by MAP under their standard
+        normal prior from the conditioning panel; the target panel never enters
+        that estimate. The discrete map path is marginalized exactly, so the
+        score is log p(A, B | theta) - log p(A | theta). Without drift (q=0)
+        nothing is estimated and the score is an exact HMM likelihood ratio.
+        No importance sampling or field uncertainty is involved.
+        """
+        conditioning_masks, union = panel_masks(
+            data, conditioning, target, target_masks=target_masks
+        )
+        size = len(self.posterior_mean)
+        n_future = self.modes.shape[-1] * len(field_clocks(data))
+        likelihood, arguments = _field_predictive_arguments(
+            self,
+            data,
+            np.asarray(np.linalg.cholesky(self.posterior_covariance), np.float64),
+        )
+        a = tuple(jnp.asarray(m) for m in conditioning_masks)
+        ab = tuple(jnp.asarray(m) for m in union)
+
+        def latent(u: jax.Array) -> jax.Array:
+            return jnp.concatenate([jnp.zeros(size), u])
+
+        innovations = np.zeros(n_future)
+        converged = True
+        if n_future:
+            value_grad = jax.jit(
+                jax.value_and_grad(
+                    lambda u: 0.5 * jnp.sum(u**2) - likelihood(latent(u), *arguments, a)
+                )
+            )
+
+            def evaluate(u: FloatArray) -> tuple[float, FloatArray]:
+                value, gradient = value_grad(jnp.asarray(u))
+                return float(value), np.asarray(gradient, float)
+
+            result = minimize(
+                evaluate,
+                innovations,
+                jac=True,
+                method="L-BFGS-B",
+                options={"maxiter": max_iter, "ftol": 1e-12, "gtol": 1e-8},
+            )
+            innovations = np.asarray(result.x, float)
+            converged = bool(
+                np.isfinite(result.fun) and np.max(np.abs(result.jac)) <= 1e-6
+            )
+        x = latent(jnp.asarray(innovations))
+        score = float(likelihood(x, *arguments, ab) - likelihood(x, *arguments, a))
+        entries = sum(
+            int((mu & ~ma).sum())
+            for ma, mu in zip(conditioning_masks, union, strict=True)
+        )
+        return PlugInPrediction(score, entries, innovations, converged)
 
     def _integrated_states(
         self,
