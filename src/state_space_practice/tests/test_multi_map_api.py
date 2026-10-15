@@ -200,7 +200,7 @@ def test_em_initial_map_permutation_has_same_occupancy_ordered_fit(population):
 
 
 @pytest.mark.slow
-def test_em_more_iterations_improve_same_initialization(population):
+def test_em_more_iterations_improve_same_initialization(population, caplog):
     z, y = population
     gamma = kmeans_map_initialization(z, y, 2, 100, np.eye(3) * 0.1, 0)
     models = [
@@ -215,7 +215,7 @@ def test_em_more_iterations_improve_same_initialization(population):
     for model, limit in zip(models, (1, 30)):
         history = np.asarray(model.log_likelihood_history_)
         assert len(history) <= limit + 1
-        assert np.min(np.diff(history)) >= -1e-8 * abs(history[0])
+    assert "rolling back" not in caplog.text  # run_em pops any decrease
 
 
 @pytest.mark.slow

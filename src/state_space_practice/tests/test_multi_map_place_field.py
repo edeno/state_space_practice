@@ -201,7 +201,7 @@ def test_batched_likelihood_matches_scipy_and_underflow():
 
 
 @pytest.mark.slow
-def test_k1_matches_independent_optimizer_and_aggregation(glm_problem):
+def test_k1_matches_independent_optimizer_and_aggregation(glm_problem, caplog):
     z, y, _, p, dt = glm_problem
     # Repeat complete design rows, exercising exact weighted-exposure aggregation.
     z, y = np.repeat(z[:15], 6, axis=0), np.tile(y[:15], 6)[:, None]
@@ -227,11 +227,11 @@ def test_k1_matches_independent_optimizer_and_aggregation(glm_problem):
     assert np.all(model.smoothed_map_prob_ == 1)
     assert_allclose(model.switch_probability_, 0.0, atol=1e-15)
     assert np.all(model.viterbi_path() == 0)
-    assert np.min(np.diff(model.log_likelihood_history_)) >= -1e-8
+    assert "rolling back" not in caplog.text  # run_em pops any decrease
 
 
 @pytest.mark.slow
-def test_two_maps_recovery_em_objective_and_label_order():
+def test_two_maps_recovery_em_objective_and_label_order(caplog):
     rng = np.random.default_rng(42)
     z = np.tile(np.eye(3), (400, 1))
     states = np.repeat([0, 1, 0], 400)
@@ -252,7 +252,7 @@ def test_two_maps_recovery_em_objective_and_label_order():
     accuracy = max(np.mean(path == states), np.mean(1 - path == states))
     assert accuracy > 0.97
     assert model.smoothed_map_prob_.sum(0)[0] >= model.smoothed_map_prob_.sum(0)[1]
-    assert np.min(np.diff(model.log_likelihood_history_)) >= -1e-8
+    assert "rolling back" not in caplog.text  # run_em pops any decrease
     k1 = MultiMapPlaceFieldModel(1, 0.2, penalty=0.1).fit(z, y, max_iter=3)
     assert model.log_likelihood_ > k1.log_likelihood_ + 100
 
@@ -456,7 +456,7 @@ def test_low_occupancy_and_transition_prior(glm_problem, caplog, monkeypatch):
     assert "Low occupancy" in caplog.text
     assert np.all(np.diag(model.transition_matrix_) > 0)
     assert np.all(np.isfinite(model.weights_))
-    assert np.min(np.diff(model.log_likelihood_history_)) > -1e-8
+    assert "rolling back" not in caplog.text  # run_em pops any decrease
 
 
 def test_indexed_emissions_match_dense_and_scipy_with_batch_remainders():

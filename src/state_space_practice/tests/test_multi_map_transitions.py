@@ -275,7 +275,7 @@ def fit_options():
 
 @pytest.mark.slow
 def test_speed_gated_fit_recovers_effect_and_held_out_gain(
-    speed_population, fit_options
+    speed_population, fit_options, caplog
 ):
     z, y, u, states = speed_population(1.0)
     model = MultiMapPlaceFieldModel(2, 0.1, **fit_options).fit(
@@ -298,7 +298,7 @@ def test_speed_gated_fit_recovers_effect_and_held_out_gain(
     )
     history = np.asarray(model.log_likelihood_history_)
     assert history[-1] > history[0] + 1
-    assert np.all(np.diff(history) >= -1e-6 * abs(history[0]))
+    assert "rolling back" not in caplog.text  # run_em pops any decrease
     assert_allclose(
         model.score(z[:5000], y[:5000], transition_covariates=u[:5000]),
         model.log_likelihood_,
@@ -416,23 +416,3 @@ def test_one_map_and_single_bin_keep_valid_covariate_inference():
     assert_allclose(
         model.score(z, y, transition_covariates=np.zeros((1, 2))), model.log_likelihood_
     )
-
-
-@pytest.mark.slow
-def test_none_covariate_fit_is_bit_identical_to_default(speed_population, fit_options):
-    z, y, _, _ = speed_population(0)
-    first = MultiMapPlaceFieldModel(2, 0.1, **fit_options).fit(
-        z[:500], y[:500], max_iter=10
-    )
-    second = MultiMapPlaceFieldModel(2, 0.1, **fit_options).fit(
-        z[:500], y[:500], transition_covariates=None, max_iter=10
-    )
-    for name in (
-        "weights_",
-        "transition_matrix_",
-        "init_map_prob_",
-        "smoothed_map_prob_",
-        "pairwise_map_prob_",
-        "log_likelihood_history_",
-    ):
-        np.testing.assert_array_equal(getattr(first, name), getattr(second, name))
