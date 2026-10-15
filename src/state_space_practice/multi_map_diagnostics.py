@@ -67,7 +67,11 @@ def measured_contexts(observations: Any) -> tuple[NDArray[np.int64], ...]:
                 speed_bin,
             )
         ).astype(np.int64)
-        context[~np.asarray(observations.valid_behavior[v], bool)] = -1
+        # Unmeasured heading/speed is not a context, never a real stratum.
+        unknown = (
+            ~np.asarray(stationary, bool) & ~np.isfinite(heading)
+        ) | ~np.isfinite(speed)
+        context[~np.asarray(observations.valid_behavior[v], bool) | unknown] = -1
         result.append(context)
     return tuple(result)
 

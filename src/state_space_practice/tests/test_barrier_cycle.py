@@ -92,3 +92,26 @@ def test_nondefault_trial_boundaries_are_continuous_and_population_prefix_stable
     )
     first = next(e for e in obs.metadata["choices"] if e["visit"] == 2)
     assert first["past_encounters"] == 0
+
+
+def test_unmeasured_heading_or_speed_has_no_context():
+    from types import SimpleNamespace
+
+    heading = np.array([0.1, np.nan, np.nan, 2.0, 0.3])
+    speed = np.array([5.0, 5.0, 0.0, np.nan, 12.0])
+    stationary = np.array([False, False, True, False, False])
+    obs = SimpleNamespace(
+        metadata={},
+        counts=[np.zeros((5, 1))],
+        location_bins=[np.arange(5)],
+        heading=[heading],
+        stationary=[stationary],
+        speed=[speed],
+        valid_behavior=[np.array([True, True, True, True, False])],
+    )
+    context = measured_contexts(obs)[0]
+    # Moving with unknown heading, unknown speed, and invalid behavior.
+    assert_array_equal(context[[1, 3, 4]], -1)
+    # Stationary bins need no heading; measured bins keep real strata.
+    assert context[2, 1] == 4
+    assert np.all(context[[0, 2]] >= 0)
