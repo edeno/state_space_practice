@@ -2,6 +2,7 @@
 
 import numpy as np
 from numpy.testing import assert_array_equal
+
 from state_space_practice.simulate.physical_chronic import PhysicalChronicRecording
 
 

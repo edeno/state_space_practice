@@ -2,10 +2,11 @@
 
 import numpy as np
 from numpy.testing import assert_allclose
-from state_space_practice.recordings import ArrayRecording
+
 from state_space_practice.multi_map_comparison import ComparisonVisits
 from state_space_practice.multi_map_gamma_fields import GammaFieldReference
 from state_space_practice.multi_map_indexed_gamma import IndexedGammaFieldReference
+from state_space_practice.recordings import ArrayRecording
 
 
 def test_streamed_gamma_matches_dense_both_clocks_chunks_and_missing_entries():

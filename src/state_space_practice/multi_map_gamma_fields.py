@@ -44,7 +44,7 @@ def sufficient_statistics(
             or mask.dtype != np.bool_
         ):
             raise ValueError("Context/count/mask axes must match")
-        if np.any(np.any(labels<0,axis=1)&np.asarray(mask.any(1))):
+        if np.any(np.any(labels < 0, axis=1) & np.asarray(mask.any(1))):
             raise ValueError("Unknown behavior contexts require masked neural entries")
         unique, inverse = np.unique(labels, axis=0, return_inverse=True)
         y = np.where(mask, counts, 0)

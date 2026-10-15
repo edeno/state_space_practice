@@ -2,11 +2,12 @@
 
 import numpy as np
 from numpy.testing import assert_array_equal
+
+from state_space_practice.multi_map_diagnostics import measured_contexts
 from state_space_practice.simulate.barrier_cycle import (
     BarrierCycleConfig,
     simulate_barrier_cycle,
 )
-from state_space_practice.multi_map_diagnostics import measured_contexts
 
 
 def test_full_cycle_sham_counterbalance_and_past_behavior_manifest():

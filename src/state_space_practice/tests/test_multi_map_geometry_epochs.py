@@ -2,6 +2,7 @@
 
 import numpy as np
 from numpy.testing import assert_allclose
+
 from state_space_practice.multi_map_geometry_epochs import (
     epoch_field_precision,
     epoch_node_design,

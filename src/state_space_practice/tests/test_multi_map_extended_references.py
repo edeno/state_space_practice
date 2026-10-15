@@ -57,8 +57,9 @@ def test_gamma_sequence_matches_independent_integral_and_preserves_posterior():
     wrong = sum(
         np.log(
             quad(
-                lambda rate: (
-                    gamma.pdf(rate, a[1], scale=1 / b[1]) * poisson.pmf(y, 0.2 * rate)
+                lambda rate, count=y: (
+                    gamma.pdf(rate, a[1], scale=1 / b[1])
+                    * poisson.pmf(count, 0.2 * rate)
                 ),
                 0,
                 np.inf,
