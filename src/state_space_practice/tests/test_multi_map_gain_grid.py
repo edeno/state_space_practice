@@ -92,6 +92,12 @@ def test_gain_count_fit_and_conditioning_invariance():
     model = GainGridReference.fit(data, base, precision=np.eye(1), size=32, max_iter=40)
     assert model.converged
     assert np.all(np.diff(model.objectives) >= -1e-5)
+    # A truncated fit records the objective of the weights it returns.
+    truncated = GainGridReference.fit(
+        data, base, precision=np.eye(1), size=32, max_iter=2
+    )
+    assert not truncated.converged and len(model.objectives) > 3
+    assert_allclose(truncated.objectives, model.objectives[:3], rtol=1e-12)
     first = model.predict(data, (0,), (1,))
     changed = ComparisonVisits(
         data.design, tuple(x + [0, 20] for x in y), data.masks, data.dt, data.clocks

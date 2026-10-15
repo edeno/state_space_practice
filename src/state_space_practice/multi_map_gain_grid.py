@@ -143,7 +143,10 @@ class GainGridReference:
         ys = [np.where(m, y, 0) for y, m in zip(data.counts, data.masks, strict=True)]
         history = []
         converged = False
-        for _ in range(max_iter):
+
+        def e_step(
+            weights: FloatArray,
+        ) -> tuple[list[tuple[float, FloatArray, FloatArray]], float]:
             post = [
                 gain_smooth(
                     pi,
@@ -157,7 +160,11 @@ class GainGridReference:
             objective = sum(r[0] for r in post) - 0.5 * np.einsum(
                 "nbk,bc,nck->", weights, p, weights
             )
-            history.append(float(objective))
+            return post, float(objective)
+
+        for _ in range(max_iter):
+            post, objective = e_step(weights)
+            history.append(objective)
             if len(history) > 1 and abs(history[-1] - history[-2]) <= tol * (
                 1 + abs(history[-2])
             ):
@@ -202,6 +209,9 @@ class GainGridReference:
             if not np.isfinite(optimized.fun):
                 raise FloatingPointError("Nonfinite gain-grid field fit")
             weights = optimized.x.reshape(weights.shape)
+        else:
+            # The final M-step has no E-step yet; record the returned weights.
+            history.append(e_step(weights)[1])
         return cls(
             weights, pi, ac, grid, initial, transition, converged, history, tau, sigma
         )
