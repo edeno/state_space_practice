@@ -1,0 +1,202 @@
+{
+  "detection_margins_nats_per_entry": {
+    "switching": 0.015462343308022018,
+    "drift": 0.0008231700403344317
+  },
+  "return": {
+    "recordings": 20,
+    "complete": 20,
+    "failed_by_family": {
+      "static_k1": 0,
+      "static_k2": 0,
+      "drift_k1": 0,
+      "drift_k2": 0
+    },
+    "contrasts_nats_per_entry": {
+      "switching_over_static": {
+        "mean": 0.25173435916599807,
+        "ci95_half_width": 0.042052069120312195,
+        "fraction_positive": 1.0
+      },
+      "drift_over_static": {
+        "mean": 0.011425575837707359,
+        "ci95_half_width": 0.011250686017525498,
+        "fraction_positive": 0.75
+      },
+      "drift_beyond_switching": {
+        "mean": -0.00013254006034666422,
+        "ci95_half_width": 0.0003802900781469283,
+        "fraction_positive": 0.55
+      },
+      "switching_beyond_drift": {
+        "mean": 0.24017624326794404,
+        "ci95_half_width": 0.034732401794164064,
+        "fraction_positive": 1.0
+      }
+    },
+    "best_family_counts": {
+      "static_k1": 0,
+      "static_k2": 9,
+      "drift_k1": 0,
+      "drift_k2": 11
+    },
+    "median_seconds": 38.351449458044954,
+    "detected_fraction": {
+      "switching": {
+        "present": true,
+        "fraction": 1.0
+      },
+      "drift": {
+        "present": false,
+        "fraction": 0.05
+      }
+    }
+  },
+  "drift": {
+    "recordings": 20,
+    "complete": 20,
+    "failed_by_family": {
+      "static_k1": 0,
+      "static_k2": 0,
+      "drift_k1": 0,
+      "drift_k2": 0
+    },
+    "contrasts_nats_per_entry": {
+      "switching_over_static": {
+        "mean": 0.00536485742707099,
+        "ci95_half_width": 0.0009777307921089262,
+        "fraction_positive": 1.0
+      },
+      "drift_over_static": {
+        "mean": 0.09523825516637077,
+        "ci95_half_width": 0.012394958978684652,
+        "fraction_positive": 1.0
+      },
+      "drift_beyond_switching": {
+        "mean": 0.10094802235511224,
+        "ci95_half_width": 0.0135704386523136,
+        "fraction_positive": 1.0
+      },
+      "switching_beyond_drift": {
+        "mean": 0.011074624615812457,
+        "ci95_half_width": 0.0018846003586039742,
+        "fraction_positive": 1.0
+      }
+    },
+    "best_family_counts": {
+      "static_k1": 0,
+      "static_k2": 0,
+      "drift_k1": 0,
+      "drift_k2": 20
+    },
+    "median_seconds": 37.35722158290446,
+    "detected_fraction": {
+      "switching": {
+        "present": false,
+        "fraction": 0.1
+      },
+      "drift": {
+        "present": true,
+        "fraction": 1.0
+      }
+    }
+  },
+  "directional_learning": {
+    "recordings": 20,
+    "complete": 20,
+    "failed_by_family": {
+      "static_k1": 0,
+      "static_k2": 0,
+      "drift_k1": 0,
+      "drift_k2": 0
+    },
+    "contrasts_nats_per_entry": {
+      "switching_over_static": {
+        "mean": 0.009899776021510986,
+        "ci95_half_width": 0.0016964523892969187,
+        "fraction_positive": 1.0
+      },
+      "drift_over_static": {
+        "mean": 0.010062400408858996,
+        "ci95_half_width": 0.001668611810736669,
+        "fraction_positive": 1.0
+      },
+      "drift_beyond_switching": {
+        "mean": 0.002248005389268093,
+        "ci95_half_width": 0.0004987283327923667,
+        "fraction_positive": 1.0
+      },
+      "switching_beyond_drift": {
+        "mean": 0.0020853810019200838,
+        "ci95_half_width": 0.00293898617554768,
+        "fraction_positive": 0.65
+      }
+    },
+    "best_family_counts": {
+      "static_k1": 0,
+      "static_k2": 0,
+      "drift_k1": 7,
+      "drift_k2": 13
+    },
+    "median_seconds": 32.814153854036704,
+    "detected_fraction": {
+      "switching": {
+        "present": false,
+        "fraction": 0.05
+      },
+      "drift": {
+        "present": true,
+        "fraction": 0.95
+      }
+    }
+  },
+  "mixed": {
+    "recordings": 20,
+    "complete": 20,
+    "failed_by_family": {
+      "static_k1": 0,
+      "static_k2": 0,
+      "drift_k1": 0,
+      "drift_k2": 0
+    },
+    "contrasts_nats_per_entry": {
+      "switching_over_static": {
+        "mean": 0.22575534809212652,
+        "ci95_half_width": 0.036191071571002265,
+        "fraction_positive": 1.0
+      },
+      "drift_over_static": {
+        "mean": 0.0666537633578013,
+        "ci95_half_width": 0.012679824654380802,
+        "fraction_positive": 1.0
+      },
+      "drift_beyond_switching": {
+        "mean": 0.09073116452852463,
+        "ci95_half_width": 0.015100803120611406,
+        "fraction_positive": 1.0
+      },
+      "switching_beyond_drift": {
+        "mean": 0.2498327492628499,
+        "ci95_half_width": 0.026952925817708327,
+        "fraction_positive": 1.0
+      }
+    },
+    "best_family_counts": {
+      "static_k1": 0,
+      "static_k2": 0,
+      "drift_k1": 0,
+      "drift_k2": 20
+    },
+    "median_seconds": 35.65869070868939,
+    "detected_fraction": {
+      "switching": {
+        "present": true,
+        "fraction": 1.0
+      },
+      "drift": {
+        "present": true,
+        "fraction": 1.0
+      }
+    }
+  }
+}
