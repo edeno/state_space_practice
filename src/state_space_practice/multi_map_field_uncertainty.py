@@ -1102,7 +1102,7 @@ class FieldDriftReference:
     field_transform: FloatArray
     training_clocks: FloatArray
     posterior_mean: FloatArray
-    posterior_covariance: FloatArray
+    posterior_covariance: FloatArray | None
     objective: float
     converged: bool
     training_data: ComparisonVisits
@@ -1120,7 +1120,15 @@ class FieldDriftReference:
         max_iter: int = 150,
         max_parameters: int = 512,
         mean_reversion: float = 0.0,
+        curvature: bool = True,
     ) -> FieldDriftReference:
+        """Joint MAP of static fields and training drift innovations.
+
+        With ``curvature=False`` the dense Hessian is skipped and
+        ``posterior_covariance`` is None: the mode is accepted when its
+        largest whitened gradient is at most 1e-4, and only mode-based
+        methods (``predict_frozen_fields``, ``query_weights``) are available.
+        """
         if is_set(model, "transition_weights_"):
             raise ValueError("Field reference requires explicit constant transitions")
         model = MultiMapPlaceFieldModel.from_parameters(
@@ -1234,6 +1242,24 @@ class FieldDriftReference:
         )
         if not np.isfinite(result.fun):
             raise ValueError("Nonfinite training field/drift objective")
+        if not curvature:
+            if np.max(np.abs(result.jac)) > 1e-4:
+                raise ValueError(
+                    f"Training field/drift mode did not converge: {result.message}; max_gradient={float(np.max(np.abs(result.jac))):.6g}"
+                )
+            return cls(
+                model,
+                directions.copy(),
+                q,
+                transform,
+                clocks.copy(),
+                result.x.copy(),
+                None,
+                float(result.fun),
+                True,
+                data,
+                mean_reversion,
+            )
         covariance = checked_covariance(
             np.asarray(
                 _mode_hessian(
@@ -1263,12 +1289,19 @@ class FieldDriftReference:
             mean_reversion,
         )
 
+    def _covariance_factor(self, operation: str) -> FloatArray:
+        if self.posterior_covariance is None:
+            raise ValueError(
+                f"{operation} requires a reference fit with curvature=True"
+            )
+        return np.asarray(np.linalg.cholesky(self.posterior_covariance), np.float64)
+
     def training_draw_weights(self, whitened: Any) -> jax.Array:
         """Fields on training blocks for exact conditional terminal-state filtering."""
         shape = self.model.weights_.shape
         rank = self.modes.shape[-1]
         x = jnp.asarray(self.posterior_mean) + jnp.asarray(
-            np.linalg.cholesky(self.posterior_covariance)
+            self._covariance_factor("training_draw_weights")
         ) @ jnp.asarray(whitened)
         static = jnp.einsum(
             "bc,nck->nbk",
@@ -1306,10 +1339,13 @@ class FieldDriftReference:
         rank = self.modes.shape[-1]
         if x.shape != (size + rank * len(clocks),):
             raise ValueError("Query latent dimension mismatch")
-        training = (
-            jnp.asarray(self.posterior_mean)
-            + jnp.asarray(np.linalg.cholesky(self.posterior_covariance)) @ x[:size]
+        # Without curvature the training posterior is its mode: x[:size] is unused.
+        factor = (
+            np.zeros((size, size))
+            if self.posterior_covariance is None
+            else np.linalg.cholesky(self.posterior_covariance)
         )
+        training = jnp.asarray(self.posterior_mean) + jnp.asarray(factor) @ x[:size]
         static = jnp.einsum(
             "bc,nck->nbk",
             jnp.asarray(self.field_transform),
@@ -1359,11 +1395,9 @@ class FieldDriftReference:
         )
         size = len(self.posterior_mean)
         n_future = self.modes.shape[-1] * len(field_clocks(data))
-        likelihood, arguments = _field_predictive_arguments(
-            self,
-            data,
-            np.asarray(np.linalg.cholesky(self.posterior_covariance), np.float64),
-        )
+        # The training latent stays at its mode, so its covariance factor only
+        # enters a term that cancels between log p(A) and log p(A, B).
+        likelihood, arguments = _field_predictive_arguments(self, data, np.eye(size))
 
         def log_evidence(
             masks: tuple[NDArray[np.bool_], ...],
@@ -1527,7 +1561,7 @@ class FieldDriftReference:
 
         size = len(self.posterior_mean)
         posterior_factor = np.asarray(
-            np.linalg.cholesky(self.posterior_covariance), dtype=np.float64
+            self._covariance_factor("predict"), dtype=np.float64
         )
         defensive_mean, defensive_factor = affine_prior_proposal(
             self.posterior_mean, posterior_factor, dimension

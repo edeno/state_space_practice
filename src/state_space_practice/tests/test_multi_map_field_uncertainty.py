@@ -1064,3 +1064,33 @@ def test_laplace_evidence_reports_failure_without_a_mode():
     )
     assert not converged
     assert np.isnan(log_mass)
+
+
+def test_curvature_free_fit_keeps_mode_and_frozen_field_scores():
+    from dataclasses import replace
+
+    train = tiny_data()
+    static = MultiMapPlaceFieldModel(1, train.dt, penalty=np.eye(1)).fit(
+        *train.dense_fit_inputs()[:2], obs_mask=train.dense_fit_inputs()[2]
+    )
+    kwargs = dict(precision=np.eye(1), modes=np.ones((2, 1, 1, 1)), q=0.3)
+    full = FieldDriftReference.fit(train, static, **kwargs)
+    light = FieldDriftReference.fit(train, static, curvature=False, **kwargs)
+    assert light.posterior_covariance is None
+    assert_allclose(light.posterior_mean, full.posterior_mean, atol=1e-5)
+    query = replace(tiny_data(), clocks=np.array([5.0, 8.0]))
+    expected = full.predict_frozen_fields(query, (0,), (1,))
+    # The training covariance never enters the frozen-field score.
+    assert (
+        replace(full, posterior_covariance=None)
+        .predict_frozen_fields(query, (0,), (1,))
+        .log_likelihood
+        == expected.log_likelihood
+    )
+    assert_allclose(
+        light.predict_frozen_fields(query, (0,), (1,)).log_likelihood,
+        expected.log_likelihood,
+        atol=1e-5,
+    )
+    with pytest.raises(ValueError, match="curvature=True"):
+        light.predict(query, (0,), (1,), draws=16)
