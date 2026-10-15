@@ -1738,3 +1738,44 @@ def test_reward_prob_recovery_improves_with_data():
     msg = f"per-seed errors: 120 trials {np.round(small, 3)}, 480 trials {np.round(large, 3)}"
     assert np.mean(large) < 0.6 * np.mean(small), msg
     assert np.mean(large) < 0.1, msg
+
+
+def test_transition_m_step_keeps_original_bfgs_settings():
+    """The shared row optimizer must reproduce this model's own M-step.
+
+    Before the solver was shared, each row ran plain BFGS with maxiter=50 and
+    returned its endpoint; the shared defaults (maxiter=100, gtol=1e-9,
+    reject-if-worse) differ by ~1e-5 here.
+    """
+    from state_space_practice.contingency_belief import (
+        _optimize_transition_rows,
+        dirichlet_neg_log_likelihood,
+    )
+
+    rng = np.random.default_rng(0)
+    n_states, n_samples = 3, 200
+    design = jnp.asarray(np.c_[np.ones(n_samples), rng.normal(size=n_samples)])
+    response = jnp.asarray(
+        rng.dirichlet(np.ones(n_states), size=(n_states, n_samples))
+        * rng.uniform(0.5, 2, (n_states, n_samples, 1))
+    )
+    alpha = jnp.asarray(rng.uniform(1, 3, (n_states, n_states)))
+    x0 = jnp.asarray(rng.normal(size=(n_states, 2 * (n_states - 1))) * 0.1)
+
+    def original_row(x0_row, response_row, alpha_row):
+        return jax.scipy.optimize.minimize(
+            lambda c: dirichlet_neg_log_likelihood(
+                c, design, response_row, alpha_row, 1e-3
+            ),
+            x0_row,
+            method="BFGS",
+            options={"maxiter": 50},
+        ).x
+
+    expected = jax.vmap(original_row)(x0, response, alpha)
+    np.testing.assert_allclose(
+        _optimize_transition_rows(x0, response, alpha, design, 1e-3),
+        expected,
+        rtol=0,
+        atol=1e-12,
+    )

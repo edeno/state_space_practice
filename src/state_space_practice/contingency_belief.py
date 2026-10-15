@@ -859,6 +859,10 @@ def _optimize_transition_rows(
         alpha_all,
         jnp.broadcast_to(design, (x0_all.shape[0], *design.shape)),
         l2_penalty,
+        # This model's original M-step settings, kept so its fits reproduce.
+        maxiter=50,
+        gtol=None,
+        reject_worse=False,
     )
 
 

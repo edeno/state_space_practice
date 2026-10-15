@@ -7,7 +7,9 @@ row zero is the baseline and is ignored. Fixed paths preserve structural zeros.
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Callable
+from typing import Any
 
 import jax
 import jax.numpy as jnp
@@ -265,20 +267,28 @@ def resolve_scan_transitions(
     return stack[1:], at_step
 
 
-@typed_jit
+@functools.partial(typed_jit, static_argnames=("maxiter", "gtol", "reject_worse"))
 def optimize_transition_rows(
     x0_all: Array,
     response_all: Array,
     alpha_all: Array,
     design_all: Array,
     l2_penalty: Array,
+    *,
+    maxiter: int = 100,
+    gtol: float | None = 1e-9,
+    reject_worse: bool = True,
 ) -> Array:
     """BFGS for source rows with designs (S,N,C) and responses (S,N,S).
 
     Initial/final flattened coefficients are (S,C*(S-1)); alpha is (S,S).
-    L2 is scalar and penalizes non-intercept coefficients only. A nonfinite
-    or worse candidate keeps its warm start, allowing generalized EM rollback.
+    L2 is scalar and penalizes non-intercept coefficients only. With
+    ``reject_worse``, a nonfinite or worse candidate keeps its warm start,
+    allowing generalized EM rollback. ``gtol=None`` uses the BFGS default.
     """
+    options: dict[str, Any] = {"maxiter": maxiter}
+    if gtol is not None:
+        options["gtol"] = gtol
 
     def one_row(x0: Array, response: Array, alpha: Array, design: Array) -> Array:
         def loss(coef: Array) -> Array:
@@ -286,9 +296,9 @@ def optimize_transition_rows(
                 coef, design, response, alpha, l2_penalty
             )
 
-        result = jax.scipy.optimize.minimize(
-            loss, x0, method="BFGS", options={"maxiter": 100, "gtol": 1e-9}
-        )
+        result = jax.scipy.optimize.minimize(loss, x0, method="BFGS", options=options)
+        if not reject_worse:
+            return result.x
         accept = jnp.all(jnp.isfinite(result.x)) & (loss(result.x) <= loss(x0))
         return jnp.where(accept, result.x, x0)
 
