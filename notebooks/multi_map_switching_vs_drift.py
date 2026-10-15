@@ -67,6 +67,13 @@ CONFIG = dict(
     max_field_iter=5000,
 )
 OUTPUT = Path("output/multi-map-place-fields/switching-vs-drift")
+# (better, worse): positive means the first family predicts held-out data better.
+CONTRASTS = {
+    "switching_over_static": ("static_k2", "static_k1"),
+    "drift_over_static": ("drift_k1", "static_k1"),
+    "drift_beyond_switching": ("drift_k2", "static_k2"),
+    "switching_beyond_drift": ("drift_k2", "drift_k1"),
+}
 
 
 def git_commit() -> dict[str, str | bool]:
@@ -214,8 +221,20 @@ def result_path(output: Path, scenario: str, seed: int, n_neurons: int) -> Path:
     return output / f"{scenario}-n{n_neurons}-seed{seed}.json"
 
 
+def paired(values: np.ndarray) -> dict[str, float]:
+    """Across-seed mean, t 95% CI half-width and fraction of seeds above zero."""
+    half = (
+        stats.t.ppf(0.975, len(values) - 1) * values.std(ddof=1) / np.sqrt(len(values))
+        if len(values) > 1
+        else np.nan
+    )
+    return dict(
+        mean=values.mean(), ci95_half_width=half, fraction_positive=(values > 0).mean()
+    )
+
+
 def summarize(output: Path, n_neurons: int) -> dict:
-    """Paired per-entry differences from static_k1, with across-seed 95% CIs."""
+    """Paired per-entry contrasts across seeds; seeds are the replication unit."""
     summary = {}
     for scenario in SCENARIOS:
         rows = [
@@ -227,33 +246,41 @@ def summarize(output: Path, n_neurons: int) -> dict:
         complete = [
             r
             for r in rows
-            if all("nats_per_entry" in r["families"][f] for f in FAMILIES)
+            if all(
+                r["families"][f].get("nats_per_entry") is not None
+                and r["families"][f].get("converged")
+                for f in FAMILIES
+            )
         ]
-        table = {}
-        for name in FAMILIES:
-            diff = np.array(
-                [
-                    r["families"][name]["nats_per_entry"]
-                    - r["families"]["static_k1"]["nats_per_entry"]
-                    for r in complete
-                ]
+        table = {
+            name: paired(
+                np.array(
+                    [
+                        r["families"][better]["nats_per_entry"]
+                        - r["families"][worse]["nats_per_entry"]
+                        for r in complete
+                    ]
+                )
             )
-            half = (
-                stats.t.ppf(0.975, len(diff) - 1)
-                * diff.std(ddof=1)
-                / np.sqrt(len(diff))
-                if len(diff) > 1
-                else np.nan
-            )
-            table[name] = dict(mean=diff.mean(), ci95_half_width=half)
+            for name, (better, worse) in CONTRASTS.items()
+        }
         best = [
             max(FAMILIES, key=lambda f: r["families"][f]["nats_per_entry"])
             for r in complete
         ]
+        failures = {
+            f: sum(
+                r["families"][f].get("nats_per_entry") is None
+                or not r["families"][f].get("converged")
+                for r in rows
+            )
+            for f in FAMILIES
+        }
         summary[scenario] = dict(
             recordings=len(rows),
             complete=len(complete),
-            difference_from_static_k1=table,
+            failed_by_family=failures,
+            contrasts_nats_per_entry=table,
             best_family_counts={f: best.count(f) for f in FAMILIES},
             median_seconds=float(np.median([r["seconds"] for r in rows])),
         )
