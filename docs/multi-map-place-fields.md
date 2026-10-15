@@ -526,7 +526,7 @@ inference from this static single-session API.
 
 ## Bounded mechanism comparison references
 
-Phase 3 adds analysis modules that compare mechanisms on chronological visits and
+These analysis modules compare mechanisms on chronological visits and
 known held-out cells. `place_field_heading.HeadingDesign` builds position × circular
 heading interactions, stationary spatial contrasts and a speed term normalized
 on training observations. Unknown movement rows are masked rather than coded as
@@ -555,9 +555,9 @@ uncertainty is ignored, so this score does not cover prediction at unvisited
 positions. [The switching-versus-drift notebook](../notebooks/multi_map_switching_vs_drift.py)
 applies it across simulated seeds, the replication unit.
 
-Use [the frozen mechanism workflow](../notebooks/multi_map_mechanism_validation.py)
-and [the evidence report](validation/multi-map-place-fields/recurrence-versus-drift/README.md)
-for the comparison protocol, simulation controls and scope. These references are
-retrospective conditional prediction, not forecasts that use no later conditioning
-activity. They do not establish biological recurrence, calibrated extrapolation
-to new physical space or chronic comparator throughput.
+Use [the switching-versus-drift notebook](../notebooks/multi_map_switching_vs_drift.py)
+and [its results](validation/multi-map-place-fields/switching-vs-drift/README.md)
+for the seed-replicated comparison protocol and simulation controls. These
+references are retrospective conditional prediction, not forecasts that use no
+later conditioning activity. They do not establish biological recurrence,
+calibrated extrapolation to new physical space or chronic comparator throughput.

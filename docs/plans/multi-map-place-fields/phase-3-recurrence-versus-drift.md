@@ -2,24 +2,13 @@
 
 [← back to PLAN.md](PLAN.md) · [overview](overview.md#scientific-target-and-literature) · [contracts](shared-contracts.md#scientific-comparison-contract)
 
-**Current execution (2026-10-14): one scientific question at a time; broad Breeze
-execution is stopped.** The [execution ledger](phase-3-execution.md) records the
-four questions. Question 1's bounded study retains specificity and stationary
-limitations. The user then selected Question 2: its [bounded local study](../../validation/multi-map-place-fields/question-2-switching-drift/README.md)
-is delivered, but all four confirmation mechanism comparisons remain unresolved
-because some K=2 predictive integrals fail qualification. Total active-run cost
-was 8m54s, including failed/capped attempts, with zero Breeze dispatches. Questions
-3–4 and the broader Phase 3 qualification remain open. A subsequent user-approved
-[numerical diagnosis](../../validation/multi-map-place-fields/question-2-switching-drift/failure-diagnosis/README.md)
-reproduced an unfinished optimizer start and importance-weight concentration in
-27.57 seconds. Combined active-run cost is now 9m22s; no production repair or new
-scientific confirmation was launched at that checkpoint. The subsequently
-authorized [repair pilot](../../validation/multi-map-place-fields/question-2-switching-drift/repair-pilot/README.md)
-repairs the saved optimizer failures but fails sampling qualification in all
-three predictions. The full development run is not admitted. Combined active
-cost is now 9m58s, with zero Breeze work; all 61 checks and independent review
-are complete. The report below describes
-the earlier bounded implementation and evidence, not completion of these gates.
+**Current execution (2026-10-15): one scientific question at a time.** The
+[execution page](phase-3-execution.md) lists the four questions and the method:
+seed-replicated frozen-field held-out prediction with null-calibrated margins.
+Question 2 is [answered on simulations](../../validation/multi-map-place-fields/switching-vs-drift/README.md); Question 1 is next. The
+earlier bounded campaign and its unresolved Question 2 integrals are preserved at
+`e6706a4`. The text below describes that earlier campaign's design and its open
+items.
 
 **Status: bounded implementation and authorized synthetic/J16 study delivered on
 `feature/multi-map-place-fields-reference` after the reviewed Phase 2 merge `74b55af`;
@@ -34,8 +23,8 @@ Learning and barrier insertion/removal are explicit intervention benchmarks. The
 sampling, geometry and uncertainty requirements are specified in
 [sampling and barriers](sampling-and-barriers.md); read that design before analysis.
 
-The [bounded evidence report](../../validation/multi-map-place-fields/recurrence-versus-drift/README.md)
-records local circular-heading, fixed-visit/local, evolving directional/spatial/gain,
+The earlier bounded evidence report (preserved at `e6706a4`)
+recorded local circular-heading, fixed-visit/local, evolving directional/spatial/gain,
 within-visit OU gain and coupled joint references, exact conditional neuron-panel
 scores and proper-prior field integration. It retains unresolved numerical/support
 contrasts and the failed physical new-location calibration. The direct return gate

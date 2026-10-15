@@ -1,9 +1,10 @@
 # Multi-Map Place Fields Implementation Plan
 
-**Phase 3 is proceeding one scientific question at a time; broad breeze execution is stopped (2026-10-14).** The earlier bounded report
-remains historical evidence. Follow the [execution ledger](phase-3-execution.md)
-for the current implementation, frozen GPU workload attempts, remaining ensemble
-and independent completion review. Phase 3 has not yet been declared complete.
+**Phase 3 (2026-10-15): one scientific question at a time, using a seed-replicated
+held-out-prediction harness.** Question 2 (switching versus drift) is
+[answered on simulations](../../validation/multi-map-place-fields/switching-vs-drift/README.md); Question 1 (returns) is next. See the
+[execution page](phase-3-execution.md). The earlier bounded campaign is preserved
+at `e6706a4`. Phase 3 is not complete.
 
 
 **Status updated 2026-10-14:** Phases 1 and 1a are complete and independently reviewed
@@ -12,9 +13,8 @@ on `feature/multi-map-place-fields-reference`; Phase 1b is complete and independ
 has merged into the original multi-map branch at `74b55af`, with resource qualification
 open. Phase 3's bounded implementation is in `ba6396b`; corrected frozen validation
 uses `f32b71a`, including shared-map support and proper-prior proposal repairs.
-The user authorized synthetic validation and J16 smoke. The bounded study and
-[evidence report](../../validation/multi-map-place-fields/recurrence-versus-drift/README.md)
-are delivered; broader scientific and resource gates remain open.
+The earlier bounded Phase 3 campaign is preserved at `e6706a4`; the
+[execution page](phase-3-execution.md) describes the method that replaces it.
 Phase 4 is not started.
 Phase 1b's shared primitive is in `cb91278` and its fitting/covariate implementation
 is in `20353d2`; the [transition report](../../validation/multi-map-place-fields/event-transitions/README.md)
@@ -31,7 +31,7 @@ records the frozen comparison and final review.
 | [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional and explicit stationary spatial contrasts, causal movement validity, condition-specific support/predictions, frozen simulation comparisons and restricted read-only J16 route pilot. |
 | [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Complete; independently reviewed | Shared prerequisite extracted with user approval; optional EM/SGD event/history transitions, causal timing, frozen controls and J16 API smoke. |
 | [2 — Long recordings](phase-2-long-recording-support.md) | Implementation delivered and independently approved; resource qualification open | Masked independent visits, replayable readers, exact sequential/parallel chunk HMM, streamed EM, support and durable restart. All review findings are fixed; 61 CPU/A100 checks and 2,737 broad checks pass. Physical 24 GB and full chronic ladder remain open. |
-| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Question 2 optimizer repair demonstrated; sampling remains unqualified | The [bounded repair pilot](../../validation/multi-map-place-fields/question-2-switching-drift/repair-pilot/README.md) completes all 12 requested mode endpoints, including the former curvature failure. Its fixed sampling alternative still fails ESS in all three saved-case predictions, so complete four-family development is not admitted. The candidate is opt-in; the original default and scientific evidence remain preserved. All 61 checks pass and independent source/result review is complete. Combined active runs cost 9m58s locally, leaving 5m02s of the original 15 minutes; zero breeze dispatches. No further candidate tuning or scientific case was launched. Question 1's specificity/stationary limits, Questions 3–4 and the broad ensemble remain open. |
+| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Question 2 answered on simulations; Question 1 next | Frozen-field held-out prediction over 20 evaluation and 20 calibration seeds per scenario, at 4 and 50 neurons: switching detected in every switching recording, drift in 80–100%, null-calibrated false-positive rates of 5–25% ([results](../../validation/multi-map-place-fields/switching-vs-drift/README.md)). Questions 1, 3, 4 and unvisited-position prediction remain open. |
 | [4 — Unknown repertoire](phase-4-unknown-map-repertoire.md) | Not started | Capped-library count uncertainty and sequential discovery/reactivation after the mechanism-comparison gates. |
 
 The [Phase 2 report](../../validation/multi-map-place-fields/long-recordings/README.md)
@@ -48,15 +48,12 @@ repaired-source A100 fit of 1,000 units × 1 hour converges in 94.27 s under the
 24 GiB allocation budget; earlier timings retain their archived source identities.
 The review/merge gate is satisfied; resource qualification is still open.
 
-The [Phase 3 report](../../validation/multi-map-place-fields/recurrence-versus-drift/README.md)
-retains all 9,132 candidate attempts, failures and unresolved comparisons under
-corrected freeze `f32b71a`. Its small pilot is inconclusive and low-power, with no
-validated negative controls or biological recurrence claim. The affected suite
-passes 55 CPU/A100 checks; the broad fast suite passes 2,779 tests with one skip.
-Matched-prior field intervals behave reasonably in this tiny control, but physical
-new-location coverage is zero. Independent review verifies integration controls,
-native dimensional stability and report provenance. Phase 4 remains unstarted:
-a descriptive extra static K does not clear its biological interpretation gate.
+The [switching-versus-drift results](../../validation/multi-map-place-fields/switching-vs-drift/README.md) separate switching, drift and
+their combination across seeds on synthetic recordings. Pure drift gives a small
+spurious two-map gain that a null-calibrated margin mostly rejects. The earlier
+bounded campaign (9,132 retained attempts, inconclusive and low-power) is preserved
+at `e6706a4`. Phase 4 remains unstarted: a descriptive extra static K does not clear
+its biological interpretation gate.
 
 The [independent completion review](../../validation/multi-map-place-fields/phase-1-review/README.md)
 adds the missing calibration/recovery assertions and records the user-approved
