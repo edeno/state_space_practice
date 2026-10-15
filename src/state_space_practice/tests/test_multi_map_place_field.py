@@ -4,7 +4,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
-from numpy.testing import assert_allclose
+from numpy.testing import assert_allclose, assert_array_equal
 from scipy.optimize import minimize
 from scipy.stats import poisson
 
@@ -431,10 +431,14 @@ def test_low_occupancy_and_transition_prior(glm_problem, caplog, monkeypatch):
         initialize(*args, **kwargs)
         initialization.append(np.asarray(model.weights_).copy())
 
+    kept = []
+
     def record_candidate(*args, **kwargs):
         result = update(*args, **kwargs)
         candidates.append(np.asarray(result.weights).copy())
-        return result
+        kept.append(np.asarray(args[2]).sum(0) >= z.shape[1] + 1)
+        # Report every solve as stalled: only refit maps may keep the flag.
+        return result._replace(stalled=jnp.ones_like(result.stalled))
 
     def record_emissions(*args, **kwargs):
         emission_weights.append(np.asarray(model.weights_).copy())
@@ -454,6 +458,10 @@ def test_low_occupancy_and_transition_prior(glm_problem, caplog, monkeypatch):
     )
     assert_allclose(emission_weights[0][:, :, 0], candidates[0][:, :, 0], atol=1e-12)
     assert "Low occupancy" in caplog.text
+    assert not kept[-1].all()
+    assert_array_equal(
+        model.glm_stalled_, np.broadcast_to(kept[-1], model.glm_stalled_.shape)
+    )
     assert np.all(np.diag(model.transition_matrix_) > 0)
     assert np.all(np.isfinite(model.weights_))
     assert "rolling back" not in caplog.text  # run_em pops any decrease

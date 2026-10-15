@@ -1749,7 +1749,8 @@ class MultiMapPlaceFieldModel(SGDFittableMixin):
                     keep[None, None], solution.weights, self.weights_
                 )
                 self.glm_converged_ = solution.converged & keep[None]
-                self.glm_stalled_ = solution.stalled
+                # Frozen maps discard their solve, as in the masked-sequence path.
+                self.glm_stalled_ = solution.stalled & keep[None]
 
             update_weights(gamma)
 
