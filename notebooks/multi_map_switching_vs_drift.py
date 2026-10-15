@@ -146,7 +146,7 @@ def fit_static(train, k, precision, config):
     return (None if best is None else best[1]), attempts
 
 
-def run_one(scenario: str, seed: int, config: dict) -> dict:
+def run_one(scenario: str, seed: int, config: dict, commit: dict) -> dict:
     started = time.perf_counter()
     fixture = simulate_mechanism(
         MechanismConfig(
@@ -170,7 +170,7 @@ def run_one(scenario: str, seed: int, config: dict) -> dict:
         scenario=scenario,
         seed=seed,
         config=config,
-        commit=git_commit(),
+        commit=commit,
         families={},
         query_target_entries=int(sum(m.sum() for m in target_masks)),
         query_observed_entries=int(sum(m.sum() for m in query.masks)),
@@ -376,12 +376,14 @@ def main() -> None:
         summary = summarize(args.output, args.n_neurons, seeds, calibration)
         print(json.dumps(finite_json(summary), indent=2))
         return
+    # Captured once: the code this process imported, even if HEAD moves later.
+    commit = git_commit()
     for scenario in args.scenarios.split(","):
         for seed in seed_range(args.seeds):
             path = result_path(args.output, scenario, seed, args.n_neurons)
             if path.exists():
                 continue
-            result = run_one(scenario, seed, config)
+            result = run_one(scenario, seed, config, commit)
             path.write_text(json.dumps(finite_json(result), indent=1) + "\n")
             print(f"{path.name}: {result['seconds']:.1f}s", flush=True)
 
