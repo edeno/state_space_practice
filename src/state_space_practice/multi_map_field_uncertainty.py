@@ -12,7 +12,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from functools import lru_cache, partial
 from itertools import permutations
-from typing import Any, Literal
+from typing import Any
 
 import jax
 import jax.numpy as jnp
@@ -20,7 +20,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.optimize import minimize
 from scipy.special import logsumexp
-from scipy.stats import multivariate_normal, multivariate_t
+from scipy.stats import multivariate_normal
 
 from state_space_practice.fitted_state import is_set
 from state_space_practice.multi_map_comparison import ComparisonVisits, panel_masks
@@ -221,8 +221,7 @@ def qualified_stationarity(result: Any, covariance: FloatArray) -> bool:
     A reported ``result.success`` is trusted as is; SciPy's function-tolerance
     stops can still leave a measurable gradient. An unsuccessful stop is
     accepted only when the covariance-scaled Newton step is below 1e-5 and
-    its decrement below 2e-9. ``proposal_strategy="robust"`` applies the
-    strict residual check to predictive proposal modes as well.
+    its decrement below 2e-9.
     """
     if result.success:
         return True
@@ -426,29 +425,11 @@ class GaussianIntegral:
     proposal_metadata: dict[str, Any] = field(default_factory=dict)
 
 
-class ProposalIntegrationError(ValueError):
-    """Unqualified robust proposal, retaining executed and unexecuted starts."""
-
-    def __init__(self, message: str, diagnostics: list[dict[str, Any]]) -> None:
-        super().__init__(message)
-        self.optimizer_diagnostics = tuple(deepcopy(diagnostics))
-
-
-def _strict_proposal_stationarity(result: Any, covariance: FloatArray) -> bool:
-    if not np.isfinite(result.fun) or not np.isfinite(result.jac).all():
-        return False
-    gradient = np.asarray(result.jac)
-    step = covariance @ gradient
-    return bool(np.max(np.abs(step)) <= 1e-5 and abs(float(gradient @ step)) <= 2e-9)
-
-
 def _polish_proposal_mode(
     result: Any,
     covariance: FloatArray,
     evaluate: Callable[[FloatArray], tuple[float, FloatArray]],
     hessian: Callable[[Any], Any],
-    *,
-    strict: bool = False,
 ) -> tuple[Any, FloatArray, list[dict[str, float]]]:
     """Bounded exact Newton refinement after an unqualified L-BFGS-B stop.
 
@@ -458,9 +439,8 @@ def _polish_proposal_mode(
     """
     refined = deepcopy(result)
     history: list[dict[str, float]] = []
-    qualified = _strict_proposal_stationarity if strict else qualified_stationarity
     for _ in range(20):
-        if qualified(refined, covariance):
+        if qualified_stationarity(refined, covariance):
             break
         direction = -(covariance @ np.asarray(refined.jac))
         decrement = -float(np.asarray(refined.jac) @ direction)
@@ -497,71 +477,6 @@ def _polish_proposal_mode(
         if not accepted:
             break
     return refined, covariance, history
-
-
-def _robust_proposal_mode(
-    result: Any,
-    evaluate: Callable[[FloatArray], tuple[float, FloatArray]],
-    hessian: Callable[[Any], Any],
-    record: dict[str, Any],
-) -> tuple[Any, FloatArray]:
-    """One exact trust-region fallback, then strict unregularized Newton checks."""
-    raw = np.asarray(hessian(jnp.asarray(result.x)))
-    record["original_endpoint"] = dict(
-        point=np.asarray(result.x).copy(),
-        gradient=np.asarray(result.jac).copy(),
-        hessian_eigenvalues=np.linalg.eigvalsh((raw + raw.T) / 2)
-        if np.isfinite(raw).all()
-        else None,
-    )
-    covariance = None
-    try:
-        covariance = checked_covariance(raw)
-    except ValueError as error:
-        record["original_endpoint"]["curvature_error"] = str(error)
-    record["fallback"] = dict(attempted=False)
-    if not result.success or covariance is None:
-        history: list[dict[str, Any]] = []
-
-        def callback(point: FloatArray) -> None:
-            history.append(dict(point=np.asarray(point).copy()))
-
-        record["fallback"] = dict(
-            attempted=True, method="trust-exact", max_iterations=50, history=history
-        )
-        result = minimize(
-            evaluate,
-            result.x,
-            jac=True,
-            hess=hessian,
-            method="trust-exact",
-            callback=callback,
-            options={"maxiter": 50, "gtol": 1e-6},
-        )
-        record["fallback"].update(
-            success=bool(result.success),
-            status=int(result.status),
-            message=str(result.message),
-            iterations=int(result.nit),
-            objective=float(result.fun),
-            point=np.asarray(result.x).copy(),
-            gradient=np.asarray(result.jac).copy(),
-        )
-        covariance = checked_covariance(np.asarray(hessian(jnp.asarray(result.x))))
-    assert covariance is not None
-    result, covariance, history = _polish_proposal_mode(
-        result, covariance, evaluate, hessian, strict=True
-    )
-    record["polish_history"] = history
-    record["strict_residual"] = dict(
-        max_newton_step=float(np.max(np.abs(covariance @ result.jac))),
-        squared_newton_decrement=float(
-            np.asarray(result.jac) @ covariance @ np.asarray(result.jac)
-        ),
-    )
-    if not _strict_proposal_stationarity(result, covariance):
-        raise ValueError("Robust predictive proposal failed strict stationarity")
-    return result, covariance
 
 
 def affine_prior_proposal(
@@ -607,25 +522,19 @@ def gaussian_importance_integral(
     defensive_mean: FloatArray | None = None,
     defensive_cholesky: FloatArray | None = None,
     arguments: tuple[Any, ...] = (),
-    proposal_strategy: Literal["laplace", "robust"] = "laplace",
 ) -> GaussianIntegral:
     """Integrate against a standard normal prior using a normalized proposal.
 
     For FieldDriftReference, the supplied integrand includes the exact training
     posterior/reference correction; the reference normal is not the field prior.
 
-    The default uses 90% mildly inflated modes and 10% defensive Gaussian prior.
-    Opt-in ``robust`` uses 70% Gaussian modes, 20% covariance-matched Student-t
-    modes (df=8), and the same 10% defensive prior, after strict mode qualification.
+    The proposal is 90% mildly inflated modes and 10% defensive Gaussian prior.
     The default defensive component is the standard-normal prior. Affine
     density-corrected callers must supply their actual prior in reference coordinates;
     a reference normal alone need not give finite importance-weight variance.
     Adaptation changes the integration proposal only. All density normalizers are
     retained. ESS/error describe this finite estimate and cannot prove mode coverage.
     """
-    if proposal_strategy not in ("laplace", "robust"):
-        raise ValueError("Known predictive proposal strategy required")
-    robust = proposal_strategy == "robust"
     if dimension < 1 or draws < 32:
         raise ValueError("Positive dimension and at least 32 importance draws required")
     if (defensive_mean is None) != (defensive_cholesky is None):
@@ -669,50 +578,19 @@ def gaussian_importance_integral(
     modes: list[tuple[FloatArray, FloatArray, float]] = []
     optimizer_diagnostics: list[dict[str, Any]] = []
     points = (np.zeros(dimension),) if starts is None else starts
-    if robust:
-        optimizer_diagnostics = [
-            dict(index=i, initial_point=np.asarray(point).copy(), status="not_started")
-            for i, point in enumerate(points)
-        ]
-    for index, point in enumerate(points):
+    for point in points:
         if np.asarray(point).shape != (dimension,):
             raise ValueError("Proposal start dimension mismatch")
-        if robust:
-            optimizer_diagnostics[index]["status"] = "optimizing"
-        try:
-            result = minimize(
-                evaluate,
-                point,
-                jac=True,
-                method="L-BFGS-B",
-                options={"maxiter": max_iter, "ftol": 1e-10, "gtol": 1e-6},
-            )
-            if robust:
-                optimizer_diagnostics[index].update(
-                    original=dict(
-                        success=bool(result.success),
-                        status=int(result.status),
-                        message=str(result.message),
-                        iterations=int(result.nit),
-                        objective=float(result.fun),
-                        max_gradient=float(np.max(np.abs(result.jac))),
-                    ),
-                    original_endpoint=dict(
-                        point=np.asarray(result.x).copy(),
-                        gradient=np.asarray(result.jac).copy(),
-                    ),
-                )
-            if not np.isfinite(result.fun):
-                raise ValueError("Nonfinite predictive proposal objective")
-        except Exception as error:
-            if robust:
-                optimizer_diagnostics[index].update(status="failed", error=str(error))
-                raise ProposalIntegrationError(
-                    str(error), optimizer_diagnostics
-                ) from error
-            raise
-        if not robust:
-            covariance = checked_covariance(np.asarray(hessian(jnp.asarray(result.x))))
+        result = minimize(
+            evaluate,
+            point,
+            jac=True,
+            method="L-BFGS-B",
+            options={"maxiter": max_iter, "ftol": 1e-10, "gtol": 1e-6},
+        )
+        if not np.isfinite(result.fun):
+            raise ValueError("Nonfinite predictive proposal objective")
+        covariance = checked_covariance(np.asarray(hessian(jnp.asarray(result.x))))
         original = dict(
             success=bool(result.success),
             status=int(result.status),
@@ -721,41 +599,23 @@ def gaussian_importance_integral(
             objective=float(result.fun),
             max_gradient=float(np.max(np.abs(result.jac))),
         )
-        if robust:
-            record = optimizer_diagnostics[index]
-            record.update(status="optimizing", original=original)
-            try:
-                result, covariance = _robust_proposal_mode(
-                    result, evaluate, hessian, record
-                )
-            except Exception as error:
-                record.update(status="failed", error=str(error))
-                raise ProposalIntegrationError(
-                    str(error), optimizer_diagnostics
-                ) from error
-            record.update(
-                status="qualified",
+        history: list[dict[str, float]] = []
+        if not qualified_stationarity(result, covariance):
+            result, covariance, history = _polish_proposal_mode(
+                result, covariance, evaluate, hessian
+            )
+        if not qualified_stationarity(result, covariance):
+            raise ValueError(
+                f"Predictive integration proposal failed to converge after {len(history)} Newton polishing steps"
+            )
+        optimizer_diagnostics.append(
+            dict(
+                original=original,
+                polish_history=history,
                 final_success=bool(result.success),
                 final_max_gradient=float(np.max(np.abs(result.jac))),
             )
-        else:
-            history: list[dict[str, float]] = []
-            if not qualified_stationarity(result, covariance):
-                result, covariance, history = _polish_proposal_mode(
-                    result, covariance, evaluate, hessian
-                )
-            if not qualified_stationarity(result, covariance):
-                raise ValueError(
-                    f"Predictive integration proposal failed to converge after {len(history)} Newton polishing steps"
-                )
-            optimizer_diagnostics.append(
-                dict(
-                    original=original,
-                    polish_history=history,
-                    final_success=bool(result.success),
-                    final_max_gradient=float(np.max(np.abs(result.jac))),
-                )
-            )
+        )
         if any(
             float((result.x - mean) @ np.linalg.solve(cov, result.x - mean)) < 1
             for mean, cov, _ in modes
@@ -773,25 +633,13 @@ def gaussian_importance_integral(
     mixture_weights = np.exp(log_mixture_weights)
     rng = np.random.default_rng(seed)
     samples = rng.standard_normal((draws, dimension))
-    gaussian_mass = 0.7 if robust else 0.9
-    probabilities = (
-        np.r_[gaussian_mass * mixture_weights, 0.2 * mixture_weights, 0.1]
-        if robust
-        else np.r_[0.9 * mixture_weights, 0.1]
-    )
+    gaussian_mass = 0.9
+    probabilities = np.r_[0.9 * mixture_weights, 0.1]
     choices = rng.choice(len(probabilities), size=draws, p=probabilities)
     for index, (mean, covariance, _) in enumerate(modes):
         selected = choices == index
         samples[selected] = samples[selected] @ np.linalg.cholesky(covariance).T + mean
-    if robust:
-        for index, (mean, covariance, _) in enumerate(modes):
-            selected = choices == len(modes) + index
-            noise = samples[selected] @ np.linalg.cholesky(0.75 * covariance).T
-            samples[selected] = (
-                noise / np.sqrt(rng.chisquare(8, size=selected.sum()) / 8)[:, None]
-                + mean
-            )
-    selected = choices == len(modes) * (2 if robust else 1)
+    selected = choices == len(modes)
     samples[selected] = samples[selected] @ defensive_factor.T + defensive_center
     log_prior = -0.5 * np.sum(samples**2, axis=1) - 0.5 * dimension * np.log(2 * np.pi)
     components = [
@@ -802,15 +650,6 @@ def gaussian_importance_integral(
             log_mixture_weights, modes, strict=True
         )
     ]
-    if robust:
-        components.extend(
-            np.log(0.2)
-            + weight
-            + multivariate_t.logpdf(samples, loc=mean, shape=0.75 * covariance, df=8)
-            for weight, (mean, covariance, _) in zip(
-                log_mixture_weights, modes, strict=True
-            )
-        )
     standardized = np.linalg.solve(defensive_factor, (samples - defensive_center).T).T
     defensive_density = (
         -0.5 * np.sum(standardized**2, axis=1)
@@ -839,15 +678,9 @@ def gaussian_importance_integral(
     ess = float(1 / np.sum(normalized**2))
     relative_se = float(np.sqrt(max(0.0, draws / ess - 1) / (draws - 1)))
     proposal_metadata = dict(
-        strategy=proposal_strategy,
         gaussian_mass=gaussian_mass,
-        student_mass=0.2 if robust else 0.0,
         defensive_mass=0.1,
-        student_df=8 if robust else None,
-        student_scale_multiplier=0.75 if robust else None,
-        component_kinds=["gaussian_mode"] * len(modes)
-        + (["student_mode"] * len(modes) if robust else [])
-        + ["defensive_prior"],
+        component_kinds=["gaussian_mode"] * len(modes) + ["defensive_prior"],
         component_weights=probabilities.tolist(),
     )
     return GaussianIntegral(
@@ -1587,7 +1420,6 @@ class FieldDriftReference:
         min_ess: float = 16,
         collect_state_probabilities: bool = False,
         target_masks: tuple[NDArray[np.bool_], ...] | None = None,
-        proposal_strategy: Literal["laplace", "robust"] = "laplace",
     ) -> IntegratedPrediction:
         """Integrated log p(target | conditioning) with field/trajectory uncertainty.
 
@@ -1640,7 +1472,6 @@ class FieldDriftReference:
             defensive_mean=defensive_mean,
             defensive_cholesky=defensive_factor,
             arguments=(*arguments, tuple(jnp.asarray(m) for m in a)),
-            proposal_strategy=proposal_strategy,
         )
         joint = gaussian_importance_integral(
             likelihood,
@@ -1651,7 +1482,6 @@ class FieldDriftReference:
             defensive_mean=defensive_mean,
             defensive_cholesky=defensive_factor,
             arguments=(*arguments, tuple(jnp.asarray(m) for m in union)),
-            proposal_strategy=proposal_strategy,
         )
         probabilities, ambiguous = (
             self._integrated_states(data, a, first)
