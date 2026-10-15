@@ -312,16 +312,16 @@ def drift_modes(
 
 
 @dataclass(frozen=True)
-class PlugInPrediction:
-    """Held-out panel score with every training parameter frozen at its mode.
+class FrozenFieldPrediction:
+    """Held-out panel score with fields, past drift and transitions frozen.
 
-    ``query_innovations`` are the whitened future drift innovations estimated
-    from the conditioning panel alone, shape (n_query_clocks * n_modes,).
+    ``conditioning_innovations`` is the conditioning-only mode of the whitened
+    future drift innovations, shape (n_query_clocks * n_modes,).
     """
 
     log_likelihood: float
     observed_target_entries: int
-    query_innovations: FloatArray
+    conditioning_innovations: FloatArray
     converged: bool
 
     @property
@@ -1282,24 +1282,25 @@ class FieldDriftReference:
             "nbkr,sr->snbk", jnp.asarray(self.modes), deviation
         )
 
-    def predict_plug_in(
+    def predict_frozen_fields(
         self,
         data: ComparisonVisits,
         conditioning: tuple[int, ...],
         target: tuple[int, ...],
         *,
         target_masks: tuple[NDArray[np.bool_], ...] | None = None,
-        max_iter: int = 200,
-    ) -> PlugInPrediction:
-        """Plug-in log p(target | conditioning) on query visits.
+        max_newton_iter: int = 100,
+    ) -> FrozenFieldPrediction:
+        """log p(target | conditioning) on query visits with fields frozen.
 
-        Fields, past drift and transitions stay at the training mode. Only the
-        future drift innovations are estimated, by MAP under their standard
-        normal prior from the conditioning panel; the target panel never enters
-        that estimate. The discrete map path is marginalized exactly, so the
-        score is log p(A, B | theta) - log p(A | theta). Without drift (q=0)
-        nothing is estimated and the score is an exact HMM likelihood ratio.
-        No importance sampling or field uncertainty is involved.
+        Fields, past drift and transitions stay at the training mode, so field
+        uncertainty is ignored; use ``predict`` where it matters (e.g. at
+        unvisited positions). The map path is marginalized exactly. Future
+        drift innovations, a few dimensions per query visit, are integrated
+        under their standard normal prior by Laplace's method, separately for
+        log p(A) and log p(A, B). Without drift (q=0) the score is an exact HMM
+        likelihood ratio. ``converged`` requires both Newton solves to reach a
+        positive-definite mode with Newton decrement below 1e-12.
         """
         conditioning_masks, union = panel_masks(
             data, conditioning, target, target_masks=target_masks
@@ -1311,43 +1312,61 @@ class FieldDriftReference:
             data,
             np.asarray(np.linalg.cholesky(self.posterior_covariance), np.float64),
         )
-        a = tuple(jnp.asarray(m) for m in conditioning_masks)
-        ab = tuple(jnp.asarray(m) for m in union)
 
-        def latent(u: jax.Array) -> jax.Array:
-            return jnp.concatenate([jnp.zeros(size), u])
+        def log_evidence(
+            masks: tuple[NDArray[np.bool_], ...],
+        ) -> tuple[float, FloatArray, bool]:
+            m = tuple(jnp.asarray(x) for x in masks)
 
-        innovations = np.zeros(n_future)
-        converged = True
-        if n_future:
-            value_grad = jax.jit(
-                jax.value_and_grad(
-                    lambda u: 0.5 * jnp.sum(u**2) - likelihood(latent(u), *arguments, a)
-                )
-            )
+            def objective(u: jax.Array) -> jax.Array:
+                x = jnp.concatenate([jnp.zeros(size), u])
+                value: jax.Array = 0.5 * jnp.sum(u**2) - likelihood(x, *arguments, m)
+                return value
 
-            def evaluate(u: FloatArray) -> tuple[float, FloatArray]:
-                value, gradient = value_grad(jnp.asarray(u))
-                return float(value), np.asarray(gradient, float)
+            if not n_future:
+                return -float(objective(jnp.zeros(0))), np.zeros(0), True
+            value_grad = jax.jit(jax.value_and_grad(objective))
+            hessian = jax.jit(jax.hessian(objective))
+            u = jnp.zeros(n_future)
+            value, gradient = value_grad(u)
+            converged = False
+            for _ in range(max_newton_iter):
+                curvature = hessian(u)
+                step = jnp.linalg.solve(curvature, gradient)
+                decrement = float(gradient @ step)
+                if not np.isfinite(decrement) or decrement < 0:
+                    break  # Not a descent direction: no positive-definite mode.
+                if decrement <= 1e-12:
+                    converged = True
+                    break
+                scale = 1.0
+                while scale > 1e-8:
+                    trial_value, trial_gradient = value_grad(u - scale * step)
+                    if trial_value <= value - 1e-4 * scale * decrement:
+                        break
+                    scale *= 0.5
+                else:
+                    break
+                u, value, gradient = u - scale * step, trial_value, trial_gradient
+            eigenvalues = np.linalg.eigvalsh(np.asarray(hessian(u)))
+            converged = converged and bool(eigenvalues.min() > 0)
+            log_mass = -float(value) - 0.5 * float(np.log(eigenvalues).sum())
+            return log_mass, np.asarray(u, float), converged
 
-            result = minimize(
-                evaluate,
-                innovations,
-                jac=True,
-                method="L-BFGS-B",
-                options={"maxiter": max_iter, "ftol": 1e-12, "gtol": 1e-8},
-            )
-            innovations = np.asarray(result.x, float)
-            converged = bool(
-                np.isfinite(result.fun) and np.max(np.abs(result.jac)) <= 1e-6
-            )
-        x = latent(jnp.asarray(innovations))
-        score = float(likelihood(x, *arguments, ab) - likelihood(x, *arguments, a))
+        conditioning_mass, innovations, conditioning_ok = log_evidence(
+            conditioning_masks
+        )
+        joint_mass, _, joint_ok = log_evidence(union)
         entries = sum(
             int((mu & ~ma).sum())
             for ma, mu in zip(conditioning_masks, union, strict=True)
         )
-        return PlugInPrediction(score, entries, innovations, converged)
+        return FrozenFieldPrediction(
+            joint_mass - conditioning_mass,
+            entries,
+            innovations,
+            conditioning_ok and joint_ok,
+        )
 
     def _integrated_states(
         self,

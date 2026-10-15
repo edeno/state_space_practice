@@ -929,54 +929,101 @@ def test_parallel_whole_visit_density_gradient_hessian_and_zero_edges():
             )
 
 
-def _plug_in_oracle(reference, query, conditioning, target):
-    """Independent plug-in score from query_weights and the public HMM score."""
+def _panel_scores(reference, query, u, panel):
+    """NumPy forward-algorithm log-likelihoods of query visits for latents (G, D)."""
     size = len(reference.posterior_mean)
-    n_future = reference.modes.shape[-1] * len(query.clocks)
-
-    def panel_score(u, panel):
-        fields = np.asarray(reference.query_weights(query, np.r_[np.zeros(size), u]))
-        total = 0.0
-        for v, (z, y, m) in enumerate(
-            zip(query.design, query.counts, query.masks, strict=True)
-        ):
-            model = MultiMapPlaceFieldModel.from_parameters(
-                fields[v],
-                reference.model.transition_matrix_,
-                reference.model.init_map_prob_,
-                query.dt,
+    latents = np.c_[np.zeros((len(u), size)), u]
+    fields = np.asarray(
+        jax.vmap(lambda x: reference.query_weights(query, x))(jnp.asarray(latents))
+    )
+    log_transition = np.log(np.asarray(reference.model.transition_matrix_))
+    initial = np.asarray(reference.model.init_map_prob_)
+    total = np.zeros(len(u))
+    for v, (z, y, m) in enumerate(
+        zip(query.design, query.counts, query.masks, strict=True)
+    ):
+        rate = query.dt * np.exp(np.einsum("tb,gnbk->gtnk", z, fields[:, v]))
+        mask = (m & np.isin(np.arange(m.shape[1]), panel)[None])[..., None]
+        emission = np.where(mask, poisson.logpmf(y[..., None], rate), 0).sum(2)
+        log_alpha = np.log(initial) + emission[:, 0]
+        for t in range(1, emission.shape[1]):
+            log_alpha = (
+                logsumexp(log_alpha[..., None] + log_transition, axis=1)
+                + emission[:, t]
             )
-            mask = m & np.isin(np.arange(m.shape[1]), panel)[None]
-            total += float(model.score(z, y, obs_mask=mask))
-        return total
+        total += logsumexp(log_alpha, axis=1)
+    return total
 
-    u = np.zeros(n_future)
-    if n_future:
-        u = minimize(
-            lambda w: 0.5 * w @ w - panel_score(w, conditioning),
-            u,
-            method="Nelder-Mead",
-            options={"xatol": 1e-10, "fatol": 1e-13, "maxiter": 4000},
-        ).x
-    both = (*conditioning, *target)
-    return panel_score(u, both) - panel_score(u, conditioning), u
+
+def _panel_score(reference, query, u, panel):
+    return float(_panel_scores(reference, query, np.asarray(u)[None], panel)[0])
+
+
+def _laplace_oracle(reference, query, panel):
+    """Laplace log evidence from a scipy mode and finite-difference Hessian."""
+    n_future = reference.modes.shape[-1] * len(query.clocks)
+    if not n_future:
+        return _panel_score(reference, query, np.zeros(0), panel), np.zeros(0)
+    h, eye = 1e-4, np.eye(n_future)
+
+    def f(w):
+        points = np.atleast_2d(w)
+        return 0.5 * np.sum(points**2, 1) - _panel_scores(
+            reference, query, points, panel
+        )
+
+    def value_and_gradient(w):
+        values = f(np.r_[w[None], w + h * eye, w - h * eye])
+        return values[0], (values[1 : n_future + 1] - values[n_future + 1 :]) / (2 * h)
+
+    w = minimize(value_and_gradient, np.zeros(n_future), jac=True, method="BFGS").x
+    signs = [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+    corners = np.array(
+        [
+            [w + a * h * eye[i] + b * h * eye[j] for a, b in signs]
+            for i in range(n_future)
+            for j in range(n_future)
+        ]
+    )
+    values = f(corners.reshape(-1, n_future)).reshape(n_future, n_future, 4)
+    hessian = (values[..., 0] - values[..., 1] - values[..., 2] + values[..., 3]) / (
+        4 * h * h
+    )
+    return -float(f(w)[0]) - 0.5 * np.linalg.slogdet(hessian)[1], w
 
 
 @pytest.mark.parametrize("k,q", [(1, 0.0), (2, 0.0), (1, 0.3), (2, 0.3)])
-def test_plug_in_prediction_matches_independent_hmm_ratio(k, q):
+def test_frozen_field_prediction_matches_independent_laplace(k, q):
     reference, query = _runtime_reference(k, q)
-    prediction = reference.predict_plug_in(query, (0,), (1,))
-    expected, innovations = _plug_in_oracle(reference, query, (0,), (1,))
+    prediction = reference.predict_frozen_fields(query, (0,), (1,))
+    joint, _ = _laplace_oracle(reference, query, (0, 1))
+    conditioning, mode = _laplace_oracle(reference, query, (0,))
     assert prediction.converged
-    assert len(prediction.query_innovations) == (2 if q else 0)
-    assert_allclose(prediction.query_innovations, innovations, atol=1e-6)
-    assert_allclose(prediction.log_likelihood, expected, rtol=1e-9, atol=1e-9)
+    assert len(prediction.conditioning_innovations) == (2 if q else 0)
+    assert_allclose(prediction.conditioning_innovations, mode, atol=1e-5)
+    assert_allclose(prediction.log_likelihood, joint - conditioning, atol=1e-6)
     assert prediction.observed_target_entries == sum(len(y) for y in query.counts)
     if q:
-        assert np.max(np.abs(prediction.query_innovations)) > 1e-4
+        assert np.max(np.abs(prediction.conditioning_innovations)) > 1e-4
 
 
-def test_plug_in_drift_estimate_never_reads_the_target_panel():
+def test_frozen_field_drift_laplace_tracks_quadrature():
+    reference, query = _runtime_reference(2, 0.3)
+    nodes, weights = hermgauss(30)
+    u = np.sqrt(2) * np.stack(np.meshgrid(nodes, nodes, indexing="ij"), -1).reshape(
+        -1, 2
+    )
+    log_w = np.log(np.outer(weights, weights).ravel() / np.pi)
+
+    def log_evidence(panel):
+        return logsumexp(log_w + _panel_scores(reference, query, u, panel))
+
+    exact = log_evidence((0, 1)) - log_evidence((0,))
+    prediction = reference.predict_frozen_fields(query, (0,), (1,))
+    assert_allclose(prediction.log_likelihood, exact, atol=1e-3)
+
+
+def test_frozen_field_drift_mode_never_reads_the_target_panel():
     reference, query = _runtime_reference(2, 0.3)
     changed = ComparisonVisits(
         query.design,
@@ -986,7 +1033,7 @@ def test_plug_in_drift_estimate_never_reads_the_target_panel():
         query.clocks,
         query.metadata,
     )
-    first = reference.predict_plug_in(query, (0,), (1,))
-    second = reference.predict_plug_in(changed, (0,), (1,))
-    assert_array_equal(first.query_innovations, second.query_innovations)
+    first = reference.predict_frozen_fields(query, (0,), (1,))
+    second = reference.predict_frozen_fields(changed, (0,), (1,))
+    assert_array_equal(first.conditioning_innovations, second.conditioning_innovations)
     assert first.log_likelihood != second.log_likelihood
