@@ -198,6 +198,23 @@ def _ring_basis(arc: NDArray[Any], rank: int) -> NDArray[np.float64]:
     return cast(NDArray[np.float64], rows / rows.sum(1, keepdims=True))
 
 
+def local_suppression(seed: int, group: int, n_visits: int) -> NDArray[np.bool_]:
+    """Per-visit field suppression for one neuron group, shape (n_visits,).
+
+    A persistent two-state chain: the initial state is a fair coin and each
+    later visit flips with a group-specific probability drawn from
+    U(0.2, 0.6). Groups are independent and the schedule is not tied to the
+    visit index, so population patterns recur only by chance. Prefixes are
+    stable as ``n_visits`` grows.
+    """
+    rng = np.random.default_rng(np.random.SeedSequence([seed, 9, group]))
+    initial = rng.random() < 0.5
+    flip_probability = rng.uniform(0.2, 0.6)
+    flips = rng.random(n_visits) < flip_probability
+    flips[0] = initial
+    return cast(NDArray[np.bool_], np.cumsum(flips) % 2 == 1)
+
+
 def _graph() -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     xy = np.array(
         [
@@ -569,11 +586,7 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
                         if config.scenario in ("local_independent", "local_multiple")
                         else n // 2
                     )
-                    local_rng = np.random.default_rng(
-                        np.random.SeedSequence([config.seed, 9, group])
-                    )
-                    switch_visit = int(local_rng.integers(1, 4))
-                    on = (visit + group) // switch_visit % 2
+                    on = int(local_suppression(config.seed, group, visit + 1)[-1])
                     if config.scenario == "local_history":
                         on, duration = 0, 0
                         for prior_visit in range(visit + 1):

@@ -11,6 +11,7 @@ from state_space_practice.simulate.recurrence_mechanisms import (
     SCENARIOS,
     MechanismConfig,
     coordinate_poisson,
+    local_suppression,
     simulate_mechanism,
 )
 
@@ -218,3 +219,35 @@ def test_calendar_gaps_change_elapsed_drift_without_changing_motion_or_experienc
         np.max(np.abs(elapsed.truth.realized_rates[-1] - long.truth.realized_rates[-1]))
         > 1
     )
+
+
+def test_local_suppression_is_persistent_independent_and_not_periodic():
+    schedules = np.array([local_suppression(0, g, 8) for g in range(2000)])
+    assert_array_equal(
+        schedules[:, :5], [local_suppression(0, g, 5) for g in range(2000)]
+    )
+    # A fair initial coin; each neuron's later state persists more than chance.
+    assert schedules[:, 0].mean() == pytest.approx(0.5, abs=0.04)
+    agreement = [(schedules[:, v] == schedules[:, v - 1]).mean() for v in range(1, 8)]
+    assert 0.55 < np.mean(agreement) < 0.75
+    # Population patterns do not recur: by three visits a neuron's state is
+    # near chance, so visit 6 matches no training visit (a periodic schedule
+    # matched one in 78% of neurons).
+    lag = [(schedules[:, 6] == schedules[:, v]).mean() for v in range(4)]
+    assert max(lag) < 0.56
+    # Groups are independent: neighbouring neurons' schedules are uncorrelated.
+    pairs = np.corrcoef(schedules[::2, :].ravel(), schedules[1::2, :].ravel())[0, 1]
+    assert abs(pairs) < 0.05
+
+
+def test_local_scenarios_suppress_fields_on_the_schedule():
+    cfg = MechanismConfig(scenario="local_independent", n_neurons=6, n_visits=6)
+    rates = simulate_mechanism(cfg).truth.grid_rates
+    peaks = np.array([r.max(0) for r in rates])  # (n_visits, n_neurons)
+    compared = 0
+    for n in range(6):
+        schedule = local_suppression(cfg.seed, n, 6)
+        if schedule.any() and not schedule.all():
+            assert peaks[schedule, n].max() < peaks[~schedule, n].min()
+            compared += 1
+    assert compared >= 3
