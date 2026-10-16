@@ -2,7 +2,7 @@
   "detection_margins_nats_per_entry": {
     "switching": 0.015047731243576687,
     "drift": 0.0006002897286687238,
-    "rate": -0.005229281498256655
+    "rate": 0.0
   },
   "return": {
     "recordings": 20,
@@ -52,7 +52,7 @@
       },
       "rate": {
         "present": false,
-        "fraction": 0.4
+        "fraction": 0.0
       }
     }
   },
@@ -260,7 +260,7 @@
       },
       "rate": {
         "present": false,
-        "fraction": 0.4
+        "fraction": 0.1
       }
     }
   },
@@ -312,7 +312,7 @@
       },
       "rate": {
         "present": false,
-        "fraction": 0.7
+        "fraction": 0.4
       }
     }
   },

@@ -315,7 +315,8 @@ def summarize(
             for q in r["queries"].values()
             if complete(q)
         ]
-        margin = float(np.percentile(gains, 95)) if gains else float("nan")
+        # Floored at zero: a return needs the two-map family to predict better.
+        margin = max(float(np.percentile(gains, 95)), 0.0) if gains else float("nan")
         summary["template_gain_margin_nats_per_entry"] = margin
     for scenario in SCENARIOS:
         rows = load(output, scenario, n_neurons, seeds)

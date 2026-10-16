@@ -12,9 +12,9 @@ alternative is included.**
   switching in 60–100% of recordings. With it, they are mistaken in 5–10%.
 - At 50 neurons, cell-by-cell field changes produce no false switching calls.
   At 4 neurons they still do, in 45–60% of recordings.
-- The drift and rate calls are less specific than the switching call. Each is
-  also made in a substantial share of recordings where that mechanism is
-  absent.
+- The drift and rate calls are less specific than the switching call. Drift
+  is also called in 15–45% of recordings with cell-by-cell field changes, and
+  rate in 10–70% of them.
 
 ## Design
 
@@ -58,7 +58,8 @@ Seeds are the replication unit:
 - **Evaluation seeds 0–19** cover all eight scenarios.
 - **Calibration seeds 100–119** cover the three null scenarios. Each margin is
   the 95th percentile of its contrast over the calibration recordings where
-  that mechanism is absent.
+  that mechanism is absent, floored at zero, so a family is never detected
+  without predicting better.
 
 The four scenarios with no population map state are never used for margins:
 
@@ -80,18 +81,18 @@ positive. Full confidence intervals and the best family per seed are in
 | Scenario | Neurons | Switching | Switching detected | Drift | Drift detected | Rate | Rate detected |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Return (switching only) | 4 | +0.262 | 1.00 TP | −0.000 | 0.30 FP | −0.016 | 0.00 FP |
-| | 50 | +0.248 | 1.00 TP | −0.000 | 0.00 FP | −0.005 | 0.40 FP |
+| | 50 | +0.248 | 1.00 TP | −0.000 | 0.00 FP | −0.005 | 0.00 FP |
 | Drift only | 4 | +0.010 | 0.25 FP | +0.086 | 1.00 TP | −0.101 | 0.00 FP |
 | | 50 | +0.010 | 0.05 FP | +0.100 | 1.00 TP | −0.104 | 0.00 FP |
 | Directional learning | 4 | +0.003 | 0.10 FP | +0.007 | 0.90 TP | −0.019 | 0.00 FP |
 | | 50 | +0.002 | 0.10 FP | +0.004 | 0.95 TP | −0.008 | 0.00 FP |
 | Switching + drift | 4 | +0.273 | 1.00 TP | +0.090 | 1.00 TP | −0.102 | 0.00 FP |
 | | 50 | +0.255 | 1.00 TP | +0.096 | 1.00 TP | −0.101 | 0.00 FP |
-| Local, independent | 4 | +0.033 | 0.60 FP | −0.040 | 0.30 FP | +0.030 | 0.85 FP |
-| | 50 | −0.014 | 0.00 FP | +0.001 | 0.45 FP | −0.007 | 0.40 FP |
-| Local, grouped | 4 | +0.024 | 0.45 FP | −0.059 | 0.15 FP | +0.054 | 0.85 FP |
-| | 50 | −0.010 | 0.00 FP | −0.001 | 0.30 FP | −0.002 | 0.70 FP |
-| Rate per visit | 4 | +0.003 | 0.05 FP | −0.042 | 0.25 FP | +0.036 | 0.85 TP |
+| Local, independent | 4 | +0.033 | 0.60 FP | −0.040 | 0.30 FP | +0.030 | 0.70 FP |
+| | 50 | −0.014 | 0.00 FP | +0.001 | 0.45 FP | −0.007 | 0.10 FP |
+| Local, grouped | 4 | +0.024 | 0.45 FP | −0.059 | 0.15 FP | +0.054 | 0.70 FP |
+| | 50 | −0.010 | 0.00 FP | −0.001 | 0.30 FP | −0.002 | 0.40 FP |
+| Rate per visit | 4 | +0.003 | 0.05 FP | −0.042 | 0.25 FP | +0.036 | 0.60 TP |
 | | 50 | +0.008 | 0.10 FP | −0.057 | 0.00 FP | +0.056 | 1.00 TP |
 | Rate within visits | 4 | +0.009 | 0.10 FP | −0.097 | 0.00 FP | +0.095 | 1.00 TP |
 | | 50 | +0.011 | 0.10 FP | −0.127 | 0.00 FP | +0.127 | 1.00 TP |
@@ -100,7 +101,7 @@ Margins in nats per entry, at 4 / 50 neurons:
 
 - switching: 0.0163 / 0.0150;
 - drift: 0.0002 / 0.0006;
-- rate: −0.0099 / −0.0052.
+- rate: 0 / 0 (unfloored 95th percentiles −0.0099 / −0.0052).
 
 ## Reading
 
@@ -126,14 +127,15 @@ Margins in nats per entry, at 4 / 50 neurons:
   - The drift margin (0.0002–0.0006) is set on return recordings, where drift
     gains are almost exactly zero. Local field changes give the drift family a
     small advantage that crosses it in 15–45% of seeds.
-  - The rate margin is negative. On null recordings the rate family predicts
-    slightly worse than the best alternative, so a rate family that loses can
-    still be "detected". This is how rate is called in 40% of pure returns at
-    50 neurons, and in 40–70% of local scenarios where its mean contrast is
-    negative.
-  - A non-negative floor on margins would remove these calls; it is not applied
-    here. Local changes partly look like a population rate change, so some
-    rate calls there are expected.
+  - The rate family's null contrasts are negative: on recordings without a
+    rate change it predicts slightly worse than the best alternative. Its
+    unfloored 95th percentile is therefore below zero, and would call rate in
+    40% of pure returns at 50 neurons. The zero floor removes those calls.
+  - Rate is still called in 10–70% of local scenarios. Cell-by-cell changes
+    partly look like a population rate change, and the rate family can beat
+    the alternatives there by a small amount in some seeds.
+  - The floor costs sensitivity at 4 neurons: per-visit rate changes are
+    detected in 60% of recordings, against 85% without it.
 - **The core scenarios are unaffected.** Detection rates on the four original
   scenarios match the earlier four-family run within one seed (0.05).
 

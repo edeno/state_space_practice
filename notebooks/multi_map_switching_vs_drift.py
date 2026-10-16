@@ -262,7 +262,10 @@ def contrast(row: dict, name: str) -> float:
 
 
 def margins(output: Path, n_neurons: int, seeds: list[int]) -> dict[str, float]:
-    """95th percentile of each detecting contrast where its mechanism is absent."""
+    """95th percentile of each detecting contrast where its mechanism is absent.
+
+    Floored at zero, so a family is never detected without predicting better.
+    """
     result = {}
     for mechanism, (scenarios, name) in NULLS.items():
         values = [
@@ -271,7 +274,9 @@ def margins(output: Path, n_neurons: int, seeds: list[int]) -> dict[str, float]:
             for r in load(output, s, n_neurons, seeds)
             if complete(r)
         ]
-        result[mechanism] = float(np.percentile(values, 95)) if values else np.nan
+        result[mechanism] = (
+            max(float(np.percentile(values, 95)), 0.0) if values else np.nan
+        )
     return result
 
 
