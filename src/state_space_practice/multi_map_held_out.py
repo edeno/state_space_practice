@@ -47,39 +47,51 @@ def best_static_fit(
     precision: NDArray[np.float64],
     *,
     starts: tuple[int, ...] = (0, 1),
+    init_windows: tuple[int, ...] = (40,),
     max_iter: int = 100,
     max_newton_iter: int = 150,
 ) -> tuple[MultiMapPlaceFieldModel | None, list[dict[str, Any]]]:
-    """Highest penalized training objective over EM starts.
+    """Highest penalized training objective over initialization windows and starts.
 
-    The objective is the masked training log-likelihood minus the quadratic
-    field penalty. Each start's outcome, including errors, is returned so
-    failed starts stay visible. Returns ``(None, attempts)`` when no start
-    gives a finite objective.
+    Each (window, start) pair runs EM from k-means on population vectors over
+    ``window`` bins (at least ``n_basis + 2``). Short windows are noisy and
+    long ones blur within-visit switches, so several scales are searched. The
+    objective is the masked training log-likelihood minus the quadratic field
+    penalty. Every attempt, including errors, is returned. Returns
+    ``(None, attempts)`` when no attempt gives a finite objective.
     """
     x, y, mask = train.dense_fit_inputs()
     attempts: list[dict[str, Any]] = []
     best: tuple[float, MultiMapPlaceFieldModel] | None = None
-    for start in starts:
+    for window, start in [(w, s) for w in init_windows for s in starts]:
         try:
             model = MultiMapPlaceFieldModel(
                 n_maps,
                 train.dt,
                 penalty=precision,
                 seed=start,
-                init_window_bins=max(40, train.n_basis + 2),
+                init_window_bins=max(window, train.n_basis + 2),
             ).fit(
                 x, y, obs_mask=mask, max_iter=max_iter, max_newton_iter=max_newton_iter
             )
         except Exception as error:
-            attempts.append(dict(start=start, error=f"{type(error).__name__}: {error}"))
+            attempts.append(
+                dict(
+                    start=start, window=window, error=f"{type(error).__name__}: {error}"
+                )
+            )
             continue
         w = np.asarray(model.weights_)
         objective = float(model.score(x, y, obs_mask=mask)) - 0.5 * float(
             np.einsum("nbk,bc,nck->", w, precision, w)
         )
         attempts.append(
-            dict(start=start, objective=objective, converged=bool(model.converged_))
+            dict(
+                start=start,
+                window=window,
+                objective=objective,
+                converged=bool(model.converged_),
+            )
         )
         if np.isfinite(objective) and (best is None or objective > best[0]):
             best = (objective, model)

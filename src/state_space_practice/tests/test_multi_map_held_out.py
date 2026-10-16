@@ -54,9 +54,13 @@ def test_best_static_fit_keeps_best_objective_and_records_failed_starts(monkeypa
         return fit(self, *args, **kwargs)
 
     monkeypatch.setattr(MultiMapPlaceFieldModel, "fit", fail_seed_one)
-    model, attempts = best_static_fit(train, 1, np.eye(1), starts=(0, 1, 2))
+    model, attempts = best_static_fit(
+        train, 1, np.eye(1), starts=(0, 1, 2), init_windows=(5, 20)
+    )
     assert model is not None
-    assert [a["start"] for a in attempts] == [0, 1, 2]
+    assert [(a["window"], a["start"]) for a in attempts] == [
+        (w, s) for w in (5, 20) for s in (0, 1, 2)
+    ]
     assert attempts[1]["error"] == "FloatingPointError: diverged"
     objectives = [a["objective"] for a in attempts if "objective" in a]
     x, y, mask = train.dense_fit_inputs()

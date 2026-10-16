@@ -68,6 +68,8 @@ CONFIG = dict(
     query_visits=(6, 7),
     penalty=0.5,
     starts=(0, 1),
+    # EM initialization windows in bins (8, 30 and 120 s at dt=0.2).
+    init_windows=(40, 150, 600),
     max_em_iter=100,
     max_newton_iter=150,
     max_field_iter=5000,
@@ -167,6 +169,7 @@ def run_one(scenario: str, seed: int, config: dict, commit: dict) -> dict:
             k,
             precision,
             starts=config["starts"],
+            init_windows=config["init_windows"],
             max_iter=config["max_em_iter"],
             max_newton_iter=config["max_newton_iter"],
         )
