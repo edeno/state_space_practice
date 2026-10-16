@@ -95,7 +95,8 @@ CONFIG = dict(
     # Shared log-rate: OU on native bins, library defaults set before these runs.
     rate_timescale_seconds=3.0,
     rate_sd=0.6,
-    max_rate_iter=150,
+    # Two-map rate fits on shared-rate scenarios at N=50 need about 180.
+    max_rate_iter=500,
     identity_mass=0.8,
 )
 OUTPUT = Path("output/multi-map-place-fields/map-returns")

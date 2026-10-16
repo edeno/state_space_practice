@@ -78,7 +78,8 @@ CONFIG = dict(
     # Shared log-rate: OU on native bins, library defaults set before these runs.
     rate_timescale_seconds=3.0,
     rate_sd=0.6,
-    max_rate_iter=150,
+    # Two-map rate fits on shared-rate scenarios at N=50 need about 180.
+    max_rate_iter=500,
 )
 OUTPUT = Path("output/multi-map-place-fields/switching-vs-drift")
 # (with, without): best family with the mechanism minus best family without it.
