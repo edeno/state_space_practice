@@ -8,11 +8,13 @@ from numpy.testing import assert_allclose, assert_array_equal
 
 from state_space_practice.place_field_heading import HeadingDesign
 from state_space_practice.simulate.recurrence_mechanisms import (
+    MAX_SPARSE_FIELDS,
     SCENARIOS,
     MechanismConfig,
     coordinate_poisson,
     local_suppression,
     simulate_mechanism,
+    sparse_fields,
 )
 
 
@@ -251,3 +253,47 @@ def test_local_scenarios_suppress_fields_on_the_schedule():
             assert peaks[schedule, n].max() < peaks[~schedule, n].min()
             compared += 1
     assert compared >= 3
+
+
+def test_sparse_fields_share_propensity_across_maps_with_lognormal_peaks():
+    remapped = np.arange(3000) % 4 != 0
+    centers, peaks = sparse_fields(0, 3000, 2, remapped)
+    counts = (peaks > 0).sum(-1)  # (n_neurons, n_maps)
+    assert counts.max() <= MAX_SPARSE_FIELDS
+    assert counts.mean() == pytest.approx(1.0, abs=0.06)
+    # Gamma-Poisson counts are overdispersed: variance 1 + 1 = 2 at mean 1.
+    assert counts[:, 0].var() == pytest.approx(2.0, rel=0.15)
+    # Remapped neurons draw new locations but keep their propensity.
+    assert np.corrcoef(counts[remapped, 0], counts[remapped, 1])[0, 1] > 0.3
+    assert not np.allclose(centers[remapped, 0], centers[remapped, 1])
+    assert_array_equal(centers[~remapped, 0], centers[~remapped, 1])
+    assert_array_equal(peaks[~remapped, 0], peaks[~remapped, 1])
+    present = peaks[peaks > 0]
+    assert np.median(present) == pytest.approx(8.0, rel=0.06)
+    assert np.std(np.log(present)) == pytest.approx(0.6, rel=0.06)
+
+
+@pytest.mark.parametrize("scenario", ["sparse_coverage", "sparse_coverage_return"])
+def test_sparse_coverage_trains_on_part_of_the_ring(scenario):
+    cfg = MechanismConfig(
+        scenario=scenario, n_neurons=40, n_visits=6, bins_per_visit=1200, dt=0.2
+    )
+    experiment = simulate_mechanism(cfg)
+    arc = [
+        np.degrees(np.arctan2(p[:, 1], p[:, 0])) % 360 / 3
+        for p in experiment.truth.clean_position
+    ]
+    assert max(a.max() for a in arc[:4]) <= 55
+    assert min(np.ptp(a) for a in arc[4:]) > 100
+    # Some fields lie only in the untrained part of the ring.
+    grid = experiment.truth.grid_rates[0]  # (64 positions, n_neurons)
+    untrained = np.arange(64) * 120 / 64 > 60
+    assert np.sum(grid[untrained].max(0) > 2 * grid[~untrained].max(0)) >= 5
+    states = experiment.truth.states
+    if scenario == "sparse_coverage_return":
+        assert [int(s[0]) for s in states] == [0, 1, 0, 1, 0, 1]
+        assert not np.allclose(
+            experiment.truth.grid_rates[0], experiment.truth.grid_rates[1]
+        )
+    else:
+        assert all(int(s.max()) == 0 for s in states)

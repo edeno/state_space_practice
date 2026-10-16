@@ -39,7 +39,14 @@ SCENARIOS = (
     "local_multiple",
     "local_history",
     "later_distinct_map",
+    "sparse_coverage",
+    "sparse_coverage_return",
 )
+# Several fields per neuron at uniform locations, with a lasting per-neuron
+# propensity shared across maps and lognormal peak rates. Training visits
+# cover only part of the ring.
+SPARSE_SCENARIOS = ("sparse_coverage", "sparse_coverage_return")
+MAX_SPARSE_FIELDS = 6
 
 
 @dataclass(frozen=True)
@@ -198,6 +205,33 @@ def _ring_basis(arc: NDArray[Any], rank: int) -> NDArray[np.float64]:
     return cast(NDArray[np.float64], rows / rows.sum(1, keepdims=True))
 
 
+def sparse_fields(
+    seed: int, n_neurons: int, n_maps: int, remapped: NDArray[np.bool_]
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Field centers (cm) and peak rates (Hz), each (n_neurons, n_maps, MAX_SPARSE_FIELDS).
+
+    Each neuron's propensity is Gamma(shape 1, mean 1) fields per map on the
+    120 cm ring and is shared across maps. Field counts are Poisson in the
+    propensity (at most ``MAX_SPARSE_FIELDS``), centers are uniform and peaks
+    are lognormal with median 8 Hz and log-scale 0.6. Absent fields have zero
+    peak. Neurons not in ``remapped`` keep their first-map fields in every map.
+    """
+    centers = np.zeros((n_neurons, n_maps, MAX_SPARSE_FIELDS))
+    peaks = np.zeros_like(centers)
+    for n in range(n_neurons):
+        rng = np.random.default_rng(np.random.SeedSequence([seed, 11, n]))
+        propensity = rng.gamma(1.0, 1.0)
+        for k in range(n_maps):
+            count = min(int(rng.poisson(propensity)), MAX_SPARSE_FIELDS)
+            location = rng.uniform(0, 120, MAX_SPARSE_FIELDS)
+            peak = np.exp(rng.normal(np.log(8.0), 0.6, MAX_SPARSE_FIELDS))
+            centers[n, k] = location
+            peaks[n, k] = np.where(np.arange(MAX_SPARSE_FIELDS) < count, peak, 0.0)
+        if not remapped[n]:
+            centers[n, 1:], peaks[n, 1:] = centers[n, :1], peaks[n, :1]
+    return centers, peaks
+
+
 def local_suppression(seed: int, group: int, n_visits: int) -> NDArray[np.bool_]:
     """Per-visit field suppression for one neuron group, shape (n_visits,).
 
@@ -273,6 +307,7 @@ def _walk(
             "coverage_only",
             "no_shared_support",
             "stationary_expanding",
+            *SPARSE_SCENARIOS,
         )
         low, high = (
             (0.0, 55.0)
@@ -403,6 +438,12 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
         peak_rows.append(config.peak_rate_hz * rng.uniform(0.7, 1.2))
         preference_rows.append(rng.uniform(-np.pi, np.pi))
         affected.append(rng.random() < config.remap_fraction)
+    sparse = config.scenario in SPARSE_SCENARIOS
+    sparse_centers, sparse_peaks = sparse_fields(
+        config.seed, nn, n_maps, np.asarray(affected)
+    )
+    if sparse:
+        peak_rows = [1.0] * nn  # Per-field peaks carry the rate.
     centers = np.asarray(center_rows, dtype=float)
     secondary = np.asarray(secondary_rows, dtype=float)
     peaks = np.asarray(peak_rows, dtype=float)
@@ -453,6 +494,7 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
         "coverage_only",
         "late_reverse",
         "stationary_expanding",
+        *SPARSE_SCENARIOS,
         "no_shared_support",
     )
     falsely_registered = (
@@ -469,7 +511,13 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
             nt,
             visit % 2
             if config.scenario
-            in ("return", "mixed", "registration_error", "later_distinct_map")
+            in (
+                "return",
+                "mixed",
+                "registration_error",
+                "later_distinct_map",
+                "sparse_coverage_return",
+            )
             else 0,
             dtype=np.int64,
         )
@@ -549,6 +597,16 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
                 center = center + 0.25 * config.field_width_cm * paused[:, None]
                 distance = np.abs(arc[:, None] - center) % 120
                 distance = np.minimum(distance, 120 - distance)
+                if sparse:
+                    offset = center - centers[np.arange(nn)[None], labels[:, None]]
+                    field = sparse_centers[np.arange(nn)[None], labels[:, None]]
+                    gap = np.abs(arc[:, None, None] - field - offset[..., None]) % 120
+                    gap = np.minimum(gap, 120 - gap)
+                    sparse_bump = np.sum(
+                        sparse_peaks[np.arange(nn)[None], labels[:, None]]
+                        * np.exp(-0.5 * (gap / config.field_width_cm) ** 2),
+                        axis=-1,
+                    )
                 secondary_distance = np.abs(arc[:, None] - secondary[None])
                 secondary_distance = np.minimum(
                     secondary_distance, 120 - secondary_distance
@@ -602,14 +660,23 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
                     expression[:, n] = 1 - 0.75 * on
             if config.scenario == "barrier_local" and visit >= 2:
                 expression[:, : min(2, nn)] = 0.4
-            bump = np.exp(-0.5 * (distance / config.field_width_cm) ** 2)
+            bump = (
+                sparse_bump
+                if sparse and xy is None
+                else np.exp(-0.5 * (distance / config.field_width_cm) ** 2)
+            )
             if xy is None and config.field_asymmetry:
                 signed = (arc[:, None] - center + 60) % 120 - 60
                 bump *= np.exp(
                     config.field_asymmetry * np.tanh(signed / config.field_width_cm)
                 )
-            other = 0.15 * np.exp(
-                -0.5 * (secondary_distance / (0.7 * config.field_width_cm)) ** 2
+            other = (
+                0.0
+                if sparse
+                else 0.15
+                * np.exp(
+                    -0.5 * (secondary_distance / (0.7 * config.field_width_cm)) ** 2
+                )
             )
             if config.scenario in ("local_multiple", "local_history"):
                 # Secondary fields have their own physical expression process;
@@ -659,7 +726,13 @@ def simulate_mechanism(config: MechanismConfig) -> MechanismExperiment:
                 if config.scenario == "later_distinct_map" and visit >= 6
                 else visit % 2
                 if config.scenario
-                in ("return", "mixed", "registration_error", "later_distinct_map")
+                in (
+                    "return",
+                    "mixed",
+                    "registration_error",
+                    "later_distinct_map",
+                    "sparse_coverage_return",
+                )
                 else 0,
             ),
             is_grid=True,
