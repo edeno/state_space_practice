@@ -61,7 +61,8 @@ CONFIG = dict(
     max_rate_hz=10.0,
     penalty=0.5,
     starts=(0, 1),
-    init_windows=(40, 150, 600),
+    # EM initialization windows, converted to bins at the export's bin width.
+    init_window_seconds=(8.0, 30.0, 120.0),
     max_em_iter=100,
     max_newton_iter=150,
     max_field_iter=5000,
@@ -259,7 +260,9 @@ def run_one(path: Path, config: dict, commit: dict) -> dict:
             k,
             precision,
             starts=config["starts"],
-            init_windows=config["init_windows"],
+            init_windows=tuple(
+                round(s / data.dt) for s in config["init_window_seconds"]
+            ),
             max_iter=config["max_em_iter"],
             max_newton_iter=config["max_newton_iter"],
         )
