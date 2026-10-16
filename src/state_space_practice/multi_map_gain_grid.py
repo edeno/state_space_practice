@@ -53,7 +53,10 @@ def gain_emissions(
     grid: FloatArray,
 ) -> FloatArray:
     eta = np.einsum(
-        "tb,nbk->tnk", np.where(np.asarray(mask.any(1))[:, None], z, 0), weights
+        "tb,nbk->tnk",
+        np.where(np.asarray(mask.any(1))[:, None], z, 0),
+        weights,
+        optimize=True,
     )
     yy = np.where(mask, y, 0)
     linear = np.sum(
@@ -185,7 +188,7 @@ class GainGridReference:
                 for z, y, mask, g, gain in zip(
                     clean_z, ys, data.masks, gc, eg, strict=True
                 ):
-                    eta = np.einsum("tb,nbk->tnk", z, w)
+                    eta = np.einsum("tb,nbk->tnk", z, w, optimize=True)
                     mu = data.dt * np.exp(eta) * gain[:, None]
                     value += np.sum(
                         np.where(
@@ -196,6 +199,7 @@ class GainGridReference:
                         "tb,tnk->nbk",
                         z,
                         np.where(mask[..., None], mu - y[..., None] * g[:, None], 0),
+                        optimize=True,
                     )
                 return float(value), grad.ravel()
 
