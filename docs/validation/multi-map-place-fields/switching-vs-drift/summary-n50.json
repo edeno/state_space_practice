@@ -1,7 +1,7 @@
 {
   "detection_margins_nats_per_entry": {
-    "switching": 0.015462343308022018,
-    "drift": 0.0008231700403344317
+    "switching": 0.015047731243576687,
+    "drift": 0.0006002897286687238
   },
   "return": {
     "recordings": 20,
@@ -14,33 +14,33 @@
     },
     "contrasts_nats_per_entry": {
       "switching_over_static": {
-        "mean": 0.25173435916599807,
-        "ci95_half_width": 0.042052069120312195,
+        "mean": 0.26130134146030404,
+        "ci95_half_width": 0.03388610867670003,
         "fraction_positive": 1.0
       },
       "drift_over_static": {
-        "mean": 0.011425575837707359,
-        "ci95_half_width": 0.011250686017525498,
+        "mean": 0.01142557583785322,
+        "ci95_half_width": 0.01125068601749661,
         "fraction_positive": 0.75
       },
       "drift_beyond_switching": {
-        "mean": -0.00013254006034666422,
-        "ci95_half_width": 0.0003802900781469283,
-        "fraction_positive": 0.55
+        "mean": -0.00020806292747490573,
+        "ci95_half_width": 0.0003533093658786294,
+        "fraction_positive": 0.5
       },
       "switching_beyond_drift": {
-        "mean": 0.24017624326794404,
-        "ci95_half_width": 0.034732401794164064,
+        "mean": 0.2496677026949759,
+        "ci95_half_width": 0.025411552515479493,
         "fraction_positive": 1.0
       }
     },
     "best_family_counts": {
       "static_k1": 0,
-      "static_k2": 9,
+      "static_k2": 10,
       "drift_k1": 0,
-      "drift_k2": 11
+      "drift_k2": 10
     },
-    "median_seconds": 38.351449458044954,
+    "median_seconds": 70.63136902113911,
     "detected_fraction": {
       "switching": {
         "present": true,
@@ -48,7 +48,7 @@
       },
       "drift": {
         "present": false,
-        "fraction": 0.05
+        "fraction": 0.0
       }
     }
   },
@@ -63,23 +63,23 @@
     },
     "contrasts_nats_per_entry": {
       "switching_over_static": {
-        "mean": 0.00536485742707099,
-        "ci95_half_width": 0.0009777307921089262,
+        "mean": 0.005376866836981986,
+        "ci95_half_width": 0.0009921263654557473,
         "fraction_positive": 1.0
       },
       "drift_over_static": {
-        "mean": 0.09523825516637077,
-        "ci95_half_width": 0.012394958978684652,
+        "mean": 0.09523825516650114,
+        "ci95_half_width": 0.012394958978765473,
         "fraction_positive": 1.0
       },
       "drift_beyond_switching": {
-        "mean": 0.10094802235511224,
-        "ci95_half_width": 0.0135704386523136,
+        "mean": 0.10006822281238956,
+        "ci95_half_width": 0.013331650168952556,
         "fraction_positive": 1.0
       },
       "switching_beyond_drift": {
-        "mean": 0.011074624615812457,
-        "ci95_half_width": 0.0018846003586039742,
+        "mean": 0.010206834482870398,
+        "ci95_half_width": 0.0015215004485899374,
         "fraction_positive": 1.0
       }
     },
@@ -89,11 +89,11 @@
       "drift_k1": 0,
       "drift_k2": 20
     },
-    "median_seconds": 37.35722158290446,
+    "median_seconds": 70.56821318692528,
     "detected_fraction": {
       "switching": {
         "present": false,
-        "fraction": 0.1
+        "fraction": 0.05
       },
       "drift": {
         "present": true,
@@ -112,23 +112,23 @@
     },
     "contrasts_nats_per_entry": {
       "switching_over_static": {
-        "mean": 0.009899776021510986,
-        "ci95_half_width": 0.0016964523892969187,
+        "mean": 0.009863585075541637,
+        "ci95_half_width": 0.0017306422042895223,
         "fraction_positive": 1.0
       },
       "drift_over_static": {
-        "mean": 0.010062400408858996,
-        "ci95_half_width": 0.001668611810736669,
+        "mean": 0.010062400408826744,
+        "ci95_half_width": 0.0016686118107354982,
         "fraction_positive": 1.0
       },
       "drift_beyond_switching": {
-        "mean": 0.002248005389268093,
-        "ci95_half_width": 0.0004987283327923667,
+        "mean": 0.0022170176565086243,
+        "ci95_half_width": 0.0005142794251161885,
         "fraction_positive": 1.0
       },
       "switching_beyond_drift": {
-        "mean": 0.0020853810019200838,
-        "ci95_half_width": 0.00293898617554768,
+        "mean": 0.0020182023232235167,
+        "ci95_half_width": 0.0029719274486007933,
         "fraction_positive": 0.65
       }
     },
@@ -138,11 +138,11 @@
       "drift_k1": 7,
       "drift_k2": 13
     },
-    "median_seconds": 32.814153854036704,
+    "median_seconds": 52.33078131242655,
     "detected_fraction": {
       "switching": {
         "present": false,
-        "fraction": 0.05
+        "fraction": 0.1
       },
       "drift": {
         "present": true,
@@ -161,23 +161,23 @@
     },
     "contrasts_nats_per_entry": {
       "switching_over_static": {
-        "mean": 0.22575534809212652,
-        "ci95_half_width": 0.036191071571002265,
+        "mean": 0.22574241627454214,
+        "ci95_half_width": 0.03618080514151087,
         "fraction_positive": 1.0
       },
       "drift_over_static": {
-        "mean": 0.0666537633578013,
-        "ci95_half_width": 0.012679824654380802,
+        "mean": 0.06665376335779508,
+        "ci95_half_width": 0.012679824654332846,
         "fraction_positive": 1.0
       },
       "drift_beyond_switching": {
-        "mean": 0.09073116452852463,
-        "ci95_half_width": 0.015100803120611406,
+        "mean": 0.09607915046375255,
+        "ci95_half_width": 0.013056144620617768,
         "fraction_positive": 1.0
       },
       "switching_beyond_drift": {
-        "mean": 0.2498327492628499,
-        "ci95_half_width": 0.026952925817708327,
+        "mean": 0.25516780338049966,
+        "ci95_half_width": 0.025061094282035627,
         "fraction_positive": 1.0
       }
     },
@@ -187,7 +187,7 @@
       "drift_k1": 0,
       "drift_k2": 20
     },
-    "median_seconds": 35.65869070868939,
+    "median_seconds": 45.474928645417094,
     "detected_fraction": {
       "switching": {
         "present": true,
