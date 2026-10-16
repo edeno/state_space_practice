@@ -22,8 +22,9 @@ and independent approval; physical 24 GB and full chronic resource gates remain 
 Phase 3's bounded local-heading, visit/local/drift/gain and uncertain-field references
 are committed at `ba6396b`, with corrected frozen workflows at `f32b71a`.
 The user authorized synthetic evaluation and J16 smoke without a chronic
-biological recording. Question 2 is now [answered on simulations](../../validation/multi-map-place-fields/switching-vs-drift/README.md)
-with seed-replicated held-out prediction. The earlier bounded report, preserved at `e6706a4`,
+biological recording. Questions 2 and 1 are now answered on simulations
+([switching versus drift](../../validation/multi-map-place-fields/switching-vs-drift/README.md),
+[map returns](../../validation/multi-map-place-fields/map-returns/README.md)) with seed-replicated held-out prediction. The earlier bounded report, preserved at `e6706a4`,
 delivered 126 CPU records, two A100 allocation-budget comparisons and calibration;
 the primary study is largely unresolved (one positive procedure flag in 108,
 versus two in six clean controls). J16 supplies no mechanism conclusion.

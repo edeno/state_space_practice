@@ -5,7 +5,9 @@
 **Current execution (2026-10-15): one scientific question at a time.** The
 [execution page](phase-3-execution.md) lists the four questions and the method:
 seed-replicated frozen-field held-out prediction with null-calibrated margins.
-Question 2 is [answered on simulations](../../validation/multi-map-place-fields/switching-vs-drift/README.md); Question 1 is next. The
+Questions 2 and 1 are answered on simulations
+([switching versus drift](../../validation/multi-map-place-fields/switching-vs-drift/README.md),
+[map returns](../../validation/multi-map-place-fields/map-returns/README.md)); Question 3 is next. The
 earlier bounded campaign and its unresolved Question 2 integrals are preserved at
 `e6706a4`. The text below describes that earlier campaign's design and its open
 items.

@@ -555,9 +555,11 @@ uncertainty is ignored, so this score does not cover prediction at unvisited
 positions. [The switching-versus-drift notebook](../notebooks/multi_map_switching_vs_drift.py)
 applies it across simulated seeds, the replication unit.
 
-Use [the switching-versus-drift notebook](../notebooks/multi_map_switching_vs_drift.py)
-and [its results](validation/multi-map-place-fields/switching-vs-drift/README.md)
-for the seed-replicated comparison protocol and simulation controls. These
+Use the [switching-versus-drift](../notebooks/multi_map_switching_vs_drift.py)
+and [map-return](../notebooks/multi_map_map_returns.py) notebooks, with their
+results ([switching versus drift](validation/multi-map-place-fields/switching-vs-drift/README.md),
+[map returns](validation/multi-map-place-fields/map-returns/README.md)), for the seed-replicated comparison protocol and simulation
+controls. These
 references are retrospective conditional prediction, not forecasts that use no
 later conditioning activity. They do not establish biological recurrence,
 calibrated extrapolation to new physical space or chronic comparator throughput.

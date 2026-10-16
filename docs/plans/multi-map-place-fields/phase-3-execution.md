@@ -45,9 +45,9 @@ commands.
 
 | Question | Status | Evidence |
 | --- | --- | --- |
-| 2: switching versus drift | Answered on simulations | [Seed-replicated results](../../validation/multi-map-place-fields/switching-vs-drift/README.md): switching detected in every switching recording; drift detected in 80–100%; null-calibrated false-positive rates of 5–25% |
-| 1: returns | Next | Same harness, with templates fit on early visits |
-| 3: shared versus local | Not started | |
+| 2: switching versus drift | Answered on simulations | [Seed-replicated results](../../validation/multi-map-place-fields/switching-vs-drift/README.md): switching detected in every switching recording; drift detected in 85–100%; null-calibrated false-positive rates of 0–30% |
+| 1: returns | Answered on simulations | [Seed-replicated results](../../validation/multi-map-place-fields/map-returns/README.md): at 50 neurons every return is called and no continuation, new map or null is; at 4 neurons 15% of new maps are also called returns |
+| 3: shared versus local | Next | |
 | 4: usage versus fields | Not started | |
 | Unvisited positions | Deferred | |
 

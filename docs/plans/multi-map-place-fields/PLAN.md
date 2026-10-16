@@ -1,8 +1,10 @@
 # Multi-Map Place Fields Implementation Plan
 
 **Phase 3 (2026-10-15): one scientific question at a time, using a seed-replicated
-held-out-prediction harness.** Question 2 (switching versus drift) is
-[answered on simulations](../../validation/multi-map-place-fields/switching-vs-drift/README.md); Question 1 (returns) is next. See the
+held-out-prediction harness.** Questions 2 (switching versus drift) and 1
+(returns) are answered on simulations: see the
+[switching-versus-drift](../../validation/multi-map-place-fields/switching-vs-drift/README.md) and
+[map-return](../../validation/multi-map-place-fields/map-returns/README.md) results. Question 3 (shared versus local) is next. See the
 [execution page](phase-3-execution.md). The earlier bounded campaign is preserved
 at `e6706a4`. Phase 3 is not complete.
 
@@ -31,7 +33,7 @@ records the frozen comparison and final review.
 | [1a — Directional fields](phase-1a-directional-fields.md) | Complete; independently reviewed | Bidirectional and explicit stationary spatial contrasts, causal movement validity, condition-specific support/predictions, frozen simulation comparisons and restricted read-only J16 route pilot. |
 | [1b — Event-dependent transitions](phase-1b-speed-gated-transitions.md) | Complete; independently reviewed | Shared prerequisite extracted with user approval; optional EM/SGD event/history transitions, causal timing, frozen controls and J16 API smoke. |
 | [2 — Long recordings](phase-2-long-recording-support.md) | Implementation delivered and independently approved; resource qualification open | Masked independent visits, replayable readers, exact sequential/parallel chunk HMM, streamed EM, support and durable restart. All review findings are fixed; 61 CPU/A100 checks and 2,737 broad checks pass. Physical 24 GB and full chronic ladder remain open. |
-| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Question 2 answered on simulations; Question 1 next | Frozen-field held-out prediction over 20 evaluation and 20 calibration seeds per scenario, at 4 and 50 neurons: switching detected in every switching recording, drift in 80–100%, null-calibrated false-positive rates of 5–25% ([results](../../validation/multi-map-place-fields/switching-vs-drift/README.md)). Questions 1, 3, 4 and unvisited-position prediction remain open. |
+| [3 — Mechanism comparison](phase-3-recurrence-versus-drift.md) | Questions 2 and 1 answered on simulations; Question 3 next | Frozen-field held-out prediction over 20 evaluation and 20 calibration seeds per scenario, at 4 and 50 neurons. Switching is detected in every switching recording and drift in 85–100% ([results](../../validation/multi-map-place-fields/switching-vs-drift/README.md)). At 50 neurons every map return is called, with no false calls ([results](../../validation/multi-map-place-fields/map-returns/README.md)). Questions 3, 4 and unvisited-position prediction remain open. |
 | [4 — Unknown repertoire](phase-4-unknown-map-repertoire.md) | Not started | Capped-library count uncertainty and sequential discovery/reactivation after the mechanism-comparison gates. |
 
 The [Phase 2 report](../../validation/multi-map-place-fields/long-recordings/README.md)
@@ -50,7 +52,9 @@ The review/merge gate is satisfied; resource qualification is still open.
 
 The [switching-versus-drift results](../../validation/multi-map-place-fields/switching-vs-drift/README.md) separate switching, drift and
 their combination across seeds on synthetic recordings. Pure drift gives a small
-spurious two-map gain that a null-calibrated margin mostly rejects. The earlier
+spurious two-map gain that a null-calibrated margin mostly rejects. The
+[map-return results](../../validation/multi-map-place-fields/map-returns/README.md) separate returns to an earlier map from
+continuations and new maps at 50 neurons. The earlier
 bounded campaign (9,132 retained attempts, inconclusive and low-power) is preserved
 at `e6706a4`. Phase 4 remains unstarted: a descriptive extra static K does not clear
 its biological interpretation gate.
