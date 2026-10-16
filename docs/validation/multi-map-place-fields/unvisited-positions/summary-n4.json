@@ -1,0 +1,1138 @@
+{
+  "sparse_coverage": {
+    "recordings": 20,
+    "complete": 20,
+    "learned_scale": {
+      "mean": 1.1077557090418717,
+      "ci95_half_width": 0.10743432615991268,
+      "fraction_positive": 1.0
+    },
+    "hand_set": {
+      "pass": {
+        "trained": {
+          "coverage": {
+            "mean": 0.9025818871042712,
+            "ci95_half_width": 0.003466001834941134,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.9012124764193883,
+            "ci95_half_width": 0.0034989676917775154,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04947275380103171,
+            "ci95_half_width": 0.002943094332162854,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.04794535909469724,
+            "ci95_half_width": 0.0018896424246162154,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": -0.00014569752642607932,
+            "ci95_half_width": 0.00012377846429104488,
+            "fraction_positive": 0.2
+          },
+          "log_rate_sd": {
+            "mean": 0.20391399407380098,
+            "ci95_half_width": 0.021946119929787993,
+            "fraction_positive": 1.0
+          }
+        },
+        "near": {
+          "coverage": {
+            "mean": 0.9021807376794454,
+            "ci95_half_width": 0.010238049522999549,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8813430689355224,
+            "ci95_half_width": 0.01627072921027234,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04545860794864272,
+            "ci95_half_width": 0.0030300182683029525,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.0523606543719119,
+            "ci95_half_width": 0.01181068736315201,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.04564008803610955,
+            "ci95_half_width": 0.0319735135444528,
+            "fraction_positive": 0.85
+          },
+          "log_rate_sd": {
+            "mean": 0.5193622381233471,
+            "ci95_half_width": 0.013303952256783968,
+            "fraction_positive": 1.0
+          }
+        },
+        "middle": {
+          "coverage": {
+            "mean": 0.8418423074587545,
+            "ci95_half_width": 0.03393692704010571,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8050384820629534,
+            "ci95_half_width": 0.04335938662928924,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.05134776253133978,
+            "ci95_half_width": 0.005539488165956575,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.10680993000990568,
+            "ci95_half_width": 0.03823515250814491,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.5485020018559397,
+            "ci95_half_width": 0.3347382470165655,
+            "fraction_positive": 0.85
+          },
+          "log_rate_sd": {
+            "mean": 0.7635069937410425,
+            "ci95_half_width": 0.00214520194592329,
+            "fraction_positive": 1.0
+          }
+        },
+        "far": {
+          "coverage": {
+            "mean": 0.8130298593243566,
+            "ci95_half_width": 0.045187400329722446,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.78793635039063,
+            "ci95_half_width": 0.05108443156445725,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.0558958725529774,
+            "ci95_half_width": 0.007173787431869368,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.1310742681226661,
+            "ci95_half_width": 0.051192086112606554,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.8846739536427721,
+            "ci95_half_width": 0.5537529439847932,
+            "fraction_positive": 0.75
+          },
+          "log_rate_sd": {
+            "mean": 0.7924185101528056,
+            "ci95_half_width": 0.00040122610630831043,
+            "fraction_positive": 1.0
+          }
+        }
+      },
+      "bin": {
+        "trained": {
+          "coverage": {
+            "mean": 0.9026928674872321,
+            "ci95_half_width": 0.0018547515645205607,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.9015581880738583,
+            "ci95_half_width": 0.0018392956641420806,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04970284419551137,
+            "ci95_half_width": 0.0014507361719091362,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.04760428831725656,
+            "ci95_half_width": 0.001219332510346518,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": -0.00011562586209515682,
+            "ci95_half_width": 6.0590282413915476e-05,
+            "fraction_positive": 0.25
+          },
+          "log_rate_sd": {
+            "mean": 0.2182209741281596,
+            "ci95_half_width": 0.021971705026580628,
+            "fraction_positive": 1.0
+          }
+        },
+        "near": {
+          "coverage": {
+            "mean": 0.905165155581807,
+            "ci95_half_width": 0.007729662418118691,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8902078956423403,
+            "ci95_half_width": 0.011486223290206977,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04788437508433349,
+            "ci95_half_width": 0.003948998063178924,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.046950469333859456,
+            "ci95_half_width": 0.009368368354162831,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.0230317091060299,
+            "ci95_half_width": 0.01669698717422693,
+            "fraction_positive": 0.8
+          },
+          "log_rate_sd": {
+            "mean": 0.5437234891481555,
+            "ci95_half_width": 0.015633638520651597,
+            "fraction_positive": 1.0
+          }
+        },
+        "middle": {
+          "coverage": {
+            "mean": 0.8635137718436109,
+            "ci95_half_width": 0.02672766513309127,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8372152949047417,
+            "ci95_half_width": 0.03376140212905957,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04885513442309815,
+            "ci95_half_width": 0.004199038207795736,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.08763109373329098,
+            "ci95_half_width": 0.030055945615641226,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.21815305518757006,
+            "ci95_half_width": 0.13777333793630875,
+            "fraction_positive": 0.85
+          },
+          "log_rate_sd": {
+            "mean": 0.780597799601508,
+            "ci95_half_width": 0.002076659789437035,
+            "fraction_positive": 1.0
+          }
+        },
+        "far": {
+          "coverage": {
+            "mean": 0.8369833568782173,
+            "ci95_half_width": 0.04085149691981639,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8178415144287718,
+            "ci95_half_width": 0.04555557022184498,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04978055974907793,
+            "ci95_half_width": 0.003961762246057285,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.11323608337270481,
+            "ci95_half_width": 0.043989421839270446,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.3961124854698016,
+            "ci95_half_width": 0.25431549912504,
+            "fraction_positive": 0.7
+          },
+          "log_rate_sd": {
+            "mean": 0.8039540457358794,
+            "ci95_half_width": 0.0002963461684679013,
+            "fraction_positive": 1.0
+          }
+        }
+      }
+    },
+    "learned": {
+      "pass": {
+        "trained": {
+          "coverage": {
+            "mean": 0.9007418440492696,
+            "ci95_half_width": 0.003445485396463218,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8994944187596061,
+            "ci95_half_width": 0.0034799063398837818,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04940424373703607,
+            "ci95_half_width": 0.002998562759761093,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.04985391221369444,
+            "ci95_half_width": 0.0015028130448115889,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": -8.680742980315351e-06,
+            "ci95_half_width": 8.647053619155293e-05,
+            "fraction_positive": 0.35
+          },
+          "log_rate_sd": {
+            "mean": 0.19331619710711143,
+            "ci95_half_width": 0.020266948760702713,
+            "fraction_positive": 1.0
+          }
+        },
+        "near": {
+          "coverage": {
+            "mean": 0.8961534748837272,
+            "ci95_half_width": 0.008238861240861562,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.877679490756722,
+            "ci95_half_width": 0.01018961949810656,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04680423085497453,
+            "ci95_half_width": 0.002476938751599936,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.05704229426129831,
+            "ci95_half_width": 0.008986481275636709,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.02312714155950892,
+            "ci95_half_width": 0.010480727475197474,
+            "fraction_positive": 0.7
+          },
+          "log_rate_sd": {
+            "mean": 0.4563086972016113,
+            "ci95_half_width": 0.03164268912149524,
+            "fraction_positive": 1.0
+          }
+        },
+        "middle": {
+          "coverage": {
+            "mean": 0.8677425380448789,
+            "ci95_half_width": 0.026149961637945227,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8227709373528768,
+            "ci95_half_width": 0.03134804018150403,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04807350949461468,
+            "ci95_half_width": 0.005474777350623478,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.08418395246050661,
+            "ci95_half_width": 0.029013464772238234,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.24948869651982206,
+            "ci95_half_width": 0.1460840740578817,
+            "fraction_positive": 0.8
+          },
+          "log_rate_sd": {
+            "mean": 0.6652796496821274,
+            "ci95_half_width": 0.060719761436360015,
+            "fraction_positive": 1.0
+          }
+        },
+        "far": {
+          "coverage": {
+            "mean": 0.8553941475682022,
+            "ci95_half_width": 0.0348045762985716,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8095354333560193,
+            "ci95_half_width": 0.03833727738769975,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.050821507101858246,
+            "ci95_half_width": 0.007026366300984313,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.09378434532993975,
+            "ci95_half_width": 0.03741761129289478,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.408507253412039,
+            "ci95_half_width": 0.3319392046623215,
+            "fraction_positive": 0.75
+          },
+          "log_rate_sd": {
+            "mean": 0.7049798771014995,
+            "ci95_half_width": 0.06610313457661489,
+            "fraction_positive": 1.0
+          }
+        }
+      },
+      "bin": {
+        "trained": {
+          "coverage": {
+            "mean": 0.9012428394527093,
+            "ci95_half_width": 0.0018838862883564591,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.9002919695838129,
+            "ci95_half_width": 0.0019499677927571305,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04958252565843262,
+            "ci95_half_width": 0.0014128248097049886,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.04917463488885799,
+            "ci95_half_width": 0.0011669219095848749,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": -2.612318825977325e-05,
+            "ci95_half_width": 4.550346455441535e-05,
+            "fraction_positive": 0.3
+          },
+          "log_rate_sd": {
+            "mean": 0.20559277065672346,
+            "ci95_half_width": 0.020241826274841068,
+            "fraction_positive": 1.0
+          }
+        },
+        "near": {
+          "coverage": {
+            "mean": 0.8982488117995974,
+            "ci95_half_width": 0.006494891318136691,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8865098868182223,
+            "ci95_half_width": 0.007198344012309048,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04819506574530717,
+            "ci95_half_width": 0.003436287029385997,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.05355612245509548,
+            "ci95_half_width": 0.006551136709648203,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.011470142527315569,
+            "ci95_half_width": 0.00532105541699469,
+            "fraction_positive": 0.7
+          },
+          "log_rate_sd": {
+            "mean": 0.4735855699894942,
+            "ci95_half_width": 0.033043885831498254,
+            "fraction_positive": 1.0
+          }
+        },
+        "middle": {
+          "coverage": {
+            "mean": 0.877619602279147,
+            "ci95_half_width": 0.01940767707269753,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8506993959483637,
+            "ci95_half_width": 0.022764537546281802,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04826629300883702,
+            "ci95_half_width": 0.003743132293274438,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.07411410471201584,
+            "ci95_half_width": 0.022024292637320798,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.09659141010590724,
+            "ci95_half_width": 0.058808729316846504,
+            "fraction_positive": 0.7
+          },
+          "log_rate_sd": {
+            "mean": 0.6781660685783958,
+            "ci95_half_width": 0.06186065875194324,
+            "fraction_positive": 1.0
+          }
+        },
+        "far": {
+          "coverage": {
+            "mean": 0.8664681153758375,
+            "ci95_half_width": 0.029350483343009687,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.837686054904762,
+            "ci95_half_width": 0.0329223355336594,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.047206200925819466,
+            "ci95_half_width": 0.0041120037102680435,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.08632568369834313,
+            "ci95_half_width": 0.0316369221992987,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.18055562885010762,
+            "ci95_half_width": 0.1491609067749296,
+            "fraction_positive": 0.7
+          },
+          "log_rate_sd": {
+            "mean": 0.7125401706744767,
+            "ci95_half_width": 0.06625046408389236,
+            "fraction_positive": 1.0
+          }
+        }
+      }
+    }
+  },
+  "sparse_coverage_return": {
+    "recordings": 20,
+    "complete": 20,
+    "learned_scale": {
+      "mean": 1.1693206567026273,
+      "ci95_half_width": 0.13157655473078603,
+      "fraction_positive": 1.0
+    },
+    "hand_set": {
+      "pass": {
+        "trained": {
+          "coverage": {
+            "mean": 0.8949282806264808,
+            "ci95_half_width": 0.009783810525767687,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8928666230821867,
+            "ci95_half_width": 0.009870852931765617,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.05192905733374814,
+            "ci95_half_width": 0.005428732767864434,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.053142662039771006,
+            "ci95_half_width": 0.008925650403116091,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.0009032696895914917,
+            "ci95_half_width": 0.0017318628278811046,
+            "fraction_positive": 0.45
+          },
+          "log_rate_sd": {
+            "mean": 0.27279702590329186,
+            "ci95_half_width": 0.025870112710266617,
+            "fraction_positive": 1.0
+          }
+        },
+        "near": {
+          "coverage": {
+            "mean": 0.8932837243162235,
+            "ci95_half_width": 0.011640538112075178,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8701045002930409,
+            "ci95_half_width": 0.016230797482413923,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04521802193558247,
+            "ci95_half_width": 0.004019676342476641,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.06149825374819419,
+            "ci95_half_width": 0.013733296572500086,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.08534597531771812,
+            "ci95_half_width": 0.0568296893375446,
+            "fraction_positive": 0.85
+          },
+          "log_rate_sd": {
+            "mean": 0.568312318601688,
+            "ci95_half_width": 0.01704223070181251,
+            "fraction_positive": 1.0
+          }
+        },
+        "middle": {
+          "coverage": {
+            "mean": 0.8367268579177903,
+            "ci95_half_width": 0.03463820267403397,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8000674192198215,
+            "ci95_half_width": 0.04315646949391615,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.052324758099551893,
+            "ci95_half_width": 0.006182788948592229,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.11094838398265779,
+            "ci95_half_width": 0.03963968990395767,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.6229271740337288,
+            "ci95_half_width": 0.3613610882467701,
+            "fraction_positive": 0.95
+          },
+          "log_rate_sd": {
+            "mean": 0.7700275335153661,
+            "ci95_half_width": 0.00233261744465903,
+            "fraction_positive": 1.0
+          }
+        },
+        "far": {
+          "coverage": {
+            "mean": 0.8108202223316908,
+            "ci95_half_width": 0.047520976664808805,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.7830140308656033,
+            "ci95_half_width": 0.05330041617088936,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.05640662855400369,
+            "ci95_half_width": 0.0070865098362123706,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.13277314911430543,
+            "ci95_half_width": 0.053347507836720855,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.8030883214681757,
+            "ci95_half_width": 0.4580134481472772,
+            "fraction_positive": 0.85
+          },
+          "log_rate_sd": {
+            "mean": 0.793413757205905,
+            "ci95_half_width": 0.0004309819768642495,
+            "fraction_positive": 1.0
+          }
+        }
+      },
+      "bin": {
+        "trained": {
+          "coverage": {
+            "mean": 0.898093431399823,
+            "ci95_half_width": 0.007453339831006216,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8963196694220745,
+            "ci95_half_width": 0.007642774278573237,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.05059350872318099,
+            "ci95_half_width": 0.00225855063956461,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.051313059876995984,
+            "ci95_half_width": 0.007146934412012383,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.0004427492868316037,
+            "ci95_half_width": 0.0010552203763250546,
+            "fraction_positive": 0.5
+          },
+          "log_rate_sd": {
+            "mean": 0.2898252928879736,
+            "ci95_half_width": 0.024992821024551495,
+            "fraction_positive": 1.0
+          }
+        },
+        "near": {
+          "coverage": {
+            "mean": 0.8975713163587219,
+            "ci95_half_width": 0.00930646778007266,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8817559371967132,
+            "ci95_half_width": 0.011931623440809246,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04760078726730132,
+            "ci95_half_width": 0.003887632803698678,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.054827896373976795,
+            "ci95_half_width": 0.011192588861811884,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.04425060289485623,
+            "ci95_half_width": 0.03168035023299972,
+            "fraction_positive": 0.8
+          },
+          "log_rate_sd": {
+            "mean": 0.5908912107472314,
+            "ci95_half_width": 0.018113841306435213,
+            "fraction_positive": 1.0
+          }
+        },
+        "middle": {
+          "coverage": {
+            "mean": 0.8598201168996413,
+            "ci95_half_width": 0.02721221103681965,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8352664251109145,
+            "ci95_half_width": 0.03405428438600466,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04922762781264001,
+            "ci95_half_width": 0.004182730362831821,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.09095225528771862,
+            "ci95_half_width": 0.03071620941460761,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.2512214094526587,
+            "ci95_half_width": 0.1530351787159226,
+            "fraction_positive": 0.95
+          },
+          "log_rate_sd": {
+            "mean": 0.7875453126822445,
+            "ci95_half_width": 0.002426582644985232,
+            "fraction_positive": 1.0
+          }
+        },
+        "far": {
+          "coverage": {
+            "mean": 0.8356652671848555,
+            "ci95_half_width": 0.04191459276017551,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8160553896774282,
+            "ci95_half_width": 0.046458061802279585,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04956378558813078,
+            "ci95_half_width": 0.004522242404855833,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.11477094722701378,
+            "ci95_half_width": 0.04561336861771181,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.35592841751302046,
+            "ci95_half_width": 0.2067639354914912,
+            "fraction_positive": 0.8
+          },
+          "log_rate_sd": {
+            "mean": 0.8048499095111804,
+            "ci95_half_width": 0.00043312696658305333,
+            "fraction_positive": 1.0
+          }
+        }
+      }
+    },
+    "learned": {
+      "pass": {
+        "trained": {
+          "coverage": {
+            "mean": 0.8921342106533368,
+            "ci95_half_width": 0.01023501983440988,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8901798992959732,
+            "ci95_half_width": 0.010352684211036006,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.051726959670809716,
+            "ci95_half_width": 0.005456769105497643,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.05613882967585322,
+            "ci95_half_width": 0.00945827708746259,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.0010997239249965637,
+            "ci95_half_width": 0.0016724227950817875,
+            "fraction_positive": 0.65
+          },
+          "log_rate_sd": {
+            "mean": 0.26027601870872663,
+            "ci95_half_width": 0.02396696717066767,
+            "fraction_positive": 1.0
+          }
+        },
+        "near": {
+          "coverage": {
+            "mean": 0.8864215378595972,
+            "ci95_half_width": 0.014535171727803638,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8655392832954607,
+            "ci95_half_width": 0.01306188983038766,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.047605179544306916,
+            "ci95_half_width": 0.0033575404351540434,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.06597328259609599,
+            "ci95_half_width": 0.014575067239152093,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.03880017834240456,
+            "ci95_half_width": 0.017677195564119678,
+            "fraction_positive": 0.95
+          },
+          "log_rate_sd": {
+            "mean": 0.5265009335671336,
+            "ci95_half_width": 0.039353058854457425,
+            "fraction_positive": 1.0
+          }
+        },
+        "middle": {
+          "coverage": {
+            "mean": 0.858167196682673,
+            "ci95_half_width": 0.0202896263159063,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8067476115557211,
+            "ci95_half_width": 0.03098364221106208,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.05068402206613246,
+            "ci95_half_width": 0.005363371511912482,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.09114878125119434,
+            "ci95_half_width": 0.021158759915282283,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.3161712803429254,
+            "ci95_half_width": 0.15552598417999133,
+            "fraction_positive": 1.0
+          },
+          "log_rate_sd": {
+            "mean": 0.7154722428390505,
+            "ci95_half_width": 0.07308128605689508,
+            "fraction_positive": 1.0
+          }
+        },
+        "far": {
+          "coverage": {
+            "mean": 0.8493823730859438,
+            "ci95_half_width": 0.029249503046818722,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.7931876597855789,
+            "ci95_half_width": 0.04067576584129287,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.053984690443144925,
+            "ci95_half_width": 0.007820845011557356,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.09663293647091124,
+            "ci95_half_width": 0.029146462397592728,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.42765927821539196,
+            "ci95_half_width": 0.278621846540414,
+            "fraction_positive": 0.9
+          },
+          "log_rate_sd": {
+            "mean": 0.7519200052113149,
+            "ci95_half_width": 0.07981229097935201,
+            "fraction_positive": 1.0
+          }
+        }
+      },
+      "bin": {
+        "trained": {
+          "coverage": {
+            "mean": 0.8954761458800563,
+            "ci95_half_width": 0.007935512750143882,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8938245943759604,
+            "ci95_half_width": 0.00800291668314361,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.05053347748573454,
+            "ci95_half_width": 0.002228020534322221,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.05399037663420932,
+            "ci95_half_width": 0.007632518204595955,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.0005669555022248142,
+            "ci95_half_width": 0.001085444019650143,
+            "fraction_positive": 0.5
+          },
+          "log_rate_sd": {
+            "mean": 0.2755311703829829,
+            "ci95_half_width": 0.023112107877809367,
+            "fraction_positive": 1.0
+          }
+        },
+        "near": {
+          "coverage": {
+            "mean": 0.8899962015213798,
+            "ci95_half_width": 0.010707896101016526,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8767322531579518,
+            "ci95_half_width": 0.00996526404930337,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.04904727665366514,
+            "ci95_half_width": 0.0033540948710187872,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.060956521824954944,
+            "ci95_half_width": 0.011195614427399065,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.020596202247630216,
+            "ci95_half_width": 0.01107945964629283,
+            "fraction_positive": 0.9
+          },
+          "log_rate_sd": {
+            "mean": 0.5435783891455476,
+            "ci95_half_width": 0.03977104020004736,
+            "fraction_positive": 1.0
+          }
+        },
+        "middle": {
+          "coverage": {
+            "mean": 0.8712542746322669,
+            "ci95_half_width": 0.01541196821601358,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.8395687809863135,
+            "ci95_half_width": 0.02124981073552085,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.049672624925142364,
+            "ci95_half_width": 0.003683763765657827,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.07907310044259089,
+            "ci95_half_width": 0.016834382100452898,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.12623687912509676,
+            "ci95_half_width": 0.06645386655277384,
+            "fraction_positive": 0.95
+          },
+          "log_rate_sd": {
+            "mean": 0.7295964795190157,
+            "ci95_half_width": 0.07462442741082223,
+            "fraction_positive": 1.0
+          }
+        },
+        "far": {
+          "coverage": {
+            "mean": 0.864257836660838,
+            "ci95_half_width": 0.023599092828434445,
+            "fraction_positive": 1.0
+          },
+          "plug_in_coverage": {
+            "mean": 0.827168523481156,
+            "ci95_half_width": 0.03296296463364613,
+            "fraction_positive": 1.0
+          },
+          "below_5": {
+            "mean": 0.048266432906708394,
+            "ci95_half_width": 0.003924075887455931,
+            "fraction_positive": 1.0
+          },
+          "above_95": {
+            "mean": 0.08747573043245353,
+            "ci95_half_width": 0.024449506540960907,
+            "fraction_positive": 1.0
+          },
+          "log_score_gain": {
+            "mean": 0.19214428382204443,
+            "ci95_half_width": 0.13017974064141638,
+            "fraction_positive": 0.85
+          },
+          "log_rate_sd": {
+            "mean": 0.7601743467378481,
+            "ci95_half_width": 0.08046851363527134,
+            "fraction_positive": 1.0
+          }
+        }
+      }
+    },
+    "map_identification": {
+      "trained": {
+        "accuracy": {
+          "mean": 0.9134167510261596,
+          "ci95_half_width": 0.059800727632781756,
+          "fraction_positive": 1.0
+        },
+        "confidence": {
+          "mean": 0.9834003645254479,
+          "ci95_half_width": 0.018975132384892672,
+          "fraction_positive": 1.0
+        },
+        "true_map_probability": {
+          "mean": 0.9085160386708695,
+          "ci95_half_width": 0.05683593291044235,
+          "fraction_positive": 1.0
+        }
+      },
+      "near": {
+        "accuracy": {
+          "mean": 0.9111225970834849,
+          "ci95_half_width": 0.061569405930959824,
+          "fraction_positive": 1.0
+        },
+        "confidence": {
+          "mean": 0.9833712089210896,
+          "ci95_half_width": 0.018895983397527613,
+          "fraction_positive": 1.0
+        },
+        "true_map_probability": {
+          "mean": 0.9060583622258059,
+          "ci95_half_width": 0.058469290881728336,
+          "fraction_positive": 1.0
+        }
+      },
+      "middle": {
+        "accuracy": {
+          "mean": 0.910709002672697,
+          "ci95_half_width": 0.061304174920781676,
+          "fraction_positive": 1.0
+        },
+        "confidence": {
+          "mean": 0.9834709927695702,
+          "ci95_half_width": 0.018955773961648683,
+          "fraction_positive": 1.0
+        },
+        "true_map_probability": {
+          "mean": 0.9059345384255211,
+          "ci95_half_width": 0.058367701809278416,
+          "fraction_positive": 1.0
+        }
+      },
+      "far": {
+        "accuracy": {
+          "mean": 0.9138138316985696,
+          "ci95_half_width": 0.05941691947131814,
+          "fraction_positive": 1.0
+        },
+        "confidence": {
+          "mean": 0.9831598202995633,
+          "ci95_half_width": 0.019057152181764864,
+          "fraction_positive": 1.0
+        },
+        "true_map_probability": {
+          "mean": 0.9082578320361993,
+          "ci95_half_width": 0.05686062971266387,
+          "fraction_positive": 1.0
+        }
+      }
+    }
+  }
+}

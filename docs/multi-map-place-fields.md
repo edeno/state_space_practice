@@ -555,6 +555,17 @@ uncertainty is ignored, so this score does not cover prediction at unvisited
 positions. [The switching-versus-drift notebook](../notebooks/multi_map_switching_vs_drift.py)
 applies it across simulated seeds, the replication unit.
 
+For prediction at positions not visited in training, use
+`multi_map_pointwise_prediction`. `field_posterior` gives each neuron/map field
+a Laplace posterior at the fitted map posterior, with its evidence, and
+`pointwise_predictive` integrates it per bin or per pass (`window_rows`).
+`mean_level_precision` leaves each neuron's mean log rate unpenalized, and
+`population_prior_scale` picks one field-shape spread for the population by
+summed evidence. On simulated sparse fields, 90% intervals cover 0.89–0.90 of
+passes within 10 cm of the trained region, but only 0.82–0.86 beyond 25 cm.
+The misses there are mostly upper-tail, because the Gaussian prior is
+light-tailed ([results](validation/multi-map-place-fields/unvisited-positions/README.md)).
+
 Use the [switching-versus-drift](../notebooks/multi_map_switching_vs_drift.py)
 and [map-return](../notebooks/multi_map_map_returns.py) notebooks, with their
 results ([switching versus drift](validation/multi-map-place-fields/switching-vs-drift/README.md),

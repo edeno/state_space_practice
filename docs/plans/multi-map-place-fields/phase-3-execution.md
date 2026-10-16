@@ -17,9 +17,9 @@
    fields?** Separate occupancy changes from within-map changes at fixed
    position/direction, with uncertainty.
 
-Prediction at positions the animal has not yet visited is a separate question.
-It is taken up after these four, since it needs field uncertainty that
-supported-position comparisons do not.
+Prediction at positions the animal has not yet visited is a separate question,
+since it needs field uncertainty that supported-position comparisons do not.
+It was taken up after Questions 2 and 1.
 
 ## Method
 
@@ -49,7 +49,7 @@ commands.
 | 1: returns | Answered on simulations | [Seed-replicated results](../../validation/multi-map-place-fields/map-returns/README.md): at 50 neurons every return is called and no continuation, new map or null is; at 4 neurons 15% of new maps are also called returns |
 | 3: shared versus local | Next | |
 | 4: usage versus fields | Not started | |
-| Unvisited positions | Deferred | |
+| Unvisited positions | Partly answered on simulations | [Seed-replicated results](../../validation/multi-map-place-fields/unvisited-positions/README.md): 90% intervals cover 0.89–0.90 of passes within 10 cm of training but 0.82–0.86 beyond 25 cm, with upper-tail misses from the light-tailed Gaussian field prior; the map is identified everywhere at 50 neurons |
 
 ## Earlier bounded campaign
 
