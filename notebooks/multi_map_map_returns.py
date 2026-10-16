@@ -55,7 +55,17 @@ from state_space_practice.simulate.recurrence_mechanisms import (
     simulate_mechanism,
 )
 
-SCENARIOS = ("return", "mixed", "later_distinct_map", "drift", "static_directional")
+# No population map: independent or paired field changes, and shared rate
+# changes per visit or within visits. Scored with the original margins.
+LOCAL_SCENARIOS = ("local_independent", "local_grouped", "gain", "shared_noise")
+SCENARIOS = (
+    "return",
+    "mixed",
+    "later_distinct_map",
+    "drift",
+    "static_directional",
+    *LOCAL_SCENARIOS,
+)
 NULL_SCENARIOS = ("later_distinct_map", "drift", "static_directional")
 FAMILIES = {"static_k1": (1, 0.0), "static_k2": (2, 0.0), "drift_k1": (1, 0.2)}
 CONFIG = dict(
