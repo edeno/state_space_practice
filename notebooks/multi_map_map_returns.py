@@ -1,13 +1,14 @@
 """Does an earlier population map return? Seed-replicated held-out test.
 
-For each scenario and seed: simulate eight visits and fit static K=1, K=2 and
-drifting K=1 fields on visits 0-3. Then score each later query visit (6 and 7)
+For each scenario and seed: simulate eight visits and fit static K=1 and K=2
+fields, drifting K=1 fields, and static K=1 and K=2 fields with a shared
+population rate on visits 0-3. Then score each later query visit (6 and 7)
 separately by frozen-field cross-panel prediction on training-supported
 targets. A return is called when both hold:
 
-1. **Template gain:** the two learned templates predict the query better than
-   either a single map or a continuously drifting map, by more than a margin
-   calibrated on null seeds.
+1. **Template gain:** the best two-template family predicts the query better
+   than the best one-map family (single, drifting, or with a shared population
+   rate), by more than a margin calibrated on null seeds.
 2. **Template identity:** the conditioning panels assign the query to a
    template that dominated an earlier training visit but not the most recent
    one. Templates are learned from data; truth enters only the summary.
@@ -39,6 +40,7 @@ jax.config.update("jax_enable_x64", True)
 import numpy as np
 
 from state_space_practice.multi_map_field_uncertainty import FieldDriftReference
+from state_space_practice.multi_map_gain_grid import GainGridReference
 from state_space_practice.multi_map_held_out import (
     best_static_fit,
     drift_directions,
@@ -56,7 +58,7 @@ from state_space_practice.simulate.recurrence_mechanisms import (
 )
 
 # No population map: independent or paired field changes, and shared rate
-# changes per visit or within visits. Scored with the original margins.
+# changes per visit or within visits. Never used to set margins.
 LOCAL_SCENARIOS = ("local_independent", "local_grouped", "gain", "shared_noise")
 SCENARIOS = (
     "return",
@@ -67,7 +69,13 @@ SCENARIOS = (
     *LOCAL_SCENARIOS,
 )
 NULL_SCENARIOS = ("later_distinct_map", "drift", "static_directional")
-FAMILIES = {"static_k1": (1, 0.0), "static_k2": (2, 0.0), "drift_k1": (1, 0.2)}
+FAMILIES = {
+    "static_k1": (1, "static"),
+    "static_k2": (2, "static"),
+    "drift_k1": (1, "drift"),
+    "rate_k1": (1, "rate"),
+    "rate_k2": (2, "rate"),
+}
 CONFIG = dict(
     n_neurons=4,
     spatial_rank=4,
@@ -83,6 +91,11 @@ CONFIG = dict(
     max_em_iter=100,
     max_newton_iter=150,
     max_field_iter=5000,
+    drift_q=0.2,
+    # Shared log-rate: OU on native bins, library defaults set before these runs.
+    rate_timescale_seconds=3.0,
+    rate_sd=0.6,
+    max_rate_iter=150,
     identity_mass=0.8,
 )
 OUTPUT = Path("output/multi-map-place-fields/map-returns")
@@ -185,22 +198,33 @@ def run_one(scenario: str, seed: int, config: dict, commit: dict) -> dict:
         )
         result[f"em_k{k}"] = attempts
     references, errors = {}, {}
-    for name, (k, q) in FAMILIES.items():
+    for name, (k, kind) in FAMILIES.items():
         if static[k] is None:
             errors[name] = "no EM start produced a finite training objective"
             continue
         try:
-            references[name] = FieldDriftReference.fit(
-                train,
-                static[k],
-                precision=precision,
-                q=q,
-                modes=drift_directions(static[k], heading.n_spatial_basis)
-                if q
-                else None,
-                max_iter=config["max_field_iter"],
-                max_parameters=10**6,
-                curvature=False,
+            references[name] = (
+                GainGridReference.fit(
+                    train,
+                    static[k],
+                    precision=precision,
+                    tau=config["rate_timescale_seconds"],
+                    sigma=config["rate_sd"],
+                    max_iter=config["max_rate_iter"],
+                )
+                if kind == "rate"
+                else FieldDriftReference.fit(
+                    train,
+                    static[k],
+                    precision=precision,
+                    q=config["drift_q"] if kind == "drift" else 0.0,
+                    modes=drift_directions(static[k], heading.n_spatial_basis)
+                    if kind == "drift"
+                    else None,
+                    max_iter=config["max_field_iter"],
+                    max_parameters=10**6,
+                    curvature=False,
+                )
             )
         except Exception as error:
             errors[name] = f"{type(error).__name__}: {error}"
@@ -265,11 +289,11 @@ def complete(row: dict) -> bool:
 
 
 def template_gain(row: dict) -> float:
-    """Two templates over the better of one map or one drifting map."""
-    f = row["families"]
+    """Best two-template family over the best one-map family."""
+    score = {name: f["nats_per_entry"] for name, f in row["families"].items()}
     return float(
-        f["static_k2"]["nats_per_entry"]
-        - max(f["static_k1"]["nats_per_entry"], f["drift_k1"]["nats_per_entry"])
+        max(score[f] for f in FAMILIES if FAMILIES[f][0] == 2)
+        - max(score[f] for f in FAMILIES if FAMILIES[f][0] == 1)
     )
 
 

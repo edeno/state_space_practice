@@ -2,7 +2,9 @@
 
 Shared steps for mechanism comparisons on chronological visits: fit static
 maps from several EM starts, build drift directions, and score query visits by
-frozen-field cross-panel prediction summed over even/odd neuron folds.
+frozen-field cross-panel prediction summed over even/odd neuron folds. Scores
+apply to drifting-field references and to shared population-rate references
+(:class:`~state_space_practice.multi_map_gain_grid.GainGridReference`).
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from state_space_practice.multi_map_field_uncertainty import (
     FieldDriftReference,
     drift_modes,
 )
+from state_space_practice.multi_map_gain_grid import GainGridReference
 from state_space_practice.multi_map_place_field import MultiMapPlaceFieldModel
 
 
@@ -123,19 +126,33 @@ def drift_directions(
 
 
 def panel_score(
-    reference: FieldDriftReference,
+    reference: FieldDriftReference | GainGridReference,
     query: ComparisonVisits,
     target_masks: tuple[NDArray[np.bool_], ...],
 ) -> PanelScore:
-    """Frozen-field log p(target panel | conditioning panel), both folds summed."""
-    folds = [
+    """Frozen-field log p(target panel | conditioning panel), both folds summed.
+
+    A population-rate reference marginalizes its rate path exactly on its grid;
+    its score is converged when its field EM converged.
+    """
+    panels = even_odd_panels(query.n_neurons)
+    if isinstance(reference, GainGridReference):
+        folds = [
+            reference.predict(query, a, b, target_masks=target_masks) for a, b in panels
+        ]
+        return PanelScore(
+            float(sum(f.log_likelihood for f in folds)),
+            int(sum(f.observed_target_entries for f in folds)),
+            reference.converged,
+        )
+    frozen = [
         reference.predict_frozen_fields(query, a, b, target_masks=target_masks)
-        for a, b in even_odd_panels(query.n_neurons)
+        for a, b in panels
     ]
     return PanelScore(
-        float(sum(f.log_likelihood for f in folds)),
-        int(sum(f.observed_target_entries for f in folds)),
-        all(f.converged for f in folds),
+        float(sum(f.log_likelihood for f in frozen)),
+        int(sum(f.observed_target_entries for f in frozen)),
+        all(f.converged for f in frozen),
     )
 
 

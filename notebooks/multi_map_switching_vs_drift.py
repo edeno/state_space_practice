@@ -1,10 +1,13 @@
 """Switching versus continuous change, scored by held-out cross-panel prediction.
 
-For each scenario and seed: simulate a recording, fit four families on the
-training visits (static or drifting fields, one or two maps), and score the
-query visits by cross-panel prediction. Fields stay frozen at the training
-mode; the map path is marginalized exactly and the few future drift
-innovations are integrated by Laplace. One neuron panel conditions, the other
+For each scenario and seed: simulate a recording, fit six families on the
+training visits (static fields, drifting fields, or static fields with a
+shared population rate, each with one or two maps), and score the query visits
+by cross-panel prediction. Fields stay frozen at the training mode; the map
+path is marginalized exactly, the few future drift innovations are integrated
+by Laplace, and the population-rate path is summed exactly on a grid. A
+mechanism is detected when the best family with it beats the best family
+without it by more than a margin set on null calibration seeds. One neuron panel conditions, the other
 is scored on positions/directions supported in training. Seeds are the
 replication unit; the summary reports paired per-entry differences.
 
@@ -33,6 +36,7 @@ jax.config.update("jax_enable_x64", True)
 import numpy as np
 
 from state_space_practice.multi_map_field_uncertainty import FieldDriftReference
+from state_space_practice.multi_map_gain_grid import GainGridReference
 from state_space_practice.multi_map_held_out import (
     best_static_fit,
     drift_directions,
@@ -49,14 +53,11 @@ from state_space_practice.simulate.recurrence_mechanisms import (
 )
 
 # No population map: independent or paired field changes, and shared rate
-# changes per visit or within visits. Scored with the original margins.
+# changes per visit or within visits. Never used to set margins.
 LOCAL_SCENARIOS = ("local_independent", "local_grouped", "gain", "shared_noise")
 SCENARIOS = ("return", "drift", "directional_learning", "mixed", *LOCAL_SCENARIOS)
 FAMILIES = {
-    "static_k1": (1, 0.0),
-    "static_k2": (2, 0.0),
-    "drift_k1": (1, 0.2),
-    "drift_k2": (2, 0.2),
+    f"{kind}_k{k}": (k, kind) for kind in ("static", "drift", "rate") for k in (1, 2)
 }
 CONFIG = dict(
     n_neurons=4,
@@ -73,14 +74,27 @@ CONFIG = dict(
     max_em_iter=100,
     max_newton_iter=150,
     max_field_iter=5000,
+    drift_q=0.2,
+    # Shared log-rate: OU on native bins, library defaults set before these runs.
+    rate_timescale_seconds=3.0,
+    rate_sd=0.6,
+    max_rate_iter=150,
 )
 OUTPUT = Path("output/multi-map-place-fields/switching-vs-drift")
-# (better, worse): positive means the first family predicts held-out data better.
+# (with, without): best family with the mechanism minus best family without it.
 CONTRASTS = {
-    "switching_over_static": ("static_k2", "static_k1"),
-    "drift_over_static": ("drift_k1", "static_k1"),
-    "drift_beyond_switching": ("drift_k2", "static_k2"),
-    "switching_beyond_drift": ("drift_k2", "drift_k1"),
+    "switching": (
+        ("static_k2", "drift_k2", "rate_k2"),
+        ("static_k1", "drift_k1", "rate_k1"),
+    ),
+    "drift": (
+        ("drift_k1", "drift_k2"),
+        ("static_k1", "static_k2", "rate_k1", "rate_k2"),
+    ),
+    "rate": (
+        ("rate_k1", "rate_k2"),
+        ("static_k1", "static_k2", "drift_k1", "drift_k2"),
+    ),
 }
 
 
@@ -161,24 +175,35 @@ def run_one(scenario: str, seed: int, config: dict, commit: dict) -> dict:
             max_newton_iter=config["max_newton_iter"],
         )
         result[f"em_k{k}"] = dict(attempts=attempts, seconds=time.perf_counter() - tick)
-    for name, (k, q) in FAMILIES.items():
-        row = result["families"][name] = dict(k=k, q=q)
+    for name, (k, kind) in FAMILIES.items():
+        row = result["families"][name] = dict(k=k, kind=kind)
         if static[k] is None:
             row["error"] = "no EM start produced a finite training objective"
             continue
         tick = time.perf_counter()
         try:
-            reference = FieldDriftReference.fit(
-                train,
-                static[k],
-                precision=precision,
-                q=q,
-                modes=drift_directions(static[k], heading.n_spatial_basis)
-                if q
-                else None,
-                max_iter=config["max_field_iter"],
-                max_parameters=10**6,
-                curvature=False,
+            reference = (
+                GainGridReference.fit(
+                    train,
+                    static[k],
+                    precision=precision,
+                    tau=config["rate_timescale_seconds"],
+                    sigma=config["rate_sd"],
+                    max_iter=config["max_rate_iter"],
+                )
+                if kind == "rate"
+                else FieldDriftReference.fit(
+                    train,
+                    static[k],
+                    precision=precision,
+                    q=config["drift_q"] if kind == "drift" else 0.0,
+                    modes=drift_directions(static[k], heading.n_spatial_basis)
+                    if kind == "drift"
+                    else None,
+                    max_iter=config["max_field_iter"],
+                    max_parameters=10**6,
+                    curvature=False,
+                )
             )
             row["fit_seconds"] = time.perf_counter() - tick
             held_out = panel_score(reference, query, target_masks)
@@ -200,14 +225,16 @@ def result_path(output: Path, scenario: str, seed: int, n_neurons: int) -> Path:
     return output / f"{scenario}-n{n_neurons}-seed{seed}.json"
 
 
-# Which scenarios lack each mechanism, and the contrast that would falsely detect it.
+# Calibration scenarios lacking each mechanism, and the contrast that detects it.
 NULLS = {
-    "switching": (("drift", "directional_learning"), "switching_beyond_drift"),
-    "drift": (("return",), "drift_beyond_switching"),
+    "switching": (("drift", "directional_learning"), "switching"),
+    "drift": (("return",), "drift"),
+    "rate": (("return", "drift", "directional_learning"), "rate"),
 }
 HAS = {
     "switching": ("return", "mixed"),
     "drift": ("drift", "directional_learning", "mixed"),
+    "rate": ("gain", "shared_noise"),
 }
 
 
@@ -225,10 +252,11 @@ def complete(row: dict) -> bool:
 
 
 def contrast(row: dict, name: str) -> float:
-    better, worse = CONTRASTS[name]
+    with_mechanism, without = CONTRASTS[name]
+    score = row["families"]
     return float(
-        row["families"][better]["nats_per_entry"]
-        - row["families"][worse]["nats_per_entry"]
+        max(score[f]["nats_per_entry"] for f in with_mechanism)
+        - max(score[f]["nats_per_entry"] for f in without)
     )
 
 

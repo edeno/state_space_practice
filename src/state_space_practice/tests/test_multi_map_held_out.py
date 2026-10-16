@@ -3,9 +3,11 @@
 import numpy as np
 import pytest
 from numpy.testing import assert_allclose
+from scipy.stats import poisson
 
 from state_space_practice import MultiMapPlaceFieldModel
 from state_space_practice.multi_map_comparison import ComparisonVisits
+from state_space_practice.multi_map_gain_grid import GainGridReference
 from state_space_practice.multi_map_held_out import (
     best_static_fit,
     even_odd_panels,
@@ -96,3 +98,26 @@ def test_panel_score_uses_only_supported_targets():
     )
     assert panel_score(reference, query, partial).entries == 4
     assert panel_score(reference, query, full).entries == 14
+
+
+def test_panel_score_sums_population_rate_folds():
+    data = tiny_data()
+    model = MultiMapPlaceFieldModel.from_parameters(
+        np.full((2, 1, 1), np.log(2.0)), np.ones((1, 1)), np.ones(1), data.dt
+    )
+    reference = GainGridReference.fit(data, model, precision=np.eye(1))
+    masks = tuple(np.ones(m.shape, bool) for m in data.masks)
+    score = panel_score(reference, data, masks)
+    folds = [
+        reference.predict(data, a, b, target_masks=masks) for a, b in even_odd_panels(2)
+    ]
+    assert_allclose(score.log_likelihood, sum(f.log_likelihood for f in folds))
+    assert score.entries == 14
+    assert score.converged == reference.converged
+    # Integrating the rate path differs from fixed-rate scoring.
+    fixed = sum(
+        np.sum(poisson.logpmf(y[:, b], data.dt * 2.0))
+        for y in data.counts
+        for b in (0, 1)
+    )
+    assert abs(score.log_likelihood - fixed) > 1e-6
