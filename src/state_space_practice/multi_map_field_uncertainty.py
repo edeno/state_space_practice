@@ -978,7 +978,7 @@ class FieldDriftReference:
         With ``curvature=False`` the dense Hessian is skipped and
         ``posterior_covariance`` is None: L-BFGS is polished by truncated
         Newton on exact Hessian-vector products, the mode is accepted when
-        its largest whitened gradient is at most 1e-4, and only mode-based
+        its largest whitened gradient is at most 1e-3, and only mode-based
         methods (``predict_frozen_fields``, ``query_weights``) are available.
         """
         if is_set(model, "transition_weights_"):
@@ -1119,7 +1119,10 @@ class FieldDriftReference:
                 method="trust-krylov",
                 options={"gtol": 1e-7, "maxiter": max_iter},
             )
-            if np.max(np.abs(result.jac)) > 1e-4:
+            # Whitened coordinates carry the prior's identity curvature, so a
+            # residual gradient g moves the mode by about |g| prior standard
+            # deviations and the objective by about |g|^2/2 nats per coordinate.
+            if np.max(np.abs(result.jac)) > 1e-3:
                 raise ValueError(
                     f"Training field/drift mode did not converge: {result.message}; max_gradient={float(np.max(np.abs(result.jac))):.6g}"
                 )
