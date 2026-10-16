@@ -13,7 +13,10 @@ from state_space_practice.multi_map_pointwise_prediction import (
     FieldPosterior,
     field_posterior,
     interval_coverage,
+    mean_level_precision,
     pointwise_predictive,
+    population_prior_scale,
+    window_rows,
 )
 
 
@@ -89,7 +92,7 @@ def test_quadrature_matches_monte_carlo_lognormal_poisson():
     mean = rng.normal(0, 0.5, (1, 2, 2))
     factor = rng.normal(0, 0.6, (1, 2, 2, 2))
     covariance = factor @ np.swapaxes(factor, -1, -2)
-    posterior = FieldPosterior(mean, covariance)
+    posterior = FieldPosterior(mean, covariance, np.zeros((1, 2)))
     design = np.array([[1.0, 0.3], [0.2, 1.5]])
     counts = np.array([[0], [4]])
     map_prob = np.array([[0.3, 0.7], [0.9, 0.1]])
@@ -111,7 +114,7 @@ def test_quadrature_matches_monte_carlo_lognormal_poisson():
 
 def test_fixed_fields_give_poisson_scores_and_bracketed_transforms():
     mean = np.array([[[0.2], [-0.4]]])
-    posterior = FieldPosterior(mean, np.zeros((1, 1, 2, 2)))
+    posterior = FieldPosterior(mean, np.zeros((1, 1, 2, 2)), np.zeros((1, 1)))
     design = np.array([[1.0, 0.0], [0.5, 0.5], [0.0, 1.0]])
     counts = np.array([[0], [2], [1]])
     target = np.array([[True], [True], [False]])
@@ -129,6 +132,7 @@ def test_fixed_fields_give_poisson_scores_and_bracketed_transforms():
     assert_allclose(result.log_rate_sd[:2, 0], 0.0, atol=1e-12)
 
 
+@pytest.mark.slow
 def test_intervals_are_calibrated_at_unvisited_positions_under_the_prior():
     """Fields drawn from the prior: integrated intervals cover; fixed ones do not.
 
@@ -168,7 +172,9 @@ def test_intervals_are_calibrated_at_unvisited_positions_under_the_prior():
 
 
 def test_window_exposure_matches_summed_constant_rate_bins():
-    posterior = FieldPosterior(np.array([[[0.3]]]), np.array([[[[0.2]]]]))
+    posterior = FieldPosterior(
+        np.array([[[0.3]]]), np.array([[[[0.2]]]]), np.zeros((1, 1))
+    )
     design = np.ones((2, 1))
     window = pointwise_predictive(
         posterior,
@@ -194,3 +200,75 @@ def test_interval_coverage_counts_central_transforms():
     pit = np.array([0.01, 0.05, 0.5, 0.95, 0.99, np.nan])
     assert interval_coverage(pit) == pytest.approx(3 / 5)
     assert np.isnan(interval_coverage(np.array([np.nan])))
+
+
+def test_log_evidence_matches_quadrature_marginal_likelihood():
+    rng = np.random.default_rng(6)
+    counts = rng.poisson(0.5 * np.exp(0.4), (60, 1))
+    data = ComparisonVisits(
+        (np.ones((60, 1)),), (counts,), (np.ones((60, 1), bool),), 0.5, np.zeros(1)
+    )
+    precision = np.array([[2.0]])
+    posterior = field_posterior(
+        known_one_map(np.zeros((1, 1, 1)), 0.5), data, precision
+    )
+    w = np.linspace(-6, 6, 20001)
+    log_joint = stats.poisson.logpmf(counts[:, 0, None], 0.5 * np.exp(w)).sum(0)
+    log_joint += stats.norm.logpdf(w, 0, 1 / np.sqrt(2.0))
+    exact = (
+        np.log(np.trapezoid(np.exp(log_joint - log_joint.max()), w)) + log_joint.max()
+    )
+    assert_allclose(posterior.log_evidence[0, 0], exact, atol=0.01)
+
+
+def test_mean_level_precision_frees_only_the_constant_direction():
+    rng = np.random.default_rng(7)
+    a = rng.normal(size=(4, 4))
+    precision = a @ a.T + np.eye(4)
+    constant = np.array([1.0, 1.0, 0.0, 0.0])
+    shaped = mean_level_precision(precision, constant, ridge=1e-6)
+    c = constant / np.linalg.norm(constant)
+    assert_allclose(shaped @ c, 1e-6 * c, atol=1e-12)
+    v = rng.normal(size=4)
+    v -= (v @ c) * c
+    assert_allclose(v @ shaped @ v, v @ precision @ v)
+    assert np.linalg.eigvalsh(shaped).min() > 0
+
+
+@pytest.mark.slow
+def test_population_prior_scale_recovers_the_generating_spread():
+    rng = np.random.default_rng(8)
+    base = (
+        np.eye(4)
+        + np.diag([2.0] * 4)
+        - np.roll(np.eye(4), 1, 1)
+        - np.roll(np.eye(4), -1, 1)
+    )
+    true_scale = 0.8
+    weights = np.einsum(
+        "bc,nc->nb",
+        np.linalg.cholesky(np.linalg.inv(base / true_scale**2)),
+        rng.normal(size=(300, 4)),
+    )[..., None]
+    train = one_map_visits(weights, (rng.uniform(0, 1, 400),), 1.0, seed=9)
+    scales = np.geomspace(0.2, 3.2, 13)
+    scale, evidence = population_prior_scale(
+        known_one_map(np.zeros_like(weights), 1.0), train, base, scales
+    )
+    assert scale == pytest.approx(true_scale, rel=0.3)
+    assert evidence.argmax() not in (0, len(scales) - 1)
+
+
+def test_window_rows_aggregate_runs_of_equal_keys():
+    design = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [2.0, 0.0]])
+    counts = np.array([[1, 0], [2, 1], [0, 3], [4, 0]])
+    target = np.array([[True, True], [True, False], [True, True], [False, True]])
+    map_prob = np.array([[1.0, 0.0], [0.5, 0.5], [0.2, 0.8], [0.0, 1.0]])
+    z, y, m, q, seconds = window_rows(
+        design, counts, target, map_prob, np.array([3, 3, 5, 3]), 0.2
+    )
+    assert_allclose(z, [[0.5, 0.5], [1.0, 1.0], [2.0, 0.0]])
+    assert_allclose(y, [[3, 1], [0, 3], [4, 0]])
+    assert m.tolist() == [[True, False], [True, True], [False, True]]
+    assert_allclose(q, [[0.75, 0.25], [0.2, 0.8], [0.0, 1.0]])
+    assert_allclose(seconds, [0.4, 0.2, 0.2])

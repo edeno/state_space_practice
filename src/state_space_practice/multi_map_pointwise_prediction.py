@@ -28,6 +28,7 @@ from state_space_practice.multi_map_place_field import (
     MultiMapPlaceFieldModel,
     update_map_weights,
     weighted_poisson_derivatives,
+    weighted_poisson_objective,
 )
 
 
@@ -40,10 +41,14 @@ class FieldPosterior(NamedTuple):
         Penalized-likelihood mode given the training map posterior.
     covariance : NDArray, shape (n_neurons, n_maps, n_basis, n_basis)
         Inverse curvature of the penalized objective at the mode.
+    log_evidence : NDArray, shape (n_neurons, n_maps)
+        Laplace log marginal likelihood of each neuron's training counts under
+        each map, weighted by the training map posterior.
     """
 
     mean: NDArray[np.float64]
     covariance: NDArray[np.float64]
+    log_evidence: NDArray[np.float64]
 
 
 class PointwisePrediction(NamedTuple):
@@ -126,8 +131,122 @@ def field_posterior(
         hessian
     )
     covariance = 0.5 * (covariance + jnp.swapaxes(covariance, -1, -2))
+
+    def penalized(w_k: jax.Array, y_n: jax.Array, g: jax.Array) -> jax.Array:
+        return weighted_poisson_objective(w_k, design, y_n, g, p, model.dt) + jnp.sum(
+            g * gammaln(y_n + 1)
+        )
+
+    objective = jax.vmap(
+        lambda w_n, y_n, m_n: jax.vmap(
+            lambda w_k, g_k: penalized(w_k, y_n, g_k * m_n), in_axes=(1, 1)
+        )(w_n, responsibilities),
+    )(solution.weights, counts.T, observed.T)
+    log_evidence = (
+        -objective
+        + 0.5 * jnp.linalg.slogdet(p)[1]
+        - 0.5 * jnp.linalg.slogdet(hessian)[1]
+    )
     return FieldPosterior(
-        np.asarray(solution.weights, np.float64), np.asarray(covariance, np.float64)
+        np.asarray(solution.weights, np.float64),
+        np.asarray(covariance, np.float64),
+        np.asarray(log_evidence, np.float64),
+    )
+
+
+def mean_level_precision(
+    precision: ArrayLike, constant: ArrayLike, ridge: float = 1e-6
+) -> NDArray[np.float64]:
+    """Field precision that leaves each neuron's mean log rate almost unpenalized.
+
+    The component along ``constant`` (design coefficients that add one to every
+    log rate) is removed from ``precision`` and replaced by ``ridge``, so a
+    neuron's mean level is set by its own training counts and carries over to
+    untrained positions, while field shape keeps the prior.
+
+    Returns
+    -------
+    NDArray, shape (n_basis, n_basis)
+    """
+    c = np.asarray(constant, float)
+    c = c / np.linalg.norm(c)
+    projector = np.eye(len(c)) - np.outer(c, c)
+    shaped = projector @ np.asarray(precision, float) @ projector
+    return np.asarray(shaped + ridge * np.outer(c, c), np.float64)
+
+
+def population_prior_scale(
+    model: MultiMapPlaceFieldModel,
+    train: ComparisonVisits,
+    precision: ArrayLike,
+    scales: ArrayLike,
+    *,
+    max_newton_iter: int = 150,
+) -> tuple[float, NDArray[np.float64]]:
+    """Prior standard-deviation scale that maximizes the summed Laplace evidence.
+
+    Each candidate ``s`` uses precision ``precision / s**2`` for every neuron,
+    so the field-shape spread is learned from the whole population.
+
+    Returns
+    -------
+    scale : float
+        Candidate with the largest summed log evidence.
+    log_evidence : NDArray, shape (n_scales,)
+    """
+    values = np.asarray(scales, float)
+    p = np.asarray(precision, float)
+    evidence = np.array(
+        [
+            field_posterior(
+                model, train, p / s**2, max_newton_iter=max_newton_iter
+            ).log_evidence.sum()
+            for s in values
+        ]
+    )
+    return float(values[np.argmax(evidence)]), evidence
+
+
+def window_rows(
+    design: ArrayLike,
+    counts: ArrayLike,
+    target: ArrayLike,
+    map_prob: ArrayLike,
+    keys: ArrayLike,
+    dt: float,
+) -> tuple[
+    NDArray[np.float64],
+    NDArray[np.float64],
+    NDArray[np.bool_],
+    NDArray[np.float64],
+    NDArray[np.float64],
+]:
+    """Aggregate runs of consecutive bins that share a key, for window scoring.
+
+    Returns the mean design row, summed counts, entries that are targets in
+    every bin of the run, mean map probabilities and run durations, in the
+    argument order of :func:`pointwise_predictive`.
+
+    Parameters
+    ----------
+    design : ArrayLike, shape (n_time, n_basis)
+    counts : ArrayLike, shape (n_time, n_neurons)
+    target : ArrayLike of bool, shape (n_time, n_neurons)
+    map_prob : ArrayLike, shape (n_time, n_maps)
+    keys : ArrayLike, shape (n_time,)
+        Run labels, for example spatial sector and travel condition.
+    dt : float
+        Bin width in seconds.
+    """
+    z, y, m, q, k = (np.asarray(a) for a in (design, counts, target, map_prob, keys))
+    starts = np.r_[0, np.flatnonzero(k[1:] != k[:-1]) + 1]
+    lengths = np.diff(np.r_[starts, len(k)])
+    return (
+        np.add.reduceat(z, starts, axis=0) / lengths[:, None],
+        np.add.reduceat(y, starts, axis=0).astype(float),
+        np.add.reduceat(m.astype(int), starts, axis=0) == lengths[:, None],
+        np.add.reduceat(q, starts, axis=0) / lengths[:, None],
+        lengths * dt,
     )
 
 

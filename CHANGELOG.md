@@ -18,8 +18,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `multi_map_pointwise_prediction`: `field_posterior` gives a Gaussian
   approximation to each neuron's field per map with the training map posterior
   fixed, and `pointwise_predictive` integrates it by Gauss-Hermite quadrature to
-  score held-out counts per bin or per window, with randomized probability
-  integral transforms for calibration (`interval_coverage`).
+  score held-out counts per bin or per window (`window_rows`), with randomized
+  probability integral transforms for calibration (`interval_coverage`).
+  `mean_level_precision` leaves each neuron's mean log rate unpenalized and
+  `population_prior_scale` learns the field-shape prior spread across neurons
+  from the Laplace evidence.
 - **Frozen-field held-out prediction** with
   `FieldDriftReference.predict_frozen_fields`: exact map-path marginalization
   and Laplace integration of the few future drift innovations, with no
