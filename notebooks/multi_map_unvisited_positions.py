@@ -77,7 +77,9 @@ CONFIG = dict(
     starts=(0, 1),
     init_windows=(40, 150, 600),
     max_em_iter=100,
-    max_newton_iter=1000,
+    # Weak candidate priors leave untrained basis directions with little curvature;
+    # under the solver's relative ridge a high-rate neuron then needs ~3000 steps.
+    max_newton_iter=5000,
 )
 # Distance (cm) from the nearest trained sector: trained, near, middle, far.
 BANDS = {"trained": (-1, 0), "near": (0, 10), "middle": (10, 25), "far": (25, 60)}
