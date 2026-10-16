@@ -1,5 +1,5 @@
 {
-  "template_gain_margin_nats_per_entry": 0.11130678957189948,
+  "template_gain_margin_nats_per_entry": 0.10948398731949646,
   "return/visit6": {
     "truth": [
       "return"
@@ -7,8 +7,8 @@
     "recordings": 20,
     "complete": 20,
     "template_gain": {
-      "mean": 0.27735282879719825,
-      "ci95_half_width": 0.06007867326321353,
+      "mean": 0.25620249516573257,
+      "ci95_half_width": 0.05606343319552211,
       "fraction_positive": 1.0
     },
     "earlier_template_fraction": 1.0,
@@ -21,8 +21,8 @@
     "recordings": 20,
     "complete": 20,
     "template_gain": {
-      "mean": 0.2645455949379526,
-      "ci95_half_width": 0.04286226381028894,
+      "mean": 0.2527059654937515,
+      "ci95_half_width": 0.04515414422914123,
       "fraction_positive": 1.0
     },
     "earlier_template_fraction": 0.0,
@@ -35,12 +35,12 @@
     "recordings": 20,
     "complete": 20,
     "template_gain": {
-      "mean": 0.17362721704123754,
-      "ci95_half_width": 0.052269863538574844,
+      "mean": 0.16350895254170722,
+      "ci95_half_width": 0.052346012975395026,
       "fraction_positive": 1.0
     },
     "earlier_template_fraction": 0.8,
-    "return_called_fraction": 0.7
+    "return_called_fraction": 0.6
   },
   "mixed/visit7": {
     "truth": [
@@ -49,8 +49,8 @@
     "recordings": 20,
     "complete": 20,
     "template_gain": {
-      "mean": 0.1837855993951409,
-      "ci95_half_width": 0.05816292217405559,
+      "mean": 0.18158807747277322,
+      "ci95_half_width": 0.057688410905816744,
       "fraction_positive": 0.95
     },
     "earlier_template_fraction": 0.0,
@@ -63,9 +63,9 @@
     "recordings": 20,
     "complete": 20,
     "template_gain": {
-      "mean": -0.19983205912834542,
-      "ci95_half_width": 0.14648412161626487,
-      "fraction_positive": 0.35
+      "mean": -0.016657444204140337,
+      "ci95_half_width": 0.17646153822158775,
+      "fraction_positive": 0.4
     },
     "earlier_template_fraction": 0.25,
     "return_called_fraction": 0.15
@@ -77,9 +77,9 @@
     "recordings": 20,
     "complete": 20,
     "template_gain": {
-      "mean": -0.19505486346570883,
-      "ci95_half_width": 0.14736955609865765,
-      "fraction_positive": 0.25
+      "mean": -0.017087958283836756,
+      "ci95_half_width": 0.18371715961031426,
+      "fraction_positive": 0.45
     },
     "earlier_template_fraction": 0.35,
     "return_called_fraction": 0.15
@@ -91,8 +91,8 @@
     "recordings": 20,
     "complete": 20,
     "template_gain": {
-      "mean": -0.07092527776327304,
-      "ci95_half_width": 0.014313613354734857,
+      "mean": -0.0643575419451188,
+      "ci95_half_width": 0.015405938369791528,
       "fraction_positive": 0.0
     },
     "earlier_template_fraction": 0.1,
@@ -105,8 +105,8 @@
     "recordings": 20,
     "complete": 20,
     "template_gain": {
-      "mean": -0.10071079748518015,
-      "ci95_half_width": 0.014995238518516757,
+      "mean": -0.08733510218741211,
+      "ci95_half_width": 0.016681181536858034,
       "fraction_positive": 0.0
     },
     "earlier_template_fraction": 0.1,
@@ -138,6 +138,118 @@
       "fraction_positive": 1.0
     },
     "earlier_template_fraction": 0.1,
+    "return_called_fraction": 0.0
+  },
+  "local_independent/visit6": {
+    "truth": [
+      "no_population_state"
+    ],
+    "recordings": 20,
+    "complete": 20,
+    "template_gain": {
+      "mean": 0.01583524236448608,
+      "ci95_half_width": 0.024486850868943394,
+      "fraction_positive": 0.6
+    },
+    "earlier_template_fraction": 0.15,
+    "return_called_fraction": 0.0
+  },
+  "local_independent/visit7": {
+    "truth": [
+      "no_population_state"
+    ],
+    "recordings": 20,
+    "complete": 20,
+    "template_gain": {
+      "mean": 0.03929112938370509,
+      "ci95_half_width": 0.037588180022565,
+      "fraction_positive": 0.7
+    },
+    "earlier_template_fraction": 0.25,
+    "return_called_fraction": 0.05
+  },
+  "local_grouped/visit6": {
+    "truth": [
+      "no_population_state"
+    ],
+    "recordings": 20,
+    "complete": 20,
+    "template_gain": {
+      "mean": 0.021153719494556543,
+      "ci95_half_width": 0.018170571961484614,
+      "fraction_positive": 0.85
+    },
+    "earlier_template_fraction": 0.4,
+    "return_called_fraction": 0.0
+  },
+  "local_grouped/visit7": {
+    "truth": [
+      "no_population_state"
+    ],
+    "recordings": 20,
+    "complete": 20,
+    "template_gain": {
+      "mean": 0.025271113012754292,
+      "ci95_half_width": 0.024480897589315397,
+      "fraction_positive": 0.75
+    },
+    "earlier_template_fraction": 0.25,
+    "return_called_fraction": 0.05
+  },
+  "gain/visit6": {
+    "truth": [
+      "no_population_state"
+    ],
+    "recordings": 20,
+    "complete": 20,
+    "template_gain": {
+      "mean": 0.0039731130345342595,
+      "ci95_half_width": 0.00480236603129674,
+      "fraction_positive": 0.55
+    },
+    "earlier_template_fraction": 0.45,
+    "return_called_fraction": 0.0
+  },
+  "gain/visit7": {
+    "truth": [
+      "no_population_state"
+    ],
+    "recordings": 20,
+    "complete": 20,
+    "template_gain": {
+      "mean": 0.0019052185079520556,
+      "ci95_half_width": 0.004315693817936483,
+      "fraction_positive": 0.6
+    },
+    "earlier_template_fraction": 0.35,
+    "return_called_fraction": 0.0
+  },
+  "shared_noise/visit6": {
+    "truth": [
+      "no_population_state"
+    ],
+    "recordings": 20,
+    "complete": 20,
+    "template_gain": {
+      "mean": 0.008556796453941484,
+      "ci95_half_width": 0.0024035158103317654,
+      "fraction_positive": 0.95
+    },
+    "earlier_template_fraction": 0.0,
+    "return_called_fraction": 0.0
+  },
+  "shared_noise/visit7": {
+    "truth": [
+      "no_population_state"
+    ],
+    "recordings": 20,
+    "complete": 20,
+    "template_gain": {
+      "mean": 0.010247355508946853,
+      "ci95_half_width": 0.003669558466855058,
+      "fraction_positive": 0.95
+    },
+    "earlier_template_fraction": 0.0,
     "return_called_fraction": 0.0
   }
 }

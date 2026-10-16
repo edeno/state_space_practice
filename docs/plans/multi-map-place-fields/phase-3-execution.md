@@ -45,11 +45,11 @@ commands.
 
 | Question | Status | Evidence |
 | --- | --- | --- |
-| 2: switching versus drift | Answered on simulations | [Seed-replicated results](../../validation/multi-map-place-fields/switching-vs-drift/README.md): switching detected in every switching recording; drift detected in 85–100%; null-calibrated false-positive rates of 0–30% |
+| 2: switching versus drift | Answered on simulations | [Seed-replicated results](../../validation/multi-map-place-fields/switching-vs-drift/README.md): switching detected in every switching recording and drift in 90–100%, against single-map, drifting and shared-rate alternatives; shared-rate changes are called switching in 5–10% of recordings |
 | 1: returns | Answered on simulations | [Seed-replicated results](../../validation/multi-map-place-fields/map-returns/README.md): at 50 neurons every return is called and no continuation, new map or null is; at 4 neurons 15% of new maps are also called returns |
-| 3: shared versus local | Next | |
+| 3: shared versus local | Partly addressed | The [switching-versus-drift](../../validation/multi-map-place-fields/switching-vs-drift/README.md) and [map-return](../../validation/multi-map-place-fields/map-returns/README.md) comparisons include cell-by-cell field changes and shared rate changes. At 50 neurons cell-by-cell changes are never called switching, rate changes are in 10%, and almost none is called a return; at 4 neurons cell-by-cell changes are called switching in 45–60%. Held-out neurons and a direct shared-versus-local contrast remain |
 | 4: usage versus fields | Not started | |
-| Unvisited positions | Partly answered on simulations | [Seed-replicated results](../../validation/multi-map-place-fields/unvisited-positions/README.md): 90% intervals cover 0.89–0.90 of passes within 10 cm of training but 0.82–0.86 beyond 25 cm, with upper-tail misses from the light-tailed Gaussian field prior; the map is identified everywhere at 50 neurons |
+| Unvisited positions | Partly answered on simulations | [Seed-replicated results](../../validation/multi-map-place-fields/unvisited-positions/README.md): 90% intervals cover 0.89–0.90 of passes within 10 cm of training but 0.82–0.86 beyond 25 cm with the learned prior, with upper-tail misses from the light-tailed Gaussian field prior; the map is identified everywhere at 50 neurons |
 
 ## Earlier bounded campaign
 
