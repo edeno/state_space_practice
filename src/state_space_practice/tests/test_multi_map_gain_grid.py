@@ -5,6 +5,7 @@ from itertools import product
 import numpy as np
 from numpy.polynomial.hermite import hermgauss
 from numpy.testing import assert_allclose
+from scipy.optimize import minimize
 from scipy.special import logsumexp
 from scipy.stats import poisson
 
@@ -13,6 +14,7 @@ from state_space_practice.multi_map_comparison import ComparisonVisits
 from state_space_practice.multi_map_gain_grid import (
     GainGridReference,
     gain_emissions,
+    gain_field_update,
     gain_smooth,
     ou_grid,
 )
@@ -108,3 +110,28 @@ def test_gain_count_fit_and_conditioning_invariance():
     ):
         assert_allclose(a, b)
     assert first.log_likelihood != second.log_likelihood
+
+
+def test_gain_field_update_matches_direct_minimization():
+    rng = np.random.default_rng(3)
+    n_time, n_basis, n_neurons, n_maps = 200, 4, 3, 2
+    z = rng.normal(0, 0.5, (n_time, n_basis))
+    y = rng.poisson(2.0, (n_time, n_neurons)).astype(float)
+    observed = rng.random((n_time, n_neurons, 1)) > 0.1
+    map_mass = observed * rng.dirichlet(np.ones(n_maps), n_time)[:, None]
+    gain_mass = map_mass * rng.uniform(0.5, 2.0, (n_time, 1, n_maps))
+    precision = np.eye(n_basis) + 0.5
+    start = np.zeros((n_neurons, n_basis, n_maps))
+    solved, done = gain_field_update(
+        z, np.where(observed[..., 0], y, 0), map_mass, gain_mass, precision, start, 0.2
+    )
+    assert np.all(np.asarray(done))
+    for n, k in product(range(n_neurons), range(n_maps)):
+        a, b = 0.2 * gain_mass[:, n, k], y[:, n] * map_mass[:, n, k]
+
+        def loss(w, a=a, b=b):
+            return np.sum(a * np.exp(z @ w) - b * (z @ w)) + 0.5 * w @ precision @ w
+
+        reference = minimize(loss, np.zeros(n_basis), method="BFGS", tol=1e-12).x
+        assert np.linalg.norm(reference) > 0.1  # the optimum is away from the start
+        assert_allclose(np.asarray(solved)[n, :, k], reference, atol=1e-6)

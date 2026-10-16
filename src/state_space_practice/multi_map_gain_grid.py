@@ -9,11 +9,15 @@ This is a point-field analysis reference, not a field-uncertainty approximation.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from functools import partial
+from typing import Any, cast
 
+import jax
+import jax.numpy as jnp
 import numpy as np
+from jax import Array
+from jax.typing import ArrayLike
 from numpy.typing import NDArray
-from scipy.optimize import minimize
 from scipy.special import gammaln, ndtr
 
 from state_space_practice import MultiMapPlaceFieldModel
@@ -22,6 +26,7 @@ from state_space_practice.multi_map_comparison import (
     ConditionalPrediction,
     panel_masks,
 )
+from state_space_practice.utils import psd_solve, typed_jit
 
 FloatArray = NDArray[np.float64]
 
@@ -106,6 +111,115 @@ def gain_smooth(
     return float(np.sum(np.log(scales) + offset)), smooth, alpha
 
 
+@partial(typed_jit, static_argnames=("max_iter", "neuron_batch_size"))
+def gain_field_update(
+    design: ArrayLike,
+    counts: ArrayLike,
+    map_mass: ArrayLike,
+    gain_mass: ArrayLike,
+    precision: ArrayLike,
+    weights: ArrayLike,
+    dt: float,
+    *,
+    max_iter: int = 50,
+    tol: float = 1e-8,
+    neuron_batch_size: int = 8,
+) -> tuple[Array, Array]:
+    """Exact field M-step given the joint map/gain posterior.
+
+    For each neuron n and map k, minimizes the convex penalized Poisson loss
+    ``sum_t a_t exp(z_t w) - b_t z_t w + w' P w / 2`` with exposure
+    ``a_t = dt E[exp(g_t), s_t = k]`` and count weight ``b_t = y_tn P(s_t = k)``
+    by line-searched Newton. Unobserved entries must have zero design rows or
+    zero masses.
+
+    Parameters
+    ----------
+    design : ArrayLike, shape (n_time, n_basis)
+    counts : ArrayLike, shape (n_time, n_neurons)
+        Counts with unobserved entries set to zero.
+    map_mass, gain_mass : ArrayLike, shape (n_time, n_neurons, n_maps)
+        Observed-entry posterior map probability and expected gain per map.
+    precision : ArrayLike, shape (n_basis, n_basis)
+        Proper field prior precision, shared by maps.
+    weights : ArrayLike, shape (n_neurons, n_basis, n_maps)
+        Starting weights.
+
+    Returns
+    -------
+    weights : Array, shape (n_neurons, n_basis, n_maps)
+    converged : Array of bool, shape (n_neurons, n_maps)
+        Largest gradient entry at most ``tol * (1 + sum_t b_t)``.
+    """
+    z = jnp.asarray(design, float)
+    p = jnp.asarray(precision, float)
+
+    def solve(a: Array, b: Array, w0: Array) -> tuple[Array, Array]:
+        scale = tol * (1.0 + jnp.sum(b))
+
+        def rate(w: Array) -> Array:
+            return jnp.where(a > 0, a * jnp.exp(z @ w), 0.0)
+
+        def loss(w: Array) -> Array:
+            return jnp.sum(rate(w) - b * (z @ w)) + 0.5 * w @ p @ w
+
+        def gradient(w: Array) -> Array:
+            return z.T @ (rate(w) - b) + p @ w
+
+        def condition(carry: tuple[Array, Array, Array]) -> Array:
+            _, iteration, done = carry
+            return (iteration < max_iter) & ~done
+
+        def step(carry: tuple[Array, Array, Array]) -> tuple[Array, Array, Array]:
+            w, iteration, _ = carry
+            mu = rate(w)
+            g = z.T @ (mu - b) + p @ w
+            direction = psd_solve((z * mu[:, None]).T @ z + p, g)
+            current, slope = loss(w), g @ direction
+
+            def rejected(state: tuple[Array, Array]) -> Array:
+                alpha, value = state
+                return (
+                    ~jnp.isfinite(value) | (value > current - 1e-4 * alpha * slope)
+                ) & (alpha > 1e-10)
+
+            def halve(state: tuple[Array, Array]) -> tuple[Array, Array]:
+                alpha = 0.5 * state[0]
+                return alpha, loss(w - alpha * direction)
+
+            alpha, _ = jax.lax.while_loop(
+                rejected, halve, (jnp.array(1.0), loss(w - direction))
+            )
+            new = w - alpha * direction
+            return new, iteration + 1, jnp.max(jnp.abs(gradient(new))) <= scale
+
+        start = (w0, jnp.array(0), jnp.max(jnp.abs(gradient(w0))) <= scale)
+        w, _, done = jax.lax.while_loop(condition, step, start)
+        return w, done
+
+    def neuron(inputs: tuple[Array, Array, Array, Array]) -> tuple[Array, Array]:
+        y, mass, gain, w = inputs
+        a = dt * gain.T
+        b = y[None] * mass.T
+        solved, done = jax.vmap(solve)(a, b, w.T)
+        return solved.T, done
+
+    y = jnp.asarray(counts, float)
+    return cast(
+        tuple[Array, Array],
+        jax.lax.map(
+            neuron,
+            (
+                y.T,
+                jnp.moveaxis(jnp.asarray(map_mass, float), 1, 0),
+                jnp.moveaxis(jnp.asarray(gain_mass, float), 1, 0),
+                jnp.asarray(weights, float),
+            ),
+            batch_size=neuron_batch_size,
+        ),
+    )
+
+
 @dataclass
 class GainGridReference:
     weights: NDArray[np.float64]
@@ -173,46 +287,22 @@ class GainGridReference:
             ):
                 converged = True
                 break
-            gc = [r[1].sum(-1) for r in post]
-            eg = [np.einsum("tkm,m->tk", r[1], np.exp(grid)) for r in post]
-
-            def loss(
-                flat: FloatArray,
-                shape: tuple[int, ...] = weights.shape,
-                gc: list[FloatArray] = gc,
-                eg: list[FloatArray] = eg,
-            ) -> tuple[float, FloatArray]:
-                w = flat.reshape(shape)
-                value = 0.5 * np.einsum("nbk,bc,nck->", w, p, w)
-                grad = np.einsum("bc,nck->nbk", p, w)
-                for z, y, mask, g, gain in zip(
-                    clean_z, ys, data.masks, gc, eg, strict=True
-                ):
-                    eta = np.einsum("tb,nbk->tnk", z, w, optimize=True)
-                    mu = data.dt * np.exp(eta) * gain[:, None]
-                    value += np.sum(
-                        np.where(
-                            mask[..., None], mu - y[..., None] * g[:, None] * eta, 0
-                        )
-                    )
-                    grad += np.einsum(
-                        "tb,tnk->nbk",
-                        z,
-                        np.where(mask[..., None], mu - y[..., None] * g[:, None], 0),
-                        optimize=True,
-                    )
-                return float(value), grad.ravel()
-
-            optimized = minimize(
-                loss,
-                weights.ravel(),
-                jac=True,
-                method="L-BFGS-B",
-                options=dict(maxiter=150, ftol=1e-10),
+            observed = np.concatenate(data.masks)[..., None]
+            solved, done = gain_field_update(
+                np.concatenate(clean_z),
+                np.concatenate(ys),
+                observed * np.concatenate([r[1].sum(-1) for r in post])[:, None],
+                observed
+                * np.concatenate(
+                    [np.einsum("tkm,m->tk", r[1], np.exp(grid)) for r in post]
+                )[:, None],
+                p,
+                weights,
+                data.dt,
             )
-            if not np.isfinite(optimized.fun):
-                raise FloatingPointError("Nonfinite gain-grid field fit")
-            weights = optimized.x.reshape(weights.shape)
+            if not bool(np.all(done)):
+                raise FloatingPointError("Gain-grid field update did not converge")
+            weights = np.asarray(solved, float)
         else:
             # The final M-step has no E-step yet; record the returned weights.
             history.append(e_step(weights)[1])

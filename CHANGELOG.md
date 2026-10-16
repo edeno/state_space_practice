@@ -12,6 +12,15 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   cap. Reports label cells as unclassified and include learned transitions and
   dwell/switch diagnostics; the original smoke snapshot is preserved.
 
+### Changed
+
+- **`GainGridReference.fit` solves each field M-step exactly** with
+  `gain_field_update`, a JAX line-searched Newton solve per neuron and map,
+  replacing a joint L-BFGS solve that usually stopped at 150 iterations. On
+  simulated recordings held-out scores agree with the previous fits within
+  2.1e-6 nats per entry, and two-map fits at 50 neurons run up to 19x faster.
+  A field update that does not converge now raises `FloatingPointError`.
+
 ### Added
 
 - **Per-bin prediction with field uncertainty** in
