@@ -41,6 +41,7 @@ from state_space_practice.point_process_kalman import (
 from state_space_practice.utils import (
     _root_figure,
     as_2d_count_matrix,
+    contains_tracer,
     psd_solve,
     safe_log,
     symmetrize,
@@ -64,11 +65,10 @@ logger = logging.getLogger(__name__)
 # update. The Laplace-EKF core is scale-equivariant by default (only a
 # relative 1e-12 * |A_ii| Cholesky shift), but the decoder works in fixed
 # physical units and its KDE rate surrogate can produce very large Fisher
-# information near the edge of the occupied region: on a realistic circular
-# track the filtered position variance collapses to ~1e-8 cm^2 in places.
-# A 1e-9 cm^2 absolute floor caps the posterior precision there; without it
-# the decoded trajectory on such data changes by several cm. Positions are
-# always in cm, so a fixed-unit floor is appropriate here.
+# information near the edge of the occupied region. A 1e-9 cm^2 absolute
+# floor caps the posterior precision there. On a realistic circular track it
+# moves the decoded position by less than 0.05 cm. Positions are always in
+# cm, so a fixed-unit floor is appropriate here.
 _DECODER_DIAGONAL_BOOST = 1e-9
 
 # Upper bounds for AdaptiveInflationConfig. The per-step multiplier compounds
@@ -813,15 +813,19 @@ def _bilinear_log_rate(
     """
     x, y = position[0], position[1]
 
-    # Normalized grid coordinates, clamped to valid range
-    xi = jnp.clip((x - x_edges[0]) / dx, 0.0, x_edges.shape[0] - 1 - 1e-9)
-    yi = jnp.clip((y - y_edges[0]) / dy, 0.0, y_edges.shape[0] - 1 - 1e-9)
+    # Normalized grid coordinates
+    xi = (x - x_edges[0]) / dx
+    yi = (y - y_edges[0]) / dy
 
-    x0 = jnp.floor(xi).astype(jnp.int32)
-    y0 = jnp.floor(yi).astype(jnp.int32)
-    x1 = jnp.minimum(x0 + 1, log_rate_maps.shape[2] - 1)
-    y1 = jnp.minimum(y0 + 1, log_rate_maps.shape[1] - 1)
+    # Cell containing the position: the nearest border cell when off the grid.
+    x0 = jnp.clip(jnp.floor(xi), 0, x_edges.shape[0] - 2).astype(jnp.int32)
+    y0 = jnp.clip(jnp.floor(yi), 0, y_edges.shape[0] - 2).astype(jnp.int32)
+    x1 = x0 + 1
+    y1 = y0 + 1
 
+    # The offsets are not clipped, so the border cell is extended linearly off
+    # the grid. Clipped offsets would make the gradient exactly 0 there, and
+    # spikes could never move an estimate that crossed an edge back.
     fx = xi - x0
     fy = yi - y0
 
@@ -937,11 +941,28 @@ def _build_track_penalty(
     """
     from scipy.ndimage import distance_transform_edt
 
-    dist_grid = distance_transform_edt(~occupancy_mask)
-    dist_cm = dist_grid * max(dx, dy)
+    dist_cm = distance_transform_edt(~occupancy_mask, sampling=(dy, dx))
 
     penalty = 0.5 * (dist_cm / sigma_track) ** 2
     return jnp.array(penalty)
+
+
+def _validate_track_penalty(track_penalty: Array, shape: tuple[int, int]) -> None:
+    """Raise if a user-supplied penalty map cannot be ``0.5 * r**2`` on the grid."""
+    if track_penalty.shape != shape:
+        raise ValueError(
+            f"track_penalty must have shape (n_grid_y, n_grid_x) = {shape}, "
+            f"got {track_penalty.shape}."
+        )
+    if contains_tracer(track_penalty):
+        return
+    if not bool(jnp.all(jnp.isfinite(track_penalty))):
+        raise ValueError("track_penalty must be finite.")
+    if bool(jnp.any(track_penalty < 0)):
+        raise ValueError(
+            "track_penalty must be non-negative, got a minimum of "
+            f"{float(jnp.min(track_penalty)):.3g}."
+        )
 
 
 @partial(
@@ -999,10 +1020,10 @@ def _run_filter_scan(
     predicted_cov : Array, shape (n_time, n_state, n_state)
         One-step dynamics predicted covariances *including* the adaptive
         inflation factor, ``alpha_t (A P_{t-1|t-1} A' + Q)`` -- the prediction
-        the RTS smoother must use. The track-penalty (Woodbury) downdate is
-        not included: it is a pseudo-observation of ``x_t``, already
-        reflected in the filtered moments, and folding it into the
-        prediction would make the smoother treat it as dynamics.
+        the RTS smoother must use. The track penalty's shift of the mean is
+        not included: it is already reflected in the filtered moments, and
+        folding it into the prediction would make the smoother treat it as
+        dynamics.
     n_capped_bins : Array
         Number of time bins (int32 scalar) whose inflation factor was
         clipped at ``max_alpha`` (always 0 without inflation or with
@@ -1012,7 +1033,9 @@ def _run_filter_scan(
     _infl_gain, _infl_max, _infl_eps, _infl_min_ft = infl_args
     _infl_d = jnp.array(2.0)
     _vel_pad = jnp.zeros((n_neurons, 2)) if include_velocity else None
-    jax_penalty_map = track_penalty[None, :, :]
+    # The penalty is 0.5 * r**2 with r = distance / sigma_track. Interpolate r,
+    # which is linear in distance, not its square.
+    residual_map = jnp.sqrt(2.0 * track_penalty)[None, :, :]
 
     def log_intensity_func(state: Array) -> Array:
         if use_kde:
@@ -1053,11 +1076,21 @@ def _run_filter_scan(
     _x_max = jax_x_edges[-1]
     _y_min = jax_y_edges[0]
     _y_max = jax_y_edges[-1]
-    _penalty_inv_sigma2 = 1.0 / (sigma_track**2)
+    _grid_lo = jnp.stack([_x_min, _y_min])
+    _grid_hi = jnp.stack([_x_max, _y_max])
 
-    def _penalty_at(pos_xy: Array) -> Array:
+    def _track_residual_at(pos_xy: Array) -> Array:
+        """Distance to the track in units of ``sigma_track``."""
+        # Not jnp.clip, whose gradient is halved exactly on an edge.
+        on_grid = jnp.where(pos_xy < _grid_lo, _grid_lo, pos_xy)
+        on_grid = jnp.where(pos_xy > _grid_hi, _grid_hi, on_grid)
         interior = _bilinear_log_rate(
-            pos_xy, jax_penalty_map, jax_x_edges, jax_y_edges, grid_dx, grid_dy
+            on_grid,
+            residual_map,
+            jax_x_edges,
+            jax_y_edges,
+            grid_dx,
+            grid_dy,
         )[0]
         dx_out = jnp.maximum(pos_xy[0] - _x_max, 0.0) - jnp.maximum(
             _x_min - pos_xy[0], 0.0
@@ -1065,11 +1098,15 @@ def _run_filter_scan(
         dy_out = jnp.maximum(pos_xy[1] - _y_max, 0.0) - jnp.maximum(
             _y_min - pos_xy[1], 0.0
         )
-        exterior = 0.5 * _penalty_inv_sigma2 * (dx_out**2 + dy_out**2)
-        return interior + exterior
+        squared_overshoot = dx_out**2 + dy_out**2
+        outside = squared_overshoot > 0.0
+        # Double-where: sqrt has an infinite gradient at 0.
+        overshoot = jnp.where(
+            outside, jnp.sqrt(jnp.where(outside, squared_overshoot, 1.0)), 0.0
+        )
+        return interior + overshoot / sigma_track
 
-    _penalty_grad_fn = jax.grad(_penalty_at)
-    _penalty_value_fn = _penalty_at
+    _track_residual_and_grad = jax.value_and_grad(_track_residual_at)
 
     def _step(
         carry: tuple[Array, Array, Array, Array, Array], spike_t: Array
@@ -1083,22 +1120,19 @@ def _run_filter_scan(
         one_step_cov = A @ cov_prev @ A.T + Q
         one_step_cov = symmetrize(one_step_cov)
         # The dynamics prediction, kept for the RTS smoother: the track
-        # penalty below is a pseudo-observation of x_t (it belongs to the
-        # update, like the spikes), so the smoother must not see it.
+        # penalty below belongs to the update, like the spikes, so the smoother
+        # must not see it.
         dynamics_mean, dynamics_cov = one_step_mean, one_step_cov
 
-        # Distance-to-track prior as a rank-1 precision update (Woodbury);
-        # see position_decoder_filter docstring for the derivation.
-        pen_val = _penalty_value_fn(one_step_mean[:2])
-        pen_grad_xy = _penalty_grad_fn(one_step_mean[:2])
-        Sxx = one_step_cov[:2, :2]
-        Sx_all = one_step_cov[:, :2]
-        Sg = Sx_all @ pen_grad_xy
-        gSg = pen_grad_xy @ Sxx @ pen_grad_xy
-        denom = 2.0 * pen_val + gSg + 1e-12
-        one_step_mean = one_step_mean - Sg * (2.0 * pen_val / denom)
-        one_step_cov = one_step_cov - jnp.outer(Sg, Sg) / denom
-        one_step_cov = symmetrize(one_step_cov)
+        # Pull the predicted mean toward the track: the mode of the prediction
+        # times exp(-r(x)**2 / 2), with r linearized at the predicted mean.
+        # Only the mean moves. The track is a fixed constraint, not a new
+        # measurement in every bin, so counting it as information would shrink
+        # the covariance once per bin, without limit as dt decreases.
+        residual, residual_grad = _track_residual_and_grad(one_step_mean[:2])
+        Sg = one_step_cov[:, :2] @ residual_grad
+        gSg = residual_grad @ Sg[:2]
+        one_step_mean = one_step_mean - Sg * (residual / (1.0 + gSg))
 
         if inflate:
             log_lambda = log_intensity_func(one_step_mean)
@@ -1224,15 +1258,25 @@ def position_decoder_filter(
         extent so ±3σ spans the arena per dimension (see ``init_cov``
         construction in ``position_decoder_filter``).
     track_penalty : ArrayLike or None
-        Pre-built penalty map from :func:`_build_track_penalty`.
+        Penalty map, shape (n_grid_y, n_grid_x), non-negative: ``0.5 * r**2``
+        with ``r`` the distance to the track in units of its width.
         If None, built automatically from rate_maps.
     sigma_track : float
-        Width (cm) of the off-track penalty boundary.  Only used
-        when track_penalty is None.
+        Width (cm) of the off-track penalty: smaller values pull the
+        estimate back to the track harder. Beyond the edge of the rate maps it
+        applies even when ``track_penalty`` is given.
 
     Returns
     -------
     DecoderResult
+
+    Notes
+    -----
+    The track penalty moves the predicted mean toward the visited bins and
+    leaves the covariance unchanged: it is a constraint, not a measurement
+    repeated in every bin. Beyond the edge of the grid, gridded log-rates (rate
+    maps without KDE data) continue linearly, so spikes can pull the estimate
+    back inside.
     """
     track_penalty = None if track_penalty is None else jnp.asarray(track_penalty)
     result, _, _ = _position_decoder_filter_with_predictions(
@@ -1374,6 +1418,10 @@ def _position_decoder_filter_with_predictions(
             )
         else:
             track_penalty = jnp.zeros((len(rate_maps.y_edges), len(rate_maps.x_edges)))
+    else:
+        _validate_track_penalty(
+            track_penalty, (len(rate_maps.y_edges), len(rate_maps.x_edges))
+        )
     track_penalty = jnp.asarray(track_penalty)
 
     # Use analytical KDE evaluation when sufficient statistics are
@@ -1406,8 +1454,8 @@ def _position_decoder_filter_with_predictions(
     else:
         infl_args = (jnp.zeros(()), jnp.zeros(()), jnp.zeros(()), jnp.zeros(()))
 
-    # The EKF propagation, Woodbury track-penalty downdate, and Laplace update
-    # all assume a symmetric PD init_cov; a non-PSD one silently produces
+    # The EKF propagation, track-penalty shift, and Laplace update all
+    # assume a symmetric PD init_cov; a non-PSD one silently produces
     # all-NaN output (and the divergence guard below is NaN-blind).
     init_cov = jnp.asarray(init_cov)
     if init_cov.shape != (n_state, n_state):
@@ -1537,8 +1585,8 @@ def position_decoder_smoother(
     than filtered estimates. The backward pass uses the filter's stored
     one-step dynamics predictions, including the adaptive-inflation factor,
     so the smoother gain sees the inflated prior covariance the filter used.
-    (The track penalty acts as a pseudo-observation and is carried by the
-    filtered moments.)
+    (The track penalty moves the filtered mean and is not part of the
+    prediction.)
 
     Parameters are the same as :func:`position_decoder_filter`.
 

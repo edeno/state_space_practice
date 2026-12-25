@@ -205,6 +205,20 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed — behavior (may affect existing callers)
 
+- **Position decoder: an estimate that crosses an edge of the arena can come
+  back, and its reported uncertainty no longer collapses**. With rate maps given
+  as arrays or taken from a `PlaceFieldModel`, the log-rates were constant off
+  the grid, so their gradient was zero and spikes could not move the estimate;
+  they now continue linearly. (Maps fitted by `PositionDecoder.fit` use kernel
+  density estimates and were not affected.) The off-track penalty was
+  applied as a new measurement in every bin, which shrank the covariance
+  without limit as `dt` decreased; it now moves the mean only. The penalty
+  also used the larger of the two bin sizes for both axes. Decoded positions
+  and covariances change whenever the estimate leaves the visited bins. On
+  thoroughly sampled tracks the median error can rise by about 1 cm, and the
+  warning that the estimate left the rate-map extent can appear more often. A
+  `track_penalty` map that is negative, not finite or of the wrong shape now
+  raises `ValueError`.
 - **`build_2d_spline_basis` returns `(n_interior_knots + 4)**2` columns**
   instead of `(n_interior_knots + 3)**2`. The dropped spline in each dimension
   forced the log-rate to zero (1 Hz) along two walls of the arena. Weights
@@ -974,8 +988,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   problems; GPB2 by 0.05. The Laplace-EKF's marginal log-likelihood is 3–5
   nats too high for the Smith model at ``beta = 12``.
 - The position decoder's smoothed covariance is ~9% too small (bilinear
-  log-rate surrogate), and its filtered variance can collapse on the
-  realistic-trajectory fixture (kept finite by the ``1e-9 cm^2`` floor).
+  log-rate surrogate).
 - `utils.debug_print_if` fires on every element under `jax.vmap` (both
   `lax.cond` branches run), so vmapped switching filters emit spurious
   warnings; values are unaffected.
