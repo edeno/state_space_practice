@@ -205,6 +205,10 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed — behavior (may affect existing callers)
 
+- **`build_2d_spline_basis` returns `(n_interior_knots + 4)**2` columns**
+  instead of `(n_interior_knots + 3)**2`. The dropped spline in each dimension
+  forced the log-rate to zero (1 Hz) along two walls of the arena. Weights
+  fitted by an earlier version do not match the new basis; refit them.
 - **`GraphBasis` gains a trailing `laplacian_convention` field** (default
   `"distance"`), set by `build_graph_basis(..., laplacian_convention=...)`.
   The existing fields keep their positions and `env_key` keeps its

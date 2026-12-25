@@ -111,7 +111,7 @@ def build_2d_spline_basis(
         Animal position (x, y) at each time bin.
     n_interior_knots : int, default=5
         Number of interior knots per dimension. Total basis functions will be
-        (n_interior_knots + 3)^2 for cubic B-splines. Ignored if knots_x
+        (n_interior_knots + 4)^2 for cubic B-splines. Ignored if knots_x
         and knots_y are provided.
     knots_x : np.ndarray or None, optional
         Explicit interior knot locations for x dimension.
@@ -147,8 +147,10 @@ def build_2d_spline_basis(
     y_lo, y_hi = float(y.min()), float(y.max())
 
     formula = (
-        "te(bs(x, knots=knots_x, lower_bound=x_lo, upper_bound=x_hi), "
-        "   bs(y, knots=knots_y, lower_bound=y_lo, upper_bound=y_hi)) - 1"
+        "te(bs(x, knots=knots_x, lower_bound=x_lo, upper_bound=x_hi, "
+        "include_intercept=True), "
+        "   bs(y, knots=knots_y, lower_bound=y_lo, upper_bound=y_hi, "
+        "include_intercept=True)) - 1"
     )
     env = {
         "knots_x": knots_x,
@@ -339,7 +341,7 @@ class PlaceFieldModel(SGDFittableMixin):
         Time bin width in seconds.
     n_interior_knots : int, default=5
         Number of interior spline knots per spatial dimension. Determines
-        spatial resolution. Total basis functions = (n_interior_knots + 3)^2.
+        spatial resolution. Total basis functions = (n_interior_knots + 4)^2.
     process_noise_structure : str, default="diagonal"
         Structure of the process noise covariance Q:
         - "diagonal": independent variance per basis function (learned via EM).
