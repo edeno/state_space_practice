@@ -31,10 +31,14 @@ equivalent or its conventions differ (each docstring says which):
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import numpy.typing as npt
 from numpy.typing import NDArray
 from scipy import stats
+
+from state_space_practice.exceptions import StateSpaceWarning
 
 #: Floor on the mean resultant length in :func:`circular_std`, so (numerically)
 #: uniform phases give a large finite spread instead of ``inf``.
@@ -258,7 +262,10 @@ def _phases_at_spike_times(
     time_axis: NDArray[np.floating],
     mask: NDArray[np.bool_] | None,
 ) -> NDArray[np.floating]:
-    """Phase at each spike time, restricted to masked, in-range spikes.
+    """Phase of the nearest sample at each spike time, for the usable spikes.
+
+    Spikes outside ``time_axis``, outside ``mask`` or in a gap of ``time_axis``
+    are dropped, the last with a warning.
 
     Parameters
     ----------
@@ -267,38 +274,56 @@ def _phases_at_spike_times(
     inferred_phase : array, shape (n_time,)
         Phase values at each time bin in radians.
     time_axis : array, shape (n_time,)
-        Time axis corresponding to ``inferred_phase``.
+        Time axis corresponding to ``inferred_phase``, in any order.
     mask : array, shape (n_time,), or None
         Boolean mask of time points to include; None includes all.
 
     Returns
     -------
     spike_phases : array, shape (n_kept_spikes,)
-        Phases of the spikes inside the mask and inside ``time_axis``.
+        Phases of the kept spikes, wrapped to ``[-pi, pi]``.
     """
-    from scipy.interpolate import interp1d
-
-    # Nearest-neighbor interpolation avoids phase-wrapping artifacts.
-    phase_interp = interp1d(
-        time_axis, inferred_phase, kind="nearest", bounds_error=False, fill_value=np.nan
+    spike_times = np.asarray(spike_times)
+    time_axis = np.asarray(time_axis)
+    inferred_phase = np.asarray(inferred_phase)
+    mask = np.ones(len(time_axis), bool) if mask is None else np.asarray(mask, bool)
+    for name, values in (("inferred_phase", inferred_phase), ("mask", mask)):
+        if len(values) != len(time_axis):
+            raise ValueError(
+                f"{name} must have one value per time_axis sample "
+                f"({len(time_axis)}), got {len(values)}."
+            )
+    order = np.argsort(time_axis, kind="stable")
+    order = order[~np.isnan(time_axis[order])]
+    time_axis, inferred_phase, mask = (
+        time_axis[order],
+        inferred_phase[order],
+        mask[order],
     )
-    spike_phases: NDArray[np.floating] = phase_interp(spike_times)
 
-    if mask is not None:
-        # Determine which spikes fall in masked regions
-        mask_interp = interp1d(
-            time_axis,
-            mask.astype(float),
-            kind="nearest",
-            bounds_error=False,
-            fill_value=0,
+    # Index of the nearest sample. Linear interpolation would be wrong where the
+    # phase wraps.
+    right = np.clip(np.searchsorted(time_axis, spike_times), 1, len(time_axis) - 1)
+    to_left = spike_times - time_axis[right - 1]
+    to_right = time_axis[right] - spike_times
+    nearest = np.where(to_left <= to_right, right - 1, right)
+
+    in_range = (spike_times >= time_axis[0]) & (spike_times <= time_axis[-1])
+    usable = in_range & mask[nearest]
+    # The 1% slack keeps round-off from deciding the case of one missing sample,
+    # where a spike can be exactly one interval from its neighbors.
+    max_distance = 1.01 * np.median(np.diff(np.unique(time_axis)))
+    in_gap = usable & (np.minimum(to_left, to_right) > max_distance)
+    if in_gap.any():
+        warnings.warn(
+            f"{int(in_gap.sum())} of {len(spike_times)} spikes fall in gaps of "
+            "time_axis, more than one sample interval from the nearest sample. "
+            "They have no phase and were dropped.",
+            StateSpaceWarning,
+            stacklevel=3,
         )
-        spike_in_mask = mask_interp(spike_times) > 0.5
-        spike_phases = spike_phases[spike_in_mask]
-
-    # Remove NaN phases (spikes outside time range)
-    in_range: NDArray[np.floating] = spike_phases[~np.isnan(spike_phases)]
-    return in_range
+    spike_phases = inferred_phase[nearest[usable & ~in_gap]]
+    return wrap_to_pi(spike_phases[~np.isnan(spike_phases)])
 
 
 def compute_phase_histogram(
@@ -310,12 +335,16 @@ def compute_phase_histogram(
 ) -> tuple[NDArray[np.floating], NDArray[np.floating]]:
     """Compute spike-phase histogram.
 
+    Each spike takes the phase of the nearest sample. Spikes in a gap of
+    ``time_axis`` (more than one median sample interval from the nearest
+    sample) have no phase: they are dropped with a ``StateSpaceWarning``.
+
     Parameters
     ----------
     spike_times : array
         Spike times in seconds.
     inferred_phase : array, shape (n_time,)
-        Phase values at each time bin in radians (should be in [-pi, pi]).
+        Phase values at each time bin in radians. Wrapped to [-pi, pi] here.
     time_axis : array, shape (n_time,)
         Time axis corresponding to inferred_phase (in seconds, same units
         as spike_times).
@@ -358,12 +387,16 @@ def compute_preferred_phase(
 ) -> tuple[float, float, float]:
     """Compute preferred firing phase for a neuron.
 
+    Each spike takes the phase of the nearest sample. Spikes in a gap of
+    ``time_axis`` (more than one median sample interval from the nearest
+    sample) have no phase: they are dropped with a ``StateSpaceWarning``.
+
     Parameters
     ----------
     spike_times : array
         Spike times in seconds.
     inferred_phase : array, shape (n_time,)
-        Phase values at each time bin in radians (should be in [-pi, pi]).
+        Phase values at each time bin in radians. Wrapped to [-pi, pi] here.
     time_axis : array, shape (n_time,)
         Time axis corresponding to inferred_phase (in seconds, same units
         as spike_times).
