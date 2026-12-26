@@ -688,6 +688,12 @@ record the measurement and drop it.
 
 ## Position-decoder sites
 
+> **The penalty has changed since this was written.** The filter now moves only the
+> predicted mean, by linearizing the distance `r = sqrt(2 pen)`; the covariance is left
+> alone. The rank-1 covariance downdate described here made the uncertainty shrink once
+> per bin, without limit as `dt` decreases. Rework the penalty sites below before
+> implementing them: as information-form sites they would bring that back.
+
 `_run_filter_scan` (`position_decoder.py:958-1178`) applies, before each Laplace update, a
 rank-1 "track penalty" update at the *predicted* mean (`:1096-1107`): with `pen = pen(m⁻[:2])`,
 `g = ∇pen`, it is the Kalman update of the scalar pseudo-observation

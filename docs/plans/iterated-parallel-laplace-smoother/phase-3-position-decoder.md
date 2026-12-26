@@ -2,6 +2,12 @@
 
 [← back to PLAN.md](PLAN.md) · [overview](overview.md) · [designs](designs.md#position-decoder-sites)
 
+> **The penalty has changed since this was written.** The filter now moves only the
+> predicted mean, by linearizing the distance `r = sqrt(2 pen)`; the covariance is left
+> alone. The rank-1 covariance downdate described here made the uncertainty shrink once
+> per bin, without limit as `dt` decreases. The penalty sites and
+> `test_penalty_sites_reproduce_filter_downdate` need a new design first.
+
 **Inputs to read first:**
 
 - [src/state_space_practice/position_decoder.py:958-1178](../../../src/state_space_practice/position_decoder.py) — `_run_filter_scan`: intensity closures (`:1028-1060`), penalty value/gradient (`:1068-1082`), the step (`:1084-1153`) with the rank-1 penalty downdate (`:1096-1107`), adaptive inflation (`:1109-1131`) and the Laplace update (`:1133-1144`, `diagonal_boost=_DECODER_DIAGONAL_BOOST`, `:58`).

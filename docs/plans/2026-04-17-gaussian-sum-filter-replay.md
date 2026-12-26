@@ -61,7 +61,7 @@ For each time step `t`:
 
 1. **Predict each active component** via linear dynamics `(A, Q)` — `vmap` of Kalman predict over the `K_max` slots. Inactive slots are still predicted (cheap, keeps shape-stable) but their weights remain `-inf`.
 
-2. **Penalty update** (if `track_penalty` supplied) — apply the rank-1 precision update per component. Same math as the current [single-Gaussian filter](../../src/state_space_practice/position_decoder.py#L1043). `vmap` over components.
+2. **Penalty update** (if `track_penalty` supplied) — shift each component's mean toward the track, leaving its covariance unchanged. Same math as the current [single-Gaussian filter](../../src/state_space_practice/position_decoder.py#L1043). `vmap` over components.
 
 3. **Observation update via Laplace-EKF per component.** `vmap` [`_point_process_laplace_update`](../../src/state_space_practice/point_process_kalman.py#L615) over components. Each returns `(post_mean, post_cov, log_marginal_ll)`.
 
