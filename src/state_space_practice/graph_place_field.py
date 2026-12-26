@@ -342,14 +342,17 @@ def _resolve_rank(
     n_components: int,
     rank: int | None,
     sigma: float | None,
-    tol: float,
 ) -> int:
     """Resolve the number of modes to keep.
 
-    An explicit ``rank`` that is too small **raises** (never a silent clamp); only the
-    bandwidth-driven auto-rank is floored at ``n_components`` so every null mode is
-    retained.
+    A ``rank`` that would drop a null mode **raises** (never a silent clamp).
     """
+    if sigma is not None:
+        raise NotImplementedError(
+            "sigma is not supported: the graph Laplacian's eigenvalues are not in "
+            "1 / length**2, so the number of modes it kept depended on the length "
+            "unit and bin size. Pass rank instead."
+        )
     n_available = int(eigvals.shape[0])
     if rank is not None:
         rank = int(rank)
@@ -359,16 +362,7 @@ def _resolve_rank(
                 f"raise rank to at least {n_components} (or use rank=None)."
             )
         return min(rank, n_available)
-    if sigma is None:
-        return n_available
-    if not sigma > 0:
-        raise ValueError(f"sigma (smoothing bandwidth) must be positive, got {sigma}.")
-    if not 0.0 < tol < 1.0:
-        raise ValueError(f"tol must lie in (0, 1), got {tol}.")
-    # Keep every mode whose heat-kernel weight exp(-(sigma**2/2) * lambda) >= tol.
-    lambda_cut = -np.log(tol) / (sigma**2 / 2.0)
-    keep = int(np.searchsorted(eigvals, lambda_cut, side="right"))
-    return max(keep, n_components)
+    return n_available
 
 
 def _full_eigensystem(
@@ -410,7 +404,6 @@ def build_graph_basis(
     rank: int | None = None,
     *,
     sigma: float | None = None,
-    tol: float = 1e-6,
     laplacian_convention: LaplacianConvention = "distance",
 ) -> GraphBasis:
     """Build (and cache) the truncated graph-Laplacian eigenbasis for ``env``.
@@ -426,15 +419,12 @@ def build_graph_basis(
     env : neurospatial.Environment
         A fitted environment.
     rank : int or None, optional
-        Number of smoothest modes to keep. ``None`` (default) keeps all modes unless
-        ``sigma`` is given. An explicit ``rank`` below the number of connected
-        components raises. ``rank`` is capped at ``env.n_bins``.
-    sigma : float or None, optional
-        Smoothing bandwidth (coordinate units). When ``rank is None`` and ``sigma`` is
-        set, the rank is chosen so every mode with heat-kernel weight
-        ``exp(-(sigma**2/2) * lambda) >= tol`` is kept (floored at ``n_components``).
-    tol : float, optional
-        Heat-kernel weight cutoff for bandwidth-driven truncation, by default 1e-6.
+        Number of smoothest modes to keep. ``None`` (default) keeps all modes.
+        A ``rank`` below the number of connected components raises. ``rank`` is
+        capped at ``env.n_bins``.
+    sigma : None
+        Not supported; any other value raises ``NotImplementedError``. Choose the
+        number of modes with ``rank``.
     laplacian_convention : {"distance", "inverse_distance"}, optional
         Explicit edge-weight convention. The default ``"distance"`` preserves
         the original ``Environment.get_differential_operator()`` behavior.
@@ -462,7 +452,7 @@ def build_graph_basis(
             setattr(env, _CACHE_ATTR, cache)
 
     eigvals_full = cache["eigvals"]
-    keep = _resolve_rank(eigvals_full, int(n_components), rank, sigma, tol)
+    keep = _resolve_rank(eigvals_full, int(n_components), rank, sigma)
 
     # np.array (a copy), not np.asarray: freezing below must not make the
     # environment's own borrowed bin_sizes array read-only.
@@ -496,7 +486,8 @@ def spectral_shape(
     eigvals : NDArray, shape (rank,)
         Laplacian eigenvalues (non-negative).
     kappa2 : float
-        Inverse-lengthscale squared; must be positive.
+        Offset added to the Laplacian eigenvalues, in their unit (not
+        ``1 / length**2``); must be positive.
     alpha : float, optional
         Smoothness exponent, by default 1.0; must be positive.
 
@@ -506,9 +497,7 @@ def spectral_shape(
         The strictly positive spectral shape.
     """
     if not kappa2 > 0:
-        raise ValueError(
-            f"kappa2 (inverse-lengthscale^2) must be positive, got {kappa2}."
-        )
+        raise ValueError(f"kappa2 must be positive, got {kappa2}.")
     if not alpha > 0:
         raise ValueError(f"alpha (smoothness) must be positive, got {alpha}.")
     return (kappa2 + np.asarray(eigvals, dtype=float)) ** (-alpha)
@@ -707,7 +696,8 @@ def spectral_precision(
     tau2 : float
         Prior amplitude; must be positive.
     kappa2 : float
-        Inverse-lengthscale squared; must be positive.
+        Offset added to the Laplacian eigenvalues, in their unit (not
+        ``1 / length**2``); must be positive.
     alpha : float, optional
         Smoothness exponent, by default 1.0; must be positive.
 
@@ -1094,7 +1084,8 @@ def static_log_evidence(
     tau2 : float
         Prior amplitude; must be positive.
     kappa2 : float
-        Inverse-lengthscale squared; must be positive.
+        Offset added to the Laplacian eigenvalues, in their unit (not
+        ``1 / length**2``); must be positive.
     alpha : float, optional
         Smoothness exponent, by default 1.0.
 
@@ -1158,7 +1149,8 @@ def select_tau2_by_evidence(
     basis : GraphBasis
         Supplies ``eigvecs`` and ``eigvals`` for the evidence evaluation.
     kappa2 : float
-        Inverse-lengthscale squared; must be positive.
+        Offset added to the Laplacian eigenvalues, in their unit (not
+        ``1 / length**2``); must be positive.
     alpha : float, optional
         Smoothness exponent, by default 1.0.
     bounds : tuple[float, float], optional
@@ -2024,14 +2016,13 @@ class GraphPlaceFieldModel(SGDFittableMixin):
             Sampling interval in seconds; must be positive.
         rank : int or None, optional
             Number of smoothest graph-Laplacian modes to keep, forwarded to
-            :func:`build_graph_basis`. ``None`` (default) keeps all modes unless
-            ``sigma`` is given.
-        sigma : float or None, optional
-            Smoothing bandwidth, forwarded to :func:`build_graph_basis`.
+            :func:`build_graph_basis`. ``None`` (default) keeps all modes.
+        sigma : None
+            Not supported; see :func:`build_graph_basis`.
         kappa2 : float, optional
-            Inverse-lengthscale squared in the spectral shape
-            ``S = (kappa2 + lambda) ** (-alpha)``, by default 1.0; must be
-            positive.
+            Offset in the spectral shape ``S = (kappa2 + lambda) ** (-alpha)``,
+            in the unit of the Laplacian eigenvalues ``lambda`` (not
+            ``1 / length**2``), by default 1.0; must be positive.
         alpha : float, optional
             Smoothness exponent, by default 1.0; must be positive.
         tau2 : float, optional

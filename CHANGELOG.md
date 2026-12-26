@@ -218,6 +218,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   phase locked. A gap is a distance of more than one (median) sample interval
   to the nearest sample. Phases outside `[-pi, pi]` (e.g. unwrapped) are now
   wrapped instead of being left out of the histogram.
+- **`build_graph_basis` and `GraphPlaceFieldModel` reject `sigma`** with
+  `NotImplementedError`, and `build_graph_basis` has no `tol`. The number of
+  modes `sigma` kept depended on the length unit and the bin size. Use `rank`.
 - **Refitting an oscillator model restarts from the constructor's
   parameters**: `fit` (and the Gaussian models' `fit_sgd`) on
   `CorrelatedNoiseModel`, `DirectedInfluenceModel`,

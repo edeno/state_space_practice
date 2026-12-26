@@ -384,7 +384,7 @@ def build_successor_basis(
     singular_values, vectors = singular_values[order], vectors[:, order]
     eigvals = (singular_values[0] / singular_values - 1.0) * (1.0 - gamma) / (gamma * eps)
 
-    keep = _resolve_rank(eigvals, int(n_components), rank, None, 1e-6)
+    keep = _resolve_rank(eigvals, int(n_components), rank, None)
     basis = SuccessorBasis(
         eigvecs=vectors[:, :keep].copy(),
         eigvals=eigvals[:keep].copy(),
