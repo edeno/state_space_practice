@@ -212,6 +212,15 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   original fields still works; unpacking a basis into exactly six names does
   not. The digest now also covers the convention, so keys from earlier
   versions differ.
+- **Spikes in gaps of a phase recording are dropped with a `StateSpaceWarning`**
+  by `compute_phase_histogram` and `compute_preferred_phase`. They were given
+  the phase at the edge of the gap, which made unrelated spikes look strongly
+  phase locked. A gap is a distance of more than one (median) sample interval
+  to the nearest sample. Phases outside `[-pi, pi]` (e.g. unwrapped) are now
+  wrapped instead of being left out of the histogram.
+- **`build_graph_basis` and `GraphPlaceFieldModel` reject `sigma`** with
+  `NotImplementedError`, and `build_graph_basis` has no `tol`. The number of
+  modes `sigma` kept depended on the length unit and the bin size. Use `rank`.
 - **Refitting an oscillator model restarts from the constructor's
   parameters**: `fit` (and the Gaussian models' `fit_sgd`) on
   `CorrelatedNoiseModel`, `DirectedInfluenceModel`,

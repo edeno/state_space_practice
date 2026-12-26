@@ -251,14 +251,6 @@ def test_basis_cache_rank_safe(small_grid_env):
     np.testing.assert_allclose(b10.eigvals, b20.eigvals[:10])
 
 
-def test_bandwidth_rank_floored_and_monotone(small_grid_env):
-    basis = build_graph_basis(small_grid_env, sigma=3.0)
-    assert basis.eigvecs.shape[1] >= basis.n_components
-    # a larger bandwidth keeps no more modes than a smaller one
-    wide = build_graph_basis(small_grid_env, sigma=8.0)
-    assert wide.eigvecs.shape[1] <= basis.eigvecs.shape[1]
-
-
 # --------------------------------------------------------------------------- spectral
 def test_spectral_shape_finite_at_null():
     eigvals = np.array([0.0, 0.5, 2.0])
@@ -459,9 +451,12 @@ def test_spectral_shape_rejects_nonpositive_alpha():
         spectral_shape(np.array([0.0, 1.0]), kappa2=0.25, alpha=0.0)
 
 
-def test_build_graph_basis_rejects_nonpositive_sigma(small_grid_env):
-    with pytest.raises(ValueError, match="sigma"):
-        build_graph_basis(small_grid_env, sigma=0.0)
+@pytest.mark.parametrize("rank", [None, 10])
+def test_sigma_is_rejected_in_favor_of_rank(small_grid_env, rank):
+    with pytest.raises(NotImplementedError, match="Pass rank instead"):
+        build_graph_basis(small_grid_env, rank=rank, sigma=3.0)
+    with pytest.raises(NotImplementedError, match="Pass rank instead"):
+        legacy_graph_model(small_grid_env, 0.02, rank=rank, sigma=3.0)
 
 
 # --------------------------------------------------------------------------- static GLM
@@ -900,7 +895,7 @@ def test_newton_map_matches_independent_optimizer(small_grid_env):
 
 @pytest.fixture(scope="module")
 def w_maze_session(w_maze_env):
-    """A simulated 6-cell W-maze session binned onto a bandwidth-truncated basis.
+    """A simulated 6-cell W-maze session binned onto a truncated basis.
 
     Returns the session, the basis, per-bin counts ``(n_bins, 6)`` and the
     per-bin occupancy ``(n_bins,)``.
@@ -916,7 +911,7 @@ def w_maze_session(w_maze_env):
     # Bin each cell's spike times onto the position time grid.
     counts_tc = bin_spike_times(session.spike_trains, session.times).astype(float)
 
-    basis = build_graph_basis(w_maze_env, sigma=15.0)  # bandwidth-truncated rank
+    basis = build_graph_basis(w_maze_env, rank=8)
     counts_bin = bin_spike_counts(
         w_maze_env, counts_tc, session.times, session.positions, basis
     )

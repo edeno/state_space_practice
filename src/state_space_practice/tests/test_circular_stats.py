@@ -14,6 +14,7 @@ from state_space_practice.circular_stats import (
     rayleigh_test,
     wrap_to_pi,
 )
+from state_space_practice.exceptions import StateSpaceWarning
 
 
 class TestCircularMean:
@@ -502,3 +503,118 @@ class TestWrapAndDistanceOracle:
         np.testing.assert_allclose(d_ab, angular_distance(b, a), atol=1e-12)
         assert np.all(d_ab <= angular_distance(a, c) + angular_distance(c, b) + 1e-11)
         assert np.all((d_ab >= 0) & (d_ab <= np.pi))
+
+
+@pytest.fixture
+def recording_with_gap():
+    """8 Hz phase sampled on 0-10 s and 30-40 s; spikes unrelated to phase."""
+    dt = 0.002
+    time = np.concatenate([np.arange(0, 10, dt), np.arange(30, 40, dt)])
+    spikes = np.sort(np.random.default_rng(0).uniform(0, 40, 2000))
+    return time, np.angle(np.exp(2j * np.pi * 8 * time)), spikes
+
+
+def test_spikes_in_a_recording_gap_are_dropped_with_a_warning(recording_with_gap):
+    time, phase, spikes = recording_with_gap
+    in_gap = (spikes > 10.0) & (spikes < 29.998)
+    assert in_gap.sum() > 900  # guard
+    message = f"{in_gap.sum()} of {len(spikes)} spikes fall in gaps of time_axis"
+    with pytest.warns(StateSpaceWarning, match=message):
+        with_gap = compute_preferred_phase(spikes, phase, time)
+    without = compute_preferred_phase(spikes[~in_gap], phase, time)
+    assert with_gap == without
+    assert with_gap[2] > 0.05  # not phase locked
+
+
+def test_phase_histogram_counts_spikes_whose_phase_is_not_wrapped(recording_with_gap):
+    time, phase, spikes = recording_with_gap
+    spikes = spikes[spikes < 9.99]
+    wrapped, _ = compute_phase_histogram(spikes, phase, time)
+    unwrapped, _ = compute_phase_histogram(spikes, np.unwrap(phase), time)
+    assert unwrapped.sum() == len(spikes)
+    np.testing.assert_array_equal(unwrapped, wrapped)
+
+
+def test_masked_out_spikes_do_not_trigger_the_gap_warning(recording_with_gap):
+    time, phase, spikes = recording_with_gap
+    # Every spike in the gap is nearest to a sample the mask excludes, either
+    # side of it. pytest turns an unexpected warning into an error.
+    mask = (time < 9.0) | (time > 31.0)
+    kept = spikes[(spikes < 8.99) | (spikes > 31.01)]
+    masked = compute_preferred_phase(spikes, phase, time, mask=mask)
+    assert masked[1] == pytest.approx(
+        compute_preferred_phase(kept, phase, time)[1], abs=5e-3
+    )
+
+
+def test_one_missing_sample_is_not_a_gap(recording_with_gap):
+    time, phase, _ = recording_with_gap
+    dropped = 100
+    spike = np.array([time[dropped]])
+    hist, _ = compute_phase_histogram(
+        spike, np.delete(phase, dropped), np.delete(time, dropped)
+    )
+    assert hist.sum() == 1
+
+
+def test_phase_lookup_does_not_depend_on_sample_order(recording_with_gap):
+    time, phase, spikes = recording_with_gap
+    spikes = spikes[spikes < 9.99]
+    mask = time < 5.0
+    order = np.random.default_rng(1).permutation(len(time))
+    expected, _ = compute_phase_histogram(spikes, phase, time, mask=mask)
+    shuffled, _ = compute_phase_histogram(
+        spikes, phase[order], time[order], mask=mask[order]
+    )
+    assert expected.sum() > 200  # guard
+    np.testing.assert_array_equal(shuffled, expected)
+
+
+@pytest.mark.parametrize("argument", ["inferred_phase", "mask"])
+def test_phase_lookup_rejects_mismatched_lengths(recording_with_gap, argument):
+    time, phase, spikes = recording_with_gap
+    arrays = {"inferred_phase": phase, "mask": np.ones(len(time), dtype=bool)}
+    arrays[argument] = np.append(arrays[argument], arrays[argument][-1])
+    with pytest.raises(ValueError, match=f"{argument} must have one value per"):
+        compute_phase_histogram(spikes, time_axis=time, **arrays)
+
+
+def test_phase_lookup_accepts_unsigned_integer_ticks():
+    """Unsigned differences wrap around instead of going negative."""
+    ticks = np.arange(0, 30_000, 30, dtype=np.uint32)  # 1 kHz phase, 30 kHz clock
+    phase = wrap_to_pi(2 * np.pi * 8 * ticks / 30_000)
+    spikes = np.random.default_rng(0).integers(0, ticks[-1], 500, dtype=np.uint32)
+    hist, _ = compute_phase_histogram(spikes, phase, ticks)
+    expected, _ = compute_phase_histogram(
+        spikes.astype(float), phase, ticks.astype(float)
+    )
+    assert hist.sum() == len(spikes)
+    np.testing.assert_array_equal(hist, expected)
+
+
+def test_phase_lookup_ignores_samples_without_a_time(recording_with_gap):
+    time, phase, spikes = recording_with_gap
+    spikes = spikes[spikes < 9.99]
+    expected, _ = compute_phase_histogram(spikes, phase, time)
+    hist, _ = compute_phase_histogram(
+        spikes, np.insert(phase, 50, 0.0), np.insert(time, 50, np.nan)
+    )
+    assert expected.sum() == len(spikes)
+    np.testing.assert_array_equal(hist, expected)
+
+
+def test_repeated_timestamps_do_not_make_every_spike_a_gap(recording_with_gap):
+    time, phase, spikes = recording_with_gap
+    spikes = spikes[spikes < 9.99]
+    expected, _ = compute_phase_histogram(spikes, phase, time)
+    hist, _ = compute_phase_histogram(spikes, np.repeat(phase, 3), np.repeat(time, 3))
+    assert expected.sum() == len(spikes)
+    np.testing.assert_array_equal(hist, expected)
+
+
+def test_spikes_without_a_phase_are_left_out(recording_with_gap):
+    time, phase, _ = recording_with_gap
+    phase = np.where((time > 2.0) & (time < 3.0), np.nan, phase)
+    # Before the recording, at a missing phase, after the recording, usable.
+    hist, _ = compute_phase_histogram(np.array([-1.0, 2.5, 41.0, 5.0]), phase, time)
+    assert hist.sum() == 1
