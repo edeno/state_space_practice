@@ -41,7 +41,6 @@ from state_space_practice.point_process_kalman import (
 from state_space_practice.utils import (
     _root_figure,
     as_2d_count_matrix,
-    contains_tracer,
     psd_solve,
     safe_log,
     symmetrize,
@@ -307,6 +306,8 @@ class PlaceFieldRateMaps:
                 )
             if occupancy_mask.dtype != np.bool_:
                 raise ValueError("occupancy_mask must be boolean")
+            if not occupancy_mask.any():
+                raise ValueError("occupancy_mask must mark at least one visited bin")
             self.occupancy_mask = occupancy_mask
 
         self.n_neurons = self.rate_maps.shape[0]
@@ -495,8 +496,8 @@ class PlaceFieldRateMaps:
         # Extend the range by half a bin so that bin centers span the
         # full observed position range.  Without this, the interpolation
         # grid covers only [x_min + dx/2, x_max - dx/2], leaving a
-        # half-bin gap on each side where observed positions get
-        # clipped and the observation gradient is zero.
+        # half-bin gap on each side where observed positions are off
+        # the grid.
         dx = (x_max - x_min) / n_grid
         dy = (y_max - y_min) / n_grid
         x_bin_edges = np.linspace(x_min - dx / 2, x_max + dx / 2, n_grid + 1)
@@ -633,7 +634,9 @@ class PlaceFieldRateMaps:
         statistics are available (from :meth:`from_spike_position_data`),
         and falls back to bilinear interpolation over the pre-computed
         log rate maps when the class was constructed from a ready-made
-        ``rate_maps`` array (e.g. from an analytic model).
+        ``rate_maps`` array (e.g. from an analytic model). Off the grid, the
+        interpolated log-rate continues along the gradient at the nearest edge
+        point, up to the neuron's maximum on the grid.
 
         Parameters
         ----------
@@ -654,13 +657,15 @@ class PlaceFieldRateMaps:
             self._jax_y_edges,
             self._dx,
             self._dy,
+            self._jax_log_rate_maps.max(axis=(1, 2)),
         )
 
     def log_rate_jacobian(self, position: ArrayLike) -> Array:
         """Jacobian of log firing rate w.r.t. position via jax.jacfwd.
 
         Uses the analytical KDE path when sufficient statistics are
-        available and bilinear interpolation otherwise.
+        available and bilinear interpolation otherwise, extended off the grid
+        as in :meth:`log_rate`.
 
         Parameters
         ----------
@@ -681,6 +686,7 @@ class PlaceFieldRateMaps:
             self._jax_y_edges,
             self._dx,
             self._dy,
+            self._jax_log_rate_maps.max(axis=(1, 2)),
         )
 
 
@@ -795,8 +801,12 @@ def _bilinear_log_rate(
     y_edges: Array,
     dx: float,
     dy: float,
+    peak: Array,
 ) -> Array:
     """JIT-compatible bilinear interpolation of log-rate maps.
+
+    Off the grid, the log-rate continues from the nearest edge point along the
+    gradient there, up to the neuron's maximum on the grid.
 
     Parameters
     ----------
@@ -806,6 +816,8 @@ def _bilinear_log_rate(
     y_edges : Array, shape (n_grid_y,)
     dx, dy : float
         Grid spacing.
+    peak : Array, shape (n_neurons,)
+        Maximum of each map.
 
     Returns
     -------
@@ -823,19 +835,30 @@ def _bilinear_log_rate(
     x1 = x0 + 1
     y1 = y0 + 1
 
-    # The offsets are not clipped, so the border cell is extended linearly off
-    # the grid. Clipped offsets would make the gradient exactly 0 there, and
-    # spikes could never move an estimate that crossed an edge back.
-    fx = xi - x0
-    fy = yi - y0
+    # Position within the cell, clipped to it when off the grid.
+    fx, fy = xi - x0, yi - y0
+    cx, cy = jnp.clip(fx, 0.0, 1.0), jnp.clip(fy, 0.0, 1.0)
 
     # Vectorized over neurons (axis 0)
-    return (
-        log_rate_maps[:, y0, x0] * (1 - fx) * (1 - fy)
-        + log_rate_maps[:, y0, x1] * fx * (1 - fy)
-        + log_rate_maps[:, y1, x0] * (1 - fx) * fy
-        + log_rate_maps[:, y1, x1] * fx * fy
+    v00 = log_rate_maps[:, y0, x0]
+    v01 = log_rate_maps[:, y0, x1]
+    v10 = log_rate_maps[:, y1, x0]
+    v11 = log_rate_maps[:, y1, x1]
+    on_grid = (
+        v00 * (1 - cx) * (1 - cy)
+        + v01 * cx * (1 - cy)
+        + v10 * (1 - cx) * cy
+        + v11 * cx * cy
     )
+
+    # A constant log-rate off the grid would have no gradient, and spikes could
+    # never move an estimate that crossed an edge back. Without the limit, a
+    # steep border cell would reach enormous rates within a few cm.
+    slope_x = (v01 - v00) * (1 - cy) + (v11 - v10) * cy
+    slope_y = (v10 - v00) * (1 - cx) + (v11 - v01) * cx
+    extended = on_grid + slope_x * (fx - cx) + slope_y * (fy - cy)
+    off_grid = (fx != cx) | (fy != cy)
+    return jnp.where(off_grid, jnp.minimum(extended, peak), extended)
 
 
 def _bilinear_log_rate_jacobian(
@@ -845,6 +868,7 @@ def _bilinear_log_rate_jacobian(
     y_edges: Array,
     dx: float,
     dy: float,
+    peak: Array,
 ) -> Array:
     """JIT-compatible Jacobian of log-rate via jax.jacfwd.
 
@@ -854,7 +878,7 @@ def _bilinear_log_rate_jacobian(
     pos_xy = position[:2]
 
     def _log_rate_xy(xy: Array) -> Array:
-        return _bilinear_log_rate(xy, log_rate_maps, x_edges, y_edges, dx, dy)
+        return _bilinear_log_rate(xy, log_rate_maps, x_edges, y_edges, dx, dy, peak)
 
     # jacfwd gives shape (n_neurons, 2) — Jacobian of vector output w.r.t. 2D input
     return cast(Array, jax.jacfwd(_log_rate_xy)(pos_xy))
@@ -954,8 +978,6 @@ def _validate_track_penalty(track_penalty: Array, shape: tuple[int, int]) -> Non
             f"track_penalty must have shape (n_grid_y, n_grid_x) = {shape}, "
             f"got {track_penalty.shape}."
         )
-    if contains_tracer(track_penalty):
-        return
     if not bool(jnp.all(jnp.isfinite(track_penalty))):
         raise ValueError("track_penalty must be finite.")
     if bool(jnp.any(track_penalty < 0)):
@@ -1036,6 +1058,8 @@ def _run_filter_scan(
     # The penalty is 0.5 * r**2 with r = distance / sigma_track. Interpolate r,
     # which is linear in distance, not its square.
     residual_map = jnp.sqrt(2.0 * track_penalty)[None, :, :]
+    residual_peak = residual_map.max(axis=(1, 2))
+    log_rate_peak = jax_log_rate_maps.max(axis=(1, 2))
 
     def log_intensity_func(state: Array) -> Array:
         if use_kde:
@@ -1049,7 +1073,13 @@ def _run_filter_scan(
                 _tau,
             )
         return _bilinear_log_rate(
-            state, jax_log_rate_maps, jax_x_edges, jax_y_edges, grid_dx, grid_dy
+            state,
+            jax_log_rate_maps,
+            jax_x_edges,
+            jax_y_edges,
+            grid_dx,
+            grid_dy,
+            log_rate_peak,
         )
 
     def grad_log_intensity_func(state: Array) -> Array:
@@ -1065,48 +1095,53 @@ def _run_filter_scan(
             )
         else:
             jac_pos = _bilinear_log_rate_jacobian(
-                state, jax_log_rate_maps, jax_x_edges, jax_y_edges, grid_dx, grid_dy
+                state,
+                jax_log_rate_maps,
+                jax_x_edges,
+                jax_y_edges,
+                grid_dx,
+                grid_dy,
+                log_rate_peak,
             )
         if include_velocity:
             assert _vel_pad is not None
             return jnp.concatenate([jac_pos, _vel_pad], axis=1)
         return jac_pos
 
-    _x_min = jax_x_edges[0]
-    _x_max = jax_x_edges[-1]
-    _y_min = jax_y_edges[0]
-    _y_max = jax_y_edges[-1]
-    _grid_lo = jnp.stack([_x_min, _y_min])
-    _grid_hi = jnp.stack([_x_max, _y_max])
+    _grid_lo = jnp.stack([jax_x_edges[0], jax_y_edges[0]])
+    _grid_hi = jnp.stack([jax_x_edges[-1], jax_y_edges[-1]])
 
-    def _track_residual_at(pos_xy: Array) -> Array:
-        """Distance to the track in units of ``sigma_track``."""
-        # Not jnp.clip, whose gradient is halved exactly on an edge.
-        on_grid = jnp.where(pos_xy < _grid_lo, _grid_lo, pos_xy)
-        on_grid = jnp.where(pos_xy > _grid_hi, _grid_hi, on_grid)
-        interior = _bilinear_log_rate(
-            on_grid,
+    def _interpolated_residual(pos_xy: Array) -> Array:
+        return _bilinear_log_rate(
+            pos_xy,
             residual_map,
             jax_x_edges,
             jax_y_edges,
             grid_dx,
             grid_dy,
+            residual_peak,
         )[0]
-        dx_out = jnp.maximum(pos_xy[0] - _x_max, 0.0) - jnp.maximum(
-            _x_min - pos_xy[0], 0.0
-        )
-        dy_out = jnp.maximum(pos_xy[1] - _y_max, 0.0) - jnp.maximum(
-            _y_min - pos_xy[1], 0.0
-        )
-        squared_overshoot = dx_out**2 + dy_out**2
-        outside = squared_overshoot > 0.0
-        # Double-where: sqrt has an infinite gradient at 0.
-        overshoot = jnp.where(
-            outside, jnp.sqrt(jnp.where(outside, squared_overshoot, 1.0)), 0.0
-        )
-        return interior + overshoot / sigma_track
 
-    _track_residual_and_grad = jax.value_and_grad(_track_residual_at)
+    def _track_residual_and_grad(pos_xy: Array) -> tuple[Array, Array]:
+        """Distance to the track in units of ``sigma_track``, and its gradient."""
+        on_grid = jnp.clip(pos_xy, _grid_lo, _grid_hi)
+        residual, grad = jax.value_and_grad(_interpolated_residual)(on_grid)
+
+        # Off the grid, add the displacement from the track to the edge and the
+        # displacement beyond the edge as vectors: the distances themselves only
+        # add up when the two are parallel.
+        overshoot = (pos_xy - on_grid) / sigma_track
+        grad_norm = jnp.linalg.norm(grad)
+        direction = grad / jnp.where(grad_norm > 0.0, grad_norm, 1.0)
+        displacement = overshoot + residual * direction
+        distance = jnp.linalg.norm(displacement)
+        off_grid_grad = displacement / jnp.where(distance > 0.0, distance, 1.0)
+
+        off_grid = jnp.any(overshoot != 0.0)
+        return (
+            jnp.where(off_grid, distance, residual),
+            jnp.where(off_grid, off_grid_grad / sigma_track, grad),
+        )
 
     def _step(
         carry: tuple[Array, Array, Array, Array, Array], spike_t: Array
@@ -1260,23 +1295,33 @@ def position_decoder_filter(
     track_penalty : ArrayLike or None
         Penalty map, shape (n_grid_y, n_grid_x), non-negative: ``0.5 * r**2``
         with ``r`` the distance to the track in units of its width.
-        If None, built automatically from rate_maps.
+        If None, built from ``rate_maps.occupancy_mask``; rate maps without a
+        mask get no penalty inside the grid.
     sigma_track : float
         Width (cm) of the off-track penalty: smaller values pull the
         estimate back to the track harder. Beyond the edge of the rate maps it
-        applies even when ``track_penalty`` is given.
+        applies even without a mask or when ``track_penalty`` is given. It is
+        also the prior standard deviation of each coordinate when
+        ``init_position`` is given without ``init_cov``, and sets how far the
+        estimate may leave the grid before the filter warns.
 
     Returns
     -------
     DecoderResult
+
+    Raises
+    ------
+    ValueError
+        If ``sigma_track`` is not positive and finite, or ``track_penalty`` is
+        negative, not finite or not of shape (n_grid_y, n_grid_x).
 
     Notes
     -----
     The track penalty moves the predicted mean toward the visited bins and
     leaves the covariance unchanged: it is a constraint, not a measurement
     repeated in every bin. Beyond the edge of the grid, gridded log-rates (rate
-    maps without KDE data) continue linearly, so spikes can pull the estimate
-    back inside.
+    maps without KDE data) continue linearly up to the neuron's maximum on the
+    grid, so spikes can pull the estimate back inside.
     """
     track_penalty = None if track_penalty is None else jnp.asarray(track_penalty)
     result, _, _ = _position_decoder_filter_with_predictions(
@@ -1333,6 +1378,7 @@ def _position_decoder_filter_with_predictions(
         )
     q_pos = validate_scalar(q_pos, "q_pos", nonnegative=True)
     q_vel = validate_scalar(q_vel, "q_vel", nonnegative=True)
+    sigma_track = validate_scalar(sigma_track, "sigma_track", positive=True)
 
     A, Q = build_position_dynamics(dt, q_pos, q_vel, include_velocity)
     n_state = A.shape[0]
@@ -1378,7 +1424,7 @@ def _position_decoder_filter_with_predictions(
 
     if init_cov is None:
         if _init_position_supplied:
-            # Tight prior: ±3σ ≈ sigma_track.  Users who provide
+            # Tight prior: one SD is sigma_track.  Users who provide
             # init_position usually know the starting location well.
             pos_var = sigma_track**2
             if include_velocity:

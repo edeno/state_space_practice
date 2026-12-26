@@ -996,8 +996,8 @@ def rts_backward_scan_with_predictions(
     :func:`rts_backward_scan` recomputes ``m_{t+1|t} = A m_{t|t}`` and
     ``P_{t+1|t} = A P_{t|t} A^T + Q``, which is only right when the forward
     pass used exactly that prediction. Filters that modify the prediction --
-    a control input, a pseudo-observation / penalty downdate, or covariance
-    inflation (e.g. the position decoder) -- must hand the modified
+    a control input or covariance inflation (e.g. the position decoder) --
+    must hand the modified
     ``(m_{t+1|t}, P_{t+1|t})`` to the backward pass, which then uses::
 
         J_t = P_{t|t} A^T P_{t+1|t}^{-1}

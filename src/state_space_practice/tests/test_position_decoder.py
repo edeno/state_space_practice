@@ -1148,17 +1148,10 @@ class TestPositionDecoder:
         decoded_warm = decoded_pos[warmup:]
         true_warm = true_pos[warmup:]
 
-        # This fixture's noiseless circular trajectory is an
-        # adversarial case for the raw-histogram track mask (1-cell-
-        # wide visited ring, ~7.5% of the grid), which causes the
-        # penalty to drive low-amplitude oscillation around the ring.
-        # Correlation assertions are intentionally NOT made here —
-        # this is a smoke test for "decoder produces motion that
-        # roughly tracks truth", not a quality gate.  The real
-        # quality gate is ``TestRawOccupancyMask.
-        # test_decoder_tracks_realistic_trajectory`` which uses a
-        # representative noisy-position fixture and asserts tight
-        # correlation + median error + a mask-does-work comparison.
+        # (1) The decoded path follows the animal in both dims.
+        for axis in range(2):
+            corr = np.corrcoef(decoded_warm[:, axis], true_warm[:, axis])[0, 1]
+            assert corr > 0.95, f"axis {axis} correlation {corr:.3f}"
 
         # (2) No flat-lining: decoder must actually move in both dims.
         decoded_std = decoded_warm.std(axis=0)
@@ -1167,18 +1160,8 @@ class TestPositionDecoder:
         )
 
         # (3) Median error sanity check.
-        # Tightened from 14 → 10 cm after switching to the raw-
-        # histogram occupancy mask, which produces a tighter penalty
-        # region: the filter mean tracks the ring more closely even
-        # though the low-amplitude oscillation seen above lowers
-        # correlation. Relaxed to 12 cm: on this adversarial fixture the
-        # oscillating trajectory is sensitive to roundoff-level changes --
-        # changing the Cholesky stabilisation shift by ~1e-12 relative
-        # moved the median error from just under 10 to 10.13 cm -- so a
-        # 10 cm bound was a single-seed coin flip. Decoding quality is
-        # gated statistically by TestDecoderRecoverySweep.
         error = np.median(np.linalg.norm(decoded_warm - true_warm, axis=1))
-        assert error < 12.0, f"median error {error:.2f} cm"
+        assert error < 7.0, f"median error {error:.2f} cm"
 
     def test_decode_requires_fit(self):
         decoder = PositionDecoder(dt=0.004)
@@ -1360,8 +1343,6 @@ class TestRawOccupancyMask:
     """Tests for the raw-histogram track mask introduced when the
     default changed from ``occ_smooth > 0`` to ``occ > 0``.
 
-    The noiseless ``TestPositionDecoder.trajectory_data`` fixture is
-    an adversarial case for this default (1-cell-wide visited ring).
     These tests use fixtures that match real experimental conditions
     — position with natural tracking noise and multi-arm topology —
     and verify the default behaves correctly there.
@@ -1674,8 +1655,7 @@ class TestAdaptiveInflation:
             include_velocity=False,
             init_position=jnp.array(position[0]),
         )
-        # Either filter may also escape the rate-map extent; only the cap
-        # warning is asserted.
+        # Either filter may also leave the rate-map extent.
         with pytest.warns(StateSpaceWarning) as record:
             position_decoder_filter(
                 **kwargs,
@@ -1683,12 +1663,12 @@ class TestAdaptiveInflation:
             )
         assert any("clipped at max_alpha" in str(w.message) for w in record)
 
-        with warnings.catch_warnings(record=True) as record:
-            warnings.simplefilter("always", StateSpaceWarning)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", StateSpaceWarning)
+            warnings.filterwarnings("ignore", ".*left the rate-map extent")
             position_decoder_filter(
                 **kwargs, adaptive_inflation=AdaptiveInflationConfig()
             )
-        assert not any("clipped at max_alpha" in str(w.message) for w in record)
 
     def test_rejects_non_psd_init_cov(self, rate_maps_and_data):
         """A symmetric-indefinite init_cov is rejected loudly, not run to NaN."""
@@ -2016,7 +1996,7 @@ class TestPredictionAwareSmoother:
                 p["pred_cov"][t], alpha * (A @ f_cov[t - 1] @ A.T + Q), rtol=1e-6
             )
         # guard: most bins were checked and inflation was active in some.
-        assert len(alphas) > 50
+        assert len(alphas) > 120
         assert max(alphas) > 1.05
 
     def test_smoother_gain_uses_inflated_prediction(self, inflation_problem):
@@ -2130,21 +2110,18 @@ def _noisy_circle_session(rng, n_time, dt, phase=0.0):
 class TestDecoderRecoverySweep:
     """Decoding error as a statistic over seeds and training lengths.
 
-    For each seed, KDE rate maps are fit on a short (1 s, half a lap) and a
-    long (48 s) training session and the same held-out 10 s test session is decoded
-    with each. More training data gives better rate maps, so the held-out
-    median error must shrink; per-seed values are reported on failure.
-
-    The assertions are on seed averages because a single seed's error is
-    chaotic: the decoder intermittently loses and regains track, so perturbing
-    the training positions by 1e-10 cm (or a different CPU's rounding) moves a
-    seed's error by several cm. Over seeds 0-7, per-seed errors span
-    10.8-18.1 cm (1 s) and 5.8-6.5 cm (48 s).
+    For each seed, KDE rate maps are fit on a short (2 s) and a long (48 s)
+    training session and the same held-out 10 s test session is decoded with
+    each. The short session is one full lap, so both cover the whole track and
+    differ only in the quality of the rate maps. Over seeds 0-7, per-seed
+    errors span 6.4-8.4 cm (2 s) and 5.8-6.5 cm (48 s), and the long session
+    is better for every seed. Perturbing the training positions by 1e-10 cm
+    moves them by less than 1e-6 cm.
     """
 
     def test_heldout_error_decreases_with_training_length(self) -> None:
         dt = 0.004
-        errors = {250: [], 12000: []}
+        errors = {500: [], 12000: []}
         for seed in (0, 1, 2):
             rng = np.random.default_rng(seed)
             train_pos, train_spikes = _noisy_circle_session(rng, 12000, dt)
@@ -2160,13 +2137,20 @@ class TestDecoderRecoverySweep:
                 decoded = np.asarray(result.position_mean[:, :2])
                 err = np.linalg.norm(decoded[250:] - test_pos[250:], axis=1)
                 errors[n_train].append(float(np.median(err)))
-        short, long = np.array(errors[250]), np.array(errors[12000])
+        short, long = np.array(errors[500]), np.array(errors[12000])
         msg = (
-            f"per-seed held-out median error (cm): 1 s training "
+            f"per-seed held-out median error (cm): 2 s training "
             f"{np.round(short, 2)}, 48 s training {np.round(long, 2)}"
         )
-        assert np.mean(long) < 8.0, msg
-        assert np.mean(long) < 0.8 * np.mean(short), msg
+        assert np.mean(long) < 7.0, msg
+        assert np.all(long < short), msg
+        assert np.mean(long) < 0.9 * np.mean(short), msg
+
+
+# For tests that start the estimate off the grid on purpose.
+allow_leaving_the_grid = pytest.mark.filterwarnings(
+    "ignore:.*filtered mean left the rate-map extent"
+)
 
 
 def _gaussian_maps(centers, x_edges, y_edges, width=10.0, peak=15.0, background=0.2):
@@ -2187,6 +2171,52 @@ def test_log_rate_gradient_continues_off_the_grid():
     outside = np.asarray(maps.log_rate_jacobian([-3.0, 15.0]))[0, 0]
     assert inside > 0.05  # guard: the field pulls toward +x here
     np.testing.assert_allclose(outside, inside, rtol=1e-6)
+
+
+def test_log_rate_gradient_past_a_corner_is_the_gradient_at_the_corner():
+    edges = np.linspace(0.0, 100.0, 51)
+    maps = PlaceFieldRateMaps(
+        _gaussian_maps(np.array([[80.0, 80.0]]), edges, edges), edges, edges
+    )
+    at_corner = np.asarray(maps.log_rate_jacobian([100.0, 100.0]))[0]
+    assert np.all(at_corner < -0.05)  # guard: the field pulls back inside
+    for past in ([115.0, 115.0], [130.0, 104.0]):
+        np.testing.assert_allclose(
+            np.asarray(maps.log_rate_jacobian(past))[0], at_corner, rtol=1e-6
+        )
+
+
+@pytest.fixture
+def wall_field_maps():
+    """One neuron that fires at 10 Hz in the last column of bins only."""
+    edges = np.linspace(0.0, 100.0, 51)
+    rates = np.zeros((1, 51, 51))
+    rates[0, :, -1] = 10.0
+    return PlaceFieldRateMaps(rates, edges, edges)
+
+
+def test_log_rate_off_the_grid_stays_below_the_peak_on_the_grid(wall_field_maps):
+    for position in ([100.5, 50.0], [105.0, 50.0], [300.0, 300.0]):
+        log_rate = np.asarray(wall_field_maps.log_rate(position))[0]
+        np.testing.assert_allclose(log_rate, np.log(10.0), rtol=1e-6)
+
+
+@allow_leaving_the_grid
+def test_silence_past_a_wall_field_does_not_collapse_the_covariance(wall_field_maps):
+    """A second of silence at 10 Hz is weak evidence, however steep the map."""
+    result = position_decoder_filter(
+        np.zeros((50, 1)),
+        wall_field_maps,
+        dt=0.02,
+        q_pos=25.0,
+        include_velocity=False,
+        init_position=jnp.array([105.0, 50.0]),
+        init_cov=25.0 * jnp.eye(2),
+    )
+    # Expected count over the session is at most 10 Hz x 1 s.
+    assert result.marginal_log_likelihood > -20.0
+    # Each bin adds 0.5 cm^2 of process noise, and the prior variance is 25.
+    assert np.asarray(result.position_cov)[:, 0, 0].min() > 0.1
 
 
 def _median_error_with_wall_visits(seed, dt=0.02, n_time=3000):
@@ -2234,7 +2264,11 @@ def test_log_rate_gradient_past_the_upper_edges_in_float32():
         axis = int(np.argmax(past))
         gradients = [
             _bilinear_log_rate_jacobian(
-                jnp.asarray(xy, dtype=jnp.float32), *args, 2.0, 2.0
+                jnp.asarray(xy, dtype=jnp.float32),
+                *args,
+                2.0,
+                2.0,
+                args[0].max(axis=(1, 2)),
             )[0, axis]
             for xy in (past, inside)
         ]
@@ -2272,6 +2306,58 @@ def test_track_penalty_moves_the_mean_but_not_the_covariance(
     # Mode of N(m, 4) times exp(-(x - 50)**2 / (2 * 5**2)).
     remaining = (result.position_mean[0, 0] - 50.0) / distance
     np.testing.assert_allclose(remaining, 25.0 / (25.0 + 4.0), rtol=1e-4)
+
+
+@allow_leaving_the_grid
+@pytest.mark.parametrize(
+    ("start", "nearest"),
+    [
+        ((-12.0, 40.0), (0.0, 40.0)),
+        ((112.0, 40.0), (100.0, 40.0)),
+        ((40.0, -12.0), (40.0, 0.0)),
+        ((40.0, 112.0), (40.0, 100.0)),
+        ((112.0, -9.0), (100.0, 0.0)),
+    ],
+)
+def test_track_penalty_pulls_back_over_every_edge(left_half_visited, start, nearest):
+    """Beyond the grid the pull is toward its nearest point, even with a
+    caller's all-zero penalty map."""
+    result = position_decoder_filter(
+        np.zeros((1, 1)),
+        left_half_visited,
+        dt=0.02,
+        q_pos=0.0,
+        include_velocity=False,
+        init_position=jnp.array(start),
+        init_cov=4.0 * jnp.eye(2),
+        track_penalty=np.zeros((51, 51)),
+        sigma_track=3.0,
+    )
+    start, nearest = np.array(start), np.array(nearest)
+    mode = nearest + (start - nearest) * 9.0 / (9.0 + 4.0)
+    np.testing.assert_allclose(result.position_mean[0], mode, atol=1e-3)
+
+
+@allow_leaving_the_grid
+@pytest.mark.parametrize("start", [(50.5, 130.0), (70.0, 130.0), (50.5, -3.0)])
+def test_track_penalty_off_the_grid_and_off_the_track(left_half_visited, start):
+    """The displacements to the track along the two axes add as vectors."""
+    result = position_decoder_filter(
+        np.zeros((1, 1)),
+        left_half_visited,
+        dt=0.02,
+        q_pos=0.0,
+        include_velocity=False,
+        init_position=jnp.array(start),
+        init_cov=25.0 * jnp.eye(2),
+        sigma_track=5.0,
+    )
+    start = np.array(start)
+    nearest = np.array([50.0, np.clip(start[1], 0.0, 100.0)])
+    # Equal prior and penalty variances: the mode is halfway to the track.
+    np.testing.assert_allclose(
+        result.position_mean[0], (start + nearest) / 2, atol=1e-3
+    )
 
 
 def test_track_penalty_moves_the_velocity_with_the_position(left_half_visited):
@@ -2313,6 +2399,25 @@ def test_invalid_track_penalty_is_rejected(left_half_visited, penalty, message):
     with pytest.raises(ValueError, match=message):
         position_decoder_filter(
             np.zeros((3, 1)), left_half_visited, dt=0.02, track_penalty=penalty
+        )
+
+
+@pytest.mark.parametrize("decode", [position_decoder_filter, position_decoder_smoother])
+@pytest.mark.parametrize("sigma_track", [0.0, -5.0, np.nan, np.inf])
+def test_invalid_sigma_track_is_rejected(left_half_visited, decode, sigma_track):
+    with pytest.raises(ValueError, match="sigma_track"):
+        decode(np.zeros((3, 1)), left_half_visited, dt=0.02, sigma_track=sigma_track)
+
+
+def test_occupancy_mask_without_a_visited_bin_is_rejected():
+    """The distance to an empty track is undefined."""
+    edges = np.linspace(0.0, 100.0, 11)
+    with pytest.raises(ValueError, match="occupancy_mask"):
+        PlaceFieldRateMaps(
+            np.ones((1, 11, 11)),
+            edges,
+            edges,
+            occupancy_mask=np.zeros((11, 11), dtype=bool),
         )
 
 
