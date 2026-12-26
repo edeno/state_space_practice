@@ -73,7 +73,8 @@ and choice cases moved by at most 3e-10 relative in log-likelihood).
 A fifth re-record covered only the three ``place_field_*`` cases, after
 ``build_2d_spline_basis`` gained the spline per dimension it had left out. The
 model has more weights, and the final log-likelihood rose by 2.1 (one neuron)
-and 0.2 (two neurons). These three were recorded on macOS arm64, which had
+and 0.2 (two neurons). Their ``last_smoother_mean`` now holds sums over one
+spline axis instead of single weights. These three were recorded on macOS arm64, which had
 reproduced the earlier Linux x86-64 values of the same cases to 6e-15 relative.
 
 Regenerating the expected values
@@ -258,11 +259,15 @@ def _fit_place_field(n_neurons: int, **model_kwargs: object) -> FitResult:
     position, spikes = _place_field_data(n_neurons)
     model = PlaceFieldModel(dt=0.02, n_interior_knots=3, **model_kwargs)
     lls = model.fit(position, spikes, max_iter=4, verbose=False)
+    # Sum the weights over the splines of one axis. Single weights are 0 where
+    # the animal never went, and a thinned list can pick only those.
+    n_splines = 3 + 4  # interior knots + degree + 1
+    weights = model.smoother_mean[-1].reshape(n_neurons, n_splines, n_splines)
     return _result(
         lls,
         process_cov_diag=jnp.diag(model.process_cov),
         transition_diag=jnp.diag(model.transition_matrix),
-        last_smoother_mean=model.smoother_mean[-1],
+        last_smoother_mean=weights.sum(axis=-1),
     )
 
 
@@ -545,7 +550,15 @@ EXPECTED: dict[str, FitResult] = {
             1.0000000804666343e-06,
         ],
         "transition_diag": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
-        "last_smoother_mean": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        "last_smoother_mean": [
+            2.8783828121764756,
+            -1.1872064854209918,
+            1.5186077910282596,
+            10.983194939988572,
+            9.800830883126089,
+            0.649480027869979,
+            -0.34532653971525107,
+        ],
     },
     "place_field_2_neuron_block_update_A": {
         "log_likelihoods": [
@@ -576,14 +589,13 @@ EXPECTED: dict[str, FitResult] = {
             0.9999999999959605,
         ],
         "last_smoother_mean": [
-            0.0,
-            0.042193549739913946,
-            4.5543795063303785,
-            -0.9421605631766312,
-            0.0,
-            0.07021098060369496,
-            0.0,
-            0.0,
+            -0.2960551387819329,
+            2.643261346345753,
+            6.805945049110732,
+            3.192310210312036,
+            0.8985453037731567,
+            4.731676407132088,
+            4.255172559017708,
         ],
     },
     "place_field_2_neuron_block_newton3": {
@@ -606,14 +618,13 @@ EXPECTED: dict[str, FitResult] = {
         ],
         "transition_diag": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
         "last_smoother_mean": [
-            0.0,
-            0.04219349992300488,
-            4.554273499011489,
-            -0.9421194279231118,
-            0.0,
-            0.07022656098325096,
-            0.0,
-            0.0,
+            -0.296009865255944,
+            2.6431039809749826,
+            6.805862356128975,
+            3.191935849906289,
+            0.8984186934121724,
+            4.731952356555637,
+            4.254902008762573,
         ],
     },
     "common_oscillator": {

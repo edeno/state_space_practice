@@ -1034,7 +1034,7 @@ def tensor_spline_difference_penalty(n_per_dim: int, order: int = 2) -> np.ndarr
     two terms make the matrix invariant to whether the grid is flattened x-major or
     y-major, so it matches ``build_2d_spline_basis`` (place_field_model.py:79-157)
     without depending on patsy's ``te()`` column order. ``n_per_dim`` is
-    ``n_interior_knots + 3`` for its cubic B-splines (``basis_info["n_basis"]`` is
+    ``n_interior_knots + 4`` for its cubic B-splines (``basis_info["n_basis"]`` is
     ``n_per_dim**2``). Scale it (``lam * P``) before passing it as ``penalty``.
     """
     D = np.diff(np.eye(n_per_dim), n=order, axis=0)

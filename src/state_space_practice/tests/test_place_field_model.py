@@ -2471,7 +2471,7 @@ class TestPlaceFieldRecoverySweep:
 
     Complements ``TestPlaceFieldModelRecovery`` (one seed, correlation >
     0.6) with 3 seeds x {10 s, 40 s} of a stationary place field and a tiny
-    16-weight spline basis (kept small for runtime). The error is the RMSE
+    25-weight spline basis (kept small for runtime). The error is the RMSE
     of the log-rate predicted at the long session's positions against the
     true log-rate; more data (and coverage) must reduce it. Observed RMSE:
     0.83-0.97 (10 s) vs 0.23-0.33 (40 s).

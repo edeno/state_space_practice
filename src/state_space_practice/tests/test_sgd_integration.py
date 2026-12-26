@@ -467,7 +467,7 @@ class TestPlaceFieldSGDIntegration:
         assert model_sgd.smoother_mean.shape == model_em.smoother_mean.shape
 
     def test_sgd_improves_ll_on_real_scale_data(self):
-        """SGD should improve LL on realistic place field data (36 basis dims)."""
+        """SGD should improve LL on realistic place field data (49 basis dims)."""
         import optax
 
         from state_space_practice.place_field_model import PlaceFieldModel

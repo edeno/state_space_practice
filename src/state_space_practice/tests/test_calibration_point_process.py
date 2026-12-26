@@ -256,11 +256,6 @@ def _place_field_z(seed, n_rep=600, n_time=300, dt=0.02, q=1e-4, init_var=0.05):
     model.process_cov = q * jnp.eye(n_basis)
     model.init_mean = jnp.asarray(init_mean)
     model.init_cov = init_var * jnp.eye(n_basis)
-    # patsy's bs() drops the first B-spline, so the basis row is exactly 0
-    # at the lower data bound in x or y: eta is deterministically 0 there
-    # and carries no calibration information.
-    informative = np.linalg.norm(Z, axis=1) > 1e-8
-    assert informative.mean() > 0.98
     zs, n_spikes = [], []
     for _ in range(n_rep):
         x = init_mean + np.sqrt(init_var) * rng.normal(size=n_basis)
@@ -272,7 +267,7 @@ def _place_field_z(seed, n_rep=600, n_time=300, dt=0.02, q=1e-4, init_var=0.05):
         sc = np.asarray(model.smoother_cov)
         eta_mean = np.sum(Z * sm, axis=1)
         eta_var = np.einsum("tb,tbc,tc->t", Z, sc, Z)
-        zs.append((eta - eta_mean)[informative] / np.sqrt(eta_var[informative]))
+        zs.append((eta - eta_mean) / np.sqrt(eta_var))
         n_spikes.append(spikes.mean())
     return np.stack(zs), float(np.mean(n_spikes))
 
@@ -311,14 +306,11 @@ class TestPositionDecoderCalibration:
 @pytest.mark.slow
 class TestPlaceFieldSmootherCalibration:
     def test_smoother_at_true_parameters_is_calibrated(self) -> None:
-        """600 replicates x ~300 bins, 16-weight spline model, ~0.28 spikes/bin.
+        """600 replicates x 300 bins, 25-weight spline model, ~0.29 spikes/bin.
 
-        Observed (seed 0): mean -0.001+-0.020, E[z^2] 1.000+-0.021,
-        coverage 0.901+-0.004. Over seeds 0-2, E[z^2] is 0.96-1.00 and
-        coverage 0.901-0.908: at most slightly *under*-confident (~2 SE; the
-        Laplace variance at the mode of a low-count Poisson likelihood can
-        exceed the posterior variance a little), within the +-4 SE
-        tolerance.
+        Observed (seed 0): mean -0.013+-0.019, E[z^2] 0.984+-0.022,
+        coverage 0.904+-0.004. Over seeds 0-2, E[z^2] is 0.98-1.02 and
+        coverage 0.898-0.904, all within about 1 SE of calibrated.
         """
         z, spikes_per_bin = _place_field_z(seed=0)
         assert spikes_per_bin > 0.1  # guard
