@@ -10,6 +10,12 @@ order: a behaviour-preserving extraction of the decoder's per-bin step out of
 `position_decoder._run_filter_scan`, then `StreamingPositionDecoder` built on
 it with the fixed-lag smoother.
 
+> **The penalty has changed since this was written.** The filter now moves only the
+> predicted mean, by linearizing the distance `r = sqrt(2 pen)`; the covariance is left
+> alone. The rank-1 covariance downdate described here made the uncertainty shrink once
+> per bin, without limit as `dt` decreases. Extract the step as it
+> is in the code, not the Woodbury version cited below.
+
 **Inputs to read first:**
 
 - `src/state_space_practice/position_decoder.py:958-1178` — `_run_filter_scan`: static args 958-968, closures 1022-1082, step body 1084-1153 (prediction 1087-1094, Woodbury track penalty 1096-1107, inflation 1109-1131, Laplace update 1133-1144, carry bookkeeping 1146-1153), scan + warning 1155-1178. This is what gets extracted.

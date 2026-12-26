@@ -187,7 +187,7 @@ def simulate_2d_moving_place_field(
         Place field center drift in cm/s.
     n_interior_knots : int
         Number of interior B-spline knots per spatial dimension.
-        Total basis functions = (n_interior_knots + 3)^2.
+        Total basis functions = (n_interior_knots + 4)^2.
     rng : numpy.random.Generator or None
         Random number generator.
 

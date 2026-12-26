@@ -35,7 +35,7 @@ class TestBuild2dSplineBasis:
 
     def test_output_shapes(self, position: np.ndarray) -> None:
         dm, info = build_2d_spline_basis(position, n_interior_knots=4)
-        n_basis = (4 + 3) ** 2  # cubic B-spline: n_knots + degree
+        n_basis = (4 + 4) ** 2  # cubic B-spline: n_knots + degree + 1
         assert dm.shape == (500, n_basis)
         assert info["n_basis"] == n_basis
 
@@ -2471,7 +2471,7 @@ class TestPlaceFieldRecoverySweep:
 
     Complements ``TestPlaceFieldModelRecovery`` (one seed, correlation >
     0.6) with 3 seeds x {10 s, 40 s} of a stationary place field and a tiny
-    16-weight spline basis (kept small for runtime). The error is the RMSE
+    25-weight spline basis (kept small for runtime). The error is the RMSE
     of the log-rate predicted at the long session's positions against the
     true log-rate; more data (and coverage) must reduce it. Observed RMSE:
     0.83-0.97 (10 s) vs 0.23-0.33 (40 s).
@@ -2509,3 +2509,14 @@ class TestPlaceFieldRecoverySweep:
         assert np.all(long < 0.6), msg
         assert np.mean(long) < 0.6 * np.mean(short), msg
         assert np.all(long < short), msg
+
+
+def test_spline_basis_is_a_partition_of_unity_up_to_the_walls():
+    """Rows sum to 1, so equal weights give a constant rate everywhere."""
+    rng = np.random.default_rng(0)
+    position = rng.uniform(0.0, 100.0, (500, 2))
+    lo, hi = position.min(axis=0), position.max(axis=0)
+    walls = np.array([[lo[0], 50], [hi[0], 50], [50, lo[1]], [50, hi[1]]])
+    design, _ = build_2d_spline_basis(np.vstack([position, walls]), n_interior_knots=3)
+    assert design.shape[1] == 49
+    np.testing.assert_allclose(design.sum(axis=1), 1.0, atol=1e-10)

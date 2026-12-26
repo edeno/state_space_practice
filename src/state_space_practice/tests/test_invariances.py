@@ -677,14 +677,25 @@ def _e_step_outputs(model) -> dict:
 
 @pytest.mark.slow  # block-diagonal E-step compile (~5 s)
 class TestPlaceFieldModelEStepInvariances:
-    """Neuron relabelling and latent rescaling of the PlaceFieldModel E-step.
+    """Neuron relabelling, latent rescaling and time units of the
+    PlaceFieldModel E-step."""
 
-    A change of time units (dt -> c dt, rates -> rates / c) is not tested
-    here: it shifts every log-rate by -log c, and the spline basis has no
-    intercept column (patsy's ``bs`` drops the first B-spline, so the basis
-    rows do not sum to a constant), so the shift is not representable by the
-    weights. It is tested for the filter itself and for the switching
-    models, whose baselines are explicit."""
+    @pytest.mark.parametrize("c", [1e-3, 1e3])
+    def test_change_of_time_units(self, c: float) -> None:
+        """dt -> c dt with every rate -> rate / c: the rows of the design matrix
+        sum to 1, so every weight moves by -log c and nothing else changes."""
+        a_model, Z, y = _place_field_model()
+        np.testing.assert_allclose(Z.sum(axis=1), 1.0)  # guard
+        b_model, _, _ = _place_field_model(dt=c * a_model.dt)
+        b_model.init_mean = a_model.init_mean - np.log(c)
+        b_model.max_firing_rate_hz = a_model.max_firing_rate_hz / c
+        ll_a = a_model._e_step(jnp.asarray(Z), jnp.asarray(y))
+        ll_b = b_model._e_step(jnp.asarray(Z), jnp.asarray(y))
+        np.testing.assert_allclose(ll_b, ll_a, rtol=RTOL)
+        a, b = _e_step_outputs(a_model), _e_step_outputs(b_model)
+        _close(b["sm"], a["sm"] - np.log(c))
+        _close(b["sc"], a["sc"])
+        _close(b["scc"], a["scc"])
 
     def test_neuron_permutation(self) -> None:
         """Relabel neurons: spikes columns and the per-neuron weight blocks

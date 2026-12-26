@@ -70,6 +70,13 @@ in the point-process Fisher line search and the softmax Laplace evidence taking
 its log-determinants from the update's own factors (point-process, place-field
 and choice cases moved by at most 3e-10 relative in log-likelihood).
 
+A fifth re-record covered only the three ``place_field_*`` cases, after
+``build_2d_spline_basis`` gained the spline per dimension it had left out. The
+model has more weights, and the final log-likelihood rose by 2.1 (one neuron)
+and 0.2 (two neurons). Their ``last_smoother_mean`` now holds sums over one
+spline axis instead of single weights. These three were recorded on macOS arm64, which had
+reproduced the earlier Linux x86-64 values of the same cases to 6e-15 relative.
+
 Regenerating the expected values
 --------------------------------
 Only do this for an *intended* change in numerics.  Running this module as a
@@ -252,11 +259,15 @@ def _fit_place_field(n_neurons: int, **model_kwargs: object) -> FitResult:
     position, spikes = _place_field_data(n_neurons)
     model = PlaceFieldModel(dt=0.02, n_interior_knots=3, **model_kwargs)
     lls = model.fit(position, spikes, max_iter=4, verbose=False)
+    # Sum the weights over the splines of one axis. Single weights are 0 where
+    # the animal never went, and a thinned list can pick only those.
+    n_splines = 3 + 4  # interior knots + degree + 1
+    weights = model.smoother_mean[-1].reshape(n_neurons, n_splines, n_splines)
     return _result(
         lls,
         process_cov_diag=jnp.diag(model.process_cov),
         transition_diag=jnp.diag(model.transition_matrix),
-        last_smoother_mean=model.smoother_mean[-1],
+        last_smoother_mean=weights.sum(axis=-1),
     )
 
 
@@ -523,101 +534,97 @@ EXPECTED: dict[str, FitResult] = {
     },
     "place_field_1_neuron_dense": {
         "log_likelihoods": [
-            -117.75063387557441,
-            -115.2505306664526,
-            -114.25023225517646,
-            -113.66468911220213,
-            -113.2165785619284,
+            -116.71896656456022,
+            -113.74690668588968,
+            -112.44892296516932,
+            -111.68136327416299,
+            -111.11854531963105,
         ],
         "process_cov_diag": [
-            1.000000079329766e-06,
-            1.0000000791876573e-06,
-            1.0000000573029412e-06,
-            9.999999650034397e-07,
-            9.999998825804824e-07,
-            9.999999743826038e-07,
-            1.000000079329766e-06,
-            1.000000079329766e-06,
+            1.0000000804666343e-06,
+            1.0000000804666343e-06,
+            1.0000000804666343e-06,
+            1.0000000804666343e-06,
+            1.0000000804666343e-06,
+            1.0000000804666343e-06,
+            1.0000000804666343e-06,
         ],
-        "transition_diag": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+        "transition_diag": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
         "last_smoother_mean": [
-            0.0,
-            -0.009819664323868998,
-            0.4784177157404418,
-            3.899140752550965,
-            0.5471103497077312,
-            1.5408188875690907,
-            0.0,
-            0.0,
+            2.8783828121764756,
+            -1.1872064854209918,
+            1.5186077910282596,
+            10.983194939988572,
+            9.800830883126089,
+            0.649480027869979,
+            -0.34532653971525107,
         ],
     },
     "place_field_2_neuron_block_update_A": {
         "log_likelihoods": [
-            -165.80706212383333,
-            -159.84698312578564,
-            -156.93070822562862,
-            -155.23629023758463,
-            -154.04913206106042,
+            -165.74695969006012,
+            -159.73761336663028,
+            -156.78331697742394,
+            -155.06063044943014,
+            -153.85227171555488,
         ],
         "process_cov_diag": [
-            1.000000079613983e-06,
-            1.000000073361207e-06,
-            1.000000079613983e-06,
-            1.0000000682452992e-06,
-            1.000000079613983e-06,
-            1.0000000766297036e-06,
-            1.000000079613983e-06,
-            1.0000001569210326e-06,
+            1.0000000800403086e-06,
+            1.0000000798982e-06,
+            9.999999977239326e-07,
+            1.0000000693821676e-06,
+            1.0000000800403086e-06,
+            9.999987725706206e-07,
+            1.0000000800403086e-06,
+            1.0000000800403086e-06,
         ],
         "transition_diag": [
-            0.9999999999959603,
-            0.9999999945222663,
-            0.9999999999959603,
-            0.9999999743718494,
-            0.9999999999959603,
-            0.9999999968708866,
-            0.9999999999959603,
-            0.9999999681188678,
+            0.9999999999959605,
+            0.9999999999954609,
+            0.9999999289919331,
+            0.9999999743719405,
+            0.9999999999959605,
+            0.9999984344246832,
+            0.9999999999959605,
+            0.9999999999959605,
         ],
         "last_smoother_mean": [
-            0.0,
-            0.46777327360882287,
-            0.0,
-            -0.942159521165275,
-            0.0,
-            0.13281246595920893,
-            0.0,
-            2.0910348333162605,
+            -0.2960551387819329,
+            2.643261346345753,
+            6.805945049110732,
+            3.192310210312036,
+            0.8985453037731567,
+            4.731676407132088,
+            4.255172559017708,
         ],
     },
     "place_field_2_neuron_block_newton3": {
         "log_likelihoods": [
-            -165.80706212383333,
-            -159.84747998762353,
-            -156.93146001197863,
-            -155.23718467547394,
-            -154.0501137400275,
+            -165.74695969006012,
+            -159.7381241510529,
+            -156.78408999556405,
+            -155.06154912547478,
+            -153.85327848701502,
         ],
         "process_cov_diag": [
-            1.000000079329766e-06,
-            1.00000007307699e-06,
-            1.000000079329766e-06,
-            1.0000000742138583e-06,
-            1.000000079329766e-06,
-            1.0000000773402463e-06,
-            1.000000079329766e-06,
-            1.0000002008325737e-06,
+            1.0000000804666343e-06,
+            1.0000000804666343e-06,
+            1.0000000153098653e-06,
+            1.0000000726506642e-06,
+            1.0000000804666343e-06,
+            9.999991575426747e-07,
+            1.0000000804666343e-06,
+            1.0000000804666343e-06,
         ],
         "transition_diag": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
         "last_smoother_mean": [
-            0.0,
-            0.46776727993377737,
-            0.0,
-            -0.942118533034253,
-            0.0,
-            0.13282299063191216,
-            0.0,
-            2.0908804557593363,
+            -0.296009865255944,
+            2.6431039809749826,
+            6.805862356128975,
+            3.191935849906289,
+            0.8984186934121724,
+            4.731952356555637,
+            4.254902008762573,
         ],
     },
     "common_oscillator": {
